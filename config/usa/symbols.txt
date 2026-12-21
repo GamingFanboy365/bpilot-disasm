@@ -10,18 +10,61 @@
 0x030003E4             umod                             # run in an emulator
 0x030003F8             smod                             # run in an emulator
 0x0300040C             ram_reciprocal                   # run in an emulator
+0x030005D4             mul_hi32                         # high word of a signed 32x32 multiply; no caller found
 0x030005E0             isqrt                            # run in an emulator
+0x030006B0             angle_diff_iwram                 # a - b of two 16-bit angles as a signed value; ARM twin of the dead angle_diff (0x08022920)
+0x030006D4             grid_span_mask                   # bits of the 32 grid cells covered by [a,b], for the quick reject of the hit tests
+0x03000748             rspr_unpack_frame_vram           # (frame,tile): copies or run-length decodes a sprite frame into OBJ VRAM
 0x03000834             rspr_upload_frames               # like DKP 2003, 0.83
+0x03000944             rspr_queue_frame                 # finds or adds a frame in the upload queue (binary tree by address), returns its tile number (DKP 2003 name)
+0x03000A54             rspr_frame_info                  # pointer to a frame's entry in the container's second offset table (+2)
 0x03000A6C             obj_draw_all                     # like DKP 2003, 1.14
 0x03002640             obj_process_staggered            # like DKP 2003, 1.03
 0x030026D4             obj_update_sweep_box             # like DKP 2003, 0.70
 0x030027B8             obj_check_hits                   # like DKP 2003, 0.70
 0x030037F0             color_fade                       # like DKP 2003, 1.04
 0x03003908             pal_copy_bright                  # like DKP 2003, 0.82
+0x03003AA4             pal_copy_inverted                # copies 16 colours with every bit inverted
 0x03003AC0             pal_flush                        # like DKP 2003, 1.05
 0x03003C04             pal_slot_get                     # like DKP 2003, 1.02
-0x03004FD0             IntrMain                         # 
+0x03003CEC             iwram_copy16                     # halfword copy; no caller
+0x03003D5C             mem_copy32                       # copies r2 bytes in blocks of 48, 16 and 4
+0x03003DB8             iwram_fill16                     # halfword fill; no caller
+ovl_a:0x03003E2C       ground_map_draw_rect             # copies 4x4-tile blocks of the level map into the affine map at 0x06008000 for a rectangle of blocks
+ovl_b:0x03003E2C       horizon_columns_update           # writes the map columns that scrolled into view, 2x4-tile blocks
+ovl_b:0x03003F70       race_draw_view_b                 # renderer B: the same with two affine layers
+ovl_a:0x03004088       scanline_fill_vscroll            # writes a background's vertical offset for the lines above, on and below the horizon
+ovl_a:0x03004134       race_draw_view_a                 # renderer A: from the camera builds the per-line affine, scroll and colour tables and updates the maps
+0x03004FD0             IntrMain
+0x030050CC             IntrMain_return                  # return address IntrMain gives the handler: restores IE, IME, SPSR and returns
+0x08000000             _start                           # ROM entry: branch to start_vector
+0x080000C0             start_vector                     # sets IRQ and user stacks, stores the IntrMain pointer, calls AgbMain in a loop
+0x08000270             huff_adaptive_decode8            # (src,dst): adaptive Huffman, state at *0x0203B874; stores one byte per symbol until symbol 0x100
+0x080002F0             huff_adaptive_decode16           # same decoder as 0x08000270 but pairs symbols into halfword stores (usable for VRAM)
+0x08000360             huff_adaptive_init_a2t           # ARM half of an ARM-to-Thumb wrapper: saves registers, calls huff_adaptive_init(state)
+0x08000378             huff_adaptive_init_a2t_thumb     # Thumb tail of 0x08000360 (ldr r1, =huff_adaptive_init; bx r1), not a separate entry
+0x08000394             huff_adaptive_get_symbol         # walks the tree bit by bit to a leaf; symbols above 0x100 (escape) read a new byte and add it
+0x080003DC             huff_adaptive_add_symbol         # splits the last tree node into two leaves for a symbol not seen before
+0x08000450             huff_adaptive_update             # adds 1 to the counts from the symbol's leaf to the root, swapping nodes to keep the order; rebuild at 0x8000
+0x080004C0             huff_adaptive_swap_nodes         # exchanges two 8-byte tree nodes and fixes parent/child links
+0x08000540             huff_adaptive_rebuild_a2t        # ARM half of the wrapper calling huff_adaptive_rebuild(state)
+0x08000558             huff_adaptive_rebuild_a2t_thumb  # Thumb tail of 0x08000540, not a separate entry
+0x08000574             huff_adaptive_start_bits         # stores the source pointer in the state and clears the bit counter
+0x08000590             huff_adaptive_read_byte          # takes 8 bits from the bit stream, reversed through a nibble table at 0x080005E4
+0x08000600             huff_decode8                     # (src,dst,root): static Huffman tree at *0x0203B87C, byte stores until symbol 0x100
+0x08000660             huff_decode16                    # as 0x08000600 with halfword stores
+0x080006F6             sin_lerp                         # sine table 0x08716C88 (256 s16), interpolated by the low 8 bits of the angle
+0x0800071A             sin_cos_lerp                     # (angle,*sin,*cos): same table and interpolation, cosine 0x40 entries on
+0x08000830             cpu_prefetch_test                # runs code on the stack that overwrites its own next instruction: 0 if the old one was prefetched, 1 if not; no caller
 0x08000890             rand                             # (n): random below n
+0x080008C0             rng_below                        # (n,state): rng_next(state) * n >> 32
+0x08000910             dma_channel_abort                # (dma regs): dummy one-unit transfer, then writes control without the enable bit
+0x08000930             hdma_slot_start                  # aborts the channel, sets it up for H-blank copies (0xA260) and copies the first line by hand
+0x08000980             spr_build_oam_parts              # turns a frame's 4-byte part list into OAM entries: scaled positions, 4 loops for no/h/v/both flips
+0x08000C00             oam_shadow_put                   # appends attr0/1 and attr2 at the write pointer 0x0203B6A4
+0x08000C20             feobj_cull_list                  # walks a linked list (+0x38), tests x,y against 4 linear bounds, calls back for those inside, splits it into visible and culled lists; copied by feobj_init
+0x08000DF0             pal_scale_rgb                    # (src,dst,n,b,r?,g): scales each 5-bit channel by its own factor / 256
+0x08000E40             pal_obj_find_arm                 # index 0-15 of an id in gPalObjIds or -1; second copy of pal_obj_find (0x0802345C) next to the ARM code
 0x08000E78             audio_mix_frame                  # like DKP 2003, 0.84
 0x08001000             gab_play_note                    # audio library order
 0x08001034             audio_advance_sfx                # audio library order
@@ -71,17 +114,49 @@
 0x0800276A             reset_all_fx                     # audio library order
 0x08002782             audio_channel_vol_init           # audio library order
 0x08002790             reset_all_monophonic_flags       # audio library order
+0x080039C4             link_checksum                    # sum of n (up to 16) bytes modulo 256, entered into an unrolled loop; used by link_send and link_recv
+0x08003A20             link_transfer_intr               # link interrupt handler installed by the link code: sends the next halfword of a 10-halfword packet, stores the received ones, turns the packet rings (master and slave branch)
 0x08003C10             sdiv_veneer                      # like DKP 2003, 0.76
 0x08003C14             ram_divide_veneer                # like DKP 2003, 0.93
 0x08003C18             smod_veneer                      # like DKP 2003, 0.93
 0x08003C1C             umod_veneer                      # like DKP 2003, 0.80
+0x08003C30             race_keys_clear                  # zeroes gRaceKeysHeld and gRaceKeysPressed before a race
+0x08003C44             race_setup_import                # copies mode, racer count, characters and course from gRaceParams (0x02001C0C) to gGameSetup
+0x08003D14             race_results_export              # copies each racer's place (+0x38) and three lap marks (+0x50) from gGameSetup to gRaceResults
+0x08003D88             race_vcount_intr                 # vcount handler of the race: calls audio_process_veneer only
 0x08003D94             game_init                        # like DKP 2003, 0.78
+0x08003F6C             race_shutdown                    # obj_free_all, gamesfx_stop_all, then the empty shutdown stub of the active renderer
+0x08003F90             game_process                     # one race tick: objects, particles, animations, draw, deletes, sound; handles the end-of-race flags (DKP 2003 game_process)
+0x080040F0             race_main                        # whole race: loads IWRAM code, sets up, loops input/tick/render, waits for link and H-blank DMA, restores handlers
+0x08004410             race_vblank_common               # counts vblanks, runs the link vblank, sound_vblank and vblank_signal
 0x08004450             race_vblank                      # like DKP 2003, 0.84
+0x080044D4             race_vblank_plain                # interrupt handler that only calls race_vblank_common; no caller
+0x080044E8             rng_a_seed                       # rng_seed on state 0x02001E4C
+0x080044FC             rng_b_seed                       # rng_seed on state 0x02001E54
+0x08004510             rng_c_seed                       # rng_seed on state 0x02001E5C
+0x08004524             rng_a_state_get                  # rng_get on state 0x02001E4C; no caller
+0x08004534             rng_b_state_get                  # rng_get on state 0x02001E54; no caller
+0x08004544             rng_c_state_get                  # rng_get on state 0x02001E5C; no caller
+0x08004554             rng_a_u16                        # rng_below(0xFFFF) on state 0x02001E4C
+0x08004570             rng_b_u16                        # rng_below(0xFFFF) on state 0x02001E54 (computer racers, bosses)
+0x0800458C             rng_c_u16                        # rng_below(0xFFFF) on state 0x02001E5C; no caller
+0x080045A8             rng_a_range                      # rng_range(lo,hi) on state 0x02001E4C
+0x080045BC             rng_b_range                      # rng_range(lo,hi) on state 0x02001E54
+0x080045D0             rng_c_range                      # rng_range(lo,hi) on state 0x02001E5C; no caller
+0x080045E4             race_regs_commit_a               # vblank for renderer A: starts the H-blank DMAs, writes BG0CNT and BG1CNT (DKP 2003 race_regs_commit_a)
 0x08004604             level_anim_tiles_update          # like DKP 2003, 1.13
 0x08004688             race_setup_ovl_a                 # like DKP 2003, 1.20
+0x08004994             race_shutdown_a_stub             # empty; called by race_shutdown for renderer A
+0x08004998             race_lines_squeeze_half          # doubles the affine scale of every scanline record about the screen centre and opens a 120-pixel window, left or right by race flag bit 17; no caller
+0x08004A2C             race_regs_commit_b               # vblank for renderer B: starts the H-blank DMAs
 0x08004A38             race_setup_ovl_b                 # like DKP 2003, 1.20
+0x08004CE4             race_shutdown_b_stub             # empty; called by race_shutdown for renderer B
 0x08004CE8             obj_reset_all                    # like DKP 2003, 0.86
+0x08004DC8             obj_find_class                   # first object of a class on gObjProcessList, or 0
+0x08004DE8             obj_find_next_class              # (class,obj): next object of the class after obj, or 0
 0x08004E04             obj_add_process                  # like DKP 2003, 0.98
+0x08004E84             obj_remove_process               # clears flag 8 and unlinks from gObjProcessList
+0x08004EB0             obj_add_draw                     # sets flag 0x10 and links into gObjDrawList2, or gObjDrawList for objects with flag 0x1000
 0x08004EF4             obj_remove_draw                  # like DKP 2003, 0.94
 0x08004F48             obj_add_static_hit               # like DKP 2003, 1.00
 0x08004F94             obj_add_vector_hit               # like DKP 2003, 1.04
@@ -93,12 +168,15 @@
 0x08005160             obj_destroy_sprite               # like DKP 2003, 1.02
 0x080051D0             obj_really_free                  # like DKP 2003, 0.80
 0x08005290             obj_initialise                   # like DKP 2003, 0.77
+0x080052C0             obj_spawn_level_objects          # creates every object of a 16-byte-record level list (x, y, z, class info), positions << 8
 0x08005300             obj_flush_deletes                # like DKP 2003, 0.88
 0x08005334             obj_free_all                     # like DKP 2003, 0.98
 0x08005388             obj_set_hitbox                   # like DKP 2003, 1.08
 0x08005444             obj_project_to_screen            # like DKP 2003, 1.14
 0x0800563C             particles_init                   # like DKP 2003, 0.99
+0x08005748             particle_new_reserved            # takes a particle from the free list of slots 0-27 (particle_new uses slots 28-67)
 0x0800577C             particle_new                     # like DKP 2003, 0.80
+0x080057B0             particle_free                    # (index): returns a slot to the free list it belongs to; no caller
 0x080057E0             particles_update                 # like DKP 2003, 1.13
 0x080058CC             particles_collect                # like DKP 2003, 1.08
 0x080059B8             spr_init                         # like DKP 2003, 0.93
@@ -115,34 +193,64 @@
 0x08005F60             pal_init                         # like DKP 2003, 0.75
 0x08005FE0             pal_slots_reset                  # like DKP 2003, 0.91
 0x08005FFC             pal_load                         # like DKP 2003, 0.98
+0x08006024             fade_start                       # sets the fade level from the current brightness, clears the done flag and the window display bits
 0x08006070             fade_update                      # like DKP 2003, 0.77
+0x08006180             fade_to_black                    # fade_start with step -0x80, mode 0
+0x080061A0             fade_to_normal                   # fade_start with a step toward level 0x1000 (normal brightness), mode 1
+0x080061D4             fade_to_white                    # fade_start with step +0x80, mode 2; no caller
+0x080061F4             pal_blend_to_color               # (src,dst,n,level 0-16,colour): mixes each colour with one colour
+0x08006284             pal_commit                       # vblank: writes dirty BG palettes at the current brightness and the OBJ palettes blended toward the backdrop
+0x08006348             racer_get_palette                # palette of a racer: from the character's sprite entry, or a Jinjo colour table in the Jinjo class
 0x0800639C             racer_restore_palette            # like DKP 2003, 0.75
 0x080063C4             racer_init_character             # like DKP 2003, 1.08
 0x080064E0             racer_setup_sprite               # like DKP 2003, 1.09
 0x0800652C             char_info                        # like DKP 2003, 1.35
 0x08006548             racer_pal_pulse_reset            # like DKP 2003, 1.05
+0x08006568             racer_pal_pulse_end              # restores the racer's palette when the invincibility pulse ends
 0x08006574             racer_pal_pulse_update           # like DKP 2003, 1.10
 0x080066CC             racer_flash_palette              # like DKP 2003, 0.72
+0x0800671C             racer_flash_end                  # restores the palette, clears the flash timer +0x66 and flag 0x100000
+0x08006744             racer_flash_update               # counts the flash timer down by 2 and ends the flash at 0
+0x08006764             ghost_events_reset               # zeroes the event counts and overflow flags of both ghost buffers
+0x0800677C             ghost_init                       # records into buffer 0, nothing to play, sets up both 0x2A30-byte run-length buffers
+0x080067D0             ghost_reset                      # ghost_init plus ghost_events_reset, called by the main loop
+0x080067E0             ghost_events_clear               # zeroes event count and overflow of the buffer being recorded
+0x080067FC             ghost_restart                    # empties the recording and rewinds the other buffer
+0x0800683C             ghost_keep                       # makes the recording the ghost to play unless it overflowed, swaps buffers; returns whether a ghost exists
+0x080068B8             ghost_load                       # (data,size): loads saved run-length data into the recording buffer and keeps it
+0x08006904             ghost_exists                     # 1 unless gGhostPlayIndex is -1
+0x08006918             ghost_set_joy                    # packs the held keys to one byte (Select and Start dropped) and appends it to the recording
+0x08006950             ghost_get_joy                    # (held*,pressed*): next recorded byte unpacked; pressed = held and not held last time
+0x08006994             ghost_event_add_blue             # stores time, booster index and three values of a blue booster in the event list (6 at most)
+0x08006A0C             ghost_event_add_autopilot        # stores the time of an autopilot booster (event type 0)
+0x08006A64             ghost_events_play                # starts the recorded booster events whose time equals the race clock
 0x08006AD0             cam_path_rewind                  # like DKP 2003, 1.11
 0x08006ADC             cam_path_clear                   # like DKP 2003, 1.03
 0x08006B14             cam_path_append                  # like DKP 2003, 0.95
 0x08006B98             cam_path_close_loop              # like DKP 2003, 1.08
+0x08006BE4             cam_path_count_down_stub         # loops gCamPathCount times without effect: print loop with the print removed (DKP 2003 cam_path_print)
 0x08006BFC             cam_path_next_point              # like DKP 2003, 0.83
 0x08006C4C             angle_unwrap                     # like DKP 2003, 1.12
 0x08006C9C             campan_start_seg                 # like DKP 2003, 0.94
 0x08006F78             cam_path_start                   # like DKP 2003, 1.07
 0x08006FA0             cam_path_eval                    # like DKP 2003, 1.02
+0x08007130             cam_path_load                    # unpacks the 12-byte points of a level camera path into gCamPath and starts it (DKP 2003 cam_path_load)
 0x08007198             cam_path_set                     # like DKP 2003, 1.08
+0x080071DC             grid_span_mask_sorted            # orders the two coordinates and calls grid_span_mask
 0x080071F8             playerInit                       # like DKP 2003, 0.93
 0x080072F8             player_hit                       # like DKP 2003, 1.08
 0x08007440             player_hit_spin                  # like DKP 2003, 0.90
+0x08007560             racer_item_level                 # item level 0-7 of a racer: its place, raised in battles by the score gap to the leader, 0 in time trial
 0x080075D0             player_touch_booster_autopilot   # like DKP 2003, 1.09
+0x080077DC             player_start_boost               # starts the boost state (racer data +0x24 = 1) with speed and direction arguments, flag 0x01000040, sound and voice
+0x080078CC             music_volume_set_70              # sound_set_music_volume(70); no caller
 0x080078D8             player_touch_booster_blue        # like DKP 2003, 0.76
+0x080079FC             ghost_booster_blue               # starts the boost of a recorded blue booster event
+0x08007A64             point_line_distance              # signed distance of a point from the line through (r2,r3) with a direction, normalised with isqrt; no caller
 0x08007AD0             player_track_edges               # like DKP 2003, 0.90
+0x080081F0             player_resolve_edges             # repeats player_track_edges until it reports no more hits
 0x0800820C             planePlayer                      # like DKP 2003, 0.94
 0x080095B0             planeControl                     # like DKP 2003, 0.82
-0x0800AC2E             plane_pitch_input                # like DKP 2003, 0.94
-0x0800AC5A             plane_autopilot                  # like DKP 2003, 0.97
 0x0800B664             init_player                      # class table
 0x0800B880             player_sfx_local_vol_cb2         # like DKP 2003, 1.04
 0x0800B8C4             player_engine_vol                # like DKP 2003, 1.17
@@ -155,13 +263,23 @@
 0x0800BE50             player_sfx_remote_vol_cb2        # like DKP 2003, 1.18
 0x0800BE98             player_sfx_remote_pitch_cb1      # like DKP 2003, 1.35
 0x0800BEBC             player_sfx_remote_pitch_cb2      # like DKP 2003, 1.21
+0x0800BEE0             player_engine_sound_remote       # engine sound state machine for players other than the local one (DKP 2003 name)
+0x0800C16C             pad_read_steer                   # LEFT/RIGHT of the input block to steering -0x100/0/0x100 at +4
+0x0800C190             pad_read_pitch                   # UP/DOWN of the input block to pitch -0x100/0/0x100 at +8
+0x0800C1B4             pad_clear                        # zeroes an input block: keys, steering, pitch
 0x0800C1C4             racer_start_invincible           # like DKP 2003, 0.93
+0x0800C238             racer_invincible_update          # counts the invincibility timer +0x5E down; at 0 clears flag 0x1000 and ends the palette pulse
+0x0800C294             player_wobble_update             # counts timer +0x60 down; at 0 clears flag 0x2000 (which switches on the wobble)
 0x0800C2DC             act_player                       # class table
 0x0800CA30             player_on_hit                    # like DKP 2003, 1.03
 0x0800CB00             react_player                     # class table
 0x0800CE18             free_player                      # class table
 0x0800CE28             racer_finish                     # like DKP 2003, 0.84
+0x0800CE70             racer_battle_out                 # sets flag 0x40000 (out of the battle) and state 2 (DKP 2003 name)
 0x0800CE8C             racer_finish_alt                 # like DKP 2003, 0.86
+0x0800CEFC             ai_choose_next_node              # weighted random choice among the links of a path node (DKP 2003 name)
+0x0800CFC4             ai_pick_gate_fraction            # random position across a path gate around the node's preferred fraction, spread by the AI's +0x10
+0x0800CFFC             ai_pick_gate_height              # the node's own height if it has one, else a random height between the character's limits
 0x0800D060             aiPlayerInit                     # like DKP 2003, 1.08
 0x0800D0EC             init_comp_player                 # class table
 0x0800D488             racer_ai_drive                   # like DKP 2003, 0.90
@@ -174,7 +292,7 @@
 0x0800DCF0             act_comp_player                  # class table
 0x0800FD34             comp_start_invincible            # like DKP 2003, 0.99
 0x0800FD90             comp_hit                         # like DKP 2003, 1.14
-0x0800FE6C             comp_stun                        # like DKP 2003, 0.95
+0x0800FE6C             comp_start_boost                 # boost of a computer racer
 0x0800FECC             comp_on_hit                      # like DKP 2003, 0.94
 0x0800FF5C             react_comp_player                # class table
 0x0801009C             free_comp_player                 # class table
@@ -183,6 +301,7 @@
 0x08010384             camera_follow_vblank             # like DKP 2003, 1.34
 0x08010468             camera_flyby                     # like DKP 2003, 1.34
 0x08010568             cam_path_add_point               # like DKP 2003, 1.22
+0x080107CC             camera_spectate_update           # camera_chase on one racer, moving to the next one still in the battle every 300 frames
 0x08010884             camera_race_start                # like DKP 2003, 0.87
 0x08010AC4             init_camera                      # class table
 0x08010B80             act_camera                       # class table
@@ -190,6 +309,8 @@
 0x08010D0C             react_static                     # class table
 0x08010D10             react_palmtree                   # class table
 0x08010D14             react_lava_flame                 # like DKP 2003, 0.87
+0x08010D40             hud_messages_hide                # takes the wrong-way, go, final-lap, lap-2 and shot-down messages off the draw list (pause)
+0x08010DB4             hud_messages_show                # puts them back
 0x08010E18             minimap_marker_palette           # palette of sprites 154-162
 0x08010EA4             minimap_marker_gfx               # graphics of sprites 154-162
 0x08010EF8             minimap_marker_gfx_2             # graphics of sprites 164-172
@@ -199,6 +320,7 @@
 0x08011460             act_hud_wrongway                 # class table
 0x08011530             init_hud_crosshair               # class table
 0x08011554             act_hud_crosshair                # class table
+0x08011558             hud_lap_text_draw                # (sprite,n): draws text 20 followed by a space and the digit
 0x080115A8             init_hud_lapcounter              # class table
 0x080115F4             act_hud_lapcounter               # class table
 0x080117C0             init_hud_position                # class table
@@ -213,23 +335,31 @@
 0x08011BD0             act_hud_lapfinal                 # class table
 0x08011BEC             init_hud_finish                  # class table
 0x08011C74             act_hud_finish                   # class table
-0x08011C90             init_class57                     # class table
-0x08011CE0             act_class57                      # class table
-0x08011E58             act_class58                      # class table
-0x080120A0             init_class58                     # class table
-0x0801211C             hud_time_record_draw             # label sprite 179; by language in the European build
-0x080122F0             act_class59                      # class table
-0x08012490             init_class59                     # class table
+0x08011C90             init_hud_battle_position         # class 57: sprite 0x3A, frame = the local player's final place; made at the end of a battle
+0x08011CE0             act_hud_battle_position          # class 57: empty
+0x08011CE4             race_lap_time_get                # (racer,lap): lap time as the difference of lap marks, lap limited to 3; no caller
+0x08011D14             hud_clock_hide                   # clears the graphics pointer of every sprite in the clock's chain
+0x08011D4C             hud_clock_draw                   # (sprite,text id or -1,frames): draws the text and m:ss:cc
+0x08011E58             act_hud_timetrial_clock          # class 58: flashes best time and best lap before the start, then the lap clock and the total
+0x080120A0             init_hud_timetrial_clock         # class 58, made by the race monitor in time trial only
+0x0801211C             init_hud_time_record             # class 64
+0x08012258             act_hud_time_record              # class 64 act: removes itself once the racer's race progress +0x7A leaves its first values
+0x08012288             hud_credits_set_text             # replaces the text sprites of the credits object
+0x080122D4             hud_credits_clear_text           # sets an empty text
+0x080122F0             act_hud_credits                  # class 59: runs the script at 0x080592BC (texts 10000-10048, the credits) over a demo race
+0x08012490             init_hud_credits                 # class 59: clears the script state
 0x080124C8             init_powerup                     # class table
 0x08012588             act_powerup                      # class table
 0x080126D0             react_powerup                    # class table
 0x080127B4             init_start_pos                   # class table
 0x08012A00             init_starthoop                   # class table
+0x08012BC0             silvercoin_is_collected          # 0 while the coin's state is -1 or 0, else 1; the map hides collected coins
 0x08012BD8             init_silvercoin                  # class table
 0x08012C74             act_silvercoin                   # class table
 0x08012D5C             react_silvercoin                 # class table
 0x08012E3C             init_hud_silvercoin              # class table
 0x08012EFC             act_hud_silvercoin               # class table
+0x0801303C             init_tnt_launcher                # class 41
 0x0801305C             act_tnt_launcher                 # class table
 0x08013108             init_banana                      # like DKP 2003, 1.03
 0x08013154             react_banana                     # like DKP 2003, 0.76
@@ -243,17 +373,22 @@
 0x08014264             react_random                     # class table
 0x08014268             init_hud_flyby                   # class table
 0x08014304             act_hud_flyby                    # class table
-0x08014444             init_class63                     # class table
-0x08014538             act_class63                      # class table
+0x08014444             init_hud_race_count              # class 63: draws "Current race: n/m" from gGameSetup +0x1A0 and +0x1A1
+0x08014538             act_hud_race_count               # class 63: removes itself when the race phase passes 3
+0x08014550             init_tideanim                    # class 18
 0x08014564             act_tideanim                     # class table
 0x08014610             init_booster                     # class table
 0x080146C4             act_booster                      # class table
 0x080146C8             react_booster                    # class table
+0x080146CC             init_pause                       # class 5
 0x080146F4             act_pause                        # class table
-0x080149F4             init_class60                     # class table
-0x08014A20             act_class60                      # class table
-0x08014B04             init_class61                     # class table
-0x08014B30             act_class61                      # class table
+0x080149F4             init_pause_confirm_restart       # class 60: sprite 0xAF, "RESTART YES/NO", cursor on NO
+0x08014A20             act_pause_confirm_restart        # class 60: cursor, sounds; YES sets pause state 3, NO state 0
+0x08014B04             init_pause_confirm_quit          # class 61: sprite 0xAE, "QUIT YES/NO", cursor on NO
+0x08014B30             act_pause_confirm_quit           # class 61: as class 60, YES sets pause state 4
+0x08014C14             init_hud_player_paused           # class 65: "Player n paused" (texts 323-326) centred
+0x08014CC4             act_hud_player_paused            # class 65: removes itself when the game is no longer paused
+0x08014CDC             init_lava_bubble                 # class 19
 0x08014CEC             act_lava_bubble                  # class table
 0x08014DB8             init_zinger                      # class table
 0x08014E6C             act_zinger                       # class table
@@ -265,35 +400,64 @@
 0x08015220             init_hud_kong                    # class table
 0x08015310             act_hud_kong                     # class table
 0x08015558             hits_find_play_area              # like DKP 2003, 1.05
+0x080155B8             init_hits                        # class 25
 0x080155C4             act_hits                         # class table
+0x080155E4             init_sfx                         # class 39
 0x080155F8             act_sfx                          # class table
 0x08015708             free_sfx                         # class table
+0x0801570C             sort_scores_order                # (scores,order out): bubble sort, ascending, with the racer numbers carried along
 0x08015770             init_battle_monitor              # class table
 0x08015804             act_battle_monitor               # class table
 0x08015BC4             racer_take_damage                # like DKP 2003, 0.89
+0x08015BF4             init_hud_shot_down               # class 66: "Shot down!" (text 327) centred
+0x08015C84             act_hud_shot_down                # class 66: blinks every 30 frames, removes itself when the race phase passes 7
+0x08015CEC             race_input_init                  # local player number and player count (1 without link), clears the per-player keys, 10 ticks delay
+0x08015D9C             race_input_update                # reads the keys, exchanges them over the link, fills the per-player and combined held/pressed keys
+0x08016018             pause_player_set                 # stores the number of the player who paused
+0x08016024             pause_player_get                 # reads it
+0x08016030             sound_volume_apply               # works out music and effect volume from master, balance and the two settings through a level table
 0x08016094             music_play_if_changed            # battle and boss monitors, songs 3 and 7-11
+0x080160C4             sound_set_master                 # sets the master volume and applies (DKP 2003 name)
+0x080160D8             sound_set_sfx_volume             # sets the effect volume and applies (DKP 2003 name)
+0x080160EC             sound_set_music_volume           # scales by the saved music volume, stores and applies (DKP 2003 name)
+0x0801610C             sound_set_balance                # sets the balance between music and effects and applies (DKP 2003 name)
 0x08016120             sound_disable                    # like DKP 2003, 1.17
 0x08016134             sound_enable                     # like DKP 2003, 1.35
 0x08016140             sound_vblank                     # like DKP 2003, 1.33
 0x08016158             sound_init                       # like DKP 2003, 1.34
 0x0801617C             music_queue_reset                # like DKP 2003, 1.27
+0x0801619C             music_request                    # (song,force): plays it, or only stores it as the song to resume while a jingle plays (DKP 2003 name)
 0x080161D0             music_jingle_update              # like DKP 2003, 0.76
 0x08016234             music_play_jingle                # like DKP 2003, 0.91
 0x08016290             music_jingle_set_timer           # like DKP 2003, 1.24
+0x080162A4             music_set_resume_song            # stores the song to play after the jingle
+0x080162B0             sfx_request_alloc                # first free one of 16 request records, from a bit mask
+0x080162F8             sfx_request_insert               # inserts a request into gSfxPendingList by priority
+0x08016348             sfx_request_free                 # clears the mask bit and unlinks the request
 0x08016384             gamesfx_init                     # like DKP 2003, 1.00
 0x08016420             gamesfx_stop_all                 # like DKP 2003, 0.86
+0x08016468             sfx_mutes_music                  # 1 for sounds 0xEF and 0xE5; gamesfx_update mutes the music while such a sound plays
+0x08016480             gamesfx_play                     # queues a sound with volume, pitch, priority, timeout, flags; returns a handle or -1 (DKP 2003 name)
+0x08016504             sfx_distance_volume              # volume falling linearly to 0 with the squared distance of two points
 0x0801654C             gamesfx_play_at                  # like DKP 2003, 0.80
+0x0801660C             gamesfx_play_cb                  # as gamesfx_play with volume and pitch callbacks (DKP 2003 name)
+0x0801668C             gamesfx_play_at_endcb            # as gamesfx_play with an end callback, volume by the object's distance from the camera
+0x08016728             gamesfx_play_cb_endcb            # volume, pitch and end callbacks (DKP 2003 name)
 0x080167AC             gamesfx_stop                     # like DKP 2003, 0.99
 0x08016814             gamesfx_release                  # like DKP 2003, 0.97
 0x0801687C             gamesfx_mute_all                 # like DKP 2003, 0.98
 0x080168B0             gamesfx_unmute_all               # like DKP 2003, 1.01
 0x080168E4             sfx_doppler                      # like DKP 2003, 1.23
+0x080169B8             gamesfx_stop_voice               # stops the character voice held in gGamesfxVoice (0x02017C24)
 0x080169E4             gamesfxPendingNew                # like DKP 2003, 0.98
 0x08016AEC             gamesfx_update                   # like DKP 2003, 0.93
 0x08016D30             gamesfx_play_voice               # like DKP 2003, 0.83
 0x08016E44             gamesfx_hold                     # like DKP 2003, 1.17
+0x08016E50             voice_hit_victim                 # empty; same place and callers as voice_hit_victim of DKP 2003
+0x08016E54             voice_hit_attacker               # empty; same place and callers as voice_hit_attacker of DKP 2003
 0x08016E58             init_balloon                     # class table
 0x08016F6C             act_balloon                      # class table
+0x080172F8             balloon_pop_sfx                  # plays sound 0xE3 (DKP 2003 name)
 0x0801731C             react_balloon                    # class table
 0x08017434             init_booster_blue                # class table
 0x080174B8             act_booster_blue                 # class table
@@ -305,11 +469,13 @@
 0x080178B0             booster_autopilot_set            # like DKP 2003, 1.10
 0x080178CC             init_winlevel                    # class table
 0x080178D0             act_winlevel                     # class table
-0x080178D4             init_class62                     # class table
-0x08017998             act_class62                      # class table
+0x080178D4             init_boss_smoke                  # class 62: white smoke puff (sprite 0xB1) behind the racer with random velocity
+0x08017998             act_boss_smoke                   # class 62: slows down, jitters, removes itself after 120 ticks
 0x08017A10             ai_boss_init_2                   # like DKP 2003, 0.91
 0x08017A94             player_boss_get_pos              # like DKP 2003, 1.00
 0x08017AA4             player_boss_choose_next_node     # like DKP 2003, 0.72
+0x08017B6C             player_boss_node_height          # node's s16 +2 << 8
+0x08017B74             player_boss_advance              # moves the path position along the heading by speed * 1480 (DKP 2003 name)
 0x08017BD4             player_boss_on_hit               # like DKP 2003, 0.78
 0x08017C84             player_boss_engine_vol_cb        # like DKP 2003, 0.87
 0x08017CB8             player_boss_engine_pitch2_cb     # like DKP 2003, 0.82
@@ -321,26 +487,29 @@
 0x0801A274             player_boss_start_invincible     # like DKP 2003, 0.71
 0x0801A2B8             init_boss_monitor                # class table
 0x0801A34C             act_boss_monitor                 # class table
+0x0801A698             init_boss_marker                 # class 52
 0x0801A6A8             act_boss_marker                  # class table
 0x0801A704             react_boss_marker                # class table
 0x0801A708             ai_boss_init_1                   # like DKP 2003, 1.11
 0x0801A78C             boss_get_pos                     # like DKP 2003, 1.17
 0x0801A79C             boss_monitor_set_speed           # like DKP 2003, 1.22
 0x0801A7E4             boss_choose_next_node            # like DKP 2003, 0.84
+0x0801A8AC             boss_node_height                 # node's s16 +2 << 8
 0x0801A8B4             boss_weave                       # like DKP 2003, 0.78
 0x0801A91C             boss_on_hit                      # like DKP 2003, 0.97
+0x0801AA10             boss_engine_vol_cb               # eases the engine volume to the speed and lowers it by the racer's fade factor (DKP 2003 name)
 0x0801AA5C             boss_engine_pitch2_cb            # like DKP 2003, 1.10
 0x0801AAF4             boss_engine_vol2_cb              # like DKP 2003, 1.11
 0x0801AB3C             boss_engine_pitch_cb             # like DKP 2003, 1.20
 0x0801ABA0             init_comp_boss                   # class table
 0x0801AE38             act_comp_boss                    # class table
-0x0801BD2E             boss_bob                         # like DKP 2003, 0.74
 0x0801C168             boss_take_hit                    # like DKP 2003, 0.85
 0x0801C24C             react_comp_boss                  # class table
 0x0801C280             weapon_launch                    # like DKP 2003, 1.22
 0x0801C58C             init_pellet                      # class table
 0x0801C5F0             act_pellet                       # class table
 0x0801C90C             react_pellet                     # class table
+0x0801C93C             init_sfx_boss                    # class 54
 0x0801C950             act_sfx_boss                     # class table
 0x0801C9B0             free_sfx_boss                    # class table
 0x0801C9B4             init_weapon_icon                 # class table
@@ -368,14 +537,18 @@
 0x0801E1DC             act_blue_zinger                  # class table
 0x0801EA60             react_blue_zinger                # class table
 0x0801EBCC             yellow_zinger_reset              # like DKP 2003, 1.04
+0x0801EBF4             yellow_zinger_sfx_pitch_cb       # sfx_doppler between the zinger and the local player
+0x0801EC18             zinger_yellow_volume             # volume callback of the yellow zinger
 0x0801EC2C             destroy_yellow_zinger            # like DKP 2003, 1.08
 0x0801ECF8             weapon_fire_yellow_zinger        # like DKP 2003, 1.33
 0x0801EDD4             init_yellow_zinger               # class table
 0x0801EE70             act_yellow_zinger                # class table
 0x0801F10C             react_yellow_zinger              # class table
+0x0801F1CC             weapon_use_turbo                 # item 5: player_start_boost for a player, comp_stun (which sets the computer racers' boost) for class 2
 0x0801F200             init_tnt_barrel                  # class table
 0x0801F29C             act_tnt_barrel                   # class table
 0x0801F560             weapon_cast_lightning            # like DKP 2003, 1.19
+0x0801F584             init_lightning                   # class 36
 0x0801F58C             act_lightning                    # class table
 0x0801F81C             init_turbo                       # class table
 0x0801F8E0             act_turbo                        # class table
@@ -383,9 +556,12 @@
 0x0801F980             act_electric                     # class table
 0x0801F9D8             weaponInit                       # like DKP 2003, 1.21
 0x0801FA80             weaponAllocate                   # like DKP 2003, 1.10
+0x0801FB08             weapon_icon_random               # random item type with a non-zero weight in gItemOdds, shown while the icon spins
 0x0801FB38             weaponManager                    # like DKP 2003, 0.73
+0x0801FCE4             grid_span_mask_veneer            # calls grid_span_mask in IWRAM
 0x0801FCF8             weaponbossInit                   # like DKP 2003, 1.17
 0x0801FD5C             weaponbossAllocate               # like DKP 2003, 1.10
+0x0801FDEC             weaponboss_icon_random           # as weapon_icon_random with gBossItemOdds
 0x0801FE1C             weaponbossManager                # like DKP 2003, 0.76
 0x0801FF6C             bossweapon_reset                 # like DKP 2003, 1.12
 0x0801FF8C             weaponboss_fire                  # like DKP 2003, 1.21
@@ -400,7 +576,7 @@
 0x08020884             init_life_meter                  # class table
 0x08020ABC             act_life_meter                   # class table
 0x08020D38             main_init                        # called by AgbMain: WAITCNT, clears memory, heap_init, then the main loop 0x0802FA6C
-0x08020D94             AgbMain                          # 
+0x08020D94             AgbMain
 0x08020DA0             intr_set_handler                 # (idx, fn): stores into the interrupt handler table
 0x08020DBC             intr_get_handler                 # (idx): reads the interrupt handler table
 0x08020DC8             intr_save_handlers               # copies the handler table aside
@@ -424,10 +600,14 @@
 0x08021124             div                              # calls the BIOS Div veneer, returns the quotient
 0x08021130             mod                              # same, returns the remainder
 0x0802113C             fix_div16                        # (a<<16)/b; no caller
+0x08021154             soft_reset_lock_set              # b[gSoftResetLock] = 1; from scene_main_old
+0x08021160             link_keys_clear                  # gSoftResetLock = 0, link held/pressed keys = 0xFFFF, counters 0x020184A6/A8 = 0; from scene_main_old
+0x08021188             vblank_intr_null                 # empty function called by vblank_intr
 0x0802118C             keys_read                        # KEYINPUT; A+B+SELECT+START -> SoftReset(0xFF) unless b[0x02018490]
 0x080211D0             keys_init                        # clears the key state
 0x080211F0             audio_voice_peak_stats           # voice peak counters; no caller
 0x0802125C             nibble_table_init                # fills the table at 0x030078C8
+0x080212D0             mode_end_null                    # empty function called by game_main_loop and the race when a mode ends
 0x080212D4             frame_wait                       # ++[0x020184C4], then vblank_wait
 0x080212F8             res_get                          # (type, index): pointer from the tables at 0x08B47604/0x08B47630
 0x08021314             res_load_to                      # (dest, type, index, ...): decompress into dest by compression type (7-way switch)
@@ -476,10 +656,18 @@
 0x08022220             mem_alloc_largest                # allocates the largest free block
 0x08022254             mem_shrink                       # splits the end of a block off; no caller
 0x08022338             scroll_set_target                # (x, y) of the scroll state 0x0203B508
+0x08022344             scroll_set_target_ptr            # gScroll+0xC, object followed by scroll_update
 0x08022350             scroll_set_mode                  # (mode)
+0x0802235C             scroll_set_move_mode             # gScroll+8: 2 = move smoothly to the target, 0 and 1 = jump
 0x08022368             scroll_update                    # per frame
 0x080228A0             scroll_start                     # (flag)
+0x080228BC             scroll_set_type_smooth           # type = r0, +8 = 2
+0x080228CC             scroll_set_type                  # gScroll+0; database has 0x080228C8, which is the literal 0x0203B508 (08 B5 03 02 looks like push)
+0x080228D8             scroll_set_offset                # (x, y): gScroll+0x38/+0x3C; inside the same false function
+0x080228E4             scroll_zero_offset               # (,, &a, &b): stores 0 to both, returns 0; database has 0x080228E0, again a literal
+0x080228F0             rot16_direction                  # (a, b): sign of the shorter way from a to b (difference against 0x8000); no caller
 0x08022920             angle_diff                       # difference of two angles, wrapped; dead
+0x08022948             angle_nearest                    # (angle, a, b): returns a or b, whichever is closer on the 256-step circle; no caller
 0x08022988             sqrt_abs                         # Sqrt(|x|); no caller
 0x080229A0             vec3_dot                         # no caller
 0x080229C4             vec2_cross                       # no caller
@@ -496,6 +684,17 @@
 0x08022D3C             feobj_update_all                 # type update callback of every object; destroys the ones with flag 0x800
 0x08022D84             feobj_create                     # (type, flags, x, y); types at 0x08717134
 0x08022E6C             feobj_destroy_all                # destroys the whole list
+0x08022E98             feobj_anim_once                  # piece_anim_once on the first piece (+0x28); no caller
+0x08022EA4             feobj_anim_once_range            # piece_anim_once_range on the first piece; no caller
+0x08022EB0             feobj_anim_loop                  # piece_anim_loop on the first piece; no caller
+0x08022EBC             feobj_anim_loop_range            # piece_anim_loop_range on the first piece; no caller
+0x08022EC8             feobj_anim_pingpong              # piece_anim_pingpong on the first piece; no caller
+0x08022ED4             feobj_anim_pingpong_range        # piece_anim_pingpong_range on the first piece; no caller
+0x08022EE0             feobj_anim_frame_count           # frame count of the first piece's animation, read from the sprite resource; no caller
+0x08022F28             feobj_seq_loop                   # piece_seq_loop on the first piece; no caller
+0x08022F34             feobj_seq_once                   # piece_seq_once on the first piece; no caller
+0x08022F40             feobj_seq_anim_loop              # piece_seq_anim_loop on the first piece; no caller
+0x08022F4C             feobj_seq_anim_once              # piece_seq_anim_once on the first piece; no caller
 0x08022F58             pal_shadow_init                  # clears the shadow buffers and tables
 0x08022FB0             pal_sprite_nofade_test           # bit test in 0x0203B5DD
 0x08022FD8             pal_nofade_set                   # bit set in 0x0203B5DD
@@ -512,15 +711,22 @@
 0x08023420             pal_obj_rotate                   # (palette, first, last, step)
 0x0802345C             pal_obj_find                     # slot of a palette id; dead
 0x08023484             palobj_blend_init                # no caller
+0x080234CC             palobj_blend_finish              # copies the target palette (+0x30) into the slot of the source palette id; from palobj_blend_apply
 0x080234F8             palobj_blend_apply               # dead
 0x080235C0             palobj_blend_step                # no caller
 0x080235DC             pal_obj_mark_dirty               # dirty flags
+0x08023610             pal_obj_mark_all_dirty           # dirty bit of all 16 slots unless flag bit 1 is set; no caller
 0x08023638             pal_obj_scale                    # brightness of one OBJ palette
 0x08023668             pal_obj_set_brightness           # (level 0-0x100) all OBJ palettes
 0x080236E8             pal_obj_set_rgb                  # OBJ palette to one colour
 0x08023770             pal_bg_scale                     # brightness of BG colours
 0x080237DC             pal_bg_set_rgb                   # BG palette to one colour
 0x080237F8             pal_bg_set_brightness            # (level, mask)
+0x08023818             rgb_to_pal15                     # (src, dest, count): one 0x00BBGGRR word (5-bit parts) per colour to 15-bit colour; no caller
+0x08023848             rgb_to_pal15_scaled              # like rgb_to_pal15 with a factor /256 per component; no caller
+0x080238A8             pal15_scale_rgb                  # (src, dest, count, r, g, b): 15-bit colours times a factor /256 per component; no caller
+0x08023900             pal15_to_rgb                     # (src, dest, count): 15-bit colours to 0x00BBGGRR words; no caller
+0x08023930             rgb_to_grey15                    # (src, dest, count): (r+g+b)*0x55>>8 in all three parts; no caller
 0x0802397C             pal_to_grey                      # greyscale copy; dead
 0x080239B8             pal_obj_add                      # no caller
 0x08023A54             pal_obj_load                     # palette resource into an OBJ slot
@@ -531,8 +737,12 @@
 0x08023C04             pal_obj_unref                    # (slot)
 0x08023C28             pal_obj_unref_id                 # (id); no caller
 0x08023C50             brightness_update                # per frame
+0x08023CE8             pal_obj_mark_used_dirty          # dirty bit of the slots in use; same code as pal_obj_mark_dirty; no caller
 0x08023D1C             pal_res_unpack                   # palette resource into a buffer
 0x08023D5C             pal_bg_load                      # (palette resource)
+0x08023D7C             palfade_start                    # (palette resource): allocates gPalFade, source = BG shadow or last target, progress 0; no caller
+0x08023E28             palfade_build_steps              # (from, to, dest, steps, one row or all): one pal_blend per step
+0x08023E90             palfade_start_steps              # (palette resource, steps): palfade_start plus a table of ready blended palettes at +0x14; no caller
 0x08023F7C             save_buf_clear                   # clears the buffer and writes "GP04"
 0x08023FC4             save_irq_off                     # interrupts and audio off around EEPROM accesses
 0x08023FF4             save_irq_on                      # restores them
@@ -548,12 +758,18 @@
 0x08024234             save_write                       # checksum, then eeprom_write_block
 0x08024278             eeprom_read_block                # (buf, size, address): ReadEepromDword per 8 bytes
 0x080242D8             save_read                        # reads the 0x1D4 bytes
+0x08024304             scroll_distance_falloff          # (x, y, max, range): max*(range-distance to the screen centre)/range; no caller
 0x08024370             spr_ptr                          # (id): 0x34-byte instance at [0x0203B60C]
 0x08024384             spr_index                        # (ptr)
+0x0802439C             oam_put                          # (attr0, attr1, attr2): appends an OAM entry at [0x0203B6A4], no limit check; no caller
+0x080243BC             oam_put_checked                  # the same, only below the end pointer [0x0203B6A8]; no caller
+0x080243F4             oam_put32                        # (attr0|attr1<<16, attr2)
 0x08024408             spr_screen_pos                   # no caller
 0x0802444C             spr_frame_tile                   # tile number of the current frame
 0x080244CC             spr_res_find                     # index of a loaded sprite resource
 0x080244F8             spr_res_get                      # pointer of a loaded sprite resource
+0x08024528             spr_default_priority_init        # [0x0203B6AC] = 1, the OBJ priority a new sprite gets
+0x08024534             spr_frame_data_get               # (resource, animation, frame): tile data address of the frame; no caller
 0x0802455C             oam_flush                        # finishes the OAM shadow
 0x0802459C             objtile_map_clear                # OBJ tile bitmap 0x0203B618
 0x080245BC             spr_pool_push                    # (free list 0x0203B6C4)
@@ -572,17 +788,25 @@
 0x080248E8             spr_list_sort                    # by layer
 0x08024970             spr_set_scale_p                  # (ptr, sx, sy, angle)
 0x080249B0             spr_set_scale                    # (id, sx, sy, angle)
+0x080249CC             shared_tiles_first               # (resource): first OBJ tile of a shared resource, -1 if not loaded
+0x080249FC             shared_tiles_frame_tile          # (resource, animation, frame): OBJ tile of that frame in the shared tiles; no caller
+0x08024A40             spr_draw_plain                   # writes the OAM entries of an unscaled sprite, one loop per flip state
+0x08024D58             oam_affine_add                   # (pa, pb, pc, pd): next rotation/scaling matrix in the OAM shadow, returns its number (max 31)
+0x08024DA8             spr_draw_scaled                  # OAM entries with scaling up to 1.0; uses the RAM copy of 0x08000980 when present
+0x0802526C             spr_draw_rotated                 # OAM entries with rotation or scale above 1.0 (double-size bit, sine table 0x08716C88)
 0x08025760             spr_update_palette               # changes the slot when the palette id changed
 0x080257A4             tile_dma_queue                   # adds to the queue 0x0203B698
 0x080257DC             spr_queue_tiles                  # queues a frame's tiles
 0x080258B4             oam_dma_commit                   # vblank: tile queue and OAM by DMA
 0x08025988             oam_commit_cpu                   # the same without DMA (link mode, b[0x0203B606])
+0x08025A30             shared_tiles_find                # (resource): index in gSharedTiles (10 entries), -1 if absent
 0x08025A58             spr_res_is_shared                # b[0x0203B6E0+id]
 0x08025A68             spr_res_set_shared               # sets it
 0x08025A78             spr_res_is_compressed            # header compression type
 0x08025AA0             spr_res_is_loaded                # in the 40 slots 0x0203B6B8
 0x08025AE0             spr_res_load                     # (id)
 0x08025B38             spr_res_free                     # (id)
+0x08025B8C             spr_anim_frame_count             # (id): number of frames of the current animation; no caller
 0x08025BB8             objtile_bitmap_mode_on           # b[0x0203B614]=1: OBJ tiles only in the upper half
 0x08025BC4             objtile_bitmap_mode_off          # b[0x0203B614]=0
 0x08025BD0             objtile_mark                     # (first, count, used)
@@ -619,9 +843,38 @@
 0x08026BDC             spr_anim_loop_range              # no caller
 0x08026C70             spr_anim_pingpong                # (id, speed)
 0x08026CF0             spr_anim_pingpong_range          # no caller
+0x08026D7C             spr_blink_update                 # after the vblank upload: hides sprites by an 8-frame counter: flags 8 and 0x10 on alternate frames of the first half, 0x20 in the second half (OBJ disable bit)
+0x08026E4C             spr_data_alloc                   # (pieces, memflags): builds an empty one-frame sprite resource for text sprites
+0x08026E88             spr_shape_find                   # (w, h): index 0-11 in the size tables 0x0805A5C8/0x0805A5BC, -1 if no such OBJ size
+0x08026EC4             spr_tiles_for_size               # (w, h): w*h/64
+0x08026ED8             spr_piece_set                    # (piece, x, y, w, h): position, tile count and shape of one OBJ piece
+0x08026F0C             spr_frame_piece_count            # u16 at +4 of the frame record
+0x08026F10             spr_frame_pieces                 # (animation, frame): animation + u16 at +2 of the frame record = OBJ piece list
+0x08026F18             spr_data_anim                    # (resource, animation): address of the animation from the offset table at +8
+0x08026F24             spr_anim_frame_ptr               # (animation, frame): 8-byte frame record
+0x08026F2C             spr_shape_round_up               # (&w, &h): replaces them by the next larger OBJ width and height
+0x08026F8C             piece_init                       # (piece, sprite resource): clears 0x38 bytes, scale 1.0, clip box +-0x28, no sprite
+0x08026FE4             piece_frame_count                # frame count of the piece's animation, cached at +3/+6; no caller
+0x08027008             piece_list_append                # links a piece at the end of the list
 0x08027024             feobj_add_piece                  # (list, sprite resource, ...)
+0x08027054             piece_list_unlink                # (list, piece): links +0x30/+0x34
+0x08027084             piece_delete                     # (list, piece): unlink and mem_free
+0x08027098             piece_list_init                  # head = 0
+0x080270A0             piece_list_unlink_all            # unlinks every piece without freeing it; no caller
 0x080270BC             piece_draw                       # draws one sprite piece
 0x08027170             piece_free_sprite                # frees the sprite of a piece
+0x0802718C             piece_draw_clipped               # piece_draw if the clip box (+0x10-+0x16) touches the 240x160 screen and flag 0x40 is clear, else frees the sprite
+0x080271CC             piece_list_free_sprites          # frees the sprite of every piece; no caller
+0x080271F4             piece_anim_once                  # (piece, speed): stops at the last frame, 1 at the end
+0x0802723C             piece_anim_once_range            # (piece, speed, first, last): the same in a frame range
+0x0802728C             piece_anim_loop                  # (piece, speed): wraps
+0x080272E8             piece_anim_loop_range            # (piece, speed, first, last): wraps in a frame range
+0x08027354             piece_anim_pingpong              # (piece, speed): turns at both ends, direction in flag 0x100
+0x080273B4             piece_anim_pingpong_range        # (piece, speed, first, last)
+0x0802750C             piece_seq_loop                   # (piece, {anim, count, frame list}, speed): plays a frame list, 1 on wrap
+0x08027588             piece_seq_once                   # the same, stops at the end and returns 1
+0x080275DC             piece_seq_anim_loop              # (piece, {count, frame list, animation list}, speed): frame and animation from lists, wraps
+0x08027628             piece_seq_anim_once              # the same, stops at the end and returns 1
 0x0802767C             unlock_flags_clear               # 22 bytes at 0x0203C786
 0x08027698             unlock_flag_get                  # (id)
 0x080276B4             unlock_flag_set                  # (id)
@@ -642,14 +895,20 @@
 0x08027C0C             win_close                        # frees it
 0x08027C24             win_draw_frame                   # box with corners
 0x080280D8             win_erase                        # box
+0x080281C4             text_is_end                      # 1 if the character is 0
+0x080281D8             textobj_skip_page                # moves the text pointer to the next 0x0C or the end
 0x080281F8             textbox_free                     # from its code and position in the caller
 0x08028214             text_measure                     # (str, font): width 0x0203B7A4, height 0x0203B7A6, characters 0x0203B7A8
+0x080282C4             textobj_next_page                # measures the next page; at the end of the text frees the object and returns 1
 0x08028314             textobj_create_str               # dead
 0x0802838C             textobj_create                   # (text id, ...)
 0x080283F0             text_center_in_box               # from its code and position in the caller
 0x08028464             speech_bubble_place              # dead
 0x08028650             text_find_sprite_size            # table 0x08716F18
+0x08028690             speech_bubble_create             # (text id, x, y, font, tail side): dialog drawn with speech_bubble_place; no caller
+0x080286F4             speech_bubble_create_str         # the same from a string; no caller
 0x08028758             dialog_create                    # from its code and position in the caller
+0x080287E0             dialog_create_str                # dialog_create from a string (box coordinates, textobj_create_str); no caller
 0x08028854             text_length                      # (text id)
 0x08028874             text_line_length                 # (text id, line)
 0x080288B4             text_copy                        # (buf, text id)
@@ -660,11 +919,13 @@
 0x08028AFC             text_sprite_wave_off             # (sprite)
 0x08028B50             text_line_width                  # (str, font)
 0x08028BAC             text_align_x                     # from its code and position in the caller
+0x08028BDC             text_measure_record              # ({flags, characters}, flags): text_measure with both flags; no caller
 0x08028BEC             glyph_blit                       # from its code and position in the caller
 0x08028D58             text_draw_char                   # (char, font, ...)
 0x08028F34             textobj_finish                   # shows the rest of the page at once
 0x08028FC8             textobj_update                   # typewriter, sound 0xAF
 0x08029178             dialog_update                    # no caller
+0x080292B0             speech_bubble_update             # like dialog_update: opens at the bubble position, fade in, typewriter, fade out, 1 when freed; no caller
 0x080293A8             text_sprite_create_custom        # renders a string into OBJ tiles
 0x0802975C             text_sprite_create_str           # (str, flags) -> sprite id
 0x080298A0             text_sprite_create               # (text id, flags) -> sprite id
@@ -672,26 +933,53 @@
 0x08029904             text_sprite_create_char          # (char, ...) -> sprite id
 0x08029AD8             bg_load_tiles                    # (layer, tiles)
 0x08029B04             bg_set_cnt                       # BGnCNT
+0x08029B48             bg_system_free                   # frees [gBgSystem] and sets it to 0
 0x08029B60             bg_draw_map                      # from its code and position in the caller
 0x08029D00             bg_calc_scroll                   # from its code and position in the caller
 0x08029E24             bg_free                          # frees the layers and [0x0203B7B8]
 0x08029F18             bg_realloc                       # from its code and position in the caller
+0x08029F34             bg_load_layer                    # (page, layer, tile base): loads or shares tileset and map, returns the next free tile
 0x0802A034             bg_open                          # (page record): opens its 4 layers; called by fe_page_load
+0x0802A4CC             bg_open_wrapper                  # only calls bg_open; no caller
 0x0802A4D8             fe_page_load                     # (page id): palette, 4 layers, blending from the page record
+0x0802A588             bg_copy_layer                    # (from, to, priority or -1, scroll rate or -1): shares tiles and map with another layer, sets BGnCNT; no caller
+0x0802A6C0             bg_stream_rows                   # vertical scroll: writes the new map rows, 8 lines per step
+0x0802AC30             bg_stream_columns                # horizontal scroll: writes the new map columns
+0x0802B0DC             bg_stream_rows_tiles             # vertical scroll of layouts 1 and 2: map rows plus DMA3 of each tile into a 32x21 tile ring
+0x0802BCF0             bg_stream_columns_tiles          # the same for columns
 0x0802C758             bg_update                        # per frame
-0x0802C860             vram_fill                        # (value, count, dest, ...)
+0x0802C81C             wait_scanlines                   # (n): busy wait on VCOUNT, wraps at 228; no caller
+0x0802C844             hdma_swap_buffers                # exchanges draw (+4) and display (+0) buffer of a slot
+0x0802C860             hdma_open                        # (slot, halfwords per line, register, memflags, second buffer): allocates the buffers of an HDMA slot
+0x0802C8D4             hdma_close                       # (slot): frees both buffers and clears the slot; no caller
+0x0802C908             hdma_vblank                      # each vblank: counts down the swap request (+0x21), then restarts the DMA of the 3 slots (0x08000930)
+0x0802C94C             hdma_request_swap                # (slot): swap the buffers at the next vblank (+0x21 = 1)
+0x0802C960             hdma_request_swap_late           # (slot): swap at the second vblank
 0x0802C974             hdma_stop                        # (slot 0-2): stops the DMA channel of the slot (0x08000910 with its register block)
+0x0802C99C             hdma_reset                       # stops the 3 slots and clears their fields
 0x0802C9E0             hdma_init                        # 3 slots of 0x24 at 0x0203B7C4, DMA0/DMA2/DMA3 register addresses from 0x0805A71C
 0x0802CA08             hdma_active                      # (slot): +4 is not 0
 0x0802CA20             hdma_lock                        # (slot): lock count +0x14 + 1
 0x0802CA40             hdma_unlock                      # (slot): lock count - 1
+0x0802CA60             hdma_is_locked                   # (slot): lock count +0x14 is not 0
+0x0802CA7C             hdma_fill_column                 # (slot pointer, column, a, b): the same two halfwords on all 160 lines; no caller
+0x0802CAA0             blend_regs_clear                 # BLDCNT, BLDALPHA, BLDY = 0
 0x0802CAB4             blend_set_mode                   # (0 off, 1 alpha, 2 white, 3 black): BLDCNT bits 6-7
 0x0802CAF8             blend_set_first                  # (layer mask, EVA): BLDCNT bits 0-5, BLDALPHA
+0x0802CB78             blend_set_eva                    # BLDALPHA bits 0-4
 0x0802CB90             blend_set_second                 # (layer mask, EVB): BLDCNT bits 8-13, BLDALPHA
+0x0802CC28             blend_set_evb                    # BLDALPHA bits 8-12
+0x0802CC44             blend_set_evy                    # BLDY
 0x0802CC5C             blend_lerp                       # interpolates EVA and EVB
+0x0802CC88             wipe_init                        # gWipe shape = -1, opens HDMA slot 1 on WIN0H with two buffers and locks it
+0x0802CCB8             wipe_finish                      # locks slot 1; windows off after opening, WIN0H/WIN1H closed after closing; shape = -1
 0x0802CD24             wipe_draw                        # draws the wipe shape into the window table
 0x0802D030             wipe_update                      # per frame -> 1 when finished
 0x0802D0A8             wipe_start                       # (shape, direction); 11 shapes, jump table 0x080646C4
+0x0802D29C             wipe_hold_update                 # wipe scale 0x12000 down to 0x4000, 480 frames still, out again, restores BG colour 0; no caller
+0x0802D378             wipe_hold_update_to              # (phase request 1 close / 2 end): the same with phases chosen by the caller; no caller
+0x0802D42C             wipe_pulse_update                # opens to 0x6000, 240 frames between 0x4000 and 0x8000, closes, restores BG colour 0
+0x0802D544             wipe_pulse_start                 # BG colour 0 = red (0x1F), shape 0x0805FB08, wipe_pulse_update, window registers; no caller
 0x0802D60C             codec1_open                      # copies the decoder 0x08000270 to RAM (0x1224-byte state)
 0x0802D684             codec1_unpack8                   # (src, dest)
 0x0802D6C4             codec1_unpack16                  # (src, dest)
@@ -710,45 +998,93 @@
 0x0802DD3C             link_player_reset                # (player)
 0x0802DDB0             link_alloc                       # 0xF8 bytes at [0x0203B884]
 0x0802DE3C             link_free                        # from its code and position in the caller
+0x0802DEA4             link_is_allocated                # gLink is not 0
 0x0802DEB4             link_master_timer_start          # from its code and position in the caller
 0x0802DEFC             link_player_check                # (player)
 0x0802DF8C             link_lock_players                # (count)
+0x0802DFC0             link_first_two_ok                # error bits 0x30 (players 0 and 1 lost) are clear; no caller
 0x0802DFE0             link_player_present              # (player)
 0x0802E00C             link_stop                        # from its code and position in the caller
 0x0802E044             link_vblank                      # per frame exchange
 0x0802E31C             link_recv                        # (buf, size, player)
 0x0802E378             link_send                        # (buf, size)
+0x0802E3A8             link_is_master                   # +0x68
 0x0802E3B8             link_my_id                       # from its code and position in the caller
 0x0802E3C8             link_player_count                # from its code and position in the caller
 0x0802E3E8             link_get_errors                  # bits of the table 0x087170DC
+0x0802E3FC             link_ack_frame                   # clears +0xE5, so the next link_vblank takes new data
+0x0802E40C             link_frame_hold_on               # +0xE0 = 1: each received frame stays until link_ack_frame
+0x0802E434             link_frame_hold_off              # +0xE0 = 0
+0x0802E45C             link_frame_hold_get              # +0xE0
+0x0802E46C             link_word_equal                  # (word): sends it and tests that players 0 and 1 sent the same; no caller
 0x0802E4B0             link_exchange_string             # from its code and position in the caller
 0x0802E578             link_sync_name                   # compares the signature string of every player
 0x0802E5B8             link_sync_name_strict            # from its code and position in the caller
 0x0802E5F4             link_exchange_word               # from its code and position in the caller
 0x0802E6C0             link_poll_players                # from its code and position in the caller
+0x0802E818             link_player_queue_length         # (player): written - read frames
 0x0802E82C             link_lobby_open                  # signature "RSVBP00A"; state 62
+0x0802EB24             link_lobby_player_count          # +0x4A of the lobby, 0 without lobby; no caller
 0x0802EB40             link_lobby_close                 # from its code and position in the caller
 0x0802EBBC             link_error_box_open              # (errors)
 0x0802EC04             link_error_box_close             # from its code and position in the caller
 0x0802EC28             link_error_box_update            # texts 291, 328, 329
+0x0802ED2C             link_lobby_player_joined         # (player): bit of the mask at +0x4C
 0x0802ED44             link_lobby_update                # texts 292, 293
 0x0802F3D8             link_xfer_init                   # from its code and position in the caller
 0x0802F404             link_xfer_update                 # "BTnnn" packets
+0x0802F4C8             link_start_wrapper               # link_start, clears 0x0203C770; state 62
+0x0802F4DC             link_ready_null                  # empty; called by state 62 when the lobby is done
+0x0802F4E0             link_vblank_wrapper              # only calls link_vblank; race
+0x0802F4EC             link_player_count_wrapper        # only calls link_player_count
+0x0802F4F8             link_frame_hold_on_wrapper       # only calls link_frame_hold_on; race
+0x0802F504             link_frame_hold_off_wrapper      # only calls link_frame_hold_off; race
+0x0802F510             link_sync_name_wrapper           # only calls link_sync_name; race
+0x0802F51C             link_ack_frame_wrapper           # only calls link_ack_frame; race
+0x0802F528             link_get_errors_wrapper          # only calls link_get_errors
+0x0802F534             link_my_id_wrapper               # only calls link_my_id
+0x0802F540             link_reset_sync_wrapper          # only calls link_reset_sync
+0x0802F54C             link_player_reset_wrapper        # only calls link_player_reset
+0x0802F558             link_reset_wrapper               # only calls link_reset
+0x0802F564             link_stop_wrapper                # only calls link_stop
+0x0802F570             link_playback_active_stub        # returns 0; if not 0, 0x08015D9C takes the keys from the stubs below instead of the cable
+0x0802F578             link_record_keys_stub            # empty (player, held, pressed); called with the keys received from each player
+0x0802F57C             link_playback_keys_stub          # empty (player, &held, &pressed); called in the playback branch
+0x0802F580             link_record_skip_stub            # empty (0/1): whether a frame is still to be skipped; live branch
+0x0802F584             link_playback_skip_stub          # returns 0, stored as the number of frames to skip; playback branch
+0x0802F588             link_record_mask_stub            # empty (mask made from the received keys); live branch
+0x0802F58C             link_playback_mask_stub          # returns 0, used as that mask in the playback branch
 0x0802F590             link_keys_exchange               # keys of every player into 0x020184AA/0x020184B2
-0x0802F604             link_key_held                    # dead
+0x0802F604             link_start_pressed               # which player pressed START
+0x0802F65C             link_select_pressed_by           # (&player): 1 if that player just pressed SELECT (gLinkKeysPressed bit 2); no caller
+0x0802F694             link_is_my_id                    # (&player): equals link_my_id(); no caller
+0x0802F6B0             link_player_keys_pressed         # (&player)
+0x0802F6C0             link_player_keys_held            # (&player)
 0x0802F6D0             rle8_init                        # ghost stream
 0x0802F6F8             rle8_rewind                      # from its code and position in the caller
 0x0802F700             rle8_clear                       # from its code and position in the caller
+0x0802F720             rle8_read_left                   # size - read position
+0x0802F728             rle8_write_left                  # size - write position
 0x0802F730             rle8_put                         # from its code and position in the caller
 0x0802F76C             rle8_get                         # from its code and position in the caller
 0x0802F79C             rle8_load                        # from its code and position in the caller
 0x0802F7BC             rle16_init                       # no caller
+0x0802F7DC             rle16_rewind                     # read position 0
+0x0802F7E4             rle16_clear                      # zeroes the buffer, write position 0; no caller
+0x0802F804             rle16_read_left                  # size - read position
+0x0802F80C             rle16_write_left                 # size - write position
+0x0802F814             rle16_put                        # run-length {u16 count, u16 value}, new run after 0xFFFF; no caller
+0x0802F860             rle16_get                        # next value; no caller
 0x0802F898             rle8_full                        # from its code and position in the caller
+0x0802F8AC             rle16_full                       # write position >= size; no caller
 0x0802F8C0             page_id_is_course                # (id) >= 0x1F
+0x0802F8D8             page_id_is_not_course            # !page_id_is_course; no caller
 0x0802F8F0             course_name_get                  # (course)
+0x0802F930             class_checked_field10_get        # (record): u16 +0x10 if the class of the current mode is 0-3, else -1; no caller
 0x0802F990             fe_page_get                      # (page id): gFePages record
 0x0802F9A4             globals_reset                    # from its code and position in the caller
 0x0802FA6C             game_main_loop                   # mode switch on [0x0203C774]
+0x0802FB7C             course_is_open                   # (course): <= highest course reached 0x0203C9B8, in link mode 0x0203C9BC; track select
 0x0802FBB0             cup_unlock                       # (class, cup): flag 0x71 + class*4 + cup
 0x0802FC08             class_unlock                     # (class): flag 0x6D + class, and 0xA9
 0x0802FC48             fe_item_draw                     # 0x18-byte item: sprite, x, y, flags, slide
@@ -756,6 +1092,7 @@
 0x0802FCE4             fe_item_draw3                    # three items
 0x0802FD04             panel_sprite_by_width            # table 0x08064754
 0x0802FD4C             panel_sprite_by_width_2          # table 0x0806471C
+0x0802FDA8             panel_sprite_width               # (sprite 0x20-0x2D): (id-0x1E)*16 pixels, else 0
 0x0802FDC4             fe_vblank_intr                   # front-end vblank callback
 0x0802FDD8             fe_slide_setup                   # (frames, dx, dy)
 0x0802FE00             fe_get_mode_class                # [0x0203CA84] through 0x08065E30: class of the current mode
@@ -768,11 +1105,14 @@
 0x0802FEEC             fe_read_actions                  # keys -> action 1-8 with repeat, per player (+0x114)
 0x080300A4             music_play_track                 # (song) if it is not playing
 0x080300B8             fe_bg_scroll_reset               # from its code and position in the caller
+0x080300DC             main_loop_start_null             # empty; first call of game_main_loop
 0x080300E0             time_to_frames                   # ({min, sec}): 3600*min + 60*sec
-0x08030102             all_times_beaten                 # part of a function, no caller
+0x080300F8             all_times_beaten                 # push {r4-r7,lr} is at 0x080300F8; database has 0x08030102
 0x080301B0             save_defaults                    # default unlock flags, times (0x087181B0/0x087180B0), names, shuffled trophy places
+0x08030340             race_points_clear                # gRacePoints[8] = 0
 0x0803035C             game_state_reset                 # from its code and position in the caller
 0x080303FC             wrap_range                       # (value, lo, hi): cursor wrap-around
+0x08030418             fe_bg_scroll_wrap_y              # (layer): wrap_range of its y position to the 128 lines from background*288
 0x08030450             fe_init                          # allocates the 0x28C4-byte front-end struct [0x0203CB74]
 0x08030954             fe_bg_scroll_update              # per frame
 0x08030A60             fe_bg_request                    # (background, how)
@@ -783,7 +1123,9 @@
 0x08030C68             fe_bg_crossfade_update           # from its code and position in the caller
 0x08030E44             fe_update                        # one frame: keys, state handler, drawing
 0x08031328             fe_main                          # mode 1 loop
+0x080315F8             fe_windows_fade_out              # single mode: crossfade state +0x15C = 9 (EVB down, then fe_windows_close)
 0x0803161C             fe_title_bar_create              # (text id, ...): heading of a screen
+0x080316D4             track_name_text_get              # (track): course name text id by class and cup; course order for Endurance and Jinjo
 0x08031748             fe_footer_create                 # "%d / 16"; no caller
 0x08031868             fe_window_wipe                   # from its code and position in the caller
 0x080319D4             fe_goto_state                    # (state): next state and its back state from 0x0806478C, clears the step
@@ -795,6 +1137,7 @@
 0x08031C68             stats_cup_text                   # "%.1d / 4"
 0x08031D18             stats_name_text                  # record holder initials
 0x08031DDC             course_records_create            # texts 135, 136: best race and lap with initials
+0x08031FD8             course_records_draw              # (hide last): the 6 or 7 items of course_records_create
 0x08032044             cup_records_create               # texts 141, 142
 0x0803215C             cup_jiggy_stats_create           # texts 300, 301
 0x0803227C             cup_records_draw                 # the 4 items of cup_records_create
@@ -802,18 +1145,22 @@
 0x080322C8             wipe_start_full                  # (shape, direction)
 0x080322E0             default_opponent_get             # 0x080659BC
 0x08032300             autosave_screen_update           # text 133 / 134 (state 66), then save_store_safe
+0x080323C4             course_id_get                    # (track): cup*4+track, +16 for Grunty, gCourseOrder for Endurance and Jinjo
 0x08032400             char_icon_sprite_get             # (char): 0x08064F90
 0x0803240C             selection_reset                  # clears cup, course, class
 0x0803243C             pause_quit_state_set             # state to return to for the current game mode
 0x0803248C             is_jinjo_class                   # fe_get_mode_class() == 3
 0x080324A4             music_volume_get                 # from its code and position in the caller
 0x080324B0             sfx_volume_get                   # from its code and position in the caller
+0x080324BC             class_race_count                 # (class): 4, 4, 16, 6
 0x080324DC             shop_item_text_get               # (flag 0x9E-0xC6 switch)
 0x0803252C             charsel_cursors_place            # 0x08065C60
 0x080325A4             charsel_name_update              # character name text
+0x08032614             charsel_char_allowed             # (char, player): always 1; tested after the unlock flag in charsel_update
 0x08032618             classsel_name_update             # class name text 0x080650F0
 0x080326AC             cupsel_highlight_update          # selected cup and its opponents
 0x08032890             cup_records_refresh              # from its code and position in the caller
+0x080328BC             cup_jiggy_stats_refresh          # rewrites the challenges and jiggies texts (stats_cup_text 8 and 9) in cupsel_update
 0x080328E8             tracksel_highlight_update        # selected track and its records
 0x080329B8             shop_row_create                  # (row): name (text 261) and price / SOLD (text 262)
 0x08032B60             shop_scroll                      # (direction)
@@ -826,6 +1173,7 @@
 0x08033124             pages_award                      # adds 0x08064FD4[place] Cheato pages (max 9999) with the counter object
 0x08033184             local_place_get                  # b[0x0203CB50] = players with more points
 0x080331D0             results_update                   # states 8, 15, 29, 34: race results
+0x08033E08             gp_result_speech_get             # speech id by class: perfect score (gBossPoints) or by gLocalPlace
 0x08033E9C             name_entry_default               # if the three letters are all 0 or all -1, sets 1, 0, 13 = "BAN"
 0x08033F28             results_rows_create              # from its code and position in the caller
 0x080341C8             trophy_store                     # (trophy 0-9): 0x13 gold, 0x14 silver, 0x15 bronze, 0x16 none, keeps the best
@@ -833,10 +1181,13 @@
 0x0803430C             any_battle_map_unlocked          # flags 0xA5-0xA8
 0x08034344             state_08_quickrace_results       # screen forced in the emulator
 0x08034350             state_15_gp_results              # screen forced in the emulator
+0x0803435C             win_sequence_prop_update         # (0-2): sprite x from 0x08064F28 minus the scroll, spr_anim_pingpong, spr_set_pos
 0x080343B4             state_24_save_found              # CONTINUE / START NEW
 0x08034B00             state_29_jinjo_results           # screen forced in the emulator
 0x08034B0C             state_34_endurance_results       # screen forced in the emulator
 0x08034B18             state_53_timetrial_check_records # new records -> name entry or time sheet
+0x08034E38             multi_results_leave_on_button    # player 1 presses A, START or B: step 0xB; state 59
+0x08034E5C             trophy_page_scatter_item         # (item, sprite item): random position +-8, +-16 around it for sprite 0xA3
 0x08034E84             state_61_trophy_page             # page 9
 0x08035BA0             state_62_link_setup              # INSERT A GAME LINK CABLE
 0x08035EAC             volume_bar_update                # (item, volume): sprite 0x20-0x23
@@ -844,6 +1195,7 @@
 0x08035FE0             state_64_options                 # volumes, language, default name, erase
 0x080365AC             state_66_erase_save              # save_defaults + autosave_screen_update
 0x08036614             battlesel_highlight_update       # from its code and position in the caller
+0x080366B0             dogfight_results_leave_on_button # same code as 0x08034E38; state 71
 0x080366D4             state_72_gallery                 # "%.1d/%.1d" of 11 pictures, from the trophy page
 0x08036C0C             counter_anim_step                # from its code and position in the caller
 0x08036D1C             counter_anim_update              # from its code and position in the caller
@@ -935,11 +1287,18 @@
 0x0803F4B8             save_store_safe                  # the same with the window display switched
 0x0803F4F8             save_unpack                      # buffer -> 0x0203C784
 0x0803F724             save_load_or_init                # boot: read, check; status bits 0x5A -> save_defaults and store
+0x0803F768             scene_set_state                  # keeps the old state at +0x1B, new at +0x1C, timer +0x28 = 0
 0x0803F780             scene_alloc                      # only from scene_main_old
+0x0803F814             page_is_champion_stage           # page ids 0x3F-0x46 = course records 32-39
+0x0803F828             race_times_clear                 # 0x0203CB34, 0x0203CB3C and the lap times at 0x0203CB40 = 0
+0x0803F858             scene_change_state               # scene_set_state if the state differs
+0x0803F87C             scene_vblank_upload              # gFrameDelta, palettes, OAM (DMA or CPU), spr_blink_update
 0x0803F8B8             scene_vblank                     # only from scene_main_old
+0x0803F900             race_times_advance               # both race times + 4 frames, at most 0x8C9F (9:59.98); no caller
 0x0803F940             music_volume_calc                # from its code and position in the caller
 0x0803F974             scene_main_old                   # earlier single-player race loop, signature "RSSBP00"; no caller
 0x0803FDC0             pause_init                       # from its code and position in the caller
+0x0803FDF0             pause_counter_clear              # [0x0203CB8C] = 0; database has only its bx lr, 0x0803FDF6
 0x0803FDFC             pause_toggle                     # dead with scene_main_old
 0x0803FE34             pause_option_map                 # dead
 0x0803FE7C             pause_open                       # dead
@@ -947,6 +1306,8 @@
 0x0803FF70             pause_menu_update                # dead
 0x0804026C             pause_close                      # dead
 0x080402C0             pause_update                     # dead
+0x08040364             credits_bg2_shift                # BG2X = -240 pixels if b[0x0203CB72] is set, else 0
+0x08040388             credits_end                      # pause_quit_state_set, scene state 5
 0x080403D4             credits_script_init              # script 0x087183C0; no caller
 0x0804043C             credits_script_update            # no caller
 0x08040624             font_get                         # (id): 0x087187BC
@@ -955,6 +1316,8 @@
 0x080407C8             counter_obj_update               # from its code and position in the caller
 0x080407D4             counter_obj_destroy              # from its code and position in the caller
 0x08040800             counter_pay                      # (type, amount, ...): counter with a change
+0x08040884             counter_start                    # (object, target): +0x4C = target, state counter_slide_in
+0x08040890             counter_finish                   # shows the target at once, state counter_slide_out
 0x080408D0             counter_slide_in                 # state callback
 0x080408F8             counter_count                    # state callback
 0x0804096C             counter_wait                     # state callback
@@ -962,6 +1325,12 @@
 0x080409AC             shop_notice_obj_init             # object type 3
 0x08040A60             shop_notice_obj_update           # from its code and position in the caller
 0x08040A6C             shop_notice_obj_destroy          # from its code and position in the caller
+0x08040A7C             shop_notice_create               # (type, y, delay): feobj_create at x 120
+0x08040A9C             shop_notice_set_target           # (object, y, hold): target +0x50, stays while +0x58 is set
+0x08040AA4             shop_notice_delay                # state callback: counts +0x54 down
+0x08040AC0             shop_notice_slide_in             # state callback: one pixel per frame to +0x50, then 0x78 frames
+0x08040AFC             shop_notice_hold                 # state callback: waits, shorter when the screen leaves (step > 9)
+0x08040B34             shop_notice_slide_out            # state callback: back to +0x4C, then feobj_kill
 0x08040B68             feobj_null_init                  # object type 0
 0x08040B6C             feobj_null_update                # object type 0
 0x08040B70             feobj_null_destroy               # object type 0
@@ -973,6 +1342,7 @@
 0x08040E98             hud_text_draw_id                 # (text id, ...)
 0x08040ED4             hud_text_draw_wave               # string with scale and offset
 0x0804103C             hud_text_draw_wave_id            # (text id, ...), used by init_hud_flyby
+0x0804107C             intro_reset                      # gIntro = 0
 0x08041088             bounce_init                      # (b, amplitude, speed)
 0x08041094             bounce_update                    # sine bob of the title sprites
 0x080410D0             intro_flyer_find_free            # 10 slots of 0x1C
@@ -999,6 +1369,7 @@
 0x08042458             IdentifyEeprom                   # like DKP 2003, 0.98
 0x080424A0             eeprom_dma3_transmit             # same code as DKP 2003
 0x08042520             ReadEepromDword                  # same code as DKP 2003
+0x080425D0             eeprom_program_dword             # (address,data): ProgramEepromDword with its third argument 1
 0x080425E4             ProgramEepromDword               # like DKP 2003, 0.94
 0x08042744             VerifyEepromDword                # same code as DKP 2003
 0x0804279C             eeprom_program_verify            # like DKP 2003, 1.05
@@ -1023,8 +1394,15 @@
 0x08042980             __muldi3                         # libgcc
 0x080429F4             rng_core                         # generator core; called by rng_next
 
+0x080017AC             audio_ev_release_voice           # a mixer step: if the voice at r5-r2 plays the program in r6, its state becomes 0x12
+0x08001980             div64_32_shifted                 # ARM: signed r0:r1 / r2, unrolled shift and subtract
+0x080178C4             init_class48_flag                # class 48: only sets the object's flags to 1; nothing creates one
+0x08022BB4             field40_set                      # byte +0x40 = r1; no caller
+ovl_a:0x03003F34       horizon_columns_update_a         # renderer A: the map columns of the horizon
+
 # data
 0x08048694             gSinTable
+0x08290714             gSpriteViewFrames                # 65 x 65 bytes: rotation frame by two view angles; identical to DKP 2003
 0x08048898             gTanTable
 0x08048C9E             gAtanTable
 0x080490A0             gReciprocalTable

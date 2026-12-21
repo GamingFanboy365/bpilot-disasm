@@ -24,6 +24,11 @@ The TNT launcher of ''Diddy Kong Pilot'' still works in the code, but appears no
 == Backgrounds ==
 Five menu backgrounds are never shown. One, named SPRITE GRID, is a white grid on black for testing sprites. The others are named TITLE PAGE, MAIN GAME TYPE, Intro and "GP Win Endurnace".
 
+Four course backgrounds and 49 palettes are never used either. Two of the backgrounds come from ''Diddy Kong Pilot'', and so does a course layout that is stored eight extra times beside the [[Champion Challenge]] levels.
+
+== Debug log ==
+The [[Banjo-Pilot (September 29, 2004 prototype)|September 2004 prototype]] contains 49 KB of debug text headed "SOUND MONITOR ACTIVE", with memory statistics, the numbers of the levels that were played and Time Trial ghosts written out as program code.
+
 == Code ==
 * An older version of the race loop with its own pause menu
 * A scripted credits sequence

@@ -16,6 +16,11 @@ import rare_sprite, music, text   # noqa: E402
 
 TOP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 0x08000000
+# bytes of a level object's settings, by class (the spacing of the records)
+USERS = {'rare_ghost_get': ('ghostkeys', 'rare_ghost'), 'wipe_start': ('wipe', 'wipe_shape'),
+         'weaponInit': ('odds', 'item_odds'), 'weaponbossInit': ('odds', 'item_odds_boss'),
+         'save_buf_clear': ('constants', 'save_header')}     # who reads a constant says what it is
+INFO_SIZE = {4: 8, 8: 8, 15: 12, 18: 8, 19: 8, 20: 16, 24: 12, 27: 4, 35: 8, 44: 36, 45: 28, 46: 16}
 RATES = (8000, 11025, 12000, 13379, 14000, 16000, 22050, 32000, 44100, 48000)
 LEVEL = 0x94
 GRID, EDGES, POINTS = 'grid', 'edges', 'points'
@@ -121,7 +126,7 @@ class Map:
                     for i in range(size // 16):
                         q = self.ptr(p + 16 * i + 12)
                         if q:
-                            self.add(q, 4, 'classinfo', 'levels/classinfo/%06x' % q)
+                            self.add(q, INFO_SIZE.get(self.d[q], 4), 'classinfo', 'levels/classinfo/%06x' % q)
 
     def blocks(self):
         """the 4 x 4 blocks the horizons (32 bytes) and grounds (16 bytes) are made of"""
@@ -141,7 +146,7 @@ class Map:
     def sprites(self):
         t, e = self.sym['gSpriteTable'] - BASE, self.sym['gObjClassTable'] - BASE
         self.add(t, e - t, 'table', 'sprites/table')
-        self.add(e, 1024, 'table', 'objects/class_table')
+        self.add(e, 1080, 'table', 'objects/class_table')
         for k in range((e - t) // 16):
             g, p = self.ptr(t + 16 * k), self.ptr(t + 16 * k + 4)
             if g and not self.sprite(g, 'sprites/%03d' % k):
@@ -196,7 +201,7 @@ class Map:
             r = self.ptr(t + 4 * k)
             if r is None or not (t < r < t + 0x4000):
                 break
-            self.add(r, 0x84, 'charinfo', 'characters/%d' % k)
+            self.add(r, 0x7C, 'charinfo', 'characters/%d' % k)
         self.add(t, 4 * k, 'table', 'characters/records')
 
     def samples(self):
@@ -249,7 +254,7 @@ class Map:
             o = f - 6
             while self.u16(o) and f - o < 0x1000:
                 o -= 2
-            self.add(o, f - o, 'table', 'text/offsets')
+            self.add(o - 12, f - o + 12, 'table', 'text/offsets')   # with its header
 
     def fill(self, lo, hi):
         """padding in a gap nothing else covers: long runs of one byte or of
@@ -324,9 +329,218 @@ class Map:
             self.res[1] += 1
             end = e
 
+    def banks(self):
+        """gResTables: 11 offsets to a count, then that many offsets and the end"""
+        if 'gResTables' not in self.sym:
+            return
+        t = self.sym['gResTables'] - BASE
+        b = t + 44
+        kinds = ('pal', 'resource', 'layout', 'res3', 'tileset', 'res5', 'res6', 'res7', 'text', 'res9', 'font')
+        self.add(t, 44, 'table', 'frontend/res/tables')
+        for k in range(11):
+            h = b + self.u32(t + 4 * k)
+            n = self.u32(h)
+            offs = [self.u32(h + 4 + 4 * i) for i in range(n + 1)]
+            self.add(h, 8 + 4 * n, 'table', 'frontend/res/%d_index' % k)
+            for i in range(n):
+                if offs[i] >= 0xFFFFFF00 or k == 8:              # none, or the text (see text())
+                    continue
+                e = min([x for x in offs[i + 1:] if offs[i] < x < 0xFFFFFF00] + [h - b])
+                self.force(b + offs[i], e - offs[i], 'res_' + kinds[k], 'frontend/res/%d_%03d' % (k, i))
+
+    def force(self, o, size, typ, name):
+        """like add, but a table's extent replaces what a scan found inside it"""
+        for x in [x for x in self.a if o <= x < o + size]:
+            del self.a[x]
+        self.add(o, size, typ, name)
+
+    def sounds(self):
+        """sound effects, instruments and their key maps"""
+        for sym in ('gSfxTable', 'gInstrumentTable', 'gProgramMap'):
+            if sym not in self.sym:
+                return
+        t, e = self.sym['gSfxTable'] - BASE, self.sym['gResTables'] - BASE
+        self.add(t, e - t, 'table', 'audio/sfx_table')              # the instruments are its last entries
+        top = 0
+        for k in range((e - t) // 4):
+            r = self.ptr(t + 4 * k)
+            self.add(r, 0x44, 'soundinfo', 'audio/sfx/%03d' % k)
+            q, n = self.ptr(r + 16), self.u32(r + 20)
+            if q is not None and q not in self.a and n < 0x40000:   # a sample the scan of the samples missed
+                self.add(q, n, 'sample', 'audio/samples/sfx_%03d' % k)
+            top = max(top, r + 0x44)
+        m = self.sym['gProgramMap'] - BASE
+        self.add(m, 128, 'table', 'audio/program_map')
+        for k in range((m - top) // 128):
+            self.add(top + 128 * k, 128, 'keymap', 'audio/keymaps/%d' % k)
+
+    def fixed(self):
+        for sym, size, name in (('gSinTable', 0x204, 'sin'), ('gTanTable', 0x204, 'tan'), ('gAtanTable', 0x402, 'atan'),
+                                ('gReciprocalTable', 0x10000, 'reciprocal')):
+            if sym in self.sym:
+                self.add(self.sym[sym] - BASE, size, 'table', 'math/' + name)
+        if 'gTanTable' in self.sym:
+            self.add(self.sym['gTanTable'] - BASE + 0x204, 0x202, 'table', 'math/asin')
+        if 'gSpriteViewFrames' in self.sym:
+            self.add(self.sym['gSpriteViewFrames'] - BASE, 0x1088, 'table', 'sprites/view_frames')
+        if self.d[0xFE0000:0xFE0004] == b'\x0e\0\0\xea':           # see docs/data_formats.md
+            for o, n in ((0xFE0000, 0x70C), (0xFE0FFE, 0x16B2), (0xFE3000, 0x90)):
+                self.add(o, n, 'debugstub', 'debug/stub_%06x' % o)
+            if self.d[0xFFF000:0xFFF004] == b'\x0e\0\0\xea':
+                self.add(0xFFF000, 0x830, 'debugstub', 'debug/stub_fff000')
+        o = self.d.find(b'SOUND MONITOR ACTIVE')
+        if o > 0:
+            o &= ~0xFFFF
+            self.add(o, self.d.index(b'\xff', o) - o, 'log', 'debug/sound_monitor_log')
+        self.add(4, 0xBC, 'header', 'header')
+        t = self.sym.get('gLevelHeaders')
+        if t:                                                    # animated tiles of two levels
+            for k in range(1, 30):
+                p = self.ptr(t - BASE + k * LEVEL + 8)
+                if p is not None and self.u32(p) == 1:
+                    q = [self.ptr(p + 16 + 4 * i) for i in range(self.u16(p + 14 - 2))]
+                    if q and all(q):
+                        self.add(p, max(q) + (q[1] - q[0]) - p, 'tileanim', 'levels/%02d/bg_b' % k)
+
+    pal_before = []
+
+    def constants(self, v):
+        """constants of the code: a block runs from an address the code (or a
+        table) holds to the next one, inside the regions of the linker's rodata"""
+        if 'gCourses' not in self.sym:
+            return
+        import json
+        db = json.load(open('%s/build/%s/db.json' % (TOP, v)))
+        refs = {x - BASE for x in db['pools'].values() if isinstance(x, int) and BASE <= x < BASE + len(self.d)}
+        names = {a - BASE: n for n, a in self.sym.items() if a >= BASE}
+        code = {int(k) for k in db['insns']}
+        first = min(o for o, x in self.a.items() if x[2] == 'levels/01/palette' or x[2].startswith('courses/') and x[1] == 'pal')
+        eep = self.d.find(b'EEPROM_V')
+        regions = [(self.sym['gSinTable'] - BASE, first),
+                   (self.sym['gObjClassTable'] - BASE + 1080, self.sym['gLevelHeaders'] - BASE),
+                   (eep, max(o for o, x in self.a.items() if x[1] == 'charinfo') + 0x7C)]
+        fe = self.sym['gFePages'] - BASE
+        regions.append((regions[2][1], min(o for o, x in self.a.items() if o > fe and x[1] in ('track', 'sample'))))
+        import bisect
+        fs = sorted(int(k) for k in db['funcs'])
+        fname = {(a & ~1) - BASE: n for n, a in self.sym.items() if a >= BASE}
+        user = {}
+        for k, x in db['pools'].items():
+            if isinstance(x, int):
+                user.setdefault(x - BASE, set()).add(fname.get(fs[bisect.bisect_right(fs, int(k)) - 1], ''))
+        chars = [o for o, x in self.a.items() if x[1] == 'charinfo']
+        # 31 palettes nothing points at, straight before those of the levels
+        while first - 0x200 > regions[0][0] and len(self.pal_before) < 31:
+            first -= 0x200
+            self.pal_before.append(first)
+            self.add(first, 0x200, 'pal', 'unreferenced/%06x' % first)
+        for lo, hi in regions:
+            r = {x for x in refs if lo <= x < hi} | {lo} | {x for x in names if lo <= x < hi}
+            for o in range((lo + 3) & ~3, hi - 3, 4):            # tables inside the region
+                q = self.ptr(o)
+                if q is not None and lo <= q < hi:
+                    r.add(q)
+            if lo == self.sym['gObjClassTable'] - BASE + 1080:   # animation scripts, from the sprite table
+                for o in range(self.sym['gSpriteTable'] - BASE, lo - 1080, 16):
+                    q = self.ptr(o + 8)
+                    if q is not None and lo <= q < hi:
+                        r.add(q)
+            for c in chars:                                       # speed curves of the characters
+                r |= {q for q in (self.ptr(c + i) for i in range(0, 0x7C, 4)) if q is not None and lo <= q < hi}
+            taken = sorted((o, o + x[0]) for o, x in self.a.items() if o < hi and o + x[0] > lo)
+            r |= {e for _, e in taken if lo < e < hi}
+            cuts = sorted(r) + [hi]
+            for o, e in zip(cuts, cuts[1:]):
+                nxt = [a for a, b in taken if a >= o]
+                if any(a <= o < b for a, b in taken):
+                    continue
+                e = min([e] + nxt)
+                if e <= o:
+                    continue
+                w = [self.ptr(x) for x in range(o, e - 3, 4)] if o % 4 == 0 else []
+                typ = 'jumptable' if w and all(x in code for x in w) else 'constants' if o in names else 'unnamed'
+                if typ == 'unnamed':
+                    for f in user.get(o, ()):
+                        if f in USERS:
+                            typ, n = USERS[f]
+                            names[o] = '%s_%06x' % (n, o)
+                    if lo == regions[1][0] and self.d[o:e].find(b'\xff') >= 0:
+                        typ, names[o] = 'anim', 'anim_%06x' % o
+                    if (e - o) % 896 == 0 and all(self.d[i + 3] == 0 for i in range(o, e, 4)):
+                        typ, names[o] = 'glyphs', 'glyphs_%06x' % o       # u16 tile, u8 width for 224 characters
+                    if (e - o) == 132 and any(self.ptr(c + i) == o for c in chars for i in range(0, 0x7C, 4)):
+                        typ, names[o] = 's32list', 'curve_%06x' % o
+                # 'unnamed': the start is known, the meaning is not; progress.py doesn't count it
+                self.add(o, e - o, typ, 'code/' + names.get(o, '%06x' % o))
+
+    def unreferenced(self):
+        """Gaps between known pieces that well-formed pieces of the neighbours'
+        kinds fill exactly: 'located' if some word holds the address, else
+        'unreferenced'."""
+        order = ['aipath', 'aipath', 'checkpoints', 'checkpoints', EDGES, EDGES, EDGES, EDGES, 'flyby', 'flyby',
+                 POINTS, POINTS, POINTS, POINTS, POINTS, POINTS]
+
+        def chain(o, end, kinds, k=0, ordered=False):
+            if o == end:
+                return []
+            for i in range(k if ordered else 0, len(kinds)):
+                try:
+                    n = self.size(kinds[i], o)
+                except (struct.error, IndexError):
+                    continue
+                if n < 4 or o + n > end:
+                    continue
+                r = chain(o + n, end, kinds, i + 1, ordered)
+                if r is None and n & 3 and not any(self.d[o + n:(o + n + 3) & ~3]) and (o + n + 3) & ~3 <= end:
+                    r = chain((o + n + 3) & ~3, end, kinds, i + 1, ordered)
+                if r is not None:
+                    return [(o, n, kinds[i])] + r
+            return None
+
+        words = set(struct.unpack('<%dI' % (len(self.d) // 4), self.d))
+        where = lambda o: ('located' if BASE + o in words else 'unreferenced') + '/%06x' % o   # noqa: E731
+        items = sorted((o, x[0], x[1], x[2]) for o, x in self.a.items())
+        end, prev = 0, ('', '')
+        for o, n, typ, name in items + [(len(self.d), 0, 'end', '')]:
+            if o > end and prev[0]:
+                g, around = o - end, {prev[0], typ}
+                tag = where(end)
+                blob = self.d[end:o]
+                if g < 8 and not any(blob):
+                    self.add(end, g, 'fill', 'align/%06x' % end)
+                elif around == {'sample'}:
+                    self.add(end, g, 'sample', 'audio/samples/' + tag)
+                elif (around <= {'pal', 'tiles8', 'rsprite'} or name == 'sprites/table') and 'pal' in around and g % 0x20 == 0 and \
+                        not any(self.d[end + i + 1] & 0x80 for i in range(0, g, 2)):
+                    step = 0x200 if g % 0x200 == 0 else 0x20
+                    for i in range(0, g, step):
+                        self.add(end + i, step, 'pal', where(end + i))
+                elif around <= {'rsprite'} and self.u16(end + 2) == 0x16:
+                    self.add(end, g, 'rsprite', tag)
+                elif self.fill(end, o):                          # padding, or what lies between padding
+                    f = self.fill(end, o)[0][0]
+                    if prev[0] == 'text' and f - end < 0x800:
+                        self.add(end, f - end, 'table', prev[1] + '_index')
+                elif prev[1].startswith('frontend/res/') and typ == 'text' and g % 2 == 0 and \
+                        all(self.u16(i) <= self.u16(i + 2) for i in range(end, o - 40, 2)):
+                    self.add(end, g, 'table', name + '_index')
+                elif prev[0] == 'text' and g < 0x800:
+                    self.add(end, g, 'table', prev[1] + '_index')
+                else:
+                    if around & {'aipath', 'checkpoints', EDGES, POINTS, 'flyby'}:
+                        c = chain(end, o, order, 0, True)
+                    elif around & {'tiles8', 'tiles4', GRID}:
+                        c = chain(end, o, ['tiles4', 'tiles8'] if GRID not in around else [GRID])
+                    else:
+                        c = None
+                    for x, m, t in c or ():
+                        self.add(x, m, t, where(x))
+            if o + n > end:
+                end, prev = o + n, (typ, name)
+
     def pages(self):
         if 'gFePages' in self.sym:
-            self.add(self.sym['gFePages'] - BASE, 30 * 0x5C, 'table', 'frontend/pages')
+            self.add(self.sym['gFePages'] - BASE, 31 * 0x5C, 'table', 'frontend/pages')
 
 
 def main():
@@ -335,6 +549,7 @@ def main():
     if 'gLevelHeaders' in m.sym:
         m.levels(), m.blocks(), m.sprites(), m.courses(), m.chars(), m.pages()
     m.resources(), m.songs(), m.samples(), m.text(), m.loose_sprites()
+    m.banks(), m.sounds(), m.fixed(), m.constants(v), m.unreferenced()
     out, end = [], 0
 
     def pad(lo, hi):

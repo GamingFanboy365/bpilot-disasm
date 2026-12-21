@@ -33,6 +33,11 @@ def measure(v):
     areas = [(0, cfg['code_end'])] + [(lo, hi) for _, lo, hi, _ in cfg['overlays']]
     for lo, hi in areas:
         code[lo:hi] = b'\1' * (hi - lo)
+    for line in open(rel('config', v, 'data_map.txt')):      # identified data between the functions
+        if line[0] == '0':
+            o, s = (int(x, 16) for x in line.split()[:2])
+            if any(lo <= o and o + s <= hi for lo, hi in cfg['data']):
+                code[o:o + s] = bytes(s)
     seen = bytearray(len(data))
     for k, x in db['insns'].items():
         seen[int(k):int(k) + x[0]] = b'\1' * x[0]
@@ -73,7 +78,8 @@ def measure(v):
         s -= code.count(1, o, o + s)
         if t == 'fill':
             pad += s
-        else:
+        elif t != 'unnamed':               # located, but nobody knows yet what it is
+
             known += s
             c = types.setdefault(t, [0, 0])
             c[0] += 1

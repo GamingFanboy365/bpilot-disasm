@@ -1,35 +1,146 @@
 # RAM variables: <address> <name>
-0x03000150 gVoxelDrawFunc           # heap copy of the renderer, set in 0x08015630
-0x03000180 gFrameCount              # ++ in 0x080018A0
-0x03000190 gVblankFlag              # vblank_wait / vblank_ack
-0x03000194 gTextHeight              # text_measure
-0x03000198 gRaceLevel               # level index of current race, copied from 0x030002A0 in race_main
-0x03000230 gVblankCount             # ++ in vblank_handler
-0x03000260 gPrevMainMode            # game_loop
-0x03000278 gNextMainMode            # -1 = stay; 0 menu 1 race 2 legal screen 3 debug menu 4 page view
-0x03000288 gMenuState               # heap ptr, 0x2164 bytes, frontend_main
-0x030002A0 gSelectedLevel           # s16, 0-54, shown by the debug level select
-0x030002D4 gSprites                 # ptr to array of 0x34-byte sprites
-0x030002E0 gGameMode                # emulator: 1 Grand Prix, 2 boss, 4 Time Trial, 8 Jiggy Challenge, 0x10 debug level select, 0x20 intro fly-through, 0x80 credits; 0x40 unknown
-0x030002E4 gRaceResult              # 1 after pause+L, 2 after pause+R, 3 quit
-0x0300030C gPlayerCharacter         # byte array +player index
-0x030003C4 gLocalPlayer             # byte
-0x030003C5 gNumMenuPlayers          # byte, loop bound in the character menu
-0x03000410 gIrqHandlers             # 14 pointers
-0x03000450 gPlayerObjects           # object pointers, index gLocalPlayer
-0x0300048C gTextWidth               # text_measure
-0x03000498 gLinkActive              # byte
-0x0300049C gMainMode                # game_loop
-0x030004A4 gRaceState               # heap ptr: +0x18 paused, +0x1C state
-0x030004C0 gSaveData                # flags at +2
-0x030007E0 gJoyHeld                 # u16
-0x030007E2 gJoyPressed              # u16, valid for one VBlank only
-0x030007E4 gSoftResetDisable        # reset combo tested only when 0
-0x03000820 gLanguage                # s8, language index for text bank, set to 0 at boot
-0x03000960 gCamera                  # struct
-0x03000F30 gRandSeed                # 
-0x03000FB0 gDebugMenu               # ptr, 0x34 bytes: +0 cursor, +4 sprite index, +6 scale, +8 flip, +0x10 SPR NUM, +0x12 ANIM, +0x14 SPD, +0x16 viewer on
-0x030010B8 gLink                    # ptr, magic 0xC0DEF00D
-0x030010E0 gLegalScreenState        # ptr, 0x28 bytes, 0x08035B10
-0x030010EC gPauseMenu               # ptr, 0x64 bytes: +0x60 selected, +0x61 count
-0x030060FC gPlane0                  # first plane object: x,y,z 24.8; next planes every 0x5C bytes
+0x03000010             gSpriteFlicker                   # counter of sprite_flicker_update
+0x03000018             gObjShapeWidths                  # OBJ width by size and shape
+0x03000028             gObjShapeHeights                 # OBJ height by size and shape
+0x03000038             gSpriteSharedFlags               # u8[0x10F] by sprite number, sprite_res_set_shared
+0x0300014C             gLinkLobby                       # 0xC4-byte lobby or error box state
+0x03000150             gVoxelDrawFunc                   # heap copy of the renderer, set in 0x08015630
+0x03000154             gEepromTimerNum                  # SetEepromTimerIntr argument 0-3, selects the IE bit
+0x03000156             gEepromTimeout                   # counted down by eeprom_timer_intr
+0x03000158             gEepromTimedOut                  # set to 1 when gEepromTimeout reaches 0, polled by ProgramEepromDword
+0x0300015C             gEepromTimerReg                  # 0x04000100 + 4 * timer
+0x03000160             gEepromSavedIme                  # IME before eeprom_timer_start
+0x03000170             gSharedTilesCount                # entries used in gSharedTiles
+0x03000178             gObjHiddenList                   # objects that are not drawn this frame
+0x03000180             gFrameCount                      # ++ in 0x080018A0
+0x03000184             gMusicPauseCount                 # nested music pauses
+0x03000188             gMemFillFunc                     # RAM copy of the fill routine
+0x0300018C             gLocalPlayerObj                  # set in players_create for the local player only
+0x03000190             gVblankFlag                      # vblank_wait / vblank_ack
+0x03000194             gTextHeight                      # text_measure
+0x03000198             gRaceLevel                       # level index of current race, copied from 0x030002A0 in race_main
+0x030001A0             gPlayerInit                      # {u8 character, +4 plane or AI level, +8 control kind (6 = AI), +0xC local} read by player_init
+0x030001B0             gObjTileMap                      # u32[32]: used OBJ tiles, one bit each
+0x03000230             gVblankCount                     # ++ in vblank_handler
+0x03000240             gPalObjRefs                      # u8[16] users of each OBJ palette
+0x03000250             gObjHudHead                      # first object with flag 0x100
+0x03000254             gLinkVblankResult                # return value of link_vblank
+0x03000258             gLinkSafeCopy                    # 1 in link mode: copies without DMA
+0x0300025C             gSaveBuf                         # heap copy of the save block
+0x03000260             gPrevMainMode                    # game_loop
+0x03000264             gUdivFunc                        # division routine in RAM
+0x03000268             gObjWorldHead                    # first world object
+0x0300026C             gBgSystem                        # 0x170 bytes: 4 layers x 0x54 at +0x18
+0x03000270             gDebugText                       # 0x5C bytes, character list
+0x03000274             gSpritesInUse                    # number of live sprites
+0x03000278             gNextMainMode                    # -1 = stay; 0 menu 1 race 2 legal screen 3 debug menu 4 page view
+0x03000280             gSaveStatus                      # result of the last save access
+0x03000284             gObjTileBitmapMode               # 1: only OBJ tiles 512-1023 (bitmap mode)
+0x03000288             gMenuState                       # heap ptr, 0x2164 bytes, frontend_main
+0x0300028C             gIsqrtFunc                       # square root routine in RAM
+0x03000290             gOamShadow                       # 0x400 bytes
+0x03000294             gOamWritePtr                     # next free entry
+0x03000298             gObjWorldTail                    # last world object
+0x030002A0             gSelectedLevel                   # s16, 0-54, shown by the debug level select
+0x030002B0             gPalObjIds                       # u16[16] palette number of each OBJ palette, 0xFFFF free
+0x030002D0             gObjPriority                     # default OBJ priority given to sprites
+0x030002D4             gSprites                         # ptr to array of 0x34-byte sprites
+0x030002E0             gGameMode                        # emulator: 1 Grand Prix, 2 boss, 4 Time Trial, 8 Jiggy Challenge, 0x10 debug level select, 0x20 intro fly-through, 0x80 credits; 0x40 unknown
+0x030002E4             gRaceResult                      # 1 after pause+L, 2 after pause+R, 3 quit
+0x0300030C             gPlayerCharacter                 # byte array +player index
+0x030003C4             gLocalPlayer                     # byte
+0x030003C5             gNumMenuPlayers                  # byte, loop bound in the character menu
+0x030003D4             gLinkUnlockFlags                 # 7 bytes, link_flags_or
+0x030003F0             gPalObjFlags                     # u8[16]: 1 scale, 2 no fade, 4 upload
+0x03000400             gPalObjBuffer                    # unscaled OBJ palettes
+0x03000410             gIrqHandlers                     # 14 pointers
+0x03000448             gTextWindow                      # 0xC bytes, win_open
+0x0300044C             gLocalPlayerStruct               # +0x50 of gLocalPlayerObj, set beside it
+0x03000450             gPlayerObjects                   # object pointers, index gLocalPlayer
+0x03000470             gSharedTiles                     # 10 entries of 8 bytes
+0x03000474             gObjHudTail                      # last HUD object
+0x03000478             gAtan2Func                       # atan2 routine in RAM
+0x0300047C             gPalObjShadow                    # OBJ palettes to upload
+0x03000480             gTextWavePhase                   # text_sprite_wave_on
+0x03000484             gHeapBlockCount                  # blocks in the heap list
+0x03000488             gTileDmaCount                    # entries in gTileDmaQueue
+0x0300048C             gTextWidth                       # text_measure
+0x03000490             gObjSerial                       # number given to each new object
+0x03000498             gLinkActive                      # byte
+0x0300049C             gMainMode                        # game_loop
+0x030004A0             gSaveBusy                        # set during a save access
+0x030004A4             gRaceState                       # heap ptr: +0x18 paused, +0x1C state
+0x030004A8             gSpriteGfxList                   # 40 entries of 8 bytes
+0x030004C0             gSaveData                        # flags at +2
+0x030007B8             gOamAffineCount                  # affine sets used this frame
+0x030007C0             gMemCopyFunc                     # RAM copy of the copy routine
+0x030007C4             gSpriteGfxCount                  # entries in gSpriteGfxList
+0x030007C8             gTileDmaQueue                    # 12-byte entries, OBJ tiles to upload
+0x030007CC             gSpriteCount                     # size of the sprite pool
+0x030007D0             gPalFade                         # state of the palette fade
+0x030007E0             gJoyHeld                         # u16
+0x030007E2             gJoyPressed                      # u16, valid for one VBlank only
+0x030007E4             gSoftResetDisable                # reset combo tested only when 0
+0x03000814             gPalBgBuffer                     # unscaled BG palette
+0x03000818             gPalBgDirty                      # 1: upload at vblank
+0x0300081C             gOamShadowEnd                    # end of gOamShadow
+0x03000820             gLanguage                        # s8, language index for text bank, set to 0 at boot
+0x03000824             gObjDrawList                     # objects to draw, chained at +0x38
+0x03000828             gSdivFunc                        # division routine in RAM
+0x03000830             gPalBgShadow                     # BG palette to upload
+0x03000834             gTextChars                       # number of characters of the text sprite in work (text_create_per_char)
+0x03000938             gHud                             # pointer to the 0x744-byte HUD struct allocated by hud_init
+0x03000940             gViewX                           # camera x used by the renderer
+0x03000944             gViewZ                           # camera second ground coordinate
+0x03000948             gViewHeight                      # camera height
+0x0300094C             gViewPitch                       # horizon: >> 8, - 0x50
+0x03000950             gViewYaw                         # camera angle
+0x03000954             gSkyGradient                     # 0x200-byte palette of the sky, 0x03000958 is the copy in use
+0x03000958             gSkyGradientLines                # u16[0xA1], source of HDMA slot 0 (colour 1)
+0x03000960             gCamera                          # struct
+0x03000A00             gCoursePoints                    # 0x18 bytes: data, three lists, id, three counts
+0x03000A04             gPauseAllowed                    # 0 clears START requests in pause_toggle; set per race state
+0x03000A08             gWorldPaused                     # 1: obj_update_all skips the world objects; pause menu or link stall
+0x03000F00             gTextBlocks                      # 4 entries of 0xC bytes, text_block_load
+0x03000F30             gRandSeed
+0x03000F34             gRandStateHigh                   # second word of the generator
+0x03000F40             gObjLayoutRecord                 # record of the object that is being created
+0x03000F50             gObjLayoutCount                  # records in the loaded layout
+0x03000F5C             gObjLayoutRecords                # first record of the loaded layout
+0x03000F64             gColliders                       # 0xDF4 bytes: 40 x 0x4C, lists by class, hits
+0x03000F70             gObjSortFunc                     # RAM copy of the list sort
+0x03000F80             gPalNoFade                       # palettes that keep their brightness
+0x03000FA0             gSpriteFreeList                  # chain of free sprites
+0x03000FA4             gOamScaledFunc                   # ARM routine for scaled parts
+0x03000FA8             gSpriteDrawList                  # sprites to draw
+0x03000FAC             gTextIcons                       # button pictures in texts
+0x03000FB0             gDebugMenu                       # ptr, 0x34 bytes: +0 cursor, +4 sprite index, +6 scale, +8 flip, +0x10 SPR NUM, +0x12 ANIM, +0x14 SPD, +0x16 viewer on
+0x03000FE0             gHdmaSlots                       # 2 x 0x20: buffers, shown, drawn, register, halfwords per line, DMA registers, lock
+0x0300102C             gBspCode                         # heap copy of the trace code
+0x03001030             gBspTraceFunc                    # entry in gBspCode
+0x03001034             gTrackBsp                        # {memory, root node}
+0x03001040             gWipe                            # direction, shape, two-window flag, lines, size, data, frame, state
+0x0300105C             gWipeSavedColour                 # BG colour 0 before the wipe
+0x03001060             gHuffAdaptiveState               # 0x1224 bytes
+0x03001064             gCodec1Func                      # decoder copy, 0 = run from ROM
+0x03001068             gHuffFunc                        # decoder copy, 0 = run from ROM
+0x0300106C             gHuffTree                        # child pairs, 4 bytes per node
+0x03001070             gHuffFreqs                       # counts, 4 bytes per node
+0x03001080             gLinkIrqHandlers                 # u32[14] used while the link is on
+0x030010B8             gLink                            # ptr, magic 0xC0DEF00D
+0x030010C0             gPalCycleTimer                   # adds gPalCycleSpeed, 0x100 = one step
+0x030010C8             gPalCycleSpeed                   # level field +0x1C: rotates BG colours 0xE0-0xEF
+0x030010CC             gVoxelLargeMap                   # 0 512x512 (boss), 1 1024x1024 (track)
+0x030010D0             gVoxelViewDistance               # voxel_set_view_distance
+0x030010D4             gVoxelHorizon                    # screen line
+0x030010D8             gVoxelCells                      # 0x10 bytes each: height tile, colour tile, attributes
+0x030010DC             gVoxelPage                       # bit 0: frame buffer in use
+0x030010E0             gLegalScreenState                # ptr, 0x28 bytes, 0x08035B10
+0x030010E4             gCubeWipe                        # pointer to the front end's cube transition, 6 rows of 0x88 bytes
+0x030010E8             gPauseDelay                      # pause_update opens and closes the menu only at 0; never set to anything else
+0x030010EC             gPauseMenu                       # ptr, 0x64 bytes: +0x60 selected, +0x61 count
+0x030010F0             gPauseMenuOpen                   # paused flag of the frame before
+0x030010F4             gPauseStoppedFx                  # looping sound stopped by pause_menu_open, -1 none
+0x03001110             gMusicTune                       # tune playing, read by music_volume_calc
+0x030012B4             gMusicTuneNext                   # tune requested, -1 none; music_volume_calc prefers it
+0x030060FC             gPlane0                          # first plane object: x,y,z 24.8; next planes every 0x5C bytes

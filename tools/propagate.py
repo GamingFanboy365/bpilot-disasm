@@ -11,7 +11,7 @@ import sys, os, re, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from match import Build, match                          # noqa: E402
 
-LINE = re.compile(r'(0x[0-9A-Fa-f]+)\s+(\w+)\s*(?:#\s*(.*))?$')
+LINE = re.compile(r'((?:\w+:)?0x[0-9A-Fa-f]+)\s+(\w+)\s*(?:#\s*(.*))?$')
 
 
 def read(path):
@@ -19,11 +19,14 @@ def read(path):
     for l in open(path):
         m = LINE.match(l.rstrip())
         if m:
-            out.append((int(m[1], 16), m[2], m[3] or ''))
+            out.append((m[1] if ':' in m[1] else int(m[1], 16), m[2], m[3] or ''))
     return out
 
 
 def rom(b, a):
+    if isinstance(a, str):
+        n, a = a.split(':')
+        return [s for s in b.rom.segs if s.name == n][0].to_rom(int(a, 16))
     return b.rom.seg_of_vma(a).to_rom(a)
 
 
@@ -45,16 +48,27 @@ def main():
         b = Build(v)
         path = 'config/%s/' % v
         own = [x for x in read(path + 'symbols.txt') if x[2].startswith('own:')]
-        olddata = {n: a for a, n, _ in read(path + 'symbols.txt') if re.match('g[A-Z]', n)}
+        olddata = {n: a for a, n, c in read(path + 'symbols.txt') if re.match('g[A-Z]', n) and not c.startswith('own:')}
         m, how = match(U, b)
         got, used = {}, {n for _, n, _ in own}
+        ownat = {rom(b, a) for a, n, _ in own if not re.match('g[A-Z]', n)}
+        # a weak pair is good enough when it is all there is between two sure ones
+        weak = lambda x: how[x].startswith('near') and float(how[x].split()[1]) < .8   # noqa: E731
+        sure = sorted(x for x in m if not weak(x))
+        for x, y in zip(sure, sure[1:]):
+            p = [f for f in U.funcs if x < f < y]
+            q = [f for f in b.funcs if m[x] < f < m[y] and f not in ownat]
+            if p and len(p) == len(q) and all(m.get(f) == g for f, g in zip(p, q)):
+                for f in p:
+                    if weak(f):
+                        how[f] = how[f].replace('near', 'place')
         for x, y in sorted(m.items()):
-            if x in funcs and funcs[x] not in used and (not how[x].startswith('near') or float(how[x].split()[1]) >= .8):
+            if y not in ownat and x in funcs and funcs[x] not in used and (not how[x].startswith('near') or float(how[x].split()[1]) >= .8):
                 got[y] = (funcs[x], 'usa, ' + how[x])
                 used.add(funcs[x])
         vote = collections.defaultdict(collections.Counter)
         for x, y in m.items():
-            if how[x].startswith('near'):
+            if how[x][:4] in ('near', 'plac'):
                 continue
             p, q = U.lits[x], b.lits[y]
             if len(p) == len(q):

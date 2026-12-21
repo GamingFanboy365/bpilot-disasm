@@ -65,6 +65,19 @@ Five of the 31 backgrounds are never opened (static scan). Their internal names,
 * **Saving a Time Trial ghost** (`0x080240CC`, `0x080241F4`). The size of a saved ghost is 0, so the game never keeps one.
 * Erasing the save, decompressors, palette fades, a screen layout loader and vector maths.
 
+* **Straight-edged window shapes, colour conversions and sprite helpers** without callers; `config/usa/symbols.txt` marks them "no caller".
+
+## Leftover course data
+
+* The complete course edges, checkpoints and camera paths of *Diddy Kong Pilot*'s boss course are stored again in front of eight boss levels. Nothing points at the copies.
+* **Four backgrounds** (`0x93E2C`, `0xB5020`, `0xD0582`, `0xD3604`) with their maps, and **49 palettes** (31 of them in a row from `0x6B918`), have no pointer. The first two backgrounds and part of the palettes are byte for byte in *Diddy Kong Pilot*.
+
+## Only in the September 2004 prototype
+
+* **Debug log** at `0xFD0000`, 49 KB of text between padding, titled `SOUND MONITOR ACTIVE`. It lists memory use, the layers of a front end background and the levels started (`game_init: enter level=7`, then 9, 11, 15, 16, 3 and 1), and dumps ghosts as C source (`const u8 ghost_key_data[]`).
+* **Input recorder**: `link_record_keys` and `link_record_skip` store each player's keys in run-length buffers. The release has empty functions in their place.
+* **Rivalry table** `gCharBiasTable` (`0x086F066C`), byte for byte that of *Diddy Kong Pilot*, with the functions that fill the characters' bias from it. None of those functions is called; `race_grid_setup`, which sorts the starting grid by bias, is.
+
 ## Item odds that do not add up
 
 In the 4-player dogfight table the last place adds up to 95, not 100, in every tile-based build.

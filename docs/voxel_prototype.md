@@ -45,8 +45,33 @@ All 55 entries load.
 
 * Grand Prix races have five laps; Time Trial and Jiggy Challenge three. The release always has three.
 * **Three planes** (beginner, standard, expert) to choose from, bought from Cheato. A new save skips the menu; it was seen by forcing the unlock check `0x0800A68C`.
-* The first champion duel is not a dogfight: the player must steal four red notes and bring each to the centre before Kazooie does the same with blue ones *(text and radar icons; picking one up was not reproduced)*.
+* The first champion duel is not a dogfight: the player must steal four red notes and bring each to the centre before Kazooie does the same with blue ones (tested by moving the plane in memory: touching a red note picks it up, and after the fourth reaches the centre the race is won). The second duel, level 47, is a different contest: fly through five numbered hoops in order.
 * English only. LANGUAGE and five language names are in the text, but no menu shows them.
 * Multiplayer stops at an empty puzzle screen without a partner. A link cable was not tested.
 
 Text never seen on screen, though not proven unused: SELECT A SLOT, HEAD TO HEAD, BOSS CHALLENGE, `Match! / Win! / Lose!`, link cable errors, SECRET 1–5.
+
+## Voxel maps
+
+`tools/find_voxel.py render <dir>` draws them all. Its output was compared with the running game for levels 14, 16, 28, 40 and 46: no cell differs.
+
+* A course is 1024 × 1024 cells, a boss map 512 × 512. A map is an index grid of 32 × 32-cell tiles, some of them compressed.
+* There are two layers: **height** and **colour**. Light is painted into the colours.
+* **Collision** does not use the map. It is a separate mesh of polygons in a BSP tree, 18 in all.
+* Behind the track stands one of seven panoramas; colours 224–239 cycle for water and lava.
+
+Assets are in 11 banks (offsets at `0x080531D4`): palettes, sprites, three for menu pages, collision, object lists, waypoints, text, maps and a palette for the legal screen. An asset's header gives compression and size. Compression 5 is static and 6 adaptive Huffman coding; all 489 assets unpack to exactly their stated size.
+
+Level records (42 of `0x24` bytes at `0x08DA6B80`): +0 id, +4 name, +8 flags, +0xA palette, +0xC sky colours, +0xE collision, +0x10 objects, +0x12 waypoints, +0x16 height, +0x18 colour, +0x1A panorama, +0x1C speed of the colour cycling.
+
+## Music
+
+Nine songs and 61 sound effects, in the release's format. Songs 0–6 have the same events as songs 0, 6, 14, 15, 17, 18 and 26 of the USA build, and song 7 is nearly its 28. Song 8 matches no song of the release.
+
+## Unused in this build
+
+* **Map 8**, an earlier colour map of Spiral Mountain. 4.4% of the cells differ from the final one: rivers stop before the edge of the map, waterfalls are plain light blue, and there are a stray square of water on the track and four stray pieces of rock.
+* A **test collision mesh** (17) of two triangles, and two empty object lists.
+* The **saucer** (class 8) has finished code: it flies the course to the best placed plane other than its owner's. Nothing creates it, and the two weapons 1 and 3 (icons: a grey animal and a saucer) do nothing *(code)*.
+* A **lens flare** whose start function has no caller *(code)*.
+* Object classes `0x41` and `0x42` have no picture and are placed nowhere.

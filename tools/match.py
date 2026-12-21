@@ -8,6 +8,7 @@ Usage: match.py <version A> <version B>      prints  <addr A> <addr B> <how>
 
   exact   same masked code, unique on both sides
   order   same masked code several times; paired by position
+  place   the only ones left between two matched neighbours, sizes agree
   near    not identical: between two matched neighbours, similar mnemonics
 """
 import sys, os, json, struct, bisect, difflib
@@ -134,6 +135,23 @@ def match(A, B):
                 m[f], how[f] = b[best[1]], 'near %.2f' % best[0]
                 used.add(b[best[1]])
                 j0 = best[1] + 1
+    # what is left between two matched neighbours, when both sides have the
+    # same number of functions: by place, if the sizes and some code agree
+    ks = sorted(m)
+    for x, y in zip([None] + ks, ks + [None]):
+        lo, hi = -1 if x is None else m[x], 1 << 40 if y is None else m[y]
+        a = [f for f in fa if (x is None or f > x) and (y is None or f < y)]
+        used = set(m.values())
+        b = [f for f in B.funcs if lo < f < hi and f not in used]
+        if not a or len(a) != len(b) or len(a) > 12:
+            continue
+        for f, g in zip(a, b):
+            p, q = A.ops[f], B.ops[g]
+            if not p or not q or A.thumb[f] != B.thumb[g] or max(len(p), len(q)) > 1.6 * min(len(p), len(q)) + 2:
+                continue
+            r = difflib.SequenceMatcher(None, p, q, False).ratio()
+            if r >= .5:
+                m[f], how[f] = g, 'place %.2f' % r
     return m, how
 
 
@@ -144,5 +162,5 @@ if __name__ == '__main__':
         if f in m:
             print(A.vma(f), B.vma(m[f]), how[f])
     k = [h.split()[0] for h in how.values()]
-    print('%s %d, %s %d functions: exact %d, order %d, near %d' % (
-        A.v, len(A.funcs), B.v, len(B.funcs), k.count('exact'), k.count('order'), k.count('near')), file=sys.stderr)
+    print('%s %d, %s %d functions: exact %d, order %d, near %d, place %d' % (
+        A.v, len(A.funcs), B.v, len(B.funcs), k.count('exact'), k.count('order'), k.count('near'), k.count('place')), file=sys.stderr)

@@ -25,6 +25,11 @@ The '''September 29, 2004 prototype''' is an unfinished build of ''[[Banjo-Pilot
 
 The character handling is the same as in the release.
 
+== Leftovers ==
+* 49 KB of debug text headed "SOUND MONITOR ACTIVE", with memory statistics and Time Trial ghosts written out as program code
+* The code of an input recorder, which the release has emptied
+* The table of rivalries between characters from ''[[Diddy Kong Pilot]]'', unchanged and unused
+
 == Technical details ==
 ROM header XXXX 01, SHA-1 <code>f6331989356a644225725bc251af477524385217</code>. The part of the dump above 16 MB is filler.
 

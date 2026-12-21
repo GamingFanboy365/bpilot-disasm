@@ -15,7 +15,15 @@ Spiral Mountain, Treasure Trove Cove, Chilly Chasm, Clanker's River, Lava Jetty,
 
 The level select includes ''Trev Test Zone'', a playable version of Spiral Mountain with other colours. The credits name Trevor Attwood as lead programmer.
 
+== Unused content ==
+* An earlier map of Spiral Mountain, with unfinished rivers and stray squares of water and rock
+* A flying saucer weapon that hunts the leading plane. It is finished, but nothing in the game launches it
+* A lens flare effect
+* A test object made of two triangles
+
 == Technical details ==
+Each course is a landscape of 1024 × 1024 cells with a height and a colour. Walls are a separate 3D mesh. 
+
 ROM header XXXX 01, SHA-1 <code>51b7fe0af316f4c25e08b2c8348b579e86697e3f</code>. The debug menu is at <code>0x0800F668</code>, free movement at <code>0x0803F874</code>, the renderers at <code>0x08015E30</code> and <code>0x08016970</code>.
 
 == References ==

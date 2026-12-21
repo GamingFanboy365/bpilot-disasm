@@ -72,3 +72,8 @@ Type 5 changed its effect, from a barrel dropped on the track to a speed boost. 
 ## Code
 
 Diddy Kong Pilot was compiled with a different compiler or settings, so few functions are byte-identical (26 with the USA release). Compared by constants, structure offsets, calls and RAM use, 420 of its 903 functions pair with one here. In a hold-out test of known pairs, 114 were found, 1 was wrong and 25 were not matched. Names from these pairs carry the note `like DKP 2003` with a score in `config/<build>/symbols.txt`; treat low scores as suggestions.
+
+## Leftovers that show the way
+
+* The September 2004 prototype still has *Diddy Kong Pilot*'s rivalry table (`gCharBiasTable`, 324 bytes) unchanged, and the functions around it. The release dropped both.
+* The release stores the course data of a *Diddy Kong Pilot* boss level eight extra times, two of its course backgrounds and several of its palettes. See [unused_content.md](unused_content.md).

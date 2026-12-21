@@ -755,6 +755,9 @@ def parse_cfg(path):
             cfg['data'].append((int(p[1], 0), int(p[2], 0)))
         elif k == 'name':
             cfg['names'][int(p[1], 0)] = p[2]
+        elif k == 'not_func':
+            # a branch target or literal the analysis takes for a function
+            cfg.setdefault('not_func', []).append(int(p[1], 0))
         elif k == 'code':
             # code inside a function that tracing cannot reach (computed jumps);
             # odd address = Thumb
@@ -929,8 +932,9 @@ def main():
             an.last_why = ''
             ok = an.run_unit(v & ~1, th, None, True, None, [])
             print('%s: ok=%s %s' % (x, ok, an.last_why))
+    notf = {rom.seg_of_vma(a).to_rom(a) for a in cfg.get('not_func', [])}
     out = {
-        'funcs': {str(k): v for k, v in an.db.funcs.items()},
+        'funcs': {str(k): v for k, v in an.db.funcs.items() if k not in notf},
         'labels': {str(k): v for k, v in an.db.labels.items()},
         'insns': {str(k): v for k, v in an.db.insn_at.items()},
         'pools': {str(k): v for k, v in an.db.pools.items()},

@@ -1,6 +1,6 @@
 # Data formats
 
-Addresses for USA / Europe / September 2004 prototype. The voxel prototype has its own formats and most of its data is not decoded yet. `tools/find_data.py` locates everything here and writes `config/<build>/data_map.txt`.
+Addresses for USA / Europe / September 2004 prototype. The voxel prototype has its own formats, see [voxel_prototype.md](voxel_prototype.md). `tools/find_data.py` locates everything here and writes `config/<build>/data_map.txt`.
 
 | Table | USA | Europe | Prototype | Layout |
 |---|---|---|---|---|
@@ -53,6 +53,35 @@ Nine rows (item types 0–8) of eight 32-bit weights, one column per race positi
 | `gGameSetup` | `0x02017478` | |
 | `gRacerObjects` | `0x02001F0C` | |
 
-## Not decoded yet
+## Front end resources
 
-USA: page layouts from `0x717C64` (about 267 KB), a relative-offset block at `0xC5A90C` (about 643 KB), and most of the voxel prototype's map data.
+`gResTables` (USA `0x08B47604`) holds 11 offsets, counted from the word after the table. Each leads to a count, one offset per resource and the end offset.
+
+| Type | Entries (USA) | |
+|--:|--:|---|
+| 0 | 166 | palettes |
+| 1 | 189 | sprites |
+| 2 | 38 | screen layouts |
+| 3 | 39 | small map pieces |
+| 4 | 45 | tilesets |
+| 6 | 2 | 8 and 6 bytes, not read through |
+| 8 | 2 | text, by language |
+| 10 | 1 | font |
+
+A resource starts with a word: compression type in the low byte, unpacked size above it. `res_load_to` (`0x08021314`) picks the decompressor.
+
+## Constants
+
+* `0x08048694` sine, tangent and arcsine (257 or 258 u16 each), arctangent (513), then 16384 reciprocals of 32 bits.
+* 32 **Rare ghosts**: run-length coded button presses, returned by `rare_ghost_get` (`0x0804221C`).
+* Screen wipe shapes: a row count, then left and right edges for each line.
+* Speed curves of the characters: 33 words each.
+* A level object's settings follow its class; `INFO_SIZE` in `tools/find_data.py` has the sizes.
+
+## Debug stub
+
+All three tile-based builds have the same small ARM and Thumb program at `0xFE0000`–`0xFE3090`, close to the end of the ROM, and the September prototype has a second copy at `0xFFF000`. The game has no pointer to it *(static scan)*. mGBA places the interface of the AGBPrint debug library in the same area (`0xFE2FFE`), so it is probably that library's support code *(not proven)*.
+
+## Not explained yet
+
+About 11 KB of USA constants are located but not understood (`unnamed` in `config/usa/data_map.txt`, counted as not identified), among them the parameters at `0x080592BC` and `0x0805A180`. In code, about 7 KB are tables and padding between functions, mostly the audio engine's tables at `0x283C`.
