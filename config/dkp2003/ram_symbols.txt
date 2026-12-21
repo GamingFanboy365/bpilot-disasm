@@ -1,0 +1,117 @@
+# RAM variables: <address> <name>   (exact-match pool constants become symbols)
+0x02004348 gFrameCount              # gamesfx_update uses bit 1 for every-other-frame work
+0x0200434C gRacerObjects            # racer index -> object pointer
+0x02004374 gObjProcessList          # object_process_list head (next at +4)
+0x02004378 gObjStaticHitList        # object_hit_static_list head (next at +0x14)
+0x0201838C gObjFreeList             # object_free_list head
+0x02021E18 gRacerData               # per-racer data, stride 0x208
+0x0202DE58 gLocalPlayerIndex        # racer index of the human player
+0x0202DECC gSfxVoices               # gamesfx: 4 hardware voices, stride 0x30
+0x0202DF8C gSfxPendingPool          # gamesfx: 16 request entries, stride 0x40
+0x0202E38C gSfxPendingList          # gamesfx: pending list head (sorted by priority)
+0x0202E390 gSfxPendingMask          # gamesfx: allocated-entry bitmask
+0x0202E394 gSfxNextId               # gamesfx: next handle id
+0x0202EC04 gRedZingerBuzzOwner      # id of the red zinger owning the "on your plane" buzz, -1 = none
+0x0202EC0C gBlueZingerBuzzOwner     # same for blue zingers
+0x03005670 gStateFunc               # main loop calls this every frame (current screen/mode)
+0x02018598 gDbgCursorX
+0x0201859C gDbgCursorY
+0x0202D74C gGameSetup               # +0 mode (3 = boss race), +2 play mode (0 normal, 1 reverse, 3/4 flyby edit), +4 character per player, +0x86 level
+0x0300565C gKeysHeld
+0x0300565E gKeysNew                 # keys pressed this frame
+0x020185A0 gDbgVolume               # -4..4
+0x020185A4 gDbgTestSound            # handle of the test sound, -1 = none
+0x020185A8 gDbgMenuRow
+0x03005620 gIrqHandler              # interrupt callback; AgbMain and most screens set it to vblank_handler
+0x03005664 gIrqFlags                # bit 0 set by vblank_handler
+0x03005668 gVBlankCount
+0x0300566C gModeFlags               # bit 11: fade finished; bit 13: game_init loads ovl_b instead of ovl_a; bit 14: audio update in vblank, double-speed fades
+0x0202DEC8 gMcpState                # front-end flow state (e.g. 0xD6 FINISHED banner, 0x85D trophy screen)
+0x0201BAEC gBrightness              # 0 black .. 16 normal .. 32 white
+0x0201BAF0 gPalDirty                # one bit per 16-colour bank
+0x0201BB18 gPalBuffer               # 512-byte BG palette, copied to VRAM through gBrightness
+0x0201BD18 gFadeLevel               # 8.8 fixed point
+0x0201BD1C gFadeStep
+0x0201BD20 gFadeMode                # 0 to black, 1 to normal, 2 to white
+0x0200438C gObjRacerPool            # the 8 racer objects, 0x140 bytes each
+0x020234A0 gAiPathNodes             # the level's AI path (docs/levels.md): node array
+0x020234A4 gAiPathLinks             # its link table {next, alternative}
+0x020234A8 gAiPathHeader
+0x020234AA gAiPathCount
+0x020234AC gAiRacers                # 8 x 0x158-byte CPU racer states (0x560 halfwords, cleared by aiPlayerInit)
+0x0200437C gObjVectorHitList        # obj_add_vector_hit / obj_remove_vector_hit
+0x02004380 gObjDrawList             # obj_add_draw / obj_remove_draw (two lists)
+0x02004384 gObjDrawList2
+0x02018394 gObjDeleteList           # objects queued by obj_free (128 entries)
+0x02018594 gObjDeleteCount
+0x02018F34 gSprites                 # 256 x 0x18: +0x06 flags (0x80 shadow), +0x08 animation player (bit 15 = valid), +0x0A size, +0x10 palette, +0x14 graphics
+0x0201A734 gSpriteNext              # u8 per slot: next slot of the same object, or of the free list; 0xFF ends
+0x0201AA44 gSpriteFreeHead
+0x0201AA48 gSpriteFreeCount
+0x0201AA4C gAnims                   # 128 animation players x 0x20: +0 script, +8 frame, +0xC timer, +0x10 position, +0x14 delay, +0x1C users
+0x020185AC gParticles               # 64 x 0x20: x, y, z, vx, vy, vz, life, flags
+0x02018DAC gParticleFree            # stack of free particles
+0x02018E2C gParticleFreeCount
+0x02003020 gAudioVoices             # music voices: 16 channels x 6 voices x 0x30 bytes (state, mode, note, velocity, env stage +4, ...)
+0x03005A80 gAudioTrackTime          # 16 x u64: per-track wait left, microseconds in 24.8 fixed point
+0x03005B00 gAudioFrameTime          # microseconds per frame, 24.8 fixed (60000000 / 3600 = 16666.67)
+0x03005B04 gAudioDivision           # song's ticks per quarter note
+0x03005B08 gAudioTempo              # microseconds per quarter note (sequence command 00)
+0x0300628C gAudioChannels           # per-channel state, 8 bytes each: +0 modulation (controller 1), ...
+0x0300624C gAudioPitchBend          # 16 x u32: pitch bend per channel (0x2000 = centre)
+0x0300630C gAudioChannelVolume      # 16 bytes: controller 7
+0x0300631C gAudioChannelMono        # 16 bytes: controller 126 sets, 127 clears (mono: notes reuse the channel's first voice)
+0x0300632C gAudioSfxVoices          # 4 sfx voices x 0x30 (channel -1)
+0x03006410 gAudioProgramMap         # pointer to the program -> instrument byte map
+0x03006414 gAudioChannelInstrument  # 16 x ptr: instrument record per channel (sequence command 08)
+0x03006454 gAudioInstrumentList     # pointer to the instrument list
+0x03007884 gAudioLoopPos            # 16 x ptr: per-track position saved by controller 102, jumped back to by 103
+0x030078C4 gAudioMusicVolume
+0x030078C8 gAudioSfxVolume
+0x03005F8C gAudioMixBuf             # 16-bit mix buffer
+0x03005A74 gAudioBufFlip            # which output buffer pair this frame
+0x0202F008 gAudioFrameSamples       # samples mixed per frame
+0x0202EFF8 gAudioMixLimit           # voices mixed per frame
+0x0202F018 gAudioMusicPaused        # audio_pause sets 1: no sequencing, mixing or advancing of the music voices
+0x0202F01C gAudioErrorFlag          # print_text sets 1
+0x0202F014 gAudioSfxNextId          # last sfx handle id (skips -1)
+0x030063EC gAudioSfxTimers          # 4 x u32: frames before an sfx voice is released (0 = none)
+0x030063FC gAudioSfxHandles         # 4 x u32: handle id per sfx voice
+0x03005A7C gAudioPendingSong        # song to load next frame (-1 none), set by music_play
+0x03005A78 gAudioSong               # current song
+0x0202DE74 gLinkState               # link_handshake state (1, 2, 3, 5 connected, 6 reset)
+0x0202DE5C gLinkPlayerCount         # 1 when the handshake times out
+0x0202DE68 gLinkTimeout             # handshake frames left
+0x0202DEA8 gSoundVolume             # {master, balance, enabled, sfx volume, music volume}
+0x0202DEBC gMusicJingleOn
+0x0202DEC0 gMusicJingleTimer
+0x0202DEC4 gMusicResumeSong         # song to go back to after the jingle (-1 none)
+0x0202E424 gGamesfxHold              # frames before gamesfxPendingNew runs again (gamesfx_hold)
+0x0201C570 gGhostAvailable          # a ghost can be played
+0x0201C574 gGhostRecording
+0x0201C57C gGhostRecLen             # frames recorded
+0x0201C580 gGhostPlayLen
+0x0201C584 gGhostBuffer             # which of the two buffers records
+0x0201C588 gGhostActive
+0x0201C58C gGhostInput              # 2 x 0x2A30 bytes: one byte of keys per frame (10800 frames, 3 minutes)
+0x020219EC gGhostKeep               # 1 = the last run is the new ghost
+0x020219F0 gCamPath                 # 32 x 0x1C: position, look-at, speed
+0x02021D70 gCamPathCount
+0x02021D74 gCamPathRead
+0x0202EA14 gBossAi                  # boss AI state (position +0x64/+0x6C, speed +0x108)
+0x0202E810 gPlayerBossAi            # AI state of the player's plane in boss levels (ai_boss_init_2; position +0x5C/+0x64)
+0x02024108 gTitleLogoX              # title logo: x of the 5 groups (DIDDY, KONG, PILOT, left wing, right wing); tools/motion.py
+0x0202411C gTitleLogoY              # title logo: y of the 5 groups
+0x02024130 gTitleLogoScaleX         # title logo: x scale of DIDDY, KONG, PILOT (256 = normal)
+0x02024144 gTitleLogoScaleY         # title logo: y scale of DIDDY, KONG, PILOT
+0x0202D370 gPodiumRacers            # cup podium: 3 x 0x24-byte sprite records (1st, 2nd, 3rd) for fe_cups_win_draw_spin
+0x0202D3DC gPodiumFrame             # cup podium: frame counter (stops at 499), +4 state (0 wait, 1 wait for A, 2 fading), +8.. the racers in 1st..3rd place
+0x0202EC44 gItemOdds                # the item odds table in use (weaponInit)
+0x0202EC48 gBossItemOdds            # the boss-level item odds table in use (weaponbossInit)
+0x0202D6F4 gOptionsState            # fe_options: +0 cursor, +4 first row shown, +8 mode (0 options, 1 languages), +0xC phase (0 choosing, 1 confirmed, 2 cancelled)
+0x0202D6B4 gOptionsItemSprites      # fe_options: the sprite of each item's text
+0x0202DC48 gSaveImage               # the 512-byte save as packed for the EEPROM (save_pack; bytes 0x20..0xFD are unused)
+0x0202DA48 gSaveRead                # the 512 bytes as last read from or written to the EEPROM
+0x0200436C gCamera                  # the race camera object (class 3); init_camera, camera_chase, camera_follow_vblank
+0x02023F6C gCamPitch                # chase camera: the pitch it eases towards (init_camera: 844), plus the racer's +0xD0, limited to +-2000
+0x02023F70 gCamHeight               # chase camera: its y (init_camera: 3328), plus the racer's +0xC8 and +0xD4

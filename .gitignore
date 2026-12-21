@@ -1,0 +1,10 @@
+*.gba
+*.elf
+*.map
+build/
+__pycache__/
+*.pyc
+/assets/
+/generated/
+*.whl
+/*.png

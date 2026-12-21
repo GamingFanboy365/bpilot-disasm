@@ -1,0 +1,56 @@
+# Function names: <address> <name>   # where the name comes from
+# "like DKP 2003, x": matched to Diddy Kong Pilot (2003) by tools/match_dkp.py with score x
+
+0x0800022C             AgbMain                          # 
+0x03002874             audio_mix_frame                  # usa, near 0.91
+0x030029B8             gab_play_note                    # usa, exact
+0x030029EC             audio_advance_sfx                # usa, order
+0x03002A04             audio_advance_music              # usa, order
+0x03002A3C             audio_voice_advance              # usa, exact
+0x03002B0C             audio_env_sfx                    # usa, order
+0x03002B24             audio_env_music                  # usa, order
+0x03002B5C             audio_voice_env                  # usa, exact
+0x03002D54             process_tune                     # usa, exact
+0x0300330C             div_s64_s32_ARM                  # usa, exact
+0x0300358C             audio_voice_mix                  # usa, exact
+0x03003864             audio_voice_mix_end              # usa, exact
+0x030038BC             calc_phase_inc                   # usa, exact
+0x0803A7A0             music_play                       # usa, exact
+0x0803A7C4             audio_vsync_asm                  # usa, exact
+0x0803A7FC             audio_init                       # usa, near 1.00
+0x0803A8E6             audio_asmprocess                 # usa, exact
+0x0803A98A             audio_asmprocess_env_music       # usa, exact
+0x0803A9A2             audio_asmprocess_mix             # usa, order
+0x0803A9B4             audio_asmprocess_adv_music       # usa, order
+0x0803A9BE             audio_asmprocess_adv_sfx         # usa, exact
+0x0803AAE2             update_all_fx_durs               # usa, exact
+0x0803AB0C             audio_sfx_alloc                  # usa, exact
+0x0803AB8A             snd_is_playing                   # usa, exact
+0x0803AB96             is_fx_still_active               # usa, exact
+0x0803ABBE             audio_fx_pitch_mod               # usa, exact
+0x0803ABEA             audio_fx_volume_mod              # usa, exact
+0x0803AC16             audio_halt_fx                    # usa, exact
+0x0803AC44             snd_stop_all                     # usa, exact
+0x0803AC68             audio_halt_tune                  # usa, exact
+0x0803AC94             music_set_volume                 # usa, order
+0x0803AC9A             audio_set_fx_vol                 # usa, exact
+0x0803ACE2             audio_release_fx                 # usa, exact
+0x0803AD16             snd_play                         # usa, near 1.00
+0x0803ADC8             audio_hw_stop                    # usa, exact
+0x0803ADDC             audio_set_playback_freq          # usa, exact
+0x0803AE56             music_current                    # usa, exact
+0x0803AE5C             audio_set_mix_limit              # usa, order
+0x0803AE62             wait_vbl                         # usa, exact
+0x0803AE72             reset_pitchbend                  # usa, exact
+0x0803AE82             reset_modulation                 # usa, exact
+0x0803AE90             wipe_audio_buff                  # usa, exact
+0x0803AF02             reset_all_notes                  # usa, exact
+0x0803AF2A             reset_all_fx                     # usa, exact
+0x0803AF42             audio_channel_vol_init           # usa, exact
+0x0803AF50             reset_all_monophonic_flags       # usa, exact
+0x08042784             IdentifyEeprom                   # usa, near 0.95
+0x080428F0             eeprom_dma3_transmit             # usa, exact
+0x08042970             ReadEepromDword                  # usa, exact
+0x08042AFC             VerifyEepromDword                # usa, exact
+0x08042B54             eeprom_program_verify            # usa, near 0.98
+0x08042C48             __div0                           # usa, order

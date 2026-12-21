@@ -1,0 +1,425 @@
+# Function names: <address> <name>   # where the name comes from
+# "like DKP 2003, x": matched to Diddy Kong Pilot (2003) by tools/match_dkp.py with score x
+
+0x03004FD0             IntrMain                         # 
+0x08000E78             audio_mix_frame                  # like DKP 2003, 0.84
+0x08001000             gab_play_note                    # audio library order
+0x08001034             audio_advance_sfx                # audio library order
+0x0800104C             audio_advance_music              # audio library order
+0x08001084             audio_voice_advance              # audio library order
+0x08001154             audio_env_sfx                    # audio library order
+0x0800116C             audio_env_music                  # audio library order
+0x080011A4             audio_voice_env                  # audio library order
+0x0800139C             process_tune                     # audio library order
+0x080018E8             div_s64_s32_ARM                  # like DKP 2003, 1.03
+0x08001B5C             audio_voice_mix                  # like DKP 2003, 1.25
+0x08001E34             audio_voice_mix_end              # like DKP 2003, 0.80
+0x08001E8C             calc_phase_inc                   # like DKP 2003, 1.10
+0x08002028             music_play                       # audio library order
+0x0800204C             audio_vsync_asm                  # audio library order
+0x08002084             audio_init                       # audio library order
+0x0800216E             audio_asmprocess                 # audio library order
+0x08002212             audio_asmprocess_env_music       # audio library order
+0x0800222A             audio_asmprocess_mix             # audio library order
+0x0800223C             audio_asmprocess_adv_music       # audio library order
+0x08002246             audio_asmprocess_adv_sfx         # audio library order
+0x08002342             update_all_fx_durs               # audio library order
+0x0800236C             audio_sfx_alloc                  # audio library order
+0x080023EA             snd_is_playing                   # audio library order
+0x080023F6             is_fx_still_active               # audio library order
+0x0800241E             audio_fx_pitch_mod               # audio library order
+0x0800244A             audio_fx_volume_mod              # audio library order
+0x08002476             audio_halt_fx                    # audio library order
+0x080024A4             snd_stop_all                     # audio library order
+0x080024C8             audio_halt_tune                  # audio library order
+0x080024F4             music_set_volume                 # audio library order
+0x080024FA             audio_set_fx_vol                 # audio library order
+0x08002506             music_set_tempo                  # audio library order
+0x08002532             audio_pause                      # audio library order
+0x0800253A             audio_resume                     # audio library order
+0x08002542             audio_release_fx                 # audio library order
+0x08002576             snd_play                         # audio library order
+0x08002608             audio_hw_stop                    # audio library order
+0x0800261C             audio_set_playback_freq          # audio library order
+0x08002696             music_current                    # audio library order
+0x0800269C             audio_set_mix_limit              # audio library order
+0x080026A2             wait_vbl                         # audio library order
+0x080026B2             reset_pitchbend                  # audio library order
+0x080026C2             reset_modulation                 # audio library order
+0x080026D0             wipe_audio_buff                  # audio library order
+0x08002742             reset_all_notes                  # audio library order
+0x0800276A             reset_all_fx                     # audio library order
+0x08002782             audio_channel_vol_init           # audio library order
+0x08002790             reset_all_monophonic_flags       # audio library order
+0x08003C10             sdiv_veneer                      # like DKP 2003, 0.76
+0x08003C14             ram_divide_veneer                # like DKP 2003, 0.93
+0x08003C18             smod_veneer                      # like DKP 2003, 0.93
+0x08003C1C             umod_veneer                      # like DKP 2003, 0.80
+0x08003D94             game_init                        # like DKP 2003, 0.78
+0x08004450             race_vblank                      # like DKP 2003, 0.84
+0x08004604             level_anim_tiles_update          # like DKP 2003, 1.13
+0x08004688             race_setup_ovl_a                 # like DKP 2003, 1.20
+0x08004A38             race_setup_ovl_b                 # like DKP 2003, 1.20
+0x08004CE8             obj_reset_all                    # like DKP 2003, 0.86
+0x08004E04             obj_add_process                  # like DKP 2003, 0.98
+0x08004EF4             obj_remove_draw                  # like DKP 2003, 0.94
+0x08004F48             obj_add_static_hit               # like DKP 2003, 1.00
+0x08004F94             obj_add_vector_hit               # like DKP 2003, 1.04
+0x08004FD8             obj_remove_static_hit            # like DKP 2003, 1.05
+0x08005008             obj_remove_vector_hit            # like DKP 2003, 1.01
+0x08005038             obj_new                          # like DKP 2003, 0.85
+0x08005064             obj_free                         # like DKP 2003, 0.95
+0x08005094             obj_setup_sprite                 # like DKP 2003, 0.84
+0x08005160             obj_destroy_sprite               # like DKP 2003, 1.02
+0x080051D0             obj_really_free                  # like DKP 2003, 0.80
+0x08005290             obj_initialise                   # like DKP 2003, 0.77
+0x08005300             obj_flush_deletes                # like DKP 2003, 0.88
+0x08005334             obj_free_all                     # like DKP 2003, 0.98
+0x08005388             obj_set_hitbox                   # like DKP 2003, 1.08
+0x08005444             obj_project_to_screen            # like DKP 2003, 1.14
+0x0800563C             particles_init                   # like DKP 2003, 0.99
+0x0800577C             particle_new                     # like DKP 2003, 0.80
+0x080057E0             particles_update                 # like DKP 2003, 1.13
+0x080058CC             particles_collect                # like DKP 2003, 1.08
+0x080059B8             spr_init                         # like DKP 2003, 0.93
+0x08005A88             spr_get_info                     # like DKP 2003, 1.16
+0x08005B2C             spr_free_chain                   # like DKP 2003, 1.34
+0x08005B5C             spr_set_shadow_size              # like DKP 2003, 1.31
+0x08005B98             spr_hide_shadow                  # like DKP 2003, 1.24
+0x08005BCC             rspr_queue_reset                 # like DKP 2003, 0.96
+0x08005BF8             anims_clear                      # like DKP 2003, 0.78
+0x08005C1C             anim_get                         # like DKP 2003, 0.96
+0x08005CC4             spr_release_anim                 # like DKP 2003, 0.87
+0x08005CF8             anims_update                     # like DKP 2003, 1.12
+0x08005DB4             hits_floor_type                  # like DKP 2003, 1.02
+0x08005F60             pal_init                         # like DKP 2003, 0.75
+0x08005FE0             pal_slots_reset                  # like DKP 2003, 0.91
+0x08005FFC             pal_load                         # like DKP 2003, 0.98
+0x08006070             fade_update                      # like DKP 2003, 0.77
+0x0800639C             racer_restore_palette            # like DKP 2003, 0.75
+0x080063C4             racer_init_character             # like DKP 2003, 1.08
+0x080064E0             racer_setup_sprite               # like DKP 2003, 1.09
+0x0800652C             char_info                        # like DKP 2003, 1.35
+0x08006548             racer_pal_pulse_reset            # like DKP 2003, 1.05
+0x08006574             racer_pal_pulse_update           # like DKP 2003, 1.10
+0x080066CC             racer_flash_palette              # like DKP 2003, 0.72
+0x08006AD0             cam_path_rewind                  # like DKP 2003, 1.11
+0x08006ADC             cam_path_clear                   # like DKP 2003, 1.03
+0x08006B14             cam_path_append                  # like DKP 2003, 0.95
+0x08006B98             cam_path_close_loop              # like DKP 2003, 1.08
+0x08006BFC             cam_path_next_point              # like DKP 2003, 0.83
+0x08006C4C             angle_unwrap                     # like DKP 2003, 1.12
+0x08006C9C             campan_start_seg                 # like DKP 2003, 0.94
+0x08006F78             cam_path_start                   # like DKP 2003, 1.07
+0x08006FA0             cam_path_eval                    # like DKP 2003, 1.02
+0x08007198             cam_path_set                     # like DKP 2003, 1.08
+0x080071F8             playerInit                       # like DKP 2003, 0.93
+0x080072F8             player_hit                       # like DKP 2003, 1.08
+0x08007440             player_hit_spin                  # like DKP 2003, 0.90
+0x080075D0             player_touch_booster_autopilot   # like DKP 2003, 1.09
+0x080078D8             player_touch_booster_blue        # like DKP 2003, 0.76
+0x08007AD0             player_track_edges               # like DKP 2003, 0.90
+0x0800820C             planePlayer                      # like DKP 2003, 0.94
+0x080095B0             planeControl                     # like DKP 2003, 0.82
+0x0800AC2E             plane_pitch_input                # like DKP 2003, 0.94
+0x0800AC5A             plane_autopilot                  # like DKP 2003, 0.97
+0x0800B664             init_player                      # class table
+0x0800B880             player_sfx_local_vol_cb2         # like DKP 2003, 1.04
+0x0800B8C4             player_engine_vol                # like DKP 2003, 1.17
+0x0800B954             player_engine_sample_end         # like DKP 2003, 1.27
+0x0800B980             player_sfx_local_vol_cb1         # like DKP 2003, 1.34
+0x0800B9BC             player_sfx_local_pitch_cb        # like DKP 2003, 1.28
+0x0800B9FC             player_engine_sound_local        # like DKP 2003, 0.79
+0x0800BD58             player_sfx_remote_vol_cb1        # like DKP 2003, 1.15
+0x0800BDB0             player_engine_pitch_remote       # like DKP 2003, 1.14
+0x0800BE50             player_sfx_remote_vol_cb2        # like DKP 2003, 1.18
+0x0800BE98             player_sfx_remote_pitch_cb1      # like DKP 2003, 1.35
+0x0800BEBC             player_sfx_remote_pitch_cb2      # like DKP 2003, 1.21
+0x0800C1C4             racer_start_invincible           # like DKP 2003, 0.93
+0x0800C2DC             act_player                       # class table
+0x0800CA30             player_on_hit                    # like DKP 2003, 1.03
+0x0800CB00             react_player                     # class table
+0x0800CE18             free_player                      # class table
+0x0800CE28             racer_finish                     # like DKP 2003, 0.84
+0x0800CE8C             racer_finish_alt                 # like DKP 2003, 0.86
+0x0800D060             aiPlayerInit                     # like DKP 2003, 1.08
+0x0800D0EC             init_comp_player                 # class table
+0x0800D488             racer_ai_drive                   # like DKP 2003, 0.90
+0x0800D808             comp_sfx_vol_cb1                 # like DKP 2003, 1.05
+0x0800D880             comp_sfx_pitch_cb1               # like DKP 2003, 1.24
+0x0800D930             comp_engine_sample_end           # like DKP 2003, 1.21
+0x0800D95C             comp_sfx_vol_cb2                 # like DKP 2003, 1.24
+0x0800D9D4             comp_sfx_pitch_cb2               # like DKP 2003, 1.20
+0x0800DA48             comp_engine_sound                # like DKP 2003, 0.81
+0x0800DCF0             act_comp_player                  # class table
+0x0800FD34             comp_start_invincible            # like DKP 2003, 0.99
+0x0800FD90             comp_hit                         # like DKP 2003, 1.14
+0x0800FE6C             comp_stun                        # like DKP 2003, 0.95
+0x0800FECC             comp_on_hit                      # like DKP 2003, 0.94
+0x0800FF5C             react_comp_player                # class table
+0x0801009C             free_comp_player                 # class table
+0x080100C8             comp_finish                      # like DKP 2003, 0.70
+0x080100E8             camera_chase                     # like DKP 2003, 1.20
+0x08010384             camera_follow_vblank             # like DKP 2003, 1.34
+0x08010468             camera_flyby                     # like DKP 2003, 1.34
+0x08010568             cam_path_add_point               # like DKP 2003, 1.22
+0x08010884             camera_race_start                # like DKP 2003, 0.87
+0x08010AC4             init_camera                      # class table
+0x08010B80             act_camera                       # class table
+0x08010C78             init_static                      # class table, shared
+0x08010D0C             react_static                     # class table
+0x08010D10             react_palmtree                   # class table
+0x08010D14             react_lava_flame                 # like DKP 2003, 0.87
+0x08010F4C             init_hud_map                     # class table
+0x08011138             act_hud_map                      # class table
+0x080113DC             init_hud_wrongway                # class table
+0x08011460             act_hud_wrongway                 # class table
+0x08011530             init_hud_crosshair               # class table
+0x08011554             act_hud_crosshair                # class table
+0x080115A8             init_hud_lapcounter              # class table
+0x080115F4             act_hud_lapcounter               # class table
+0x080117C0             init_hud_position                # class table
+0x08011820             act_hud_position                 # class table
+0x08011938             init_hud_getready                # class table
+0x080119C0             act_hud_getready                 # class table
+0x080119DC             init_hud_go                      # class table
+0x08011A64             act_hud_go                       # class table
+0x08011A80             init_hud_lap2                    # class table
+0x08011B2C             act_hud_lap2                     # class table
+0x08011B48             init_hud_lapfinal                # class table
+0x08011BD0             act_hud_lapfinal                 # class table
+0x08011BEC             init_hud_finish                  # class table
+0x08011C74             act_hud_finish                   # class table
+0x08011C90             init_class57                     # class table
+0x08011CE0             act_class57                      # class table
+0x08011E58             act_class58                      # class table
+0x080120A0             init_class58                     # class table
+0x080122F0             act_class59                      # class table
+0x08012490             init_class59                     # class table
+0x080124C8             init_powerup                     # class table
+0x08012588             act_powerup                      # class table
+0x080126D0             react_powerup                    # class table
+0x080127B4             init_start_pos                   # class table
+0x08012A00             init_starthoop                   # class table
+0x08012BD8             init_silvercoin                  # class table
+0x08012C74             act_silvercoin                   # class table
+0x08012D5C             react_silvercoin                 # class table
+0x08012E3C             init_hud_silvercoin              # class table
+0x08012EFC             act_hud_silvercoin               # class table
+0x0801305C             act_tnt_launcher                 # class table
+0x08013108             init_banana                      # like DKP 2003, 1.03
+0x08013154             react_banana                     # like DKP 2003, 0.76
+0x0801316C             init_race_monitor                # class table
+0x080132B0             act_race_monitor                 # class table
+0x08013DBC             blue_zinger_set_velocity         # like DKP 2003, 1.28
+0x08013EE4             blue_zinger_steer                # like DKP 2003, 0.82
+0x08014130             racemonitorBlueZingerProgress    # like DKP 2003, 1.04
+0x08014180             init_random                      # class table
+0x080141C4             act_random                       # class table
+0x08014264             react_random                     # class table
+0x08014268             init_hud_flyby                   # class table
+0x08014304             act_hud_flyby                    # class table
+0x08014444             init_class63                     # class table
+0x08014538             act_class63                      # class table
+0x08014564             act_tideanim                     # class table
+0x08014610             init_booster                     # class table
+0x080146C4             act_booster                      # class table
+0x080146C8             react_booster                    # class table
+0x080146F4             act_pause                        # class table
+0x080149F4             init_class60                     # class table
+0x08014A20             act_class60                      # class table
+0x08014B04             init_class61                     # class table
+0x08014B30             act_class61                      # class table
+0x08014CEC             act_lava_bubble                  # class table
+0x08014DB8             init_zinger                      # class table
+0x08014E6C             act_zinger                       # class table
+0x08014F68             react_zinger                     # class table
+0x08014FBC             introplane_zoom                  # like DKP 2003, 0.93
+0x08015024             init_kong                        # class table
+0x080150EC             act_kong                         # class table
+0x08015154             react_kong                       # class table
+0x08015220             init_hud_kong                    # class table
+0x08015310             act_hud_kong                     # class table
+0x08015558             hits_find_play_area              # like DKP 2003, 1.05
+0x080155C4             act_hits                         # class table
+0x080155F8             act_sfx                          # class table
+0x08015708             free_sfx                         # class table
+0x08015770             init_battle_monitor              # class table
+0x08015804             act_battle_monitor               # class table
+0x08015BC4             racer_take_damage                # like DKP 2003, 0.89
+0x08016120             sound_disable                    # like DKP 2003, 1.17
+0x08016134             sound_enable                     # like DKP 2003, 1.35
+0x08016140             sound_vblank                     # like DKP 2003, 1.33
+0x08016158             sound_init                       # like DKP 2003, 1.34
+0x0801617C             music_queue_reset                # like DKP 2003, 1.27
+0x080161D0             music_jingle_update              # like DKP 2003, 0.76
+0x08016234             music_play_jingle                # like DKP 2003, 0.91
+0x08016290             music_jingle_set_timer           # like DKP 2003, 1.24
+0x08016384             gamesfx_init                     # like DKP 2003, 1.00
+0x08016420             gamesfx_stop_all                 # like DKP 2003, 0.86
+0x0801654C             gamesfx_play_at                  # like DKP 2003, 0.80
+0x080167AC             gamesfx_stop                     # like DKP 2003, 0.99
+0x08016814             gamesfx_release                  # like DKP 2003, 0.97
+0x0801687C             gamesfx_mute_all                 # like DKP 2003, 0.98
+0x080168B0             gamesfx_unmute_all               # like DKP 2003, 1.01
+0x080168E4             sfx_doppler                      # like DKP 2003, 1.23
+0x080169E4             gamesfxPendingNew                # like DKP 2003, 0.98
+0x08016AEC             gamesfx_update                   # like DKP 2003, 0.93
+0x08016D30             gamesfx_play_voice               # like DKP 2003, 0.83
+0x08016E44             gamesfx_hold                     # like DKP 2003, 1.17
+0x08016E58             init_balloon                     # class table
+0x08016F6C             act_balloon                      # class table
+0x0801731C             react_balloon                    # class table
+0x08017434             init_booster_blue                # class table
+0x080174B8             act_booster_blue                 # class table
+0x080175D0             booster_blue_set                 # like DKP 2003, 1.19
+0x080175E4             react_booster_blue               # class table
+0x080176A4             init_booster_autopilot           # class table
+0x08017718             act_booster_autopilot            # class table
+0x08017830             react_booster_autopilot          # class table
+0x080178B0             booster_autopilot_set            # like DKP 2003, 1.10
+0x080178CC             init_winlevel                    # class table
+0x080178D0             act_winlevel                     # class table
+0x080178D4             init_class62                     # class table
+0x08017998             act_class62                      # class table
+0x08017A10             ai_boss_init_2                   # like DKP 2003, 0.91
+0x08017A94             player_boss_get_pos              # like DKP 2003, 1.00
+0x08017AA4             player_boss_choose_next_node     # like DKP 2003, 0.72
+0x08017BD4             player_boss_on_hit               # like DKP 2003, 0.78
+0x08017C84             player_boss_engine_vol_cb        # like DKP 2003, 0.87
+0x08017CB8             player_boss_engine_pitch2_cb     # like DKP 2003, 0.82
+0x08017D30             player_boss_engine_vol2_cb       # like DKP 2003, 1.06
+0x08017D60             player_boss_engine_pitch_cb      # like DKP 2003, 0.98
+0x08017D94             init_player_boss                 # class table
+0x080180E8             act_player_boss                  # class table
+0x0801A190             react_player_boss                # class table
+0x0801A274             player_boss_start_invincible     # like DKP 2003, 0.71
+0x0801A2B8             init_boss_monitor                # class table
+0x0801A34C             act_boss_monitor                 # class table
+0x0801A6A8             act_boss_marker                  # class table
+0x0801A704             react_boss_marker                # class table
+0x0801A708             ai_boss_init_1                   # like DKP 2003, 1.11
+0x0801A78C             boss_get_pos                     # like DKP 2003, 1.17
+0x0801A79C             boss_monitor_set_speed           # like DKP 2003, 1.22
+0x0801A7E4             boss_choose_next_node            # like DKP 2003, 0.84
+0x0801A8B4             boss_weave                       # like DKP 2003, 0.78
+0x0801A91C             boss_on_hit                      # like DKP 2003, 0.97
+0x0801AA5C             boss_engine_pitch2_cb            # like DKP 2003, 1.10
+0x0801AAF4             boss_engine_vol2_cb              # like DKP 2003, 1.11
+0x0801AB3C             boss_engine_pitch_cb             # like DKP 2003, 1.20
+0x0801ABA0             init_comp_boss                   # class table
+0x0801AE38             act_comp_boss                    # class table
+0x0801BD2E             boss_bob                         # like DKP 2003, 0.74
+0x0801C168             boss_take_hit                    # like DKP 2003, 0.85
+0x0801C24C             react_comp_boss                  # class table
+0x0801C280             weapon_launch                    # like DKP 2003, 1.22
+0x0801C58C             init_pellet                      # class table
+0x0801C5F0             act_pellet                       # class table
+0x0801C90C             react_pellet                     # class table
+0x0801C950             act_sfx_boss                     # class table
+0x0801C9B0             free_sfx_boss                    # class table
+0x0801C9B4             init_weapon_icon                 # class table
+0x0801CABC             act_weapon_icon                  # class table
+0x0801CDC4             red_zinger_buzz_reset            # like DKP 2003, 1.19
+0x0801CDDC             red_zinger_sfx_pitch_cb          # like DKP 2003, 1.35
+0x0801CE00             red_zinger_sfx_vol_cb            # like DKP 2003, 1.10
+0x0801CE18             red_zinger_sfx_cb2               # like DKP 2003, 1.34
+0x0801CE44             red_zinger_sfx_vol2_cb           # like DKP 2003, 1.23
+0x0801CE6C             red_zinger_sfx_pitch2_cb         # like DKP 2003, 1.19
+0x0801CE9C             destroy_red_zinger               # like DKP 2003, 1.10
+0x0801CFBC             weapon_fire_red_zinger           # like DKP 2003, 1.28
+0x0801D280             init_red_zinger                  # class table
+0x0801D378             act_red_zinger                   # class table
+0x0801DC5C             react_red_zinger                 # class table
+0x0801DDCC             blue_zinger_buzz_reset           # like DKP 2003, 1.19
+0x0801DDE4             blue_zinger_sfx_pitch_cb         # like DKP 2003, 1.35
+0x0801DE08             blue_zinger_sfx_vol_cb           # like DKP 2003, 1.12
+0x0801DE20             blue_zinger_sfx_cb2              # like DKP 2003, 1.34
+0x0801DE4C             blue_zinger_sfx_vol2_cb          # like DKP 2003, 1.23
+0x0801DE74             blue_zinger_sfx_pitch2_cb        # like DKP 2003, 1.24
+0x0801DEA4             destroy_blue_zinger              # like DKP 2003, 1.08
+0x0801DFC8             weapon_fire_blue_zinger          # like DKP 2003, 1.18
+0x0801E178             init_blue_zinger                 # class table
+0x0801E1DC             act_blue_zinger                  # class table
+0x0801EA60             react_blue_zinger                # class table
+0x0801EBCC             yellow_zinger_reset              # like DKP 2003, 1.04
+0x0801EC2C             destroy_yellow_zinger            # like DKP 2003, 1.08
+0x0801ECF8             weapon_fire_yellow_zinger        # like DKP 2003, 1.33
+0x0801EDD4             init_yellow_zinger               # class table
+0x0801EE70             act_yellow_zinger                # class table
+0x0801F10C             react_yellow_zinger              # class table
+0x0801F200             init_tnt_barrel                  # class table
+0x0801F29C             act_tnt_barrel                   # class table
+0x0801F560             weapon_cast_lightning            # like DKP 2003, 1.19
+0x0801F58C             act_lightning                    # class table
+0x0801F81C             init_turbo                       # class table
+0x0801F8E0             act_turbo                        # class table
+0x0801F954             init_electric                    # class table
+0x0801F980             act_electric                     # class table
+0x0801F9D8             weaponInit                       # like DKP 2003, 1.21
+0x0801FA80             weaponAllocate                   # like DKP 2003, 1.10
+0x0801FB38             weaponManager                    # like DKP 2003, 0.73
+0x0801FCF8             weaponbossInit                   # like DKP 2003, 1.17
+0x0801FD5C             weaponbossAllocate               # like DKP 2003, 1.10
+0x0801FE1C             weaponbossManager                # like DKP 2003, 0.76
+0x0801FF6C             bossweapon_reset                 # like DKP 2003, 1.12
+0x0801FF8C             weaponboss_fire                  # like DKP 2003, 1.21
+0x080200D4             bossweapon_sfx_pitch_cb          # like DKP 2003, 1.28
+0x0802014C             bossweapon_sfx_vol_cb            # like DKP 2003, 1.12
+0x0802016C             bossweapon_explode               # like DKP 2003, 1.25
+0x08020250             init_bossweapon                  # class table
+0x080202E8             act_bossweapon                   # class table
+0x08020768             react_bossweapon                 # class table
+0x08020808             init_bossbomb_fire               # class table
+0x08020834             act_bossbomb_fire                # class table
+0x08020884             init_life_meter                  # class table
+0x08020ABC             act_life_meter                   # class table
+0x08020D94             AgbMain                          # 
+0x08021D20             fe_title_letters_start           # like DKP 2003, 0.93
+0x08021D2C             error                            # like DKP 2003, 0.96
+0x080230E8             _swiclose                        # like DKP 2003, 0.74
+0x0803C244             fe_start                         # like DKP 2003, 0.90
+0x08042458             IdentifyEeprom                   # like DKP 2003, 0.98
+0x080424A0             eeprom_dma3_transmit             # same code as DKP 2003
+0x08042520             ReadEepromDword                  # same code as DKP 2003
+0x080425E4             ProgramEepromDword               # like DKP 2003, 0.94
+0x08042744             VerifyEepromDword                # same code as DKP 2003
+0x0804279C             eeprom_program_verify            # like DKP 2003, 1.05
+0x08042818             __divsi3                         # libgcc
+0x080428AC             __div0                           # libgcc
+0x080428B0             __modsi3                         # libgcc
+0x08042980             __muldi3                         # libgcc
+0x03000000             cos_fx                           # run in an emulator
+0x03000004             sin_fx                           # run in an emulator
+0x03000044             tan_fx                           # run in an emulator
+0x03000084             ram_atan2                        # run in an emulator
+0x030001E8             ram_divide                       # run in an emulator
+0x030003B4             sdiv                             # run in an emulator
+0x030003E4             umod                             # run in an emulator
+0x030003F8             smod                             # run in an emulator
+0x0300040C             ram_reciprocal                   # run in an emulator
+0x030005E0             isqrt                            # run in an emulator
+0x03000834             rspr_upload_frames               # like DKP 2003, 0.83
+0x03000A6C             obj_draw_all                     # like DKP 2003, 1.14
+0x03002640             obj_process_staggered            # like DKP 2003, 1.03
+0x030026D4             obj_update_sweep_box             # like DKP 2003, 0.70
+0x030027B8             obj_check_hits                   # like DKP 2003, 0.70
+0x030037F0             color_fade                       # like DKP 2003, 1.04
+0x03003908             pal_copy_bright                  # like DKP 2003, 0.82
+0x03003AC0             pal_flush                        # like DKP 2003, 1.05
+0x03003C04             pal_slot_get                     # like DKP 2003, 1.02
+ovl_a:0x03003E2C       ovl_a_stream_map                 # like DKP 2003, 0.83
+ovl_a:0x03004134       ovl_a_render                     # like DKP 2003, 0.86
+ovl_b:0x03003F70       ovl_b_render                     # like DKP 2003, 0.97
+
+# data
+0x08048694             gSinTable
+0x08048898             gTanTable
+0x08048C9E             gAtanTable
+0x080490A0             gReciprocalTable
+0x08059A4C             gCourses
+0x0828E0F0             gSpriteTable
+0x0828ED60             gObjClassTable
+0x0828F5BC             gLevelHeaders
+0x0871461C             gCharInfo
+0x087171A0             gFePages

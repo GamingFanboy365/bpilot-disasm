@@ -1,0 +1,390 @@
+# Function names: <address> <name>   # where the name comes from
+# "like DKP 2003, x": matched to Diddy Kong Pilot (2003) by tools/match_dkp.py with score x
+
+0x03004FEC             IntrMain                         # usa, exact
+0x08000E78             audio_mix_frame                  # usa, exact
+0x08001000             gab_play_note                    # usa, exact
+0x08001034             audio_advance_sfx                # usa, order
+0x0800104C             audio_advance_music              # usa, order
+0x08001084             audio_voice_advance              # usa, exact
+0x08001154             audio_env_sfx                    # usa, order
+0x0800116C             audio_env_music                  # usa, order
+0x080011A4             audio_voice_env                  # usa, exact
+0x0800139C             process_tune                     # usa, exact
+0x080018E8             div_s64_s32_ARM                  # usa, exact
+0x08001B5C             audio_voice_mix                  # usa, exact
+0x08001E34             audio_voice_mix_end              # usa, exact
+0x08001E8C             calc_phase_inc                   # usa, exact
+0x08002028             music_play                       # usa, exact
+0x0800204C             audio_vsync_asm                  # usa, exact
+0x08002084             audio_init                       # usa, exact
+0x0800216E             audio_asmprocess                 # usa, exact
+0x08002212             audio_asmprocess_env_music       # usa, exact
+0x0800222A             audio_asmprocess_mix             # usa, order
+0x0800223C             audio_asmprocess_adv_music       # usa, order
+0x08002246             audio_asmprocess_adv_sfx         # usa, exact
+0x08002342             update_all_fx_durs               # usa, exact
+0x0800236C             audio_sfx_alloc                  # usa, exact
+0x080023EA             snd_is_playing                   # usa, exact
+0x080023F6             is_fx_still_active               # usa, exact
+0x0800241E             audio_fx_pitch_mod               # usa, exact
+0x0800244A             audio_fx_volume_mod              # usa, exact
+0x08002476             audio_halt_fx                    # usa, exact
+0x080024A4             snd_stop_all                     # usa, exact
+0x080024C8             audio_halt_tune                  # usa, exact
+0x080024F4             music_set_volume                 # usa, order
+0x080024FA             audio_set_fx_vol                 # usa, exact
+0x08002506             music_set_tempo                  # usa, exact
+0x08002532             audio_pause                      # usa, exact
+0x0800253A             audio_resume                     # usa, exact
+0x08002542             audio_release_fx                 # usa, exact
+0x08002576             snd_play                         # usa, exact
+0x08002608             audio_hw_stop                    # usa, exact
+0x0800261C             audio_set_playback_freq          # usa, exact
+0x08002696             music_current                    # usa, exact
+0x0800269C             audio_set_mix_limit              # usa, order
+0x080026A2             wait_vbl                         # usa, exact
+0x080026B2             reset_pitchbend                  # usa, exact
+0x080026C2             reset_modulation                 # usa, exact
+0x080026D0             wipe_audio_buff                  # usa, exact
+0x08002742             reset_all_notes                  # usa, exact
+0x0800276A             reset_all_fx                     # usa, exact
+0x08002782             audio_channel_vol_init           # usa, exact
+0x08002790             reset_all_monophonic_flags       # usa, near 0.93
+0x08003C10             sdiv_veneer                      # usa, order
+0x08003C14             ram_divide_veneer                # usa, order
+0x08003C18             smod_veneer                      # usa, order
+0x08003C1C             umod_veneer                      # usa, order
+0x08003DE4             game_init                        # usa, near 0.90
+0x080044D8             race_vblank                      # usa, near 0.88
+0x0800464C             level_anim_tiles_update          # usa, exact
+0x080046D0             race_setup_ovl_a                 # usa, near 0.99
+0x08004A88             race_setup_ovl_b                 # usa, near 0.99
+0x08004D3C             obj_reset_all                    # usa, exact
+0x08004E3C             obj_add_process                  # usa, exact
+0x08004F2C             obj_remove_draw                  # usa, exact
+0x08004F80             obj_add_static_hit               # usa, exact
+0x08004FCC             obj_add_vector_hit               # usa, exact
+0x08005010             obj_remove_static_hit            # usa, exact
+0x08005040             obj_remove_vector_hit            # usa, exact
+0x08005070             obj_new                          # usa, exact
+0x0800509C             obj_free                         # usa, exact
+0x080050CC             obj_setup_sprite                 # usa, exact
+0x08005198             obj_destroy_sprite               # usa, exact
+0x08005208             obj_really_free                  # usa, exact
+0x080052C8             obj_initialise                   # usa, exact
+0x08005338             obj_flush_deletes                # usa, exact
+0x0800536C             obj_free_all                     # usa, exact
+0x080053C0             obj_set_hitbox                   # usa, exact
+0x0800547C             obj_project_to_screen            # usa, exact
+0x08005674             particles_init                   # usa, exact
+0x080057B4             particle_new                     # usa, order
+0x08005818             particles_update                 # usa, exact
+0x08005904             particles_collect                # usa, exact
+0x080059F0             spr_init                         # usa, exact
+0x08005AC0             spr_get_info                     # usa, exact
+0x08005B64             spr_free_chain                   # usa, exact
+0x08005B94             spr_set_shadow_size              # usa, exact
+0x08005BD0             spr_hide_shadow                  # usa, exact
+0x08005C04             rspr_queue_reset                 # usa, exact
+0x08005C30             anims_clear                      # usa, exact
+0x08005C54             anim_get                         # usa, exact
+0x08005CFC             spr_release_anim                 # usa, exact
+0x08005D30             anims_update                     # usa, exact
+0x08005DEC             hits_floor_type                  # usa, near 1.00
+0x08005F98             pal_init                         # usa, exact
+0x08006018             pal_slots_reset                  # usa, exact
+0x08006034             pal_load                         # usa, exact
+0x080060A8             fade_update                      # usa, exact
+0x08006280             racer_restore_palette            # usa, exact
+0x080062A8             racer_init_character             # usa, exact
+0x080063C4             racer_setup_sprite               # usa, exact
+0x08006640             char_info                        # usa, order
+0x080066C8             racer_pal_pulse_reset            # usa, exact
+0x080066F4             racer_pal_pulse_update           # usa, exact
+0x0800684C             racer_flash_palette              # usa, exact
+0x08006C5C             cam_path_clear                   # usa, exact
+0x08006C94             cam_path_append                  # usa, exact
+0x08006D18             cam_path_close_loop              # usa, exact
+0x08006D7C             cam_path_next_point              # usa, exact
+0x08006DCC             angle_unwrap                     # usa, exact
+0x08006E1C             campan_start_seg                 # usa, exact
+0x080070F8             cam_path_start                   # usa, exact
+0x08007120             cam_path_eval                    # usa, exact
+0x08007318             cam_path_set                     # usa, exact
+0x08007378             playerInit                       # usa, near 0.95
+0x08007480             player_hit                       # usa, near 0.99
+0x080075C8             player_hit_spin                  # usa, near 0.92
+0x08007750             player_touch_booster_autopilot   # usa, near 0.98
+0x08007A58             player_touch_booster_blue        # usa, near 0.90
+0x08008290             planePlayer                      # usa, near 0.85
+0x0800963C             planeControl                     # usa, near 0.93
+0x0800AD08             plane_pitch_input                # usa, exact
+0x0800B660             init_player                      # usa, near 1.00
+0x0800B87C             player_sfx_local_vol_cb2         # usa, near 1.00
+0x0800B8C0             player_engine_vol                # usa, near 1.00
+0x0800B950             player_engine_sample_end         # usa, near 1.00
+0x0800B97C             player_sfx_local_vol_cb1         # usa, near 1.00
+0x0800B9B8             player_sfx_local_pitch_cb        # usa, near 1.00
+0x0800B9F8             player_engine_sound_local        # usa, near 1.00
+0x0800BD54             player_sfx_remote_vol_cb1        # usa, near 1.00
+0x0800BDAC             player_engine_pitch_remote       # usa, near 1.00
+0x0800BE4C             player_sfx_remote_vol_cb2        # usa, near 1.00
+0x0800BE94             player_sfx_remote_pitch_cb1      # usa, order
+0x0800BEB8             player_sfx_remote_pitch_cb2      # usa, exact
+0x0800C1C0             racer_start_invincible           # usa, near 1.00
+0x0800C2D8             act_player                       # usa, near 0.93
+0x0800C9BC             player_on_hit                    # usa, near 1.00
+0x0800CD90             free_player                      # usa, exact
+0x0800CDA0             racer_finish                     # usa, near 1.00
+0x0800CE04             racer_finish_alt                 # usa, near 1.00
+0x0800CFD8             aiPlayerInit                     # usa, near 0.94
+0x0800D480             racer_ai_drive                   # usa, exact
+0x0800D800             comp_sfx_vol_cb1                 # usa, exact
+0x0800D878             comp_sfx_pitch_cb1               # usa, exact
+0x0800D928             comp_engine_sample_end           # usa, exact
+0x0800D954             comp_sfx_vol_cb2                 # usa, exact
+0x0800D9CC             comp_sfx_pitch_cb2               # usa, exact
+0x0800DA40             comp_engine_sound                # usa, exact
+0x0800DCE8             act_comp_player                  # usa, near 1.00
+0x0800FD38             comp_start_invincible            # usa, near 1.00
+0x0800FD94             comp_hit                         # usa, exact
+0x0800FE70             comp_stun                        # usa, exact
+0x0800FED0             comp_on_hit                      # usa, near 1.00
+0x0800FF60             react_comp_player                # usa, near 0.80
+0x0801009C             free_comp_player                 # usa, exact
+0x080100C8             comp_finish                      # usa, exact
+0x080100E8             camera_chase                     # usa, exact
+0x08010384             camera_follow_vblank             # usa, exact
+0x08010468             camera_flyby                     # usa, exact
+0x08010568             cam_path_add_point               # usa, exact
+0x080107CC             camera_race_start                # usa, near 0.82
+0x080109D8             init_camera                      # usa, near 0.96
+0x08010A9C             act_camera                       # usa, near 0.99
+0x08010B90             init_static                      # usa, exact
+0x08010C2C             react_lava_flame                 # usa, exact
+0x08011184             init_hud_wrongway                # usa, near 1.00
+0x08011208             act_hud_wrongway                 # usa, near 0.84
+0x080112BC             init_hud_crosshair               # usa, near 1.00
+0x08011334             init_hud_lapcounter              # usa, near 1.00
+0x08011380             act_hud_lapcounter               # usa, near 0.96
+0x0801153C             init_hud_position                # usa, near 0.98
+0x08011698             init_hud_getready                # usa, near 1.00
+0x08011720             act_hud_getready                 # usa, order
+0x0801173C             init_hud_go                      # usa, near 1.00
+0x080117C4             act_hud_go                       # usa, order
+0x080117E0             init_hud_lap2                    # usa, near 1.00
+0x0801188C             act_hud_lap2                     # usa, order
+0x080118A8             init_hud_lapfinal                # usa, near 1.00
+0x08011930             act_hud_lapfinal                 # usa, order
+0x0801194C             init_hud_finish                  # usa, near 1.00
+0x080119D4             act_hud_finish                   # usa, order
+0x080119F0             init_class57                     # usa, near 1.00
+0x08011D9C             init_class58                     # usa, exact
+0x08011E80             act_class59                      # usa, near 0.98
+0x08012028             init_class59                     # usa, exact
+0x08012060             init_powerup                     # usa, exact
+0x08012120             act_powerup                      # usa, exact
+0x08012268             react_powerup                    # usa, near 0.99
+0x08012550             init_starthoop                   # usa, exact
+0x08012710             init_silvercoin                  # usa, exact
+0x080127AC             act_silvercoin                   # usa, near 1.00
+0x08012894             react_silvercoin                 # usa, near 1.00
+0x08012974             init_hud_silvercoin              # usa, exact
+0x08012A34             act_hud_silvercoin               # usa, near 0.97
+0x08012B9C             act_tnt_launcher                 # usa, exact
+0x08012C48             init_banana                      # usa, exact
+0x08012C94             react_banana                     # usa, exact
+0x08012CAC             init_race_monitor                # usa, near 0.93
+0x0801393C             blue_zinger_set_velocity         # usa, exact
+0x08013A64             blue_zinger_steer                # usa, exact
+0x08013CB0             racemonitorBlueZingerProgress    # usa, near 1.00
+0x08013D00             init_random                      # usa, exact
+0x08013D44             act_random                       # usa, exact
+0x08013DE8             init_hud_flyby                   # usa, near 0.81
+0x08013E84             act_hud_flyby                    # usa, near 0.97
+0x08013FCC             init_class63                     # usa, near 1.00
+0x080140C0             act_class63                      # usa, near 0.92
+0x080140F0             act_tideanim                     # usa, near 0.98
+0x080141A0             init_booster                     # usa, exact
+0x08014258             react_booster                    # usa, exact
+0x08014284             act_pause                        # usa, near 0.88
+0x08014568             init_class60                     # usa, exact
+0x08014594             act_class60                      # usa, near 0.89
+0x0801464C             init_class61                     # usa, exact
+0x08014678             act_class61                      # usa, near 0.85
+0x08014740             act_lava_bubble                  # usa, near 0.98
+0x08014810             init_zinger                      # usa, exact
+0x080148C4             act_zinger                       # usa, exact
+0x080149C0             react_zinger                     # usa, exact
+0x08014A14             introplane_zoom                  # usa, exact
+0x08014A7C             init_kong                        # usa, exact
+0x08014B44             act_kong                         # usa, exact
+0x08014BAC             react_kong                       # usa, exact
+0x08014C78             init_hud_kong                    # usa, exact
+0x08014D68             act_hud_kong                     # usa, near 1.00
+0x08014FB0             hits_find_play_area              # usa, near 0.99
+0x0801501C             act_hits                         # usa, exact
+0x08015050             act_sfx                          # usa, near 0.94
+0x080151D8             init_battle_monitor              # usa, near 0.93
+0x0801560C             racer_take_damage                # usa, exact
+0x080159E8             sound_disable                    # usa, exact
+0x080159FC             sound_enable                     # usa, exact
+0x08015A08             sound_vblank                     # usa, exact
+0x08015A20             sound_init                       # usa, exact
+0x08015A44             music_queue_reset                # usa, exact
+0x08015A98             music_jingle_update              # usa, exact
+0x08015AFC             music_play_jingle                # usa, near 0.81
+0x08015C24             gamesfx_init                     # usa, near 1.00
+0x08015CC0             gamesfx_stop_all                 # usa, near 1.00
+0x08015FD8             gamesfx_stop                     # usa, near 1.00
+0x08016040             gamesfx_release                  # usa, near 1.00
+0x080160A8             gamesfx_mute_all                 # usa, near 1.00
+0x080160DC             gamesfx_unmute_all               # usa, near 1.00
+0x08016110             sfx_doppler                      # usa, exact
+0x08016210             gamesfxPendingNew                # usa, exact
+0x08016318             gamesfx_update                   # usa, near 0.92
+0x08016530             gamesfx_play_voice               # usa, exact
+0x08016658             init_balloon                     # usa, near 1.00
+0x0801676C             act_balloon                      # usa, near 1.00
+0x08016B1C             react_balloon                    # usa, near 0.82
+0x08016C58             init_booster_blue                # usa, exact
+0x08016CDC             act_booster_blue                 # usa, exact
+0x08016DF4             booster_blue_set                 # usa, exact
+0x08016E08             react_booster_blue               # usa, exact
+0x08016EC8             init_booster_autopilot           # usa, exact
+0x08016F3C             act_booster_autopilot            # usa, exact
+0x08017054             react_booster_autopilot          # usa, exact
+0x080170D4             booster_autopilot_set            # usa, exact
+0x080170F8             init_class62                     # usa, exact
+0x080171BC             act_class62                      # usa, exact
+0x08017234             ai_boss_init_2                   # usa, near 0.94
+0x080172C0             player_boss_get_pos              # usa, exact
+0x080172D0             player_boss_choose_next_node     # usa, order
+0x08017484             player_boss_engine_vol_cb        # usa, near 1.00
+0x080174B8             player_boss_engine_pitch2_cb     # usa, near 1.00
+0x08017530             player_boss_engine_vol2_cb       # usa, exact
+0x08017560             player_boss_engine_pitch_cb      # usa, exact
+0x08017594             init_player_boss                 # usa, near 1.00
+0x080198F8             player_boss_start_invincible     # usa, exact
+0x0801993C             init_boss_monitor                # usa, near 0.96
+0x08019D4C             act_boss_marker                  # usa, exact
+0x08019DAC             ai_boss_init_1                   # usa, near 0.94
+0x08019E38             boss_get_pos                     # usa, exact
+0x08019E48             boss_monitor_set_speed           # usa, exact
+0x08019E90             boss_choose_next_node            # usa, order
+0x08019F60             boss_weave                       # usa, exact
+0x08019FC8             boss_on_hit                      # usa, near 0.99
+0x0801A10C             boss_engine_pitch2_cb            # usa, exact
+0x0801A1A4             boss_engine_vol2_cb              # usa, exact
+0x0801A1EC             boss_engine_pitch_cb             # usa, exact
+0x0801A250             init_comp_boss                   # usa, exact
+0x0801A4E8             act_comp_boss                    # usa, near 1.00
+0x0801B3DE             boss_bob                         # usa, exact
+0x0801B818             boss_take_hit                    # usa, near 0.99
+0x0801B8FC             react_comp_boss                  # usa, exact
+0x0801B930             weapon_launch                    # usa, exact
+0x0801BC3C             init_pellet                      # usa, exact
+0x0801BCA0             act_pellet                       # usa, exact
+0x0801BFBC             react_pellet                     # usa, exact
+0x0801C000             act_sfx_boss                     # usa, exact
+0x0801C3E0             red_zinger_buzz_reset            # usa, order
+0x0801C3F8             red_zinger_sfx_pitch_cb          # usa, order
+0x0801C41C             red_zinger_sfx_vol_cb            # usa, exact
+0x0801C434             red_zinger_sfx_cb2               # usa, order
+0x0801C460             red_zinger_sfx_vol2_cb           # usa, order
+0x0801C488             red_zinger_sfx_pitch2_cb         # usa, order
+0x0801C4B8             destroy_red_zinger               # usa, near 0.99
+0x0801C5DC             weapon_fire_red_zinger           # usa, near 0.98
+0x0801C8B0             init_red_zinger                  # usa, exact
+0x0801C9A8             act_red_zinger                   # usa, near 0.99
+0x0801D280             react_red_zinger                 # usa, exact
+0x0801D3F0             blue_zinger_buzz_reset           # usa, order
+0x0801D408             blue_zinger_sfx_pitch_cb         # usa, order
+0x0801D42C             blue_zinger_sfx_vol_cb           # usa, exact
+0x0801D444             blue_zinger_sfx_cb2              # usa, order
+0x0801D470             blue_zinger_sfx_vol2_cb          # usa, order
+0x0801D498             blue_zinger_sfx_pitch2_cb        # usa, order
+0x0801D4C8             destroy_blue_zinger              # usa, near 0.97
+0x0801D5EC             weapon_fire_blue_zinger          # usa, near 0.99
+0x0801D7A0             init_blue_zinger                 # usa, exact
+0x0801D804             act_blue_zinger                  # usa, near 0.99
+0x0801E084             react_blue_zinger                # usa, exact
+0x0801E1F0             yellow_zinger_reset              # usa, exact
+0x0801E250             destroy_yellow_zinger            # usa, exact
+0x0801E31C             weapon_fire_yellow_zinger        # usa, exact
+0x0801E3F8             init_yellow_zinger               # usa, exact
+0x0801E494             act_yellow_zinger                # usa, near 0.99
+0x0801E734             react_yellow_zinger              # usa, near 0.94
+0x0801E828             init_tnt_barrel                  # usa, exact
+0x0801E8C4             act_tnt_barrel                   # usa, near 0.98
+0x0801EB8C             weapon_cast_lightning            # usa, exact
+0x0801EBB8             act_lightning                    # usa, near 0.98
+0x0801EE50             init_turbo                       # usa, exact
+0x0801EF14             act_turbo                        # usa, exact
+0x0801EF88             init_electric                    # usa, exact
+0x0801EFB4             act_electric                     # usa, exact
+0x0801F00C             weaponInit                       # usa, near 0.86
+0x0801F0B8             weaponAllocate                   # usa, exact
+0x0801F140             weaponManager                    # usa, exact
+0x0801F300             weaponbossInit                   # usa, exact
+0x0801F364             weaponbossAllocate               # usa, exact
+0x0801F3F4             weaponbossManager                # usa, exact
+0x0801F544             bossweapon_reset                 # usa, exact
+0x0801F564             weaponboss_fire                  # usa, exact
+0x0801F6AC             bossweapon_sfx_pitch_cb          # usa, exact
+0x0801F724             bossweapon_sfx_vol_cb            # usa, exact
+0x0801F744             bossweapon_explode               # usa, exact
+0x0801F828             init_bossweapon                  # usa, exact
+0x0801F8C0             act_bossweapon                   # usa, near 0.99
+0x0801FD44             react_bossweapon                 # usa, near 0.98
+0x0801FDE4             init_bossbomb_fire               # usa, exact
+0x0801FE10             act_bossbomb_fire                # usa, exact
+0x0801FE60             init_life_meter                  # usa, near 0.97
+0x08020090             act_life_meter                   # usa, near 0.99
+0x080212F4             fe_title_letters_start           # usa, exact
+0x080212FC             error                            # usa, exact
+0x080226B8             _swiclose                        # usa, exact
+0x0803B720             fe_start                         # usa, exact
+0x08040410             IdentifyEeprom                   # usa, exact
+0x08040458             eeprom_dma3_transmit             # usa, exact
+0x080404D8             ReadEepromDword                  # usa, exact
+0x0804059C             ProgramEepromDword               # usa, exact
+0x080406FC             VerifyEepromDword                # usa, exact
+0x08040754             eeprom_program_verify            # usa, exact
+0x080407D0             __divsi3                         # usa, exact
+0x08040864             __div0                           # usa, order
+0x08040868             __modsi3                         # usa, exact
+0x08040938             __muldi3                         # usa, exact
+0x03000000             cos_fx                           # usa, order
+0x03000004             sin_fx                           # usa, exact
+0x03000044             tan_fx                           # usa, exact
+0x03000084             ram_atan2                        # usa, exact
+0x030001E8             ram_divide                       # usa, exact
+0x030003B4             sdiv                             # usa, exact
+0x030003E4             umod                             # usa, order
+0x030003F8             smod                             # usa, order
+0x0300040C             ram_reciprocal                   # usa, exact
+0x030005E0             isqrt                            # usa, exact
+0x03000834             rspr_upload_frames               # usa, exact
+0x03000A6C             obj_draw_all                     # usa, near 0.88
+0x03002638             obj_process_staggered            # usa, exact
+0x030026CC             obj_update_sweep_box             # usa, exact
+0x030027B0             obj_check_hits                   # usa, near 0.97
+0x030037F0             color_fade                       # usa, exact
+0x03003908             pal_copy_bright                  # usa, exact
+0x03003AC0             pal_flush                        # usa, near 0.92
+0x03003C20             pal_slot_get                     # usa, exact
+ovl_a:0x03003E48       ovl_a_stream_map                 # usa, exact
+ovl_a:0x03004150       ovl_a_render                     # usa, exact
+ovl_b:0x03003F8C       ovl_b_render                     # usa, exact
+
+# data
+0x08046668             gSinTable
+0x0804686C             gTanTable
+0x08046C72             gAtanTable
+0x08047074             gReciprocalTable
+0x080578C0             gCourses
+0x082898E0             gSpriteTable
+0x0828A400             gObjClassTable
+0x086EF79C             gCharInfo

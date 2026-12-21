@@ -1,0 +1,1080 @@
+# Function names: <address> <name>
+# Recovered from __FUNCTION__ strings (tools/find_names.py) unless noted.
+
+0x08000114 AgbMain
+0x080004B8 game_init
+0x08000824 game_process
+0x080013D8 obj_add_process
+0x080014C0 obj_remove_draw
+0x08001578 obj_remove_static_hit
+0x08001630 obj_remove_vector_hit
+0x080016E8 obj_really_free
+0x0800185C obj_setup_sprite
+0x08001A3C obj_destroy_sprite
+0x08001D18 obj_project_to_screen
+0x0800202C obj_initialise
+0x08002294 obj_add_static_hit
+0x08002340 obj_add_vector_hit
+0x08002F08 spr_get_info
+0x08003098 anim_get
+0x0800423C ghost_get_joy
+0x0800439C ghost_set_joy
+0x08004818 campan_start_seg
+0x08004CBC fe_credits_screen_init
+0x080083C0 planePlayer
+0x08008A30 planeControl
+0x08008D80 init_player
+0x0800A198 react_player
+0x0800ACFC init_comp_player
+0x0800C420 aiPlayerForward
+0x0800E448 react_comp_player
+0x0800F0BC camera_race_start
+0x0800F294 camera_op_set
+0x0800F374 init_camera
+0x0800F478 act_camera
+0x0800F5E0 act_null
+0x0800F618 init_static
+0x0800F6D8 react_static
+0x0800F734 react_palmtree
+0x0800F790 react_lava_flame
+0x0800F80C init_hud_map
+0x0800FA04 act_hud_map
+0x0800FBE0 act_hud_wrongway
+0x0800FCB8 act_hud_lapcounter
+0x0800FEC4 act_hud_position
+0x0800FFC8 init_hud_position
+0x08010034 init_hud_lapcounter
+0x080100A0 init_hud_wrongway
+0x08010110 init_hud_lap2
+0x08010194 init_hud_lapfinal
+0x08010218 init_hud_getready
+0x0801029C init_hud_go
+0x0801031C init_hud_finish
+0x08010384 act_hud_finish
+0x080103D8 init_hud_crosshair
+0x08010438 init_hud_battle_position
+0x080104BC act_hud_battle_position
+0x080104F8 init_powerup
+0x080105E0 act_powerup
+0x08010788 react_powerup
+0x080108C8 init_start_pos
+0x08010A5C init_starthoop
+0x08010CCC init_silvercoin
+0x08010D9C act_silvercoin
+0x08010EC8 react_silvercoin
+0x08010FEC act_hud_silvercoin
+0x080110FC init_hud_silvercoin
+0x08011180 act_tnt_launcher
+0x08011250 init_tnt_launcher
+0x080112B4 init_banana
+0x08011334 react_banana
+0x08011AAC init_race_monitor
+0x08011C24 act_race_monitor
+0x08012314 racemonitorBlueZingerProgress
+0x08012430 init_random
+0x080124B0 react_random
+0x0801250C init_hud_flyby
+0x080126B0 act_hud_flyby
+0x08012904 act_tideanim
+0x080129D4 init_tideanim
+0x08012A20 init_booster
+0x08012B10 act_booster
+0x08012B48 react_booster
+0x08012BA4 act_pause
+0x08012D94 init_pause
+0x08012EA4 init_lava_bubble
+0x08012EF0 init_zinger
+0x08012FC8 act_zinger
+0x080130F8 react_zinger
+0x08013154 init_introplane
+0x080131AC init_introdiddy
+0x08013204 init_introkong
+0x080132A8 init_intropilot
+0x08013300 init_kong
+0x080134A8 react_kong
+0x0801362C init_hud_kong
+0x08013708 act_hud_kong
+0x08013A64 init_hits
+0x08013AAC act_hits
+0x08013C10 init_sfx
+0x08013ED8 init_battle_monitor
+0x08013FB4 act_battle_monitor
+0x080144A0 fe_credits_init
+0x0801495C fe_title_init
+0x08015FAC fe_characterselect_init
+0x080168D4 fe_tracks_init
+0x08017518 fe_tracks_timesheet_init
+0x08017818 fe_cranky_init
+0x08017F54 fe_spr_plot
+0x080186AC fe_spr_init
+0x08018E1C fe_draw_title
+0x08019338 fe_cups_init
+0x0801A124 fe_cups_scoreboard_init
+0x0801A8A8 fe_cups_win_init
+0x0801B218 fe_spotscreen_init
+0x0801BEE0 fe_options_init
+0x0801C5EC fe_retry_init
+0x0801C9F0 fe_name_init
+0x0801D008 fe_movie_init
+0x0801D094 fe_spotscreen2_init
+0x0801D2EC eeprom_update
+0x0801D55C eeprom_load
+0x0801E604 mcp_process_return       # shared exit of mcp_process (find_names put the name here)
+0x080202C8 init_balloon
+0x080203BC act_balloon
+0x080208FC react_balloon
+0x08020AB4 init_booster_blue
+0x08020B90 act_booster_blue
+0x08020CC0 react_booster_blue
+0x08020DDC init_booster_autopilot
+0x08020E90 act_booster_autopilot
+0x08020FC0 react_booster_autopilot
+0x080210A0 get_key
+0x080215D4 init_winlevel
+0x08021620 fe_cups_win2_init
+0x08022548 fe_cups_trophy_init
+0x08022854 fe_boss_win_init
+0x080246C0 init_player_boss
+0x08025AEC react_player_boss
+0x08025EBC init_boss_monitor
+0x08025F7C act_boss_monitor
+0x08026254 init_boss_marker
+0x080262A0 act_boss_marker
+0x0802632C react_boss_marker
+0x08027474 init_comp_boss
+0x0802793C act_comp_boss
+0x080281AC react_comp_boss
+0x08028588 act_pellet
+0x0802884C init_pellet
+0x080288E0 react_pellet
+0x0802896C init_sfx_boss
+0x08028A28 init_weapon_icon
+0x080291EC init_red_zinger
+0x08029C60 react_red_zinger
+0x0802AA40 react_blue_zinger
+0x0802ACB8 init_blue_zinger
+0x0802AD54 destroy_yellow_zinger
+0x0802AF48 init_yellow_zinger
+0x0802B008 act_yellow_zinger
+0x0802B444 react_yellow_zinger
+0x0802B658 init_tnt_barrel
+0x0802B9F4 act_lightning
+0x0802BCE0 init_lightning
+0x0802BD24 init_turbo
+0x0802BE30 act_turbo
+0x0802BED4 init_electric
+0x0802BF40 act_electric
+0x0802C0E0 weaponAllocate
+0x0802C1D0 weaponManager
+0x0802C45C weaponbossInit
+0x0802C524 weaponbossAllocate
+0x0802C614 weaponbossManager
+0x0802CA98 init_bossweapon
+0x0802CB60 act_bossweapon
+0x0802CFF4 react_bossweapon
+0x0802D148 init_bossbomb_fire
+0x0802D1B4 act_bossbomb_fire
+0x0802D338 init_life_meter
+0x0802D608 act_life_meter
+0x0803222C AGBPrintInit   # Nintendo AGBPrint library
+0x080322B4 AGBPutcInternal   # Nintendo AGBPrint library
+0x080323A0 AGBPutc   # Nintendo AGBPrint library
+0x08032400 AGBPrint   # Nintendo AGBPrint library
+0x0803245C AGBPrintf   # Nintendo AGBPrint library
+0x080324A0 AGBPrintTransferDataInternal   # Nintendo AGBPrint library
+0x08032578 AGBPrintFlush1Block   # Nintendo AGBPrint library
+0x08032588 AGBPrintFlush   # Nintendo AGBPrint library
+0x08032598 AGBAssert   # Nintendo AGBPrint library
+0x080329F0 vsprintf
+
+# --- class-table handlers (tools/class_table.py) ---
+0x0800991C act_player   # class 1 act
+0x0800AC40 free_player   # class 1 free
+0x0800E1B8 act_comp_player   # class 2 act
+0x0800E7F0 free_comp_player   # class 2 free
+0x08012DE8 act_lava_bubble   # class 19 act
+0x0802931C act_red_zinger   # class 22 act
+0x0802A1B0 act_blue_zinger   # class 23 act
+0x080133F4 act_kong   # class 24 act
+0x08010178 act_hud_lap2   # class 28 act
+0x080101FC act_hud_lapfinal   # class 29 act
+0x08010280 act_hud_getready   # class 30 act
+0x08010300 act_hud_go   # class 31 act
+0x08028B14 act_weapon_icon   # class 33 act
+0x0802B728 act_tnt_barrel   # class 34 act
+0x08012390 act_random   # class 35 act
+0x08013AFC act_sfx   # class 39 act
+0x08013C64 free_sfx   # class 39 free
+0x08010434 act_hud_crosshair   # class 42 act
+0x0802144C act_winlevel   # class 47 act
+0x080215C8 init_class48   # class 48 init
+0x08024CF8 act_player_boss   # class 50 act
+0x080289C0 act_sfx_boss   # class 54 act
+0x08028A24 free_sfx_boss   # class 54 free
+
+# --- identified by hand (see patches/README.md and README.md) ---
+0x08001B2C obj_spawn_level_object   # (record {x, y, z, classinfo*}): inlined obj_new + position; game_init spawns the level object lists with it
+0x08005190 player_hit                   # knock-back hit: hit state 3, sound state 7
+0x080052B4 player_hit_spin              # spin-out hit: hit state 4, sound state 7
+0x08005384 player_touch_booster_autopilot
+0x08005580 player_touch_booster_blue
+0x08009084 player_engine_sound_local    # engine-sound state machine, local player
+0x080094C0 player_engine_sound_remote   # same, other players
+0x0800A9A4 player_weapon_hit            # weapon -> player hit entry (checks invulnerability)
+0x0800AAB8 player_engine_sample_end     # end callback: state 9 -> 8 (re-trigger)
+0x0800E89C comp_engine_sample_end       # end callback: state 5 -> 4 (re-trigger)
+0x08028DFC destroy_red_zinger
+0x08029EDC destroy_blue_zinger
+0x0801F2C4 gamesfx_update               # per-frame: 4 voices @0x0202DECC, pending list @0x0202E38C
+0x0801F534 gamesfx_play_at              # positional (x, y, z, snd, ...)
+0x0801F6B0 gamesfx_stop                 # (int *handle): flag 0x10000, *handle = -1
+0x0801F758 gamesfx_release              # (int *handle): flag 0x20000, *handle = -1
+0x0801F9D8 gamesfx_play_voice           # character voice: (obj, category, ...)
+0x0801FCAC gamesfx_play                 # (snd, vol, pitch, prio, ttl, flags) -> handle
+0x0801FDAC gamesfx_play_cb              # (volcb, pitchcb, ctx, snd, vol, pitch, prio, ttl, flags)
+0x0801FEB4 gamesfx_play_endcb           # (endcb, ctx, snd, vol, pitch, prio, ttl, flags)
+0x0801FFB8 gamesfx_play_cb_endcb        # (volcb, pitchcb, endcb, ctx, snd, ...)
+0x08036B60 _call_via_r1                 # libgcc interworking stubs
+0x08036B64 _call_via_r2
+0x08036B68 _call_via_r3
+0x08036B6C _call_via_r4
+0x08036B70 _call_via_r5
+0x08036B74 _call_via_r6
+0x08036B78 _call_via_r7
+0x08036B7C _call_via_r8
+0x08036B80 _call_via_r9
+0x08036B84 _call_via_r10
+0x08036B88 _call_via_r11
+
+# Debug menu (nothing calls it in this build; see docs/unused.txt).  Started
+# by storing debug_menu_init in gStateFunc (tools/emu: poke 0x03005670 0x0800271D).
+0x080023E8 dbg_putc                 # one character into the BG0 text map at the cursor
+0x08002490 dbg_draw_values          # current level / player / volume / play mode
+0x080025D8 dbg_setup_screen         # palette, beach background, font, tilemap (DMA)
+0x0800271C debug_menu_init          # 0x0801DFEC(4) plays song 4
+0x080027F0 debug_menu_process       # per-frame: cursor, A/B/START per item
+0x08002AE8 dbg_putnum               # decimal number via dbg_putc (recursive)
+0x0801DFEC music_play_if_changed    # (song) -> starts it unless it is already playing
+0x0802EAE0 music_play               # (song); AUDIO ERROR if the number is too large
+0x0802F070 audio_halt_tune               # [2001 name; was music_stop]
+0x0802F260 music_current            # -> song playing, or -1
+0x0802F09C music_set_volume
+0x0802F0A2 audio_set_fx_vol              # [2001 name; was sfx_set_volume]
+0x0802F11E snd_play                 # (id, volume, pitch 0x10000 = normal) -> handle
+0x0802EF7A snd_is_playing           # (handle)
+
+# Debug menu data
+0x0884CF4C gDbgMenuItems            # 9 item names
+0x0884CF70 gDbgMenuItemCount
+0x0884CF74 gDbgTrackNames           # 20 names, older track titles + 4 "Newtest"
+0x0884CFC4 gDbgTrackCount
+0x0884CFC8 gDbgVolumeTable          # 17 volume steps; the menu uses every 4th
+0x0884D00C gDbgCharacterNames       # 9 names
+
+# Per-frame functions of the front-end screens: each *_init stores its
+# *_process in gStateFunc, which the main loop calls every frame
+0x08022A7C fe_boss_win_process
+0x08016188 fe_characterselect_process
+0x08017B24 fe_cranky_process
+0x0801429C fe_credits_process
+0x08004E18 fe_credits_screen_process
+0x080195CC fe_cups_process
+0x0801A41C fe_cups_scoreboard_process
+0x08022690 fe_cups_trophy_process
+0x080219F8 fe_cups_win2_process
+0x0801AC7C fe_cups_win_process
+0x0801CE80 fe_movie_process
+0x0801CB54 fe_name_process
+0x0801C14C fe_options_process
+0x0801C6F0 fe_retry_process
+0x0801D254 fe_spotscreen2_process
+0x0801B5F4 fe_spotscreen_process
+0x08014EAC fe_title_process
+0x08016F48 fe_tracks_process
+0x080176EC fe_tracks_timesheet_process
+0x08014510 fe_boot_init             # first screen after power-on (~30 frames, before the logo movie)
+0x08014580 fe_boot_process
+0x08000460 vblank_handler           # installed in gIrqHandler by most screens; counts frames, runs the audio update
+0x0801E5A4 mcp_process              # (token): a screen has finished; picks the next state from gMcpState and starts its screen (tools/mcp_map.py)
+
+# newlib / libgloss (arm/syscalls.c): identified from the ARM semihosting
+# operation numbers (svc 0xab), the function order of syscalls.c and the calls
+# between them
+0x0803652C findslot
+0x0803654C remap_handle
+0x08036598 initialise_monitor_handles  # opens stdin/stdout (SYS_OPEN)
+0x0803660C get_errno                # SYS_ERRNO
+0x08036624 error
+0x0803663C wrap
+0x08036658 _swiread                 # SYS_READ
+0x08036680 _read
+0x080366CC _swilseek                # SYS_FLEN, SYS_SEEK
+0x08036754 _lseek
+0x08036764 _swiwrite                # SYS_WRITE
+0x0803678C _write
+0x080367DC _swiopen                 # SYS_OPEN
+0x08036882 _open
+0x08036894 _swiclose                # SYS_CLOSE
+0x080368CC _close
+0x08036920 _sbrk                    # "Heap and stack collision"
+0x08036960 _fstat                   # st_mode = S_IFCHR
+0x08036978 _gettimeofday            # SYS_TIME
+0x080369A8 _times                   # SYS_CLOCK
+0x08036ACC semihost_exit            # SYS_EXIT, reason 0x20022
+0x080364E4 strlen                   # _swiopen's path length
+0x08036A90 __errno
+# newlib reentrant wrappers (libc/reent): errno = 0; call; copy errno back
+0x080369D0 _write_r
+0x08036A60 _close_r
+0x08036A9C _fstat_r
+0x08036AF4 _lseek_r
+0x08036B28 _read_r
+0x08036A04 _calloc_r                # n * size, _malloc_r, clear
+0x08035470 _malloc_r
+0x08036B5C _call_via_r0
+# newlib stdio / printf (vsprintf -> vfprintf -> _vfprintf_r), by call graph
+0x08032AC4 vfprintf
+0x08032ADC _vfprintf_r              # 3.8 KB; calls cvt, exponent, __sprint, __swsetup, localeconv
+0x08032A28 __sprint                 # -> __sfvwrite
+0x08032A4C __sbprintf               # -> vfprintf, fflush
+0x08033A40 cvt                      # vfprintf's float conversion -> _dtoa_r
+0x08033B38 exponent                 # uses __divsi3 / __modsi3 by 10
+0x08033BAC __swsetup                # -> __sinit, __smakebuf
+0x08033DBC _dtoa_r                  # 3.3 KB; mprec + soft-float double ops
+0x08034AB8 fflush                   # -> _fwalk, __sinit, fp->_write
+0x08034B50 std                      # FILE setup for __sinit
+0x08034B8C __sfmoreglue             # _malloc_r + memset
+0x08034BC0 __sfp
+0x08034C38 _cleanup_r               # -> _fwalk
+0x08034C48 _cleanup
+0x08034C5C __sinit
+0x08034F48 __sfvwrite               # -> __swsetup, memmove, memchr, fflush
+0x08035178 _fwalk
+0x080351BC _setlocale_r             # -> strcmp
+0x080351FC _localeconv_r
+0x08035204 setlocale
+0x0803521C localeconv
+0x08035230 __smakebuf               # _fstat_r, _malloc_r, isatty
+0x08036AEC isatty                   # returns 1
+0x080363B0 __sread                  # -> _read_r
+0x080363E8 __swrite                 # -> _lseek_r, _write_r
+0x0803642C __sseek
+0x08036470 __sclose
+# malloc
+0x08034CC0 _free_r                  # -> __malloc_lock/unlock, _malloc_trim_r
+0x08034E84 _malloc_trim_r           # -> _sbrk_r
+0x08035310 malloc_extend_top        # -> _sbrk_r, _free_r
+0x08035A2C __malloc_lock            # empty
+0x08035A30 __malloc_unlock          # empty
+0x08036380 _sbrk_r
+# string / memory (word-at-a-time when aligned)
+0x080358E4 memcpy
+0x08035948 memmove
+0x08035860 memchr
+0x080359D4 memset
+0x08036484 strcmp
+# mprec (for _dtoa_r), in mprec.c order
+0x08035A34 _Balloc                  # -> _calloc_r
+0x08035A90 _Bfree
+0x08035AA8 __multadd
+0x08035B44 __s2b
+0x08035BCC __hi0bits
+0x08035C24 __lo0bits
+0x08035CA8 __i2b
+0x08035CC0 __multiply
+0x08035E30 __pow5mult
+0x08035ECC __lshift
+0x08035F70 __mcmp
+0x08035FB4 __mdiff
+0x080360A8 __ulp
+0x080360F8 __b2d
+0x080361B8 __d2b
+0x080362A4 __ratio
+0x080362F8 _mprec_log10
+0x0803633C isinf
+0x08036360 isnan
+# libgcc: integer division (lib1funcs.asm) and 64-bit multiply
+0x08036B98 __divsi3                 # quotient sign = sign(a) ^ sign(b)
+0x08036C2C __div0
+0x08036C30 __modsi3
+0x08036D00 __muldi3                 # used by __muldf3 / __mulsf3
+0x08036D74 __umodsi3                # remainder fix-up at the end
+# libgcc soft float (fp-bit.c), double then single; the compares return
+# 1,1,-1,-1,1,1 for NaN = eq, ne, gt, ge, lt, le
+0x08036E34 __pack_d
+0x08036F80 __unpack_d
+0x0803705C _fpadd_parts
+0x080372CC __adddf3
+0x08037300 __subdf3
+0x0803733C __muldf3
+0x080375E8 __divdf3
+0x08037774 __fpcmp_parts_d
+0x08037878 __cmpdf2
+0x080378A8 __eqdf2
+0x080378F8 __nedf2
+0x08037948 __gtdf2
+0x08037998 __gedf2
+0x080379E8 __ltdf2
+0x08037A38 __ledf2
+0x08037A88 __floatsidf
+0x08037B08 __fixdfsi
+0x08037B7C __negdf2
+0x08037BA6 __make_dp
+0x08037BCC __truncdfsf2
+0x08037C14 __pack_f
+0x08037CD0 __unpack_f
+0x08037D50 _fpadd_parts_f
+0x08037ED0 __addsf3
+0x08037F00 __subsf3
+0x08037F38 __mulsf3
+0x080380A0 __divsf3
+0x08038190 __fpcmp_parts_f
+0x08038278 __cmpsf2
+0x080382A4 __eqsf2
+0x080382F0 __nesf2
+0x0803833C __gtsf2
+0x08038388 __gesf2
+0x080383D4 __ltsf2
+0x08038420 __lesf2
+0x0803846C __floatsisf
+0x080384CC __fixsfsi
+0x08038538 __negsf2
+0x08038560 __make_fp
+0x08038578 __extendsfdf2
+# Rare sprite containers (tools/rare_sprite.py), decoded in IWRAM
+0x03000A80 rspr_queue_frame         # (container, frame): queue a frame for upload (traced in mGBA)
+0x03000898 rspr_upload_frames       # RLE-decode the queued frames into sprite VRAM with DMA
+# Audio engine Thumb glue (hand-written, so the names are descriptive)
+0x0802EB22 audio_vsync_asm              # swap sound buffers: re-arm DMA1, SOUNDCNT_X (every VBlank)  [2001 name; was audio_vsync]
+0x0802EB4A audio_init               # sound master off, DMA off, stop music and effects, set volumes
+0x0802EC6C audio_asmprocess             # per-frame sequencer step (into the ARM engine)  [2001 name; was audio_update]
+0x0802D80C snd_init                 # Thumb wrapper -> audio_init
+0x0802D818 snd_vsync                # Thumb wrapper -> audio_vsync_asm (from the VBlank code)
+0x0802D824 snd_update               # Thumb wrapper -> audio_asmprocess
+0x0802F27C print_text              # AGBPrintf an "AUDIO ERROR, ..." message  [2001 name; was audio_error]
+0x0802F0DA audio_pause              # sets the pause flag (act_pause)
+0x0802F0E2 audio_resume             # clears it
+0x0802EF9E is_fx_still_active                 # (handle) -> voice, 0 if the sound has ended  [2001 name; was snd_find]
+0x0802F04C snd_stop_all             # stop every sound effect (game_init, Cranky)
+# Nintendo EEPROM library, "EEPROM_V122" (string at 0x0884CCAC, then the
+# 4 Kbit / 64 Kbit type tables); public names from the SDK, the static helpers
+# named by what they do
+0x080325E0 IdentifyEeprom           # selects one of the two type tables
+0x08032624 eeprom_timer_intr        # timer interrupt: counts down the timeout
+0x08032648 SetEepromTimerIntr       # timer number -> timer registers, interrupt handler
+0x08032680 eeprom_timer_start
+0x08032708 eeprom_timer_stop
+0x0803274C eeprom_dma3_transmit     # DMA3 with IME off
+0x080327CC ReadEepromDword
+0x0803287C ProgramEepromDword       # with timeout
+0x08032958 VerifyEepromDword        # read and compare
+0x080329B0 eeprom_program_verify    # program, then verify (unused here)
+# save data (the 512-byte image at 0x0202D948)
+0x0801D384 save_pack                # (buffer): header ID + gGameSetup fields packed two nibbles per byte
+0x0801D44C save_unpack              # (buffer): the reverse
+# sound effects bookkeeping (debug string "gamesfxPendingNew")
+0x0801F800 gamesfxPendingNew
+# link cable (multiplayer); names describe what the code does
+0x0801D9EC link_init                # at boot: installs the serial and timer interrupt callbacks, resets the player index
+0x0801D6AC link_serial_intr         # serial interrupt callback (SIODATA, SIOMLT_SEND, timer 3)
+0x0801DFC4 link_timer_intr          # timer interrupt callback
+0x0801DC40 link_sync                # once per main-loop pass; "Timeout !", "Out of sync, re-sync (%i) !"
+# game-side sound entry points
+0x0801E1D8 sound_init               # snd_init + audio_resume (first thing AgbMain does)
+0x0801E1C0 sound_vblank             # snd_vsync, from vblank_handler
+0x0801F2B0 fe_start                 # AgbMain: enters the front end (fe_boot_init)
+# palette fades (brightness 0 = black, 16 = normal, 32 = white; checked in mGBA)
+0x08003478 fade_update              # every frame: level += step (x2 with gModeFlags bit 14); at the target sets gModeFlags bit 11
+0x080035C8 pal_load                 # (src): DMA a 512-byte palette into gPalBuffer, mark all banks dirty
+0x080035F8 fade_to_black            # mode 0, step -0x80
+0x08003634 fade_to_normal           # mode 1, towards 16 from either side
+0x08003680 fade_to_white            # mode 2, step +0x80
+# from the "<function>: message" prefixes and assert FUNC strings they print
+0x08001FE8 obj_free                 # "obj_free: object delete list full"
+0x0800213C obj_remove_process       # assert FUNC=[obj_remove_process]
+0x080021E8 obj_add_draw             # assert FUNC=[obj_add_draw]
+0x030028D8 obj_check_hits           # "obj_check_hits: too many iterations"
+0x08004E94 playerInit               # "playerInit: not enough edge mask space"
+0x0800AC50 aiPlayerInit             # "aiPlayerInit: No AI path found"
+0x0802BFCC weaponInit               # "weaponInit: ... weapons table in use"
+# random numbers (debug messages "lfsr seeded %d" / "re-seeded")
+0x08000BDC lfsr_seed
+0x08000B14 lfsr_next                # re-seeds itself if the register reaches 0
+0x08000BFC multi_lfsr_seed
+0x08000B78 multi_lfsr_next
+# flyby camera paths (the debug menu's Edit Flyby)
+0x0800EE0C cam_path_add_point       # "Added point: X= Y= Z= ..." / "Cannot add any more points"
+0x080045D4 cam_path_print           # prints "camera path:" and every point
+# audio engine internals, from their AUDIO ERROR messages
+0x03006D68 process_tune_ARM           # MIDI parsing: "midi delta time too big", "adsr_acts table exceeded"  [2001 name; was audio_seq_step]
+0x030076B0 audio_calc_pitch         # "pitch frequency too low/high"
+# fixed-point maths in IWRAM, identified by calling them in an emulator
+# (tools/fcall.py); angles are 16 bits per turn (0x4000 = 90 degrees)
+0x03000134 cos_fx                   # (angle) -> cos * 4096; adds 0x4000 and falls into sin_fx
+0x03000138 sin_fx                   # (angle) -> sin * 4096; quarter-wave table + linear interpolation
+0x03000178 tan_fx                   # (angle) -> tan * 256
+0x030001E8 ram_atan2                 # (y, x) -> angle  [2001 name; was atan2_fx]
+0x0300034C ram_divide                     # (a, b) -> a / b unsigned, remainder in r1; 0 if b == 0  [2001 name; was udiv]
+0x03000548 umod                     # (a, b) -> a % b unsigned
+0x03000744 isqrt                    # (x) -> integer square root
+0x08001F58 obj_new                  # (class): pop a free object; "%s: failed to allocate object, class=%i"
+# front-end text: characters are coded 'A' = 0x14 ...; 0x4E ends a string,
+# 0x4F is a space, 0x50 a new line
+0x080189E4 fe_get_text              # (id, line) -> string, from the table of language gGameSetup+0x18 (checked: id 0 = "CHARACTERS")
+0x08018A78 fe_text_width            # (str, font) -> width of the widest line
+0x08018B10 fe_text_draw             # (str, font, ...) -> fe_spr_plot per character
+0x0863FDC0 gFeTextTables            # one string table per language
+0x080325DC CpuSet                   # svc 0xB (BIOS)
+0x08003550 pal_init                 # all banks dirty, clear gPalBuffer, brightness 16
+0x0800041C vblank_handler_noaudio   # like vblank_handler, without the audio update
+0x08000444 snd_update_if_enabled    # snd_update when gModeFlags bit 14 is set
+0x0802EFF2 audio_fx_volume_mod           # (handle, volume); gamesfx keeps it in voice+0xC  [2001 name; was snd_set_volume]
+0x0802EFC6 audio_fx_pitch_mod            # (handle, value); the other per-sound parameter (from the pitch callback)  [2001 name; was snd_set_pitch]
+0x0802F01E audio_halt_fx                 # (handle)  [2001 name; was snd_stop]
+0x0801FBBC gamesfx_init             # clears the voice and pending tables (game_init)
+0x0801FC60 gamesfx_stop_all         # audio_halt_fx on every playing voice
+0x080200C0 gamesfx_mute_all         # pause: volume 0 on every playing voice
+0x080200F8 gamesfx_unmute_all       # restore each voice's volume
+# sound callbacks passed to gamesfx_play_cb* by the engine-sound code
+# (role from the argument position: r0 = volume, r1 = pitch)
+0x0800AAE4 player_sfx_local_vol_cb1
+0x0800AA78 player_sfx_local_vol_cb2
+0x0800AB1C player_sfx_local_pitch_cb
+0x0800AB58 player_sfx_remote_vol_cb1
+0x0800ABB0 player_sfx_remote_vol_cb2
+0x0800ABF8 player_sfx_remote_pitch_cb1
+0x0800AC1C player_sfx_remote_pitch_cb2
+0x0800AA6C booster_blue_sfx_end_cb  # end callback, player_touch_booster_blue
+# characters
+0x0884E0B4 gTurnSteps               # 13 x {low, high, value}: heading change per frame by steering amount pd+0x98 (plane_turn; tools/steps.py)
+0x0884E150 gBankSteps               # 13 x {low, high, value}: bank target (pd+0xA8, roll obj+0xF4) by steering amount (plane_bank)
+0x0884EF50 gBossPlayerSteps         # the same for the player plane in boss levels (player_boss_advance, _bank, _pitch)
+0x0884DF24 gCharInfo                # 9 pointers to 0x84-byte character records (assets/characters/, docs/characters.md)
+0x0805179C gCharNames               # 9 front-end text entries, one per character (Klap Trap, Dixie, Diddy, Kritter, Funky, Donkey Kong, Klump, K. Rool, Cranky)
+0x080040EC char_info                # (character) -> record
+0x0884DF48 gCharBiasTable           # [player character][character] -> angle 0/0x4000/0x8000/0xC000 (the "bias" of the race setup debug print)
+0x08004028 setup_char_bias          # gGameSetup+0x48[i] = gCharBiasTable[player character][i]
+0x08004088 clear_char_bias
+# race setup
+0x08000CB8 race_setup_ovl_a         # copies ovl_a to IWRAM, loads the track's palettes and graphics
+0x08001020 race_setup_ovl_b         # the same for ovl_b (gModeFlags bit 13)
+0x08000FC8 dma0_stop                # DMA0CNT = 0 (the race's HBlank DMA)
+0x08001294 dma0_stop_2              # identical copy
+0x080012F8 obj_reset_all            # clear object RAM; gRacerObjects[0..7] at fixed 0x140-byte slots; 246 more on gObjFreeList
+0x03003BB8 pal_copy_bright          # (src, dst, count, brightness): colours scaled to black (<16) or white (>16); checked with tools/fcall.py
+0x03003D54 pal_flush                # copy the dirty banks of gPalBuffer to palette RAM at gBrightness
+# front-end drawing, named from the strings they show (fe_get_text ids)
+0x0801C48C fe_retry_draw            # "You failed to qualify." / "Try Again" / "Quit"
+0x0801725C fe_timesheet_draw        # "Lap 1..3", "Race", "New Record !"
+0x08016C00 fe_tracks_draw_times     # "Race", "Lap" best times
+0x08015C7C fe_charsel_draw_stats    # "Speed", "Accel.", "Weight" and the position
+0x08019D88 fe_scoreboard_draw_1     # cup scoreboard points ("Pts")
+0x08019E8C fe_scoreboard_draw_2
+0x08019FA8 fe_scoreboard_draw_3
+0x0801C7F4 fe_name_draw_letters     # initials entry: the alphabet
+0x0801C948 fe_name_draw_letters_2
+# copies of named functions (same instruction sequence)
+0x08029E28 red_zinger_sfx_pitch_cb      # = player_sfx_remote_pitch_cb1
+0x0802AC04 blue_zinger_sfx_pitch_cb
+0x0802B578 yellow_zinger_sfx_pitch_cb
+0x08026388 ai_boss_init_1               # 94% aiPlayerInit; prints "playerbossInit: No AI path found"
+0x08023074 ai_boss_init_2               # the same; game_init calls both in boss mode
+0x080139F0 hits_find_play_area       # level +0x40 collision polygons; "no hit polygons exist, so play area cannot be determined"
+# CPU racers (act_comp_player)
+0x0800D644 ai_update                # per frame from act_comp_player; walks the AI path (gAiPathCount)
+0x0800BE00 ai_choose_next_node      # nodes + links + random choice at branches
+0x0800DE10 comp_engine_sound        # the CPU racers' sounds (mirrors player_engine_sound_remote)
+0x0800DCE0 comp_sfx_vol_cb1         # volume callbacks (r0 of gamesfx_play_cb*)
+0x0800E8C8 comp_sfx_vol_cb2
+0x0800DD5C comp_sfx_pitch_cb1       # pitch callbacks (r1)
+0x0800E940 comp_sfx_pitch_cb2
+0x0800C2E8 ai_aim_at_node           # angle (ram_atan2) and distance (ram_divide) to the target node
+0x0800D43C ai_wobble                # random offsets (ai+0xC0..0xDC) while racer flag 0x2000 is set (and 0x100 clear); otherwise they decay by 1/8
+0x0800D338 ai_ease_offsets          # when racer flag 0x200000 is set: ai+0xEC/F4/FC move 1/8 of the way towards ai+0xE8/F0/F8
+0x0800C628 ai_forward               # aiPlayerForward wrapper in ai_update: writes the velocity (obj+0x40/0x44) (tools/fprofile.py); runs to 0x0800D338 with the parts ai_forward_*, which include the CPU racers using items (obj_new, sounds)
+0x08028250 weapon_launch            # called by weaponManager/weaponbossManager: new projectile object, aimed (ram_atan2, isqrt), sounds; runs when B is pressed
+0x08001C28 obj_set_hitbox           # (obj, sx, sy, sz, flags): sizes at obj+0x5C.., bounding box around the position; most init_* call it
+0x08005CE0 plane_turn               # planeControl step: turn rate obj+0xB0 from LEFT/RIGHT (and L/R); found with dkprun `watch`
+0x08005E3C plane_bank               # LEFT/RIGHT: obj+0xB8 (+0x1F / -0x21) and pd+0x9C..0xB0 (tools/emu/stepprof.py)
+0x08006238 plane_pitch_input        # UP/DOWN: pd+0xB4..0xBC (+0x100 / -0x100)
+0x08006368 plane_vertical_speed     # obj+0x4C, pd+0xE8 from the pitch (-0x28 diving, +0x28 climbing)
+# character voices on a weapon hit: (attacker racer, victim racer); only when
+# one of them is the local player; obj+0x10E picks one of two clips
+0x08020210 voice_hit_victim         # the victim's voice (categories 7/8)
+0x0802026C voice_hit_attacker       # the attacker's voice (categories 5/6)
+0x080020F4 obj_flush_deletes        # obj_really_free on each object queued by obj_free, then empty the delete list
+0x08002098 obj_free_all             # flush deletes, then free everything on the process and draw lists
+0x03000BBC obj_draw_all             # IWRAM renderer: walks the draw lists, queues sprite frames (rspr_queue_frame); "overflow:%i"
+# sprite slots (gSprites): one per drawn sprite; an object's chain holds its
+# sprite and its shadow (sprite table entry 43, flag 0x80)
+0x08002EB0 spr_init                 # 256 free slots chained through gSpriteNext
+0x08002FB0 spr_free_chain           # (slot): the slot and the ones chained to it back on the free list
+0x08002FE0 spr_set_shadow_size      # (slot): shadow slots (flag 0x80) get 3/4 of the sprite's size (+0x0A)
+0x08003020 spr_hide_shadow          # (slot): shadow slots lose their graphics (collected Kong letters, coins)
+0x080032B8 spr_release_anim         # (slot): drop its reference to its animation player (gAnims)
+# particles: 64 x 0x20 bytes {x, y, z, vx, vy, vz, life, flags}; graphics =
+# sprite table entry 42 (sparks, debris, stars)
+0x08002BCC particles_init           # clear, fill the free stack, pre-decode sprite 42's frames
+0x08002CBC particles_update         # every other frame: move, life -= 2; flag 0x400 gravity, 0x800 bounce; free when done
+0x08002E78 particle_new             # -> a free particle, or 0
+0x080031A4 anims_update             # every frame: count each player's timer down; then the next script byte = frame, or 0xFF + command 0..4; delay halved at double speed
+0x08003288 anims_clear              # DMA-clear the 128 players
+# music and instruments (tools/music.py, docs/audio.md)
+0x088506A8 gSongTable               # 28 pointers to song records {tracks, division, track list, 2 tables}
+0x088502A8 gSfxTable                # 256 sound effects (snd_play id) -> 0x44-byte sample records
+0x08850948 gMusicProgramMap         # 128 bytes: program -> music instrument (0xFF none; 127 = drum kit)
+0x0885010C gMusicInstruments        # 41 pointers to instrument records (types 0x20 sample, 0x22 drums, 0x23 split)
+0x03006498 setup_note_ARM        # voice r5: state 0x11, mode, note, velocity, channel, sample position = record start, record, pitch (from note-on, snd_play)  [2001 name; was audio_voice_start]
+0x030070A0 audio_udiv               # r0 / r1 -> quotient r0, remainder r1 (ARM, used by the envelopes and tempo)
+0x03007158 div_s64_s32_ARM             # (r0:r1) / r2, r0 = high word -> quotient r1, remainder r0; traps if high >= divisor  [2001 name; was audio_udiv64]
+0x03006A20 set_new_tempo          # sequence command 00: r1 = microseconds per quarter -> gAudioTempo; also sets gAudioFrameTime  [2001 name; was audio_set_tempo]
+0x03006F54 audio_voice_release      # note-off helper: if the voice's note (+2) is r6, state 0x12 (release) and back to the sequencer
+0x0802F6A4 gAudioEnvRates           # 100 bytes: envelope value 0..99 -> rate (254 down to 0), used by the attack/decay/release steps
+0x080537C0 gAudioMusicVoiceBytes    # 0x1200: 96 music voices x 0x30 (gAudioVoices)
+0x080537C4 gAudioChannelVoiceBytes  # 0x120: 6 voices x 0x30 per music channel
+0x080537C8 gAudioSfxVoiceBytes      # 0xC0: 4 sfx voices x 0x30 (gAudioSfxVoices)
+0x080537CC gAudioSfxVoiceCount      # 4
+0x080537B0 gAudioOutBufA            # output buffer pointers, first frame (two words)
+0x080537B8 gAudioOutBufB            # second frame; gAudioBufFlip picks one
+0x0803062A gDebugFont               # Nintendo SDK debug font (ASCII + katakana, 224 4bpp tiles; chr_ascii in the 2001 build), loaded by dbg_setup_screen
+0x0802F4A4 gAudioNoteSteps          # 64 u32: phase step per note, a semitone (2^(1/12)) apart (calc_phase_inc)
+0x0802F5A4 gAudioSemitoneMul        # 49 u32: 2^(k/12) << 23 for k = 0..48, four octaves (pitch bend, calc_phase_inc)
+0x0802F708 gAudioVibratoTable       # sine table for modulation (controller 1), pairs interpolated by calc_phase_inc
+0x0802F3A8 gAudioChannelFullMsgs    # 16 "too many notes on channel N" strings
+0x030064E4 audio_mix_frame          # mix the sfx voices, then the music voices (unless gAudioMusicPaused), clip 16-bit -> 8-bit output buffer
+0x03006608 gab_play_note       # per playing/releasing voice: audio_voice_mix; stops when the mix voice limit is reached  [2001 name; was audio_mix_voice_cb]
+0x0300663C audio_advance_sfx        # move the sfx voices' positions on by one frame without mixing
+0x03006654 audio_advance_music      # the same for the music voices
+0x0300668C audio_voice_advance      # position += pitch x samples per frame, with the loop/end handling of audio_voice_mix_end
+0x030067B4 audio_env_sfx            # envelope step of every sfx voice
+0x030067CC audio_env_music          # envelope step of every music voice
+0x03006804 audio_voice_env          # envelope stage (+4) through a 7-entry jump table: attack, decay, sustain, release ("adsr_acts table exceeded")
+0x03007344 audio_voice_mix          # resample one voice into the 16-bit mix buffer: linear interpolation, volume = velocity x envelope x channel volume
+0x030074A4 audio_voice_mix_end      # sample end: modes 2/4 jump back by length (loop), modes 1/3 state 0x10
+0x03007530 calc_phase_inc        # pitch step from the base pitch, fine tune (+0x34), pitch bend x bend range (+0x38) and vibrato (+0x40)  [2001 name; was audio_voice_pitch]
+0x03006B60 audio_err_delta_big      # error stubs inside process_tune_ARM
+0x03006BC0 audio_err_delta_4
+0x0802F380 too_many_notes_on_1_voice_ERR   # no free voice on the channel: "too many notes on channel N", then audio_err_channel_resume  [2001 name; was audio_err_channel_full]
+0x0802F39C audio_err_channel_resume # continues process_tune_ARM at 0x0802DFE0: the ROM copy of the ARM code, not IWRAM
+0x0802F2B0 wipe_audio_buff          # zero the mix buffer (0x58/0x70/0x98/0xB0 words, by samples per frame)  [2001 name; was audio_clear_mix]
+0x0802F324 reset_all_notes        # music voices: state 0x10, channel 15..0 (6 each)  [2001 name; was audio_voices_init]
+0x0802F34C reset_all_fx    # sfx voices: state 0x10, channel -1  [2001 name; was audio_sfx_voices_init]
+0x0802F364 audio_channel_vol_init   # 16 channel volumes = 127
+0x0802F372 reset_all_monophonic_flags  # 16 mono flags = 0  [2001 name; was audio_channel_mono_init]
+0x0802EB04 music_play_err_ret       # error return stubs: pop and trap (swi 0xFF) after print_text
+0x0802EC2A audio_init_err_ret       # "not enough space to put audio RAM code"
+0x0802EC9A audio_asmprocess_err_tune    # "invalid tune number" (the pending song)
+0x0802ECDC audio_asmprocess_err_tracks  # "more than 16 tracks in song"
+0x0802ED94 audio_asmprocess_err_tune2   # "invalid tune number" (the current song, after sequencing)
+0x0802EDA0 audio_asmprocess_err_ret
+0x0802ED4E audio_asmprocess_env_music   # call veneers inside audio_asmprocess (Thumb -> ARM)
+0x0802ED66 audio_asmprocess_mix
+0x0802ED78 audio_asmprocess_adv_music
+0x0802ED82 audio_asmprocess_adv_sfx
+0x0802EEA0 update_modulation    # per channel with modulation on: phase += instrument +0x3C, 24 bits  [2001 name; was audio_vibrato_advance]
+0x0802EED2 update_all_fx_durs         # sfx voice timers (gAudioSfxTimers): count down, release (0x12) at 0  [2001 name; was audio_sfx_timers]
+0x0802EEFC audio_sfx_alloc          # take a free (else releasing) sfx voice, give it the next handle id, start sound r0; -> handle r0, voice index r1 (-1 none)
+0x0802F0AE music_set_tempo          # set_new_tempo(r0) from Thumb (unused)
+0x0802F0EA audio_release_fx              # is_fx_still_active(handle), then state 0x12: let the sound fade out (eeprom, fe_tracks)  [2001 name; was snd_release]
+0x0802F122 snd_play_timed           # unused second entry of snd_play: r3 = frames before release (snd_play passes 0, no timer)
+0x0802F198 snd_play_err_ret         # "invalid fx number"
+0x0802F1C2 audio_hw_stop            # DMA1 control and SOUNDCNT_X off (before EEPROM access, act_winlevel, fe_common)
+0x0802F1D0 audio_set_playback_freq           # 10512/13379/18157/21024 Hz: timer reload, samples per frame 176/224/304/352; -1 if higher  [2001 name; was audio_set_rate]
+0x0802F1F2 audio_set_playback_freq_err_ret   # "requested playback freq exceeds max freq"
+0x0802F266 audio_set_mix_limit      # gAudioMixLimit = r0 (audio_init: 8)
+0x0802F26C wait_vbl        # wait for VCOUNT to reach 160  [2001 name; was audio_wait_vblank]
+0x0802F292 reset_pitchbend     # 16 channels: pitch bend 0x2000  [2001 name; was audio_pitchbend_init]
+0x0802F2A2 reset_modulation    # 16 channels: modulation depth and phase 0  [2001 name; was audio_modulation_init]
+0x03006BDC midicom_note_on        # sequence command 05: free voice on the channel (else a releasing one; mono: the first), instrument split/drum lookup, setup_note_ARM; errors "note on before prog chng", "incorrect note mapping for rhythm_set"  [2001 name; was audio_cmd_note_on]
+0x0801D4EC save_defaults            # reset the saved fields of gGameSetup (eeprom_load, when the save is missing or bad)
+0x0801D698 save_write               # save_pack into 0x0202DC48, then eeprom_update
+0x0801DACC link_handshake           # per-frame link-cable state machine (gLinkState 1: send 0xA25E, 2: 0x2A2E, 3: 0xDEAD, 6: reset); 1 once connected (state 5)
+0x0801DEDC link_begin               # gLinkState = 1
+0x0801DEE8 link_reset               # gLinkState = 6
+0x0801DEF4 link_start               # gLinkState = 2, serial interrupt on, timer 3
+0x0801DF44 link_all_ready           # 1 if this is the master, with more than one player and all of them ready
+0x0801DF74 link_stop                # gLinkState = 3, serial interrupt off
+0x0801E014 sound_set_master         # gSoundVolume levels: +0 master (0..16), through the curve at 0x08051AD4
+0x0801E074 sound_set_music_volume   # +0x10 (sound_init: 0x46; act_player lowers it to 0x23)
+0x0801E0D8 sound_set_sfx_volume     # +0x0C (sound_init: 0x7F)
+0x0801E13C sound_set_balance        # +4: -16..16; below 0 turns the sfx down, above 0 the music
+0x0801E1A0 sound_disable            # +8 = 0 (no snd_vsync), audio_hw_stop
+0x0801E1B4 sound_enable             # +8 = 1
+0x0801E200 music_queue_reset        # no jingle, resume song -1 (game.s)
+0x0801E220 music_request            # (song, now): play the song, or if a jingle is on and !now, play it when the jingle ends (race/battle/boss monitors, HUD)
+0x0801E28C music_play_jingle        # (song, frames): play a jingle for a time, then go back to the song that was playing (player, lightning)
+0x0801E300 music_jingle_set_timer   # (frames)
+0x0801E314 music_jingle_update      # every other frame: count the jingle down; song 0x14 chains into 0x17 for 0x4A frames
+0x0801E39C cup_start                # first race of cup gGameSetup+0x28: points cleared, course from gCups, level and reverse flag from gCourses, game_init
+0x0801E410 cup_next                 # after a race: start the next of the 4, or rank the 8 racers by points; 0 next race, 1 trophy (saved), 2 no trophy
+0x08051654 gCups                    # 8 x 6 words: name text, 4 course numbers, order
+0x08051D40 gCourses                 # 48 x 0x2C: name text, level, reverse, palette, sky, map, map palette, theme, theme palette, icon count, icon positions
+0x08051AD4 gSoundVolumeCurve        # 17 volume levels
+0x08020130 sfx_doppler              # (listener, source, pitch): pitch x (0xDAC + v) / (0xDAC - v), v = closing speed from the distances last frame (+0x30) and now (+0x24); clamped 0..0x40000
+0x08020204 gamesfx_hold             # (frames): gGamesfxHold; the pending sfx queue waits until it runs out (act_banana: 60)
+0x0801EEF2 mcp_to_mode_menu         # inside mcp_process: fe_spotscreen_init(0), the mode menu
+0x0801F132 mcp_state_0E8            # inside mcp_process: the handler of state 0xE8
+0x03000104 IntrMain_return          # back from the interrupt handler: restore IE/IME, SPSR, IRQ mode
+0x03000518 sdiv                     # signed (a, b): negates a positive b and calls ram_divide, so b > 0 gives 0 (broken; only the unused veneer calls it)
+0x0300055C smod                     # sdiv, remainder (same bug)
+0x0300083C mtx_mul_vec              # (3x4 matrix, vector) in place, >> 8 plus translation; the z term uses the y column (r7, not r8); unused
+0x080000F4 sdiv_veneer              # Thumb -> IWRAM veneers (no callers)
+0x080000F8 ram_divide_veneer
+0x080000FC smod_veneer              # (no callers)
+0x08000100 umod_veneer
+0x030027F0 obj_tiles_upload         # (src, tile) -> OBJ VRAM 0x06010000 + tile*32; header bit 15 = raw (one DMA), else RLE: u16 codes, bit 7 copy n+1 halfwords, else fill n+1 with the high byte; 0 ends
+0x03002F3C hit_test_vectors         # obj_check_hits: two objects' moves this frame (+0x84 -> +0x24) as segments
+0x03003224 hit_test_static          # obj_check_hits: an object against a static hit entry
+0x03003750 obj_update_sweep_box     # bounding box over last and this frame's position (+0x84.., +0x24..) +- size (+0x5C) -> +0x6C..+0x80, and 32-cell x/z grid masks +0x64/+0x68
+0x030038B4 obj_process_staggered    # on frames with bit 3 set: act_* of every process-list object whose flags hold 8 | (frame & 7)
+0x03003938 hit_test_spheres         # swept sphere test (flag 0x400): time of contact -> *out, 1 if within this frame
+0x03003A14 hit_test_cylinders       # swept xz-circle test with a height check (+0x5E) (flag 0x800, classes 0x16/0x17)
+0x03003ACC color_fade               # (BGR555, level): 0 black, 16 unchanged, 32 white; per-channel scaling with the 0x3DEF masks (ovl_a, ovl_b)
+0x03003EB4 pal_slot_get             # (palette) -> OBJ palette bank: binary search tree of up to 16 palettes, double-buffered by gModeFlags bit 9; 0 if full
+0x080032FC point_in_poly            # (x, z, poly): bounding box +6..+0xC, then crossing count over the edge deltas at +0x18 (+0xE edges, start +2/+4)
+0x080033C4 hits_floor_type          # (obj, &out): the level hit polygon (header +0x40) under the object's x/z -> its byte 0, byte 1 to *out; default header +0x90/+0x92 (act_player)
+0x0800359C pal_slots_reset          # empty the current pal_slot_get tree
+0x080036BC racer_init_character     # racer stats from gCharInfo (speed +0x24 and 0x10000/speed at +0xEC/+0xF0), hitbox, vector hit, palette pulse table
+0x080037F8 race_grid_setup_cup      # starting grid gGameSetup+0x3E..0x45 sorted by bias; prints "pos = %d, player = %d, character = %d, bias = %d"
+0x08003924 race_grid_setup          # the same for the other modes (same order in the test state)
+0x08003A64 cup_grid_setup           # before each cup race after the first (cup_next): reorders the grid, probably by points
+0x08003DD4 assign_cpu_characters    # characters for racers 1..7 (gGameSetup+6..) from the ones nobody picked, at random
+0x08003EBC racer_pal_pulse_update   # 16 colours = base + delta x sin^2(phase), per character at 0x0201BD24 + char*0xEC
+0x08004058 char_bias_random         # gGameSetup+0x48: 9 random biases 0x4000..0xBFFF
+0x080040A4 racer_setup_sprite       # obj_setup_sprite with the character's sprite and shadow
+0x080040F8 racer_pal_pulse_reset    # phase 0, rate 0x100000
+0x08004128 racer_restore_palette    # sprite palette back to the sprite table's
+0x08004168 racer_flash_palette      # character info +0x80 palette for 10 frames (obj+0x106), flag 0x100000 in +0xA0
+0x080041BC racer_flash_update       # count down by 2, then racer_flash_end
+0x080041DC racer_flash_end          # normal palette, timer 0, flag cleared
+0x08018304 fe_spr_draw_frame        # (x, y, container, frame, ...): draw a frame of a sprite container part by part (6-byte parts, shape/size from 0x080537D8/0x080537E4)
+0x0801854C fe_spr_upload_frame      # DMA a frame's tiles from the loaded container (0x02024394) to VRAM; bit 15 marks it uploaded
+0x080185A8 fe_spr_add               # add an entry to the front-end sprite tables -> its index
+0x08018654 fe_spr_reset             # empty the tables; clip rectangle 0..240 x 0..160
+0x080186E4 fe_list_nth              # (list, n): skip n variable-size entries (+4 = size in 16-byte units)
+0x08018700 fe_text_digits           # recursive helper of fe_text_number (the digit glyphs come from its caller's frame)
+0x08018750 fe_text_number           # (buf, n): decimal in the front-end charset, 0x4E-terminated
+0x080187D0 fe_text_time             # (buf, frames, ...): m'ss"hh (frames / 3600 minutes)
+0x080188B8 fe_spr_draw              # fe_spr_draw_frame with the loaded container
+0x08018A14 fe_text_initials         # (buf, packed): 3 letters of 5 bits (bit 15 = set), else 3 placeholder characters
+0x08018AC8 fe_text_height           # (str, font): line height x lines
+0x08018AEC fe_text_length           # printable characters in a string (act_hud_flyby)
+0x08018BB4 fe_text_draw_font        # (str, font, x, y): glyph by glyph through fe_spr_draw_frame; unused
+0x08018C3C fe_text_pages            # (id) -> page count of text id in the current language
+0x08018C58 fe_load_bg_palettes      # palettes by gGameSetup+0x16 (pal_load)
+0x08018D40 fe_load_screen_sprites   # per screen type (7-way switch): sprite containers and palettes
+0x080145D8 fe_title_draw            # title screen drawing (fe_title_process); the code up to 0x08015C38 is one function that reaches its own parts with far bl:
+0x08014F16 fe_title_draw_14F16      # (part of fe_title_draw)
+0x08014F34 fe_title_draw_14F34      # (part of fe_title_draw)
+0x08014FA6 fe_title_draw_14FA6      # (part of fe_title_draw; reached by bl used as a long branch)
+0x08014FA8 fe_title_draw_14FA8      # (part of fe_title_draw; reached by bl used as a long branch)
+0x08015010 fe_title_draw_15010      # (part of fe_title_draw)
+0x08015022 fe_title_draw_15022      # (part of fe_title_draw)
+0x0801502A fe_title_draw_1502A      # (part of fe_title_draw)
+0x08015034 fe_title_draw_15034      # (part of fe_title_draw)
+0x080150D6 fe_title_draw_150D6      # (part of fe_title_draw)
+0x08015852 fe_title_draw_15852      # (part of fe_title_draw)
+0x080158BA fe_title_draw_158BA      # (part of fe_title_draw)
+0x08015904 fe_title_draw_15904      # (part of fe_title_draw)
+0x08015914 fe_title_draw_15914      # (part of fe_title_draw)
+0x08015928 fe_title_draw_15928      # (part of fe_title_draw)
+0x0801597E fe_title_draw_1597E      # (part of fe_title_draw)
+0x08015AC4 fe_title_draw_15AC4      # (part of fe_title_draw)
+0x08015C38 fe_title_vblank          # vblank: backdrop colour = gradient[0], then the audio update
+0x08015C54 fe_title_hblank          # hblank: backdrop colour = gradient[line + 1] (160 colours at 0x02023FA4): the sky gradient
+0x080192E8 fe_theme_palette         # -> one of three palettes by gGameSetup+0x16
+0x0801931C fe_title_letters_start   # (n): the title letters' animation (0x0202CF10) starts with n letters
+0x0801932C fe_title_letters_leave   # the title letters leave (state 2)
+0x08019CA8 fe_scoreboard_draw_rows  # the 8 standings rows, the local player highlighted
+0x0801A06C fe_scoreboard_wave       # scoreboard sprites on a sine wave
+0x0801AB74 fe_cups_win_draw_spin    # cup win: sprite turning with sin/cos
+0x0801ADB4 fe_spot_span_set         # one circle's spans into the window buffers (clipped to 240 x 160)
+0x0801AEDC fe_spot_span_merge       # the same, merged with the spans already there
+0x0801AFDC fe_spot_draw             # the two spotlights: circle spans (isqrt) into 0x0202D434 / 0x0202D574
+0x0801B0DC fe_spot_update           # move the spotlights (cos wobble) towards their targets
+0x0801B18C fe_spot_init             # spotlight positions and sizes from 0x080518C4 / 0x080518E8
+0x0801BE18 fe_spot_vblank           # vblank: WIN0H/WIN1H = line 0 spans, then the audio update
+0x0801BE48 fe_spot_hblank           # hblank: WIN0H/WIN1H for the next line
+0x0801BE84 fe_spot_set              # sets the spotlight variables; no caller
+0x0801CDA0 fe_movie_decode          # intro movie: next frame (until +0xC frames) from a u16 RLE stream into BG VRAM 0x06000000: bit 15 fill (low byte doubled, (code >> 8 & 0x7F) + 1 halfwords), else copy
+0x08033A00 _vfprintf_r_flush        # (part of _vfprintf_r) flush the uio buffer at the end
+0x08033A18 _vfprintf_r_result       # (part of _vfprintf_r) -1 on a stream error (flag 0x40), else the count
+0x08033A2C _vfprintf_r_return       # (part of _vfprintf_r) epilogue
+0x08033C5C quorem                   # newlib dtoa helper: big integer b / S, quotient digit (__mcmp, ram_divide)
+0x08034AA6 _dtoa_r_return           # (part of _dtoa_r) epilogue
+0x08035834 _mbtowc_r                # newlib "C" locale: *pwc = *s; -1 if n == 0; 0 for NUL or s == NULL
+0x080385A8 __lshrdi3                # libgcc: 64-bit logical shift right (lo r0, hi r1) >> r2
+0x080385E0 __negdi2                 # libgcc: 64-bit negate
+0x080009E8 race_vblank              # race vblank: register shadows (race_regs_commit_*), rspr_upload_frames, pal_flush, then the audio update
+0x08000A90 race_audio_update        # snd_update
+0x08000A9C race_shutdown            # end of a race: obj_free_all, gamesfx_stop_all, interrupts back to vblank_handler, DMA0 off
+0x08000C1C level_anim_tiles_update  # animated background tiles (list at level +0x50): per entry a timer, then DMA the next frame's tiles to 0x0600C000 (state at 0x020042F8)
+0x08000FD4 race_regs_commit_a       # copy the shadow BG registers (0x02000820) to BG0CNT.., the affine BG2, and the backdrop colour (ovl_a mode)
+0x080012A0 race_regs_commit_b       # the same for ovl_b mode (gModeFlags bit 13; shadows at 0x02001C20)
+0x080042F4 ghost_start              # time trial start (unless gModeFlags bit 10): record and play on, swap the two 0x2A30-byte input buffers when the last run is kept
+0x0800435C ghost_reset              # all ghost state off
+0x08004428 ghost_play_buffer        # -> the buffer to play back, -1 if there is no ghost
+0x08004454 ghost_discard            # keep the old ghost (the new run was not better)
+0x0800447C ghost_rec_buffer         # -> the buffer being recorded, -1 if not recording
+0x080044A0 ghost_kept               # -> gGhostKeep
+0x080044AC ghost_keep               # keep the run just recorded as the ghost (a new best)
+0x080044D0 cam_path_append          # (pos, look): append to the camera path (32 points of 0x1C at 0x020219F0); speed 0x80 in flyby edit (play mode 3/4), else 0x10; 0 if full
+0x08004558 cam_path_load            # from a s16 list: count, then 7 values per point (positions << 8)
+0x08004674 cam_path_eval            # (pos, look): the current cubic segment at t (Horner, __muldi3); next segment via campan_start_seg
+0x08004AF0 cam_path_clear           # no points; edit mode on in play modes 3/4
+0x08004B28 cam_path_rewind          # read index 0
+0x08004B34 cam_path_set             # (count, points): copy, then cam_path_start
+0x08004B7C cam_path_start           # needs more than 3 points ("Not enough points for a path"); segment 0, campan_start_seg
+0x08004BAC cam_path_next_point      # (&pos, &look) -> 0 at the end
+0x08004C0C cam_path_close_loop      # append the first 3 points again (a closed spline); 0 if full
+0x08004C64 angle_unwrap             # (&a, &b): move b by 0x10000 steps to within 0x8000 of a
+0x08017454 fe_timesheet_wave        # time sheet sprites on a sine wave (like fe_scoreboard_wave)
+0x080177D0 fe_tracks_store_record   # a new best lap / race time (+0x24) into the course's records at gGameSetup+0x200 + course*8
+0x08017A8C fe_cranky_draw           # Cranky's screen: his sprites and the text box
+0x08017DD8 fe_gradient_vblank       # vblank: backdrop colour = gradient[0] (0x02023FA4), then the audio update
+0x08017DF4 fe_gradient_hblank       # hblank: backdrop colour per line from the gradient
+0x08017E1C fe_frame_end             # end of a front-end frame: IME off, flip the palette-bank buffer (gModeFlags bit 9), pal_flush, upload sprite tiles, hide unused OAM, IME on
+0x08029E10 red_zinger_buzz_reset    # weaponInit: no red zinger owns the buzz (gRedZingerBuzzOwner = -1)
+0x08029E4C red_zinger_sfx_vol_cb    # sound callbacks: (0x10000 - +0xD0) x 127 >> 16
+0x08029E60 red_zinger_sfx_cb2       # +0xA4 x 0x133 >> 8, clamped to 0..180 (0 -> -1)
+0x08029E8C red_zinger_sfx_vol2_cb   # (0x800 - +0xBC) x 127 >> 11, clamped to 0..127
+0x08029EB0 red_zinger_sfx_pitch2_cb # 0x8000 + (0x800 - +0xBC) << 4, clamped to 0x8000..0x10000
+0x0802ABEC blue_zinger_buzz_reset   # the same five for the blue zinger
+0x0802AC28 blue_zinger_sfx_vol_cb
+0x0802AC3C blue_zinger_sfx_cb2
+0x0802AC68 blue_zinger_sfx_vol2_cb
+0x0802AC8C blue_zinger_sfx_pitch2_cb
+0x0802B544 yellow_zinger_reset      # weaponInit: clear the yellow zinger table (0x0202EC10, 10 words) and owner -1
+0x0802B59C yellow_zinger_sfx_vol_cb
+0x0802C42C grid_mask                # (lo, hi, origin, size) -> mask of the 32 grid cells [lo, hi] covers (as in obj_update_sweep_box)
+0x08000418 irq_null                 # empty interrupt handler
+0x08028F20 weapon_fire_red_zinger   # weaponManager: obj_new(0x16), aimed at the racer ahead
+0x0802A000 weapon_fire_blue_zinger  # weaponManager: obj_new(0x17), the buzz sound
+0x0802AE80 weapon_fire_yellow_zinger # weaponManager: obj_new(0x15) in front of the racer
+0x0802B5B0 weapon_drop_tnt_barrel   # weaponManager: obj_new(0x22), sound 0xCA
+0x08002B48 debug_menu_init_alt      # a second debug menu setup (dbg_setup_screen, the item list from row 0xB); no caller
+0x08002D7C particles_collect        # (obj): particles with flag 0x200 whose move this frame passes within the object's radius (+0x5C) end (life 0) -> how many
+0x0800305C rspr_queue_reset         # empty this frame's rspr_queue_frame list (double-buffered by gModeFlags bit 9)
+0x08011F80 blue_zinger_path_point   # (obj, &x, &z): the point it heads for on its path (+0x110 index into the list at +0xE8)
+0x08012174 blue_zinger_set_velocity # init_blue_zinger: velocity from the heading (+0x56) with sin/cos
+0x080122AC blue_zinger_steer        # act_blue_zinger: turn the heading (+0x56) towards blue_zinger_path_point (atan2)
+0x0802D108 bossweapon_reset         # weaponbossInit: boss weapon state (0x0202EC4C.., owner -1)
+0x0802D128 bossweapon_sfx_vol_cb    # (0x8000 - +0xF0) x table[+0xA0] >> 15
+0x0802D240 life_meter_pal_pulse     # act_life_meter: palette = base + delta x sin^2 (like racer_pal_pulse_update, 0xE8 per entry)
+0x0802C828 weaponboss_fire          # weaponbossManager: obj_new(0x38) bossweapon from the boss, aimed with its heading
+0x0802C950 bossweapon_sfx_pitch_cb  # sfx_doppler against the local player
+0x0802C9C8 bossweapon_explode       # sprite swap, sound off, obj_new(0x31) bossbomb_fire
+0x08027FBC boss_take_hit            # (boss, ?, damage): unless already hit (+0xA0 & 0x1180): hit state, health (+0x124) -= table[character] x damage >> 12 (0x0884EFEC; 0x0884F010 when player 1 is character 8) -> 1 if hit (lightning, red zinger, TNT, react_comp_boss)
+0x08028058 boss_get_pos             # (&x, &z) from the boss AI (gBossAi +0x64, +0x6C)
+0x08028068 boss_monitor_set_speed   # gBossAi+0x108 from the boss monitor's stage (+0xA8): 0, (v - 0x3800) >> 3 or (0x3800 - v) >> 3
+0x080280B0 boss_engine_vol_cb       # boss engine sound callbacks: smoothed volume
+0x080280F8 boss_engine_vol2_cb
+0x08028140 boss_engine_pitch_cb     # sfx_doppler against the local player
+0x08026B70 boss_on_hit              # react_comp_boss: hit sound 0xF1 at the boss, racer_flash_palette, health check
+0x08026F54 boss_engine_pitch2_cb    # cubic pitch curve from the boss speed
+0x08026FF0 boss_engine_sfx_update   # act_comp_boss: start/stop/release the boss engine sounds with the boss_engine_* callbacks
+0x080218C0 fe_cups_win2_draw        # fe_cups_win2_process: the "you won" sprites, with sounds
+0x08022504 fe_cups_win2_vblank      # vblank/hblank pairs as on the title screen (per-line backdrop colour)
+0x08022520 fe_cups_win2_hblank
+0x08023030 fe_boss_win_vblank
+0x0802304C fe_boss_win_hblank
+0x0800567C player_track_edges       # act_player: keep the plane inside the level's track edges (level +0x44/+0x48, reversed lists in reverse courses)
+0x08005BE0 plane_ground_spray       # flying low (y < 0x800) and fast: particles thrown up from the ground under the plane
+0x0800685C plane_roll               # stunt state 1 (pd+0x54): L + LEFT/RIGHT starts a barrel roll (pd+0x58 roll speed, +0x5C angle); also eases pd+0x70 back to 0
+0x080069F0 plane_loop               # planePlayer, stunt state 2: the loop (L + DOWN); pitch angle pd+0x5C turns by pd+0x58 -> vertical speed
+0x08006B90 plane_hit_tumble         # planePlayer, stunt state 3: knocked out of the air by a hit (player_hit)
+0x08006F44 plane_spin               # planePlayer, stunt state 4: the spin of player_hit_spin
+0x08007170 plane_boost_update       # boost stages pd+0x24 (1 ring, 2, 3 flame trail, 4 end; checked in mGBA through a booster with A held); turbo flame object 0x25
+0x08007404 plane_wobble             # like ai_wobble for the player: random offsets while racer flag 0x2000 is set (0x100 clear), else they decay by 1/8
+0x080077D8 plane_ease_offsets       # like ai_ease_offsets (racer flag 0x200000)
+0x080078E4 plane_booster_stunt      # stunt state 5: the automatic stunt after a blue booster (pd+0x78, boost stage 2)
+0x08007A18 plane_autopilot          # racer flag 0x800000: fly the autopilot path (4-point ring at pd+0x1A8.., set by player_touch_booster_autopilot)
+0x080098FC plane_free_steer         # heading (obj+0x56) += in+4, pitch (obj+0x54) += in+8, no physics
+0x0800A798 racer_finish             # stop the engine sound, racer flag 0x8000, state +0xA8 = 2, boost to its end stage
+0x0800A7E0 racer_battle_out         # battle: racer flag 0x40000, state +0xA8 = 2
+0x0800A804 racer_item_level         # gGameSetup+0x98+racer; in mode 5 raised by half the gap to the leader (max 7)
+0x0800A864 racer_finish_alt         # like racer_finish; no caller
+0x08008FF8 player_engine_vol        # engine sound level from the speed and racer data
+0x08009420 player_engine_pitch_remote # another racer's engine: sfx_doppler against the local player
+0x0800A6C0 player_on_hit            # react_player: sound 0xF1, racer_flash_palette, knock-back
+0x0800A8D4 player_hit_tnt           # act_tnt_barrel: voice 0xB and sound 0x9E for the racer hit by the barrel
+0x0800A9FC racer_start_invincible   # weapon type 5 (player): racer flag 0x1000 for 300 + item level frames (obj+0xFE), palette pulse; jingle song 0x10 for the local player
+0x0800E840 comp_start_invincible    # weapon type 5 for a CPU racer
+0x0802BCC0 weapon_cast_lightning    # weapon type 6 (player only)
+0x0800C664 ai_forward_C664        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800C678 ai_forward_C678        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800C690 ai_forward_C690        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800C692 ai_forward_C692        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800C6B2 ai_forward_C6B2        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800C6DC ai_forward_C6DC        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800C6F2 ai_forward_C6F2        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800C6F4 ai_forward_C6F4        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800C73E ai_forward_C73E        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800C750 ai_forward_C750        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800C768 ai_forward_C768        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800C76A ai_forward_C76A        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800C776 ai_forward_C776        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800C79E ai_forward_C79E        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800D012 ai_forward_D012        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800D0AC ai_forward_D0AC        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800D0E0 ai_forward_D0E0        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800D13E ai_forward_D13E        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800D154 ai_forward_D154        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800D160 ai_forward_D160        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800D166 ai_forward_D166        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800D172 ai_forward_D172        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800D204 ai_forward_D204        # (part of ai_forward: 0x0800C628-0x0800D338 is one function that uses bl as a long branch)
+0x0800B504 racer_ai_drive           # fly a racer along the AI path (gAiPath*); act_player uses it once the player has finished (racer state +0xA8 = 2)
+0x0800E35C comp_hit                 # like player_hit for a CPU racer: nothing while hit or invincible (+0xA0 & 0x1180)
+0x0800E6A8 comp_on_hit              # react_comp_player: sound 0xF1, racer_flash_palette (as player_on_hit)
+0x0800E740 comp_stun                # (obj, a, b, chance): AI stunned (ai+0x11C..0x138; TNT barrel: 60, 60, 0); with chance, a random roll per difficulty (gGameSetup+0x14) ends it early
+0x0800E820 comp_finish              # stop the engine sound, racer flag 0x8000 (as racer_finish)
+0x08024D10 act_player_boss_24D10   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
+0x08024E10 act_player_boss_24E10   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
+0x08024E2A act_player_boss_24E2A   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
+0x08024E38 act_player_boss_24E38   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
+0x08024E3C act_player_boss_24E3C   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
+0x08024E7A act_player_boss_24E7A   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
+0x08024EBC act_player_boss_24EBC   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
+0x08024ECE act_player_boss_24ECE   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
+0x080256AE act_player_boss_256AE   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
+0x080256C8 act_player_boss_256C8   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
+0x080256DE act_player_boss_256DE   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
+0x0802572E act_player_boss_2572E   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
+0x08025762 act_player_boss_25762   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
+0x08025794 act_player_boss_25794   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
+0x080257C6 act_player_boss_257C6   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
+0x0802585E act_player_boss_2585E   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
+0x08025982 act_player_boss_25982   # (part of act_player_boss; reached only by bl used as a long branch, which tracing had missed)
+0x0802599C act_player_boss_2599C   # (part of act_player_boss; reached by bl used as a long branch)
+0x08025A0A act_player_boss_25A0A   # (part of act_player_boss; reached by bl used as a long branch)
+0x08025AAC act_player_boss_25AAC   # (part of act_player_boss; reached by bl used as a long branch)
+0x08025C78 player_boss_get_pos            # (&x, &z) from gPlayerBossAi (+0x5C, +0x64), as boss_get_pos
+0x08025C88 player_boss_start_invincible # weaponbossManager: invincibility in boss levels (palette pulse, jingle 0x10)
+0x08025CCC player_boss_on_hit       # sound 0xF1, racer_flash_palette; no caller
+0x08025D58 player_boss_engine_vol_cb      # the player_boss engine sound callbacks (as boss_engine_*)
+0x08025D8C player_boss_engine_vol2_cb
+0x08025DBC player_boss_engine_pitch_cb
+0x08025DF0 boss_monitor_result      # when racer 0 finishes or is out (state 2/3): winner and loser at gGameSetup+0xA8/+0xA9, item levels +0x98
+0x08024490 player_boss_engine_pitch2_cb
+0x08024508 player_boss_engine_sfx_update  # start/stop/release the player_boss engine sounds
+0x0800E9B8 camera_chase             # (cam, target): put the camera behind the target (class 1 player, 0x32 player_boss, 0x35 comp_boss) along its heading (obj+0x56)
+0x0800EC3C camera_follow_vblank     # race_vblank: move the camera with the local player and turn it to look at it (atan2, isqrt), so the view matches the frame drawn
+0x0800ED18 camera_flyby             # act_camera: position from cam_path_eval, then camera_chase
+0x08023118 player_boss_choose_next_node # like ai_choose_next_node (80% the same instructions), for the player's plane in boss levels
+0x08023484 player_boss_turn         # like plane_turn (67%)
+0x08023548 player_boss_vertical_speed # like plane_vertical_speed (63%); only when gPlayerBossAi+0xDC is 0
+0x08023964 player_boss_pitch        # pitch control, like plane_pitch_input (63%)
+0x08023D74 player_boss_bank         # like plane_bank (73%)
+0x080240A0 player_boss_pitch_input  # like plane_pitch_input (95%)
+0x080241D0 player_boss_roll         # like plane_roll (63%)
+0x08024384 player_boss_ease_offsets # the same code as plane_ease_offsets
+0x0802642C boss_choose_next_node    # like ai_choose_next_node (79%), for the boss (act_comp_boss)
+0x08026C60 boss_ease_offsets        # the same code as plane_ease_offsets
+0x08014264 racer_take_damage        # (obj, amount): health (+0x124) -= table[character] x amount >> 12 (0x0884E34C); zingers, lightning, TNT, hits
+0x08020A90 balloon_pop_sfx          # react_balloon: sound 0xF5
+0x0802108C booster_autopilot_set    # (a, b) -> 0x0202E438 / 0x0202E43C (react_balloon)
+0x08020DC8 booster_blue_set         # (a, b) -> 0x0202E430 / 0x0202E434 (react_balloon, react_booster_blue)
+0x08013258 introplane_zoom          # intro plane: sprite scale grows each frame (sprite +0xA, +0xC); no direct caller
+0x080113A4 race_check_checkpoint    # (?, obj): did the racer cross its next checkpoint line? sign of n.p + d for last (+0x30/+0x38) and this frame's (+0x24/+0x2C) position; checkpoint index obj+0x11A (16-byte gates)
+0x080115A8 race_update_progress     # act_race_monitor: checkpoints -> laps; at the finish racer_finish/comp_finish, voices, camera op
+0x0801194C race_place_unfinished    # after fade_to_black at the race end: positions for the racers that had not finished (+0x11E & 0xF0 clear)
+0x08013C68 battle_rank_racers       # sort the racers by battle score (gGameSetup+0xB0 + racer*0x28)
+0x08013D4C battle_check_out         # act_battle_monitor: racers out of the battle (racer_battle_out)
+ovl_a:0x03003FC8 ovl_a_stream_map   # ovl_a: when the camera moves (up to 0x20 per frame, with wrap), refresh the ground map's tiles
+ovl_a:0x03004528 ovl_a_horizon_lines # per-line values split at the horizon (line 0x50), into the register shadows (0x02000820)
+ovl_a:0x03004668 ovl_a_render       # ovl_a per-frame ground/sky renderer (race_vblank, by pointer): camera angles (sin/cos), map streaming, fades (color_fade)
+ovl_b:0x03003FC8 ovl_b_stream_map   # ovl_b's map streaming
+ovl_b:0x03004378 ovl_b_render       # ovl_b per-frame renderer (race_vblank, gModeFlags bit 13)
+ovl_b:0x03004DA0 ovl_b_hblank       # hblank: BG2/BG3 affine registers and backdrop colour from a 32-byte-per-line table (0x02001C20): the perspective ground, line by line
+0x080267EC boss_weave               # (boss, gBossAi): forward along x/z (ai+0x70/+0x78) with a side-to-side weave (ai+0, +0xC; phase +0x80 += 2, a new random target every 0x40 steps); checked in mGBA in Boss Bop
+0x080269C8 boss_bob                 # (boss, gBossAi): up-and-down bob of the boss's y (ai+0x74; ai+4, +0x14; phase +0x88 += 2); checked in mGBA
+0x08026D6C boss_vertical_move       # (boss, gBossAi): height from ai+0x74 and the offsets ai+0xC0/+0xC4, when ai+0xBC is set (38% like player_boss_vertical_speed); not seen running in the test race
+0x080272E8 boss_path_gates          # gGameSetup+0x8C > 6: test the boss against the gate lines of its AI path nodes (node +0x1C/+0x1E/+0x20) and move its node indexes on
+0x0800D7CC comp_path_gates          # the same for a CPU racer (gate lines of gAiPathNodes, a random branch, atan2 aim)
+0x0802389C player_boss_advance      # (obj, gPlayerBossAi, in): moves the AI's position along z (+0x70) and +0x68; checked in mGBA
+0x08023B48 player_boss_particles    # particles from the plane's velocity, using gPlayerBossAi+0xE8/+0xEC; not seen running in the test race
+0x08021358 winlevel_path_eval       # (obj, i): a cubic spline over path records of 0x74 bytes (5 terms, __muldi3), as cam_path_eval; the win-level camera
+0x0803EA90 gSinTable                # 257 s16: sin of a quarter turn in 256 steps, x 4096 (sin_fx, cos_fx)
+0x0803EC94 gTanTable                # tan over a quarter turn x 256 (tan_fx)
+0x0803EE98 gAsinTable               # arcsine: i / 256 -> angle (16384 = 90 degrees)
+0x0803F09A gAtanTable               # arctangent: i / 256 -> angle (8192 = 45 degrees) (ram_atan2)
+0x0803F49C gReciprocalTable         # 16384 u32: entry i = 2^32 / i rounded to nearest (0 and 1: 0xFFFFFFFF); division by multiplication (3D projection, menus)
+0x081108A0 gHorizonBlocks           # 370 blocks of 4 x 4 text-BG map entries; horizon_a/b cells are block numbers (race_setup_ovl_a)
+0x081136E0 gGroundBlocks            # 42134 blocks of 4 x 4 one-byte tile numbers (16 bytes), shared by every level's ground map (level +0x14); ovl_a_render copies them into the affine BG map
+0x08715A68 gSpriteViewFrames        # 65 x 65 bytes: rotation frame of a 3D-rendered sprite by two view angles (obj_draw_all, row*65 + column, each angle >> 9)
+0x086535B0 gTitleDiddyX             # title logo animation (frontend/title_logo_motion, tools/motion.py): 120 halfwords per table, one per frame
+0x086536A0 gTitleDiddyY
+0x08653880 gTitleDiddyScaleX
+0x08653970 gTitleDiddyScaleY
+0x08653A60 gTitleKongX
+0x08653B50 gTitleKongY
+0x08653D30 gTitleKongScaleX
+0x08653E20 gTitleKongScaleY
+0x08653F10 gTitlePilotY             # PILOT's group stores y before x
+0x08654000 gTitlePilotX
+0x086541E0 gTitlePilotScaleX
+0x086542D0 gTitlePilotScaleY
+0x086543C0 gTitleWingLX
+0x086544B0 gTitleWingLY
+0x08654870 gTitleWingRX
+0x08654960 gTitleWingRY
+0x08654D20 gPodium2ndX              # cup podium animation (frontend/podium_motion, tools/motion.py): 430 halfwords per table, one per frame
+0x0865507C gPodium2ndY
+0x086553D8 gPodium2ndAngle
+0x08655734 gPodium2ndScaleX
+0x08655A90 gPodium2ndScaleY
+0x08655DEC gPodium1stX
+0x08656148 gPodium1stY
+0x086564A4 gPodium1stAngle
+0x08656800 gPodium1stScaleX
+0x08656B5C gPodium1stScaleY
+0x08656EB8 gPodium3rdX
+0x08657214 gPodium3rdY
+0x08657570 gPodium3rdAngle
+0x086578CC gPodium3rdScaleX
+0x08657C28 gPodium3rdScaleY
+0x08657F84 gPodiumDrift1X
+0x086582E0 gPodiumDrift1Y
+0x0865863C gPodiumDrift1Angle
+0x08658998 gPodiumDrift1ScaleX
+0x08658CF4 gPodiumDrift1ScaleY
+0x08659050 gPodiumDrift2X
+0x086593AC gPodiumDrift2Y
+0x08659708 gPodiumDrift2Angle
+0x08659A64 gPodiumDrift2ScaleX
+0x08659DC0 gPodiumDrift2ScaleY
+0x08051838 gPodiumDrifters          # 2 x 0x24-byte sprite records (sprite, palette, angle/sx/sy/x/y tables, ...) for fe_cups_win_draw_spin
+0x08051884 gPodiumVoiceFrame        # s16 per character: the frame of the podium screen on which the winner's voice plays
+0x08051B90 gCharVoices              # 9 characters x 12 sound IDs (their voice clips, consecutive per character): podium, boss win, gamesfx_play_voice
+0x0809950E gPodiumTilesWrong        # the address fe_cups_win_init copies its tiles from: 2 bytes into the tile data (the set is count 677 at 0x0809950A, tiles from 0x0809950C), which garbles the scene; patches/podium_tiles.s
+0x0884F05C gItemOddsSingleCup       # item odds, 9 item types x 8 race positions, s32 percent (weaponInit picks one per mode; tools/odds.py)
+0x0884F17C gItemOddsMultiCup
+0x0884F29C gItemOddsVersus2P
+0x0884F3BC gItemOddsVersus3P
+0x0884F4DC gItemOddsVersus4P
+0x0884F5FC gItemOddsCranky
+0x0884F71C gItemOddsBattle2P
+0x0884F83C gItemOddsBattle3P
+0x0884F95C gItemOddsBattle4P
+0x0884FA7C gBossItemOddsKlapTrapDixie # weaponbossInit, by the cup's boss (gCups +0x14: 0-1)
+0x0884FB9C gBossItemOddsKritterDiddy  # (2-3)
+0x0884FCBC gBossItemOddsKlumpFunky    # (4, 6)
+0x0884FDDC gBossItemOddsKRoolDK       # (5, 7)
+0x0885003C gBossShotSpeed           # weaponboss_fire: 8 x 3 s32, by the firing character's +0x70 and the difficulty (gGameSetup+0x14); speed = 2 * value
+0x0884E25C gRaceStartCamPos         # camera_race_start: 9 x {x, y, z} in the player's frame (camera/race_start, tools/startcam.py)
+0x0884E2C8 gRaceStartCamLook        # camera_race_start: 9 x {pitch, yaw, third} view angles
+0x0863FDD8 gFontBig                 # font record {sprites, palette, glyphs, u16 line height 25, u16 space 10}: the NAME screen's big letters (tools/glyphs.py)
+0x0863FDE8 gFontMedium              # font record: medium font, line height 14, space 8
+0x0863FDF8 gFontSmall               # font record: small font, line height 10, space 5
+0x0863FE08 gFontBigGlyphs           # 78 x {frame, width} by front-end character code
+0x0863FEA4 gFontMediumGlyphs
+0x0863FF40 gFontSmallGlyphs
+0x080511B4 gFeCharacters            # 9 x 0x38 front-end character records: +0 select sprite, +4 palette, +8/+0xC podium sprite and palette, +0x10/+0x14 idle animations and count (tools/charanim.py), +0x1C..+0x24 sound IDs, +0x28.. select-screen ratings
+0x08294DF0 gMenuArrowSprite         # Rare sprite container (2 frames): the menus' up/down arrows; not in the sprite table
+0x08639220 gLifeMeterSprite         # Rare sprite container (9 one-tile frames): the boss-level life meter (init_life_meter)
+0x088501B0 gSplitSamples            # 27 one-sample records shared by the keyboard-split music instruments (indexed by their note maps)
+0x0885021C gDrumSamples             # 35 one-sample records of the drum kit (music instrument 40), indexed by its note map
+0x0805195C gOptionsItems            # 6 text entries of the options list: Language, Sound, Secret, Multiplayer Weapons, Ghost, Clear Scores
+0x08051974 gLanguageItems           # 5 text entries of the language list
+0x08051988 gOptionsModes            # 2 x {title text, items, count}: fe_options_init(0) options, (1) languages
