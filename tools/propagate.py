@@ -45,7 +45,7 @@ def main():
         b = Build(v)
         path = 'config/%s/' % v
         own = [x for x in read(path + 'symbols.txt') if x[2].startswith('own:')]
-        olddata = {n: a for a, n, _ in read(path + 'symbols.txt') if n.startswith('g')}
+        olddata = {n: a for a, n, _ in read(path + 'symbols.txt') if re.match('g[A-Z]', n)}
         m, how = match(U, b)
         got, used = {}, {n for _, n, _ in own}
         for x, y in sorted(m.items()):

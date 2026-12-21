@@ -151,7 +151,7 @@ After a race `pages_award` (`0x08033124`) adds `pages for the place × gNotesMul
 - `gGpPages` `0x08065008`: 8 places × 4 GP classes. Bottles 10, 9, 6, 5, 4, 3, 2, 1; Grunty 15, 12, 10, 9, 8, 7, 6, 5; Endurance 20, 16, 14, 13, 12, 11, 10, 9; Jinjo 25, 20, 18, 17, 16, 15, 14, 13
 - `gRacePages` `0x08064FE8`: 10, 9, 6, 5, 4, 3, 2, 1 outside the Grand Prix
 
-Points for a race: `gRacePoints` `0x08065098`: 10, 8, 6, 4, 3, 2, 1, 0.
+Points for a race: `gPointsForPlace` `0x08065098`: 10, 8, 6, 4, 3, 2, 1, 0.
 Buying the Rare records replaces every slower record by the Rare time and name (0x08717FB0/0x08717EB0) [code].
 In link mode is_unlocked uses the flags of all players together: 66 ids of 0x0805A5D4, one bit each [code].
 

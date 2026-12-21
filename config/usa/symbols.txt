@@ -1039,7 +1039,7 @@
 0x08064FD4             gNotesMultiplier                 # 1-5 by notes collected, pages_award
 0x08064FE8             gRacePages                       # Cheato pages by place
 0x08065008             gGpPages                         # Cheato pages, 8 places x 4 GP classes
-0x08065098             gRacePoints                      # points by place
+0x08065098             gPointsForPlace                  # points by place
 0x08065088             gBossPoints                      # u32[4]: 40, 40, 160, 60 points by class
 0x080650F0             gClassNames                      # u32[4] text ids 55-58
 0x08065160             gOptionsTexts                    # u32[5]: 28, 31, 32, 38, 34

@@ -913,24 +913,6 @@
 0x03003C20             pal_slot_get                     # usa, exact
 
 # data
-0x08001000             gab_play_note
-0x08003DE4             game_init
-0x08015C24             gamesfx_init
-0x08015CC0             gamesfx_stop_all
-0x08015FD8             gamesfx_stop
-0x08016040             gamesfx_release
-0x080160A8             gamesfx_mute_all
-0x080160DC             gamesfx_unmute_all
-0x08016210             gamesfxPendingNew
-0x08016318             gamesfx_update
-0x08016530             gamesfx_play_voice
-0x0802369C             ghost_checksum
-0x080237C4             ghost_save
-0x080281B0             glyph_blit
-0x0802F280             globals_reset
-0x0802F348             game_main_loop
-0x0802FBE4             game_state_reset
-0x080325A4             grand_prix_gold_check
 0x08046668             gSinTable                        # usa 0x08048694
 0x0804686C             gTanTable                        # usa 0x08048898
 0x08046C72             gAtanTable                       # usa 0x08048C9E
