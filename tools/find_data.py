@@ -212,32 +212,34 @@ class Map:
             self.add(s, r[s][0], 'sample', 'audio/samples/%03d_%dhz' % (n, r[s][1]))
 
     def songs(self):
-        """song records: {tracks 1..16, division, track list, ...}, every track parsing"""
+        """songs: gSongTable -> {tracks, division, track list, program map, instruments}"""
+        args = {0: 3, 1: 1, 2: 2, 3: 3, 5: 2, 6: 2, 7: 2, 8: 1, 10: 2, 11: 0}   # by low nibble; the high one is the channel
+        self.nsongs, self.song_records, seen = 0, [], set()
+        t = self.sym.get('gSongTable')
+        if t is None:
+            return
+        t -= BASE
         d = self.d
-        W = struct.unpack_from('<%dI' % (len(d) // 4), d)
-        found = []
-        for i in range(len(W) - 5):
-            if not (1 <= W[i] <= 16 and 24 <= W[i + 1] <= 960 and W[i + 2] >> 25 == 4 and W[i + 2] & 3 == 0):
-                continue
-            tl = W[i + 2] - BASE
-            if tl + 4 * W[i] > len(d):
-                continue
-            tr = [W[tl // 4 + k] for k in range(W[i])]
-            if not all(BASE < t < BASE + len(d) - 16 for t in tr):
-                continue
-            try:
-                sz = [music.track_size(d[t - BASE:t - BASE + 0x20000], 0) for t in tr]
-            except (ValueError, IndexError):
-                continue
-            if sum(sz) < 40 * len(sz):
-                continue
-            found.append(4 * i)
-            for k, (t, s) in enumerate(zip(tr, sz)):
-                self.add(t - BASE, s, 'track', 'audio/songs/%02d_track_%02d' % (len(found) - 1, k))
-            self.add(tl, 4 * W[i], 'table', 'audio/songs/%02d_tracklist' % (len(found) - 1))
-            self.add(4 * i, 20, 'table', 'audio/songs/%02d_record' % (len(found) - 1))
-        self.nsongs = len(found)
-        self.song_records = found
+        while True:
+            r = self.ptr(t + 4 * self.nsongs)
+            if r is None or not 1 <= self.u32(r) <= 16 or self.ptr(r + 8) is None:
+                break
+            k, n, tl = self.nsongs, self.u32(r), self.ptr(r + 8)
+            for x in range(n):
+                i = b = self.ptr(tl + 4 * x)
+                while True:
+                    c = d[i] & 15
+                    i += 1 + args[c]
+                    if c == 11:
+                        break
+                if b not in seen:
+                    seen.add(b)
+                    self.add(b, i - b, 'track', 'audio/songs/%02d_track_%02d' % (k, x))
+            self.add(tl, 4 * n, 'table', 'audio/songs/%02d_tracklist' % k)
+            self.add(r, 20, 'table', 'audio/songs/%02d_record' % k)
+            self.song_records.append(r)
+            self.nsongs += 1
+        self.add(t, 4 * self.nsongs, 'table', 'audio/songs/table')
 
     def text(self):
         for lang, (h, e, r) in zip(text.LANGS, text.blocks(self.d)):

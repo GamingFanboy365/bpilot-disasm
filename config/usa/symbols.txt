@@ -190,6 +190,9 @@
 0x08010D0C             react_static                     # class table
 0x08010D10             react_palmtree                   # class table
 0x08010D14             react_lava_flame                 # like DKP 2003, 0.87
+0x08010E18             minimap_marker_palette           # palette of sprites 154-162
+0x08010EA4             minimap_marker_gfx               # graphics of sprites 154-162
+0x08010EF8             minimap_marker_gfx_2             # graphics of sprites 164-172
 0x08010F4C             init_hud_map                     # class table
 0x08011138             act_hud_map                      # class table
 0x080113DC             init_hud_wrongway                # class table
@@ -214,6 +217,7 @@
 0x08011CE0             act_class57                      # class table
 0x08011E58             act_class58                      # class table
 0x080120A0             init_class58                     # class table
+0x0801211C             hud_time_record_draw             # label sprite 179; by language in the European build
 0x080122F0             act_class59                      # class table
 0x08012490             init_class59                     # class table
 0x080124C8             init_powerup                     # class table
@@ -267,6 +271,7 @@
 0x08015770             init_battle_monitor              # class table
 0x08015804             act_battle_monitor               # class table
 0x08015BC4             racer_take_damage                # like DKP 2003, 0.89
+0x08016094             music_play_if_changed            # battle and boss monitors, songs 3 and 7-11
 0x08016120             sound_disable                    # like DKP 2003, 1.17
 0x08016134             sound_enable                     # like DKP 2003, 1.35
 0x08016140             sound_vblank                     # like DKP 2003, 1.33
@@ -1077,3 +1082,11 @@
 0x087199BC             gHudFont2                        # 0x10
 0x087199CC             gHudFont0                        # 0x10
 0x08B47604             gResTables                       # resource tables by type
+0x08B46E6C             gSongTable                       # 34 songs (31 in the prototype)
+0x08B46EF4             gSfxTable                        # 452 sound effect records (440 in the prototype)
+0x08B474F8             gInstrumentTable                 # set by audio_init
+0x08B46B44             gProgramMap                      # set by audio_init
+0x08059FC4             gWeaponIconSprites               # sprite numbers by item
+0x08716B88             gBossWeaponSprites               # sprite numbers
+0x08716AA8             gBossWeaponSprites2              # sprite numbers
+0x08716C08             gPortraitSprites                 # sprite numbers by character

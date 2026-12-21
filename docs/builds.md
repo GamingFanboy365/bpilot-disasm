@@ -23,7 +23,7 @@ Functions matched by `tools/match.py` (exact / by position between exact ones / 
 | USA – September prototype | 841 | 110 | 289 |
 | USA – voxel | 65 | 35 | 30 |
 
-USA and Europe are the same program with small changes. All 330 text entries are identical in all five languages, and so are the nine character records. The September prototype is the same game a few months younger. The voxel prototype is a different program: what it shares with the others is mainly the audio library and support code.
+USA and Europe are the same program with small changes. One difference is known: the time record label (`0x0801211C`) is always English in the USA build and follows the language in the European one. About a dozen more functions differ in size and were not examined. All 330 text entries are identical in all five languages, and so are the nine character records. The September prototype is the same game a few months younger. The voxel prototype is a different program: what it shares with the others is mainly the audio library and support code.
 
 ## September 29, 2004 prototype and the release
 
@@ -32,5 +32,9 @@ USA and Europe are the same program with small changes. All 330 text entries are
 * **Battle maps**: these changed most. Scenery and starting positions moved on all four, and terrain polygons, edges and flybys on Arctic Blast and Rusty Bucket Bay.
 * **Characters**: no difference in any of the nine records.
 * **Item odds**: one column of one table. In the 3-player dogfight table the third place added up to 90; the release raised the Golden Feather and Mumbo's Head from 20 to 25 each. (The 4-player table's last column adds up to 95 in every build.)
+* **Music**: 31 songs against 34. Witchyworld plays the music of Hailfire Peaks; its own song is in the ROM and used only by the front end. The battle maps use race songs, while the release has a song for them.
+* **Sound effects**: 440 against 452.
+* **Credits**: started by hand, the credits show a corrupted, dead screen. The release shows them properly. Reaching them by finishing the Grunty GP was not tested.
+* **Ostriches**: two on Terrydactyland that the release removed.
 * **Photo Album**: the prototype's Cheato price list ends at BATTLE TRACK 4. The release adds PHOTO ALBUM and the text explaining it.
 * **Text**: ten entries fewer, and British wording that the release made more American: "DIDN'T REALISE" → "REALIZE", "YOU'VE PIPPED ME TO THE POST" → "YOU'VE BEAT ME TO THE POST", "HE'S A DAB HAND AT" → "HE'S GREAT AT", "NOW CLEAR OFF" → "NOW CLEAR OUT". The release also explains that Jiggy Challenge starts with one track.

@@ -135,7 +135,7 @@ def main():
         rows.append((n, L, c[15], c[8], sum(c.values()), len(pos ^ pp) and '%d of %d objects moved' % (len(pos - pp), sum(c.values())) or 'none'))
     t = "The '''battle maps''' are the four arenas of the multiplayer dogfight mode in %s. Each is unlocked at [[Cheato (Banjo-Pilot)|Cheato's]] shop.\n\n" % GAME
     t += table(['Map', 'Level slot', 'Item honeycombs', 'Starting positions', 'Objects', 'Changed since the September 29, 2004 prototype'], rows)
-    t += '\nUnlike the race courses, these maps share no layout data with the %s: they are the newest levels in the game, and the ones still being changed most between the September prototype and release.\n' % DKP
+    t += '\nUnlike the race courses, these maps have little in common with the battle levels of the %s. They are the newest levels in the game, and the ones still being changed most between the September prototype and release.\n' % DKP
     write('Battle maps in Banjo-Pilot', t, ['Banjo-Pilot courses'])
 
     # characters

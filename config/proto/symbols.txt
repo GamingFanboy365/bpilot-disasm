@@ -163,6 +163,9 @@
 0x08010A9C             act_camera                       # usa, near 0.99
 0x08010B90             init_static                      # usa, exact
 0x08010C2C             react_lava_flame                 # usa, exact
+0x08010D1C             minimap_marker_palette           # usa, exact
+0x08010DA8             minimap_marker_gfx               # usa, exact
+0x08010DFC             minimap_marker_gfx_2             # usa, exact
 0x08011184             init_hud_wrongway                # usa, near 1.00
 0x08011208             act_hud_wrongway                 # usa, near 0.84
 0x080112BC             init_hud_crosshair               # usa, near 1.00
@@ -228,6 +231,7 @@
 0x08015050             act_sfx                          # usa, near 0.94
 0x080151D8             init_battle_monitor              # usa, near 0.93
 0x0801560C             racer_take_damage                # usa, exact
+0x08015968             music_play_if_changed            # usa, exact
 0x080159E8             sound_disable                    # usa, exact
 0x080159FC             sound_enable                     # usa, exact
 0x08015A08             sound_vblank                     # usa, exact
@@ -934,6 +938,8 @@
 0x0828A400             gObjClassTable                   # usa 0x0828ED60
 0x0828AC18             gLevelHeaders
 0x086EF79C             gCharInfo                        # usa 0x0871461C
+0x086F1D6C             gBossWeaponSprites2              # usa 0x08716AA8
+0x086F1E4C             gBossWeaponSprites               # usa 0x08716B88
 0x086F1F38             gPowersOfTen                     # usa 0x08716C74
 0x086F214C             gTextIconTable                   # usa 0x08716E88
 0x086F21DC             gTextSpriteSizes                 # usa 0x08716F18
@@ -942,4 +948,8 @@
 0x086F3574             gNameLetters                     # usa 0x087182B0
 0x086F367C             gCreditsScript                   # usa 0x087183C0
 0x086F3BE0             gFonts                           # usa 0x087187BC
+0x08ABFEA4             gProgramMap
+0x08AC0190             gSongTable                       # usa 0x08B46E6C
+0x08AC020C             gSfxTable                        # usa 0x08B46EF4
+0x08AC07E4             gInstrumentTable
 0x08AC08EC             gResTables                       # usa 0x08B47604

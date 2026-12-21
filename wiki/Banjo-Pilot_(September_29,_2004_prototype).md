@@ -6,6 +6,9 @@ The '''September 29, 2004 prototype''' is an unfinished build of ''[[Banjo-Pilot
 * One booster is in a different place on [[Cauldron Keep (Banjo-Pilot)|Cauldron Keep]], [[Clanker's River (Banjo-Pilot)|Clanker's River]] and [[Hailfire Peaks (Banjo-Pilot)|Hailfire Peaks]], and a little scenery on [[Terrydactyland (Banjo-Pilot)|Terrydactyland]] and [[Grunty Industries (Banjo-Pilot)|Grunty Industries]].
 * [[Cheato (Banjo-Pilot)|Cheato]] does not have the Photo Album.
 * The third place's item chances in 3-player dogfights add up to 90 percent instead of 100.
+* [[Witchyworld (Banjo-Pilot)|Witchyworld]] plays the music of Hailfire Peaks, and the battle maps use race music.
+* Two ostriches stand on Terrydactyland.
+* The credits show a corrupted screen when started by hand.
 * Some lines are worded differently:
 
 {| class="wikitable"

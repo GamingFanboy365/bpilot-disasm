@@ -12,7 +12,7 @@ The '''battle maps''' are the four arenas of the multiplayer dogfight mode in ''
 | Rusty Bucket Bay || 29 || 16 || 4 || 32 || 27 of 32 objects moved
 |}
 
-Unlike the race courses, these maps share no layout data with the ''Diddy Kong Pilot'' (2003 build): they are the newest levels in the game, and the ones still being changed most between the September prototype and release.
+Unlike the race courses, these maps have little in common with the battle levels of the ''Diddy Kong Pilot'' (2003 build). They are the newest levels in the game, and the ones still being changed most between the September prototype and release.
 
 [[Category:Banjo-Pilot]]
 [[Category:Banjo-Pilot courses]]

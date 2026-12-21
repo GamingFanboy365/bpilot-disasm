@@ -27,7 +27,7 @@ All sixteen race courses are Diddy Kong Pilot courses, in the same level slots. 
 | Terrydactyland | 3 | Prairie Dash / Sunset Shindig | 91 of 110 |
 | Cauldron Keep | 1 | Icy Passage / Tundra Tumble | 69 of 81 |
 
-The eight champion stages (slots 18–25) and the unused slot 17 reuse the boss level data of Diddy Kong Pilot. The four battle maps (26–29) are new.
+The eight champion stages (slots 18–25) and the unused slot 17 reuse the boss level data of Diddy Kong Pilot. The four battle maps (26–29) are mostly new work: Mumbo's Mountain and Arctic Blast still share 13% and 26% of their terrain polygon data with the older game's battle levels 21 and 23, the other two almost nothing.
 
 ## Characters
 
@@ -65,6 +65,7 @@ Type 5 changed its effect, from a barrel dropped on the track to a speed boost. 
 ## Sound and graphics
 
 * 195 of the 396 audio samples in Banjo-Pilot are in Diddy Kong Pilot as well (which has 343).
+* All 28 songs of Diddy Kong Pilot are in Banjo-Pilot, note for note, as songs 0–27. Six more were added (three in the September prototype).
 * 27 entries of the sprite table (177 against 136) are identical.
 * The sprite container, level header (30 × 0x94 bytes), object class table (64 × 16 bytes), hit polygon and path formats are the same.
 

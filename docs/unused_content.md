@@ -6,6 +6,34 @@ Addresses are for the USA release. *Static scan* means that nothing in the ROM r
 
 **Slot 17** is a champion stage that no course record uses (all 45 records of `gCourses` were checked). It has the layout pieces of the *Diddy Kong Pilot* (2003) boss levels, and 17 of its 26 objects are where that game's level 17 has them. It is in the USA, European and September 2004 builds.
 
+## Music
+
+Songs 4, 5 and 19 are never requested in the USA and European builds (static scan). All three are unchanged from *Diddy Kong Pilot* (2003), where they play in the menus, on the title screen and on Cranky's screen. `tools/songs.py` lists every song.
+
+## Sprites
+
+No level, table or code was found to use these, and none was read while each of the 45 courses ran for about 30 seconds in an emulator. That is good evidence, not proof.
+
+| Sprite | |
+|---|---|
+| 94 | an orange winged creature in a nest, 12 frames. Not in the September prototype, so it was added late |
+| 42 | a chequered ball |
+| 62 | a red and yellow propeller or flower |
+| 113, 114 | pieces of ice |
+| 121, 122 | clouds |
+| 125 | a chequered balloon |
+| 30, 31, 33 | further copies of the battle map frame |
+| 159, 163, 169 | minimap markers |
+
+180–183, the time record labels in other languages, are in the USA ROM, but only the European code draws them.
+
+**Leftover in use: the ostrich.** Sprite 93 is byte-identical to sprite 102 of *Diddy Kong Pilot* and looks like Expresso from *Donkey Kong Country*, though nothing in the ROM names it. One stands on Jinxy's Dunes in the release. The September prototype has two more on Terrydactyland.
+
+## Objects
+
+* The **TNT launcher** (class 41, `0x0801303C`) still has working code, but nothing found places or creates one. *Diddy Kong Pilot* has four in a battle level.
+* `winlevel` (class 47) is an empty stub.
+
 ## Text
 
 No table and no text call uses these (static scan):

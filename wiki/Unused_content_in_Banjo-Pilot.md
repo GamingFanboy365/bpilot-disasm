@@ -9,6 +9,18 @@ Level slot 17 is a ninth stage for the [[Champion Challenge]] that no course ent
 * "BROOMSTICK CUP UNLOCKED!", "RECEIVED GRUNTY GP ROSETTE!" and "RECEIVED ENDURANCE GP ROSETTE!"
 * "REVERSE", "CREDITS" and "NOT USED 1" to "NOT USED 4"
 
+== Music ==
+Three songs from ''Diddy Kong Pilot'' are still in the game but never play: its menu, title screen and Cranky Kong themes.
+
+== Graphics ==
+* An orange winged creature sitting in a nest, with 12 frames of animation
+* A chequered ball, a chequered balloon, clouds and pieces of ice
+
+An ostrich that looks like Expresso from ''Donkey Kong Country'' is also left over from ''Diddy Kong Pilot'', but it is used: one stands on [[Jinxy's Dunes (Banjo-Pilot)|Jinxy's Dunes]].
+
+== Objects ==
+The TNT launcher of ''Diddy Kong Pilot'' still works in the code, but appears nowhere.
+
 == Backgrounds ==
 Five menu backgrounds are never shown. One, named SPRITE GRID, is a white grid on black for testing sprites. The others are named TITLE PAGE, MAIN GAME TYPE, Intro and "GP Win Endurnace".
 

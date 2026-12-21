@@ -167,6 +167,9 @@
 0x08010B80             act_camera                       # usa, exact
 0x08010C78             init_static                      # usa, exact
 0x08010D14             react_lava_flame                 # usa, exact
+0x08010E18             minimap_marker_palette           # usa, exact
+0x08010EA4             minimap_marker_gfx               # usa, exact
+0x08010EF8             minimap_marker_gfx_2             # usa, exact
 0x08010F4C             init_hud_map                     # usa, exact
 0x08011138             act_hud_map                      # usa, exact
 0x080113DC             init_hud_wrongway                # usa, exact
@@ -237,6 +240,7 @@
 0x080158C8             init_battle_monitor              # usa, exact
 0x0801595C             act_battle_monitor               # usa, exact
 0x08015D1C             racer_take_damage                # usa, exact
+0x080161EC             music_play_if_changed            # usa, exact
 0x08016278             sound_disable                    # usa, exact
 0x0801628C             sound_enable                     # usa, exact
 0x08016298             sound_vblank                     # usa, exact
@@ -994,6 +998,7 @@
 0x08048F72             gAtanTable                       # usa 0x08048C9E
 0x08049374             gReciprocalTable                 # usa 0x080490A0
 0x08059D70             gCourses                         # usa 0x08059A4C
+0x0805A2E8             gWeaponIconSprites               # usa 0x08059FC4
 0x0805A90C             gLinkUnlockIds                   # usa 0x0805A5D4
 0x0805AA54             gHdmaRegs                        # usa 0x0805A71C
 0x08064AC4             gFeStates                        # usa 0x0806478C
@@ -1026,6 +1031,9 @@
 0x0828F930             gObjClassTable                   # usa 0x0828ED60
 0x0829018C             gLevelHeaders                    # usa 0x0828F5BC
 0x087149DC             gCharInfo                        # usa 0x0871461C
+0x08716E68             gBossWeaponSprites2              # usa 0x08716AA8
+0x08716F48             gBossWeaponSprites               # usa 0x08716B88
+0x08716FC8             gPortraitSprites                 # usa 0x08716C08
 0x08717034             gPowersOfTen                     # usa 0x08716C74
 0x08717248             gTextIconTable                   # usa 0x08716E88
 0x087172D8             gTextSpriteSizes                 # usa 0x08716F18
@@ -1041,4 +1049,8 @@
 0x08719D6C             gHudFont1                        # usa 0x087199AC
 0x08719D7C             gHudFont2                        # usa 0x087199BC
 0x08719D8C             gHudFont0                        # usa 0x087199CC
+0x08B46F04             gProgramMap
+0x08B4722C             gSongTable                       # usa 0x08B46E6C
+0x08B472B4             gSfxTable                        # usa 0x08B46EF4
+0x08B478B8             gInstrumentTable
 0x08B479C4             gResTables                       # usa 0x08B47604
