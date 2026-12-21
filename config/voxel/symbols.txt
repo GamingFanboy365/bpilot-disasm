@@ -54,3 +54,112 @@
 0x08042AFC             VerifyEepromDword                # usa, exact
 0x08042B54             eeprom_program_verify            # usa, near 0.98
 0x08042C48             __div0                           # usa, order
+
+# read from the code or seen in the emulator
+0x08000238             game_main                        # called only from AgbMain; WAITCNT, inits, then main loop 0x0802872C
+0x0800029C             irq_set_handler                  # stores handler in 0x03000410[n], IME off/on
+0x080002E8             irq_init                         # fills 14 handlers, DMA3-copies ROM 0x138 IRQ code to 0x03000840, sets 0x03007FFC/IE/DISPSTAT
+0x08000394             vblank_handler                   # default handler 0: frame counter 0x03000230++, audio, ack, joypad_poll
+0x080003EC             vblank_ack                       # sets IF bit 0 and vblank flag 0x03000190 = 1
+0x08000404             vblank_wait                      # clears 0x03000190, spins until the VBlank handler sets it
+0x08000530             irq_dummy                        # bx lr, handler 9
+0x08000534             irq_dummy_default                # bx lr, default for all 14 handlers
+0x08000538             camera_reset                     # clears 0x03000960+0xC, +0x98
+0x08000550             camera_update                    # copies cam pos to old pos, dispatches on camera mode 2/4
+0x08000D68             camera_set_xy                    # stores r0,r1 to 0x03000960+0x28/+0x2C
+0x08001550             camera_set_mode2                 # stores r0 to 0x03000960+4
+0x08001614             mem_clear_all                    # calls clear IWRAM/EWRAM (0x08001624) and 0x08001660
+0x08001624             ram_clear_dma                    # DMA3 fill 0 of 0x03000000 (0x1F80 words) and 0x02000000 (0x10000 words)
+0x08001734             joypad_init                      # zero held/pressed at 0x030007E0, enables soft reset flag
+0x08001758             joypad_buffer_enable             # sets 0x030007E5 = 1
+0x08001764             joypad_buffer_reset              # clears 0x030007E5 and refills 10-entry buffer
+0x0800179C             joypad_poll                      # reads KEYINPUT; held/pressed; A+B+SELECT+START -> soft_reset
+0x0800180C             stub_joypad_update               # bx lr
+0x080018A0             frame_wait                       # counts frame and calls vblank_wait
+0x08002068             asset_get_ptr                    # (type, index): table 0x080531D4 -> bank at 0x08053200+off -> entry
+0x08002150             asset_load                       # gets ptr, decompresses by header type nibble (switch 0..6)
+0x080025F0             text_get                         # (id, *flags) -> string; text ids 0-261, bank type 8
+0x08002664             asset_get_compression            # top nibble of first byte of asset
+0x08002674             asset_get_size                   # header >> 8
+0x080028C4             str_format                       # sprintf with %d %s, '.' and width digits; used with "%d  %s"
+0x08002C80             rand_seed                        # stores seed 0x3407C7A5 to 0x03000F30, zeroes 0x03000F34
+0x08002CB0             heap_init                        # sets block headers in EWRAM and at 0x03003B4C, 0xABAB checksum
+0x08002D20             stub_08002D20                    # bx lr
+0x08002D24             heap_alloc                       # (size, tag); every allocation goes through it
+0x08003004             heap_free                        # validates 0xABAB checksum, merges neighbours
+0x08006018             debug_print_num                  # (value, x, y) called next to each viewer label
+0x08006FAC             sprite_system_reset              # clears palette-bank tables 0x030002B0/0x030003F0
+0x08007000             sprite_create                    # (sprite number) -> index into 0x34-byte array, -1 on failure
+0x0800703C             sprite_create_sized              # variant taking (a, size), used for text sprites
+0x08007400             sprite_draw_at                   # (index, x, y, flip/flags); viewer passes flip bits as arg 4
+0x0800757C             sprite_set_scale                 # (index, xscale, yscale, angle); viewer passes SCALE twice and rotation
+0x0800893C             sprite_destroy                   # viewer calls it and sets index -1 when sprite number changes
+0x08008F60             sprite_gfx_is_compressed         # reads type nibble of asset(1, n)
+0x08008FA8             sprite_gfx_is_loaded             # searches loaded-gfx list for n
+0x08008FE8             sprite_gfx_load                  # called when compressed and not loaded
+0x080090E0             sprite_gfx_unload                # finds n in list, frees its buffer
+0x08009684             sprite_set_anim                  # (index, anim); viewer ANIM value
+0x0800987C             sprite_step_anim                 # (index, delta 8.8) adds to frame phase, wraps on frame count
+0x0800A544             save_flag_test                   # bit test in 0x030004C0+2
+0x0800A68C             unlock_flag_test                 # save flag or link-game flag; forcing 1 unlocks all characters/planes/GPs (emulator)
+0x0800BE24             text_sprite_flag                 # sets bit 14 on text sprite, clears palette-offset bytes
+0x0800C064             text_create                      # (string, flags) -> sprite index
+0x0800C1E8             text_create_by_id                # text_get then text_create
+0x0800C208             text_align_x                     # flag 0x100 centre, 0x200 right
+0x0800C28C             text_measure                     # writes text width/height to 0x0300048C/0x03000194
+0x0800F668             debug_menu_main                  # main mode 3: level select + sprite viewer loop
+0x0800F79C             debug_viewer_upload_gfx          # viewer variant of OBJ upload, records DMA time
+0x0800F840             debug_viewer_upload_one          # uploads one queued OBJ tile block by type
+0x0800F8D0             debug_level_start                # sets main mode 1 (game mode 0x10, or 0x80 for Credits) or 4 (page view)
+0x0800F934             debug_menu_update                # all keys of level select and sprite viewer
+0x080101C4             debug_menu_draw                  # "LEVEL:", "%d  %s", "SPRITE VIEWER", highlights item
+0x08010274             debug_page_view_main             # main mode 4: shows page 0-12, D-pad scrolls, A/START to menu
+0x080108BC             player_mark_finished             # called by pause+L/R before leaving race
+0x0801384C             link_init                        # allocs link state 0x030010B8, magic 0xC0DEF00D
+0x080139B4             link_irq_set_handler             # used instead of table when link flag 0x03000498 set
+0x08015630             voxel_level_init                 # loads maps of level, copies renderer 0x15E30 or 0x16970 to heap (ptr 0x03000150)
+0x08015828             voxel_render                     # calls through 0x03000150
+0x08015E30             voxel_draw_boss_arm              # renderer picked when level flag bit0 = 0 (only Boss Challenge 1-8)
+0x08016970             voxel_draw_track_arm             # renderer picked when level flag bit0 = 1 (Trev, T1-T32)
+0x0802852C             level_is_playable                # true for 13..54
+0x08028558             level_get_name                   # name pointer of page (0..12) or level (13..54)
+0x08028598             level_pick_path_by_difficulty    # index by mode/difficulty into record +0x10
+0x080285F8             level_get_object_list_id         # used before loading objects (0x080037DC)
+0x08028638             level_get_field_12               # record +0x12
+0x080286A8             level_get_field_0e               # record +0x0E
+0x080286E4             page_get_record                  # 0x08DA6668 + n*0x64
+0x080286F4             level_get_record                 # 0x08DA6B80 + (n-13)*0x24
+0x0802872C             game_loop                        # switch on 0x03000278: 0 menu 1 race 2 legal 3 debug menu 4 page view
+0x08028BB0             frontend_main                    # main mode 0; L -> mode 3
+0x08028F3C             menu_read_input                  # keys -> command 0-7 with autorepeat
+0x080290E4             frontend_update                  # dispatched from frontend_main, calls menu_read_input
+0x08029BA8             menu_set_background              # stores bg id/variant, sets dirty flag
+0x08029E64             menu_draw_title                  # text id centred at top of the screen (3 = SELECT A CHARACTER)
+0x0802B508             menu_character_select            # emulator + text id 3; R toggles stats box
+0x08035B10             legal_screen_main                # main mode 2, first screen at boot (emulator: main mode 2 while the legal text shows); L -> mode 3
+0x08035E30             speech_text_update               # text pages through 0x0800B600, START skips
+0x08036720             race_main                        # main mode 1
+0x08036C44             race_set_state                   # stores new state at 0x030004A4+0x1C, old at +0x1B
+0x08036C64             race_change_state                # same, only if different
+0x08036E90             level_is_boss                    # 46 <= n <= 53
+0x08037470             pause_update                     # calls pause_menu_open / pause_menu_update
+0x08037514             pause_menu_open                  # allocs pause menu 0x030010EC, option list by game mode
+0x08037654             pause_menu_update                # draws PAUSED + options; L/R debug finish
+0x08037A14             race_exit                        # sets state 5 (fade out)
+0x08037AF0             credits_update                   # A/START leaves; states 0-3 fade text blocks
+0x0803D4F4             player_update                    # per-plane update; calls debug_free_move for local player
+0x0803F874             debug_free_move                  # SELECT held: free movement of plane
+0x08042748             CpuFastSet                       # swi 0x0C
+0x0804274C             CpuSet                           # swi 0x0B
+0x08042750             DivArmMod                        # swi 7, returns r1 (remainder)
+0x08042758             HuffUnComp                       # swi 0x13
+0x0804275C             LZ77UnCompVram                   # swi 0x12
+0x08042760             LZ77UnCompWram                   # swi 0x11
+0x08042764             RLUnCompVram                     # swi 0x15
+0x08042768             RLUnCompWram                     # swi 0x14
+0x0804276C             SoftReset                        # RegisterRamReset + swi 0, sp 0x03007F00
+0x08042B94             _call_via_r0                     # bx r0
+0x08042B98             _call_via_r1                     # bx r1
+0x08042B9C             _call_via_r2                     # bx r2
+0x08042BA0             _call_via_r3                     # bx r3
+0x08042BA4             _call_via_r4                     # bx r4

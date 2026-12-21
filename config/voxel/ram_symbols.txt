@@ -1,0 +1,35 @@
+# RAM variables: <address> <name>
+0x03000150 gVoxelDrawFunc           # heap copy of the renderer, set in 0x08015630
+0x03000180 gFrameCount              # ++ in 0x080018A0
+0x03000190 gVblankFlag              # vblank_wait / vblank_ack
+0x03000194 gTextHeight              # text_measure
+0x03000198 gRaceLevel               # level index of current race, copied from 0x030002A0 in race_main
+0x03000230 gVblankCount             # ++ in vblank_handler
+0x03000260 gPrevMainMode            # game_loop
+0x03000278 gNextMainMode            # -1 = stay; 0 menu 1 race 2 legal screen 3 debug menu 4 page view
+0x03000288 gMenuState               # heap ptr, 0x2164 bytes, frontend_main
+0x030002A0 gSelectedLevel           # s16, 0-54, shown by the debug level select
+0x030002D4 gSprites                 # ptr to array of 0x34-byte sprites
+0x030002E0 gGameMode                # emulator: 1 Grand Prix, 2 boss, 4 Time Trial, 8 Jiggy Challenge, 0x10 debug level select, 0x20 intro fly-through, 0x80 credits; 0x40 unknown
+0x030002E4 gRaceResult              # 1 after pause+L, 2 after pause+R, 3 quit
+0x0300030C gPlayerCharacter         # byte array +player index
+0x030003C4 gLocalPlayer             # byte
+0x030003C5 gNumMenuPlayers          # byte, loop bound in the character menu
+0x03000410 gIrqHandlers             # 14 pointers
+0x03000450 gPlayerObjects           # object pointers, index gLocalPlayer
+0x0300048C gTextWidth               # text_measure
+0x03000498 gLinkActive              # byte
+0x0300049C gMainMode                # game_loop
+0x030004A4 gRaceState               # heap ptr: +0x18 paused, +0x1C state
+0x030004C0 gSaveData                # flags at +2
+0x030007E0 gJoyHeld                 # u16
+0x030007E2 gJoyPressed              # u16, valid for one VBlank only
+0x030007E4 gSoftResetDisable        # reset combo tested only when 0
+0x03000820 gLanguage                # s8, language index for text bank, set to 0 at boot
+0x03000960 gCamera                  # struct
+0x03000F30 gRandSeed                # 
+0x03000FB0 gDebugMenu               # ptr, 0x34 bytes: +0 cursor, +4 sprite index, +6 scale, +8 flip, +0x10 SPR NUM, +0x12 ANIM, +0x14 SPD, +0x16 viewer on
+0x030010B8 gLink                    # ptr, magic 0xC0DEF00D
+0x030010E0 gLegalScreenState        # ptr, 0x28 bytes, 0x08035B10
+0x030010EC gPauseMenu               # ptr, 0x64 bytes: +0x60 selected, +0x61 count
+0x030060FC gPlane0                  # first plane object: x,y,z 24.8; next planes every 0x5C bytes

@@ -1,0 +1,43 @@
+'''Banjo-Pilot''' began as '''Diddy Kong Pilot'''. A comparison of the ROMs shows how much of the unreleased game's 2003 build is still in the released one.
+
+== Courses ==
+All 16 race courses are ''Diddy Kong Pilot'' courses with new scenery. Lap checkpoints (on all but one), intro flybys and camera paths are byte-identical, and between half and nearly all of the objects on each course are in exactly the same place. The full list is in [[Courses in Banjo-Pilot]]. The champion stages also reuse the older game's boss level data. Only the four [[Battle maps in Banjo-Pilot|battle maps]] are new.
+
+== Characters ==
+Each of the nine characters took over a slot, usually with the same handling:
+
+{| class="wikitable"
+! Banjo-Pilot !! Diddy Kong Pilot (2003)
+|-
+| [[Banjo (Banjo-Pilot)|Banjo]] || Donkey Kong
+|-
+| [[Kazooie (Banjo-Pilot)|Kazooie]] || Diddy Kong
+|-
+| [[Jinjo (Banjo-Pilot)|Jinjo]] || Dixie Kong
+|-
+| [[Mumbo Jumbo (Banjo-Pilot)|Mumbo Jumbo]] || Funky Kong
+|-
+| [[Humba Wumba (Banjo-Pilot)|Humba Wumba]] || Klap Trap
+|-
+| [[Jolly Roger (Banjo-Pilot)|Jolly Roger]] || Kritter
+|-
+| [[Klungo (Banjo-Pilot)|Klungo]] || Klump
+|-
+| [[Gruntilda (Banjo-Pilot)|Gruntilda]] || K. Rool
+|-
+| [[Bottles (Banjo-Pilot)|Bottles]] || Cranky Kong
+|}
+
+Bottles also inherited Cranky's role as host and as the opponent of the challenge mode.
+
+== Items ==
+The eight [[Items in Banjo-Pilot|items]] match one to one. Seven do the same job under a new look; the TNT Barrel became the Turbo Trainers. The chances of getting each item in single-player races are identical.
+
+== Sound and graphics ==
+195 of the 396 sound samples and 27 of the 177 entries in the sprite table are identical to ones in ''Diddy Kong Pilot''.
+
+== The voxel prototype ==
+The [[Banjo-Pilot (voxel prototype)|voxel prototype]] is not part of this line. It is a separate program with its own engine, and the released game does not use it.
+
+[[Category:Banjo-Pilot]]
+[[Category:Banjo-Pilot development]]

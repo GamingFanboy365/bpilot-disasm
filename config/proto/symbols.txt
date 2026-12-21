@@ -1,7 +1,7 @@
-# Function names: <address> <name>   # where the name comes from
-# "like DKP 2003, x": matched to Diddy Kong Pilot (2003) by tools/match_dkp.py with score x
+# Function names: <address> <name>   # how it was matched to the USA build (tools/propagate.py)
 
 0x03004FEC             IntrMain                         # usa, exact
+0x08000890             rand                             # usa, exact
 0x08000E78             audio_mix_frame                  # usa, exact
 0x08001000             gab_play_note                    # usa, exact
 0x08001034             audio_advance_sfx                # usa, order
@@ -342,20 +342,556 @@
 0x0801FE10             act_bossbomb_fire                # usa, exact
 0x0801FE60             init_life_meter                  # usa, near 0.97
 0x08020090             act_life_meter                   # usa, near 0.99
-0x080212F4             fe_title_letters_start           # usa, exact
-0x080212FC             error                            # usa, exact
-0x080226B8             _swiclose                        # usa, exact
-0x0803B720             fe_start                         # usa, exact
+0x0802030C             main_init                        # usa, exact
+0x08020374             intr_set_handler                 # usa, exact
+0x08020390             intr_get_handler                 # usa, order
+0x0802039C             intr_save_handlers               # usa, exact
+0x080203B8             intr_restore_handlers            # usa, exact
+0x080203D4             intr_init                        # usa, exact
+0x08020480             vblank_signal                    # usa, exact
+0x08020498             vblank_intr                      # usa, exact
+0x080204F8             vblank_wait                      # usa, exact
+0x08020510             vcount_intr                      # usa, exact
+0x08020564             mem_fill32                       # usa, exact
+0x080205CC             clear_obj_vram                   # usa, exact
+0x080205EC             clear_bg_vram                    # usa, exact
+0x0802061C             clear_ewram                      # usa, exact
+0x08020658             clear_oam                        # usa, exact
+0x080206B4             clear_palette                    # usa, exact
+0x080206D4             clear_video                      # usa, near 1.00
+0x08020710             fix_div16                        # usa, exact
+0x08020760             keys_read                        # usa, exact
+0x080207A4             keys_init                        # usa, exact
+0x080207C4             audio_voice_peak_stats           # usa, exact
+0x08020830             nibble_table_init                # usa, exact
+0x080208A8             frame_wait                       # usa, exact
+0x080208CC             res_get                          # usa, exact
+0x080208E8             res_load_to                      # usa, exact
+0x08020984             res_load                         # usa, exact
+0x08020A7C             res_load_or_ptr                  # usa, exact
+0x08020B58             res_palette_load                 # usa, exact
+0x08020B98             text_blocks_clear                # usa, exact
+0x08020BBC             text_blocks_free                 # usa, exact
+0x08020BE4             text_block_load                  # usa, near 1.00
+0x08020D24             text_block_unload                # usa, exact
+0x08020D58             text_get                         # usa, near 1.00
+0x08020DC8             res_get_compression              # usa, exact
+0x08020DD8             res_get_size                     # usa, exact
+0x08020DE8             res_unpack                       # usa, exact
+0x08020EDC             strlen_w                         # usa, exact
+0x08020EF4             strcpy_w                         # usa, exact
+0x08020F14             strcat_w                         # usa, exact
+0x08020F90             strcmp                           # usa, exact
+0x08020FF8             fmt_put_string                   # usa, exact
+0x08021034             fmt_put_int                      # usa, exact
+0x080210BC             sprintf                          # usa, exact
+0x080211A8             char_is_lower                    # usa, exact
+0x080211CC             char_is_upper                    # usa, exact
+0x080211F4             format_time                      # usa, exact
+0x080212A4             rand_range                       # usa, exact
+0x080212B8             rand_sync_next                   # usa, exact
+0x080212D4             rand_sync_seed                   # usa, exact
+0x080212F4             rng_seed                         # usa, exact
+0x080212FC             rng_next                         # usa, exact
+0x08021310             rng_range                        # usa, exact
+0x0802132C             heap_init                        # usa, exact
+0x08021370             heap_alloc                       # usa, exact
+0x08021548             mem_alloc_try                    # usa, order
+0x08021558             mem_alloc                        # usa, order
+0x08021568             mem_unlock                       # usa, exact
+0x080215AC             mem_lock                         # usa, exact
+0x080215EC             mem_free                         # usa, exact
+0x08021694             mem_size                         # usa, exact
+0x080216CC             heap_free_unlocked               # usa, exact
+0x08021758             mem_free_checked                 # usa, exact
+0x08021794             heap_free_total                  # usa, exact
+0x080217C0             heap_largest_free                # usa, exact
+0x080217F0             mem_alloc_largest                # usa, exact
+0x08021824             mem_shrink                       # usa, exact
+0x08021908             scroll_set_target                # usa, exact
+0x08021920             scroll_set_mode                  # usa, exact
+0x08021938             scroll_update                    # usa, exact
+0x08021EF0             angle_diff                       # usa, exact
+0x08021F58             sqrt_abs                         # usa, exact
+0x08021F70             vec3_dot                         # usa, exact
+0x08021F94             vec2_cross                       # usa, exact
+0x08021FB0             vec3_cross                       # usa, exact
+0x08022008             vec3_scale                       # usa, exact
+0x08022028             vec2_length_approx               # usa, exact
+0x080220C8             felayout_free                    # usa, exact
+0x080220E8             felayout_load                    # usa, exact
+0x0802218C             felayout_find                    # usa, exact
+0x080221C8             feobj_init                       # usa, exact
+0x08022214             feobj_draw_all                   # usa, exact
+0x08022264             feobj_kill                       # usa, exact
+0x08022270             feobj_destroy                    # usa, exact
+0x0802230C             feobj_update_all                 # usa, exact
+0x08022354             feobj_create                     # usa, exact
+0x0802243C             feobj_destroy_all                # usa, exact
+0x08022528             pal_shadow_init                  # usa, exact
+0x08022580             pal_sprite_nofade_test           # usa, exact
+0x080225A8             pal_nofade_set                   # usa, exact
+0x0802260C             pal_nofade_clear                 # usa, exact
+0x08022678             pal_nofade_set_all               # usa, exact
+0x080226B8             pal_nofade_clear_all             # usa, exact
+0x080226E8             pal_blend                        # usa, exact
+0x08022770             palfade_apply                    # usa, exact
+0x08022894             palfade_step                     # usa, exact
+0x080228C0             pal_bg_save                      # usa, exact
+0x080228F0             pal_bg_restore                   # usa, exact
+0x08022920             pal_rotate                       # usa, exact
+0x080229A8             pal_bg_rotate                    # usa, exact
+0x080229F0             pal_obj_rotate                   # usa, exact
+0x08022A2C             pal_obj_find                     # usa, exact
+0x08022A54             palobj_blend_init                # usa, exact
+0x08022AC8             palobj_blend_apply               # usa, exact
+0x08022B90             palobj_blend_step                # usa, exact
+0x08022BAC             pal_obj_mark_dirty               # usa, order
+0x08022C08             pal_obj_scale                    # usa, exact
+0x08022C38             pal_obj_set_brightness           # usa, exact
+0x08022CB8             pal_obj_set_rgb                  # usa, exact
+0x08022D40             pal_bg_scale                     # usa, exact
+0x08022DAC             pal_bg_set_rgb                   # usa, exact
+0x08022DC8             pal_bg_set_brightness            # usa, exact
+0x08022F4C             pal_to_grey                      # usa, exact
+0x08022F88             pal_obj_add                      # usa, exact
+0x08023024             pal_obj_load                     # usa, exact
+0x08023048             pal_bg_grey_toggle               # usa, exact
+0x08023088             pal_bg_upload                    # usa, exact
+0x08023108             pal_obj_upload                   # usa, exact
+0x08023154             pal_obj_ref                      # usa, exact
+0x080231D4             pal_obj_unref                    # usa, exact
+0x080231F8             pal_obj_unref_id                 # usa, exact
+0x08023220             brightness_update                # usa, exact
+0x080232EC             pal_res_unpack                   # usa, exact
+0x0802332C             pal_bg_load                      # usa, exact
+0x0802354C             save_buf_clear                   # usa, exact
+0x08023594             save_irq_off                     # usa, exact
+0x080235C4             save_irq_on                      # usa, exact
+0x080235E4             save_checksum                    # usa, order
+0x08023614             save_validate                    # usa, exact
+0x08023674             save_check                       # usa, exact
+0x08023688             wait_20_vbl                      # usa, exact
+0x0802369C             ghost_checksum                   # usa, order
+0x080236CC             save_buf_alloc                   # usa, exact
+0x080236F0             eeprom_write_block               # usa, exact
+0x08023764             save_erase                       # usa, exact
+0x080237C4             ghost_save                       # usa, exact
+0x08023804             save_write                       # usa, exact
+0x08023848             eeprom_read_block                # usa, exact
+0x080238A8             save_read                        # usa, exact
+0x08023940             spr_ptr                          # usa, exact
+0x08023954             spr_index                        # usa, exact
+0x080239D8             spr_screen_pos                   # usa, exact
+0x08023A1C             spr_frame_tile                   # usa, exact
+0x08023A9C             spr_res_find                     # usa, exact
+0x08023AC8             spr_res_get                      # usa, exact
+0x08023B2C             oam_flush                        # usa, exact
+0x08023B6C             objtile_map_clear                # usa, exact
+0x08023B8C             spr_pool_push                    # usa, exact
+0x08023B9C             spr_pool_init                    # usa, exact
+0x08023BD0             spr_system_init                  # usa, near 1.00
+0x08023D48             spr_pool_count                   # usa, exact
+0x08023D64             spr_pool_pop                     # usa, exact
+0x08023D80             pal_obj_reset                    # usa, exact
+0x08023DB4             spr_res_frame_count              # usa, exact
+0x08023DCC             spr_res_anim_count               # usa, exact
+0x08023DD8             spr_set_pos_flags_p              # usa, exact
+0x08023E08             spr_set_pos                      # usa, order
+0x08023E24             spr_list_insert_after            # usa, exact
+0x08023E54             spr_list_insert_before           # usa, exact
+0x08023E88             spr_list_remove                  # usa, exact
+0x08023EB8             spr_list_sort                    # usa, exact
+0x08023F40             spr_set_scale_p                  # usa, exact
+0x08023F80             spr_set_scale                    # usa, order
+0x08024D30             spr_update_palette               # usa, exact
+0x08024D74             tile_dma_queue                   # usa, exact
+0x08024DAC             spr_queue_tiles                  # usa, exact
+0x08024E84             oam_dma_commit                   # usa, exact
+0x08024F58             oam_commit_cpu                   # usa, exact
+0x08025038             spr_res_set_shared               # usa, exact
+0x08025048             spr_res_is_compressed            # usa, exact
+0x08025070             spr_res_is_loaded                # usa, exact
+0x080250B0             spr_res_load                     # usa, exact
+0x08025108             spr_res_free                     # usa, exact
+0x08025188             objtile_bitmap_mode_on           # usa, exact
+0x080251A0             objtile_mark                     # usa, exact
+0x08025200             objtile_free                     # usa, exact
+0x0802520C             shared_tiles_unref               # usa, exact
+0x08025258             spr_free_p                       # usa, exact
+0x080252E0             spr_free_all_and_res             # usa, exact
+0x08025364             spr_free                         # usa, near 1.00
+0x08025384             spr_free_byte                    # usa, exact
+0x080253B0             spr_free_all                     # usa, exact
+0x080253F8             spr_draw_all                     # usa, exact
+0x0802572C             objtile_alloc_low                # usa, exact
+0x080257E8             objtile_alloc_high               # usa, exact
+0x080258C0             objtile_alloc                    # usa, exact
+0x080258D4             shared_tiles_load                # usa, exact
+0x08025A24             spr_create_custom_p              # usa, exact
+0x08025ABC             spr_create_custom                # usa, exact
+0x08025AD4             objtile_compact                  # usa, near 0.85
+0x08025C88             spr_create_p                     # usa, exact
+0x08025E70             spr_create_pal                   # usa, exact
+0x08025E8C             spr_create                       # usa, exact
+0x08025EAC             spr_create_ptr                   # usa, exact
+0x08025EC0             spr_set_layer_p                  # usa, exact
+0x08025EF0             spr_set_layer                    # usa, order
+0x08025F0C             spr_set_anim_p                   # usa, exact
+0x08025F38             spr_set_anim                     # usa, order
+0x08025F54             spr_set_frame_p                  # usa, exact
+0x08025F70             spr_set_frame                    # usa, exact
+0x08025F8C             spr_set_palette_p                # usa, exact
+0x08026018             spr_anim_once                    # usa, exact
+0x08026090             spr_anim_once_range              # usa, exact
+0x08026120             spr_anim_loop                    # usa, exact
+0x080261A0             spr_anim_loop_range              # usa, exact
+0x08026234             spr_anim_pingpong                # usa, exact
+0x080262B4             spr_anim_pingpong_range          # usa, exact
+0x080265E8             feobj_add_piece                  # usa, exact
+0x08026680             piece_draw                       # usa, exact
+0x08026734             piece_free_sprite                # usa, exact
+0x08026C40             unlock_flags_clear               # usa, exact
+0x08026C5C             unlock_flag_get                  # usa, exact
+0x08026C78             unlock_flag_set                  # usa, exact
+0x08026C94             unlock_flag_clear                # usa, exact
+0x08026CB0             link_flags_clear                 # usa, exact
+0x08026CCC             link_flags_or                    # usa, exact
+0x08026CF4             link_flags_and                   # usa, exact
+0x08026D1C             link_unlock_get                  # usa, exact
+0x08026D60             link_flags_pack                  # usa, exact
+0x08026DAC             is_unlocked                      # usa, exact
+0x08026DD4             text_icon_create                 # usa, exact
+0x08026E08             text_icons_update                # usa, exact
+0x08026EF0             text_icon_width                  # usa, exact
+0x08026F1C             text_icon_place                  # usa, exact
+0x08026F8C             win_bg_enable                    # usa, exact
+0x08027048             win_open                         # usa, exact
+0x080271D0             win_close                        # usa, order
+0x080271E8             win_draw_frame                   # usa, exact
+0x0802769C             win_erase                        # usa, exact
+0x080277BC             textbox_free                     # usa, exact
+0x080277D8             text_measure                     # usa, exact
+0x080278D8             textobj_create_str               # usa, exact
+0x08027950             textobj_create                   # usa, exact
+0x080279B4             text_center_in_box               # usa, exact
+0x08027A28             speech_bubble_place              # usa, exact
+0x08027C14             text_find_sprite_size            # usa, exact
+0x08027D1C             dialog_create                    # usa, exact
+0x08027E18             text_length                      # usa, exact
+0x08027E38             text_line_length                 # usa, exact
+0x08027E78             text_copy                        # usa, exact
+0x08027EA4             text_copy_line                   # usa, exact
+0x08027EF4             text_line_count                  # usa, exact
+0x08027F28             int_to_string                    # usa, exact
+0x08028034             text_sprite_wave_on              # usa, exact
+0x080280C0             text_sprite_wave_off             # usa, exact
+0x08028114             text_line_width                  # usa, exact
+0x08028170             text_align_x                     # usa, exact
+0x080281B0             glyph_blit                       # usa, exact
+0x0802831C             text_draw_char                   # usa, exact
+0x080284F8             textobj_finish                   # usa, exact
+0x0802858C             textobj_update                   # usa, near 0.94
+0x08028714             dialog_update                    # usa, near 1.00
+0x08028940             text_sprite_create_custom        # usa, exact
+0x08028CF4             text_sprite_create_str           # usa, exact
+0x08028E38             text_sprite_create               # usa, exact
+0x08028E5C             text_sprite_create_line          # usa, exact
+0x08028E9C             text_sprite_create_char          # usa, exact
+0x08029070             bg_load_tiles                    # usa, exact
+0x0802909C             bg_set_cnt                       # usa, exact
+0x08029110             bg_draw_map                      # usa, exact
+0x080292B0             bg_calc_scroll                   # usa, exact
+0x080293D4             bg_free                          # usa, exact
+0x080295C8             bg_open                          # usa, exact
+0x08029A6C             fe_page_load                     # usa, exact
+0x0802BCEC             bg_update                        # usa, exact
+0x0802BDF4             vram_fill                        # usa, exact
+0x0802BF08             hdma_stop                        # usa, exact
+0x0802BF74             hdma_init                        # usa, exact
+0x0802BF9C             hdma_active                      # usa, exact
+0x0802BFB4             hdma_lock                        # usa, exact
+0x0802BFD4             hdma_unlock                      # usa, exact
+0x0802C02C             blend_set_mode                   # usa, exact
+0x0802C070             blend_set_first                  # usa, exact
+0x0802C108             blend_set_second                 # usa, exact
+0x0802C1D4             blend_lerp                       # usa, exact
+0x0802C2C8             wipe_draw                        # usa, exact
+0x0802C698             wipe_start                       # usa, near 0.86
+0x0802CF0C             codec1_open                      # usa, exact
+0x0802CF84             codec1_unpack8                   # usa, order
+0x0802CFC4             codec1_unpack16                  # usa, order
+0x0802D004             codec1_close                     # usa, exact
+0x0802D030             huff_adaptive_init               # usa, exact
+0x0802D0B4             huff_adaptive_rebuild            # usa, exact
+0x0802D1FC             huff_open                        # usa, exact
+0x0802D294             huff_build_tree                  # usa, exact
+0x0802D358             huff_close                       # usa, exact
+0x0802D394             huff_read_freqs                  # usa, exact
+0x0802D400             huff_unpack16                    # usa, order
+0x0802D450             huff_unpack8                     # usa, order
+0x0802D5E8             link_reset_sync                  # usa, exact
+0x0802D60C             link_alloc                       # usa, near 0.96
+0x0802D694             link_free                        # usa, exact
+0x0802D70C             link_master_timer_start          # usa, exact
+0x0802D7CC             link_lock_players                # usa, exact
+0x0802D820             link_player_present              # usa, exact
+0x0802D84C             link_stop                        # usa, exact
+0x0802D884             link_vblank                      # usa, near 1.00
+0x0802DB5C             link_recv                        # usa, exact
+0x0802DBB8             link_send                        # usa, exact
+0x0802DBF8             link_my_id                       # usa, exact
+0x0802DC08             link_player_count                # usa, exact
+0x0802DC28             link_get_errors                  # usa, exact
+0x0802DCF0             link_exchange_string             # usa, near 0.82
+0x0802DDA8             link_sync_name                   # usa, near 0.94
+0x0802DDE4             link_sync_name_strict            # usa, near 0.98
+0x0802DE1C             link_exchange_word               # usa, exact
+0x0802E05C             link_lobby_open                  # usa, near 0.99
+0x0802E354             link_lobby_close                 # usa, near 1.00
+0x0802E3D0             link_error_box_open              # usa, near 0.97
+0x0802E418             link_error_box_close             # usa, near 1.00
+0x0802E43C             link_error_box_update            # usa, near 0.97
+0x0802EBD0             link_xfer_init                   # usa, exact
+0x0802EBFC             link_xfer_update                 # usa, near 0.85
+0x0802EEE0             link_key_held                    # usa, exact
+0x0802EFAC             rle8_init                        # usa, exact
+0x0802EFD4             rle8_rewind                      # usa, exact
+0x0802EFDC             rle8_clear                       # usa, exact
+0x0802F00C             rle8_put                         # usa, exact
+0x0802F048             rle8_get                         # usa, exact
+0x0802F078             rle8_load                        # usa, exact
+0x0802F098             rle16_init                       # usa, exact
+0x0802F174             rle8_full                        # usa, order
+0x0802F19C             page_id_is_course                # usa, exact
+0x0802F1CC             course_name_get                  # usa, exact
+0x0802F26C             fe_page_get                      # usa, exact
+0x0802F280             globals_reset                    # usa, exact
+0x0802F348             game_main_loop                   # usa, near 0.91
+0x0802F478             cup_unlock                       # usa, exact
+0x0802F4D0             class_unlock                     # usa, near 1.00
+0x0802F510             fe_item_draw                     # usa, near 1.00
+0x0802F594             fe_item_draw2                    # usa, exact
+0x0802F5AC             fe_item_draw3                    # usa, exact
+0x0802F5CC             panel_sprite_by_width            # usa, near 1.00
+0x0802F614             panel_sprite_by_width_2          # usa, near 1.00
+0x0802F6A4             fe_slide_setup                   # usa, near 1.00
+0x0802F6CC             fe_get_mode_class                # usa, exact
+0x0802F710             sfx_volume_set                   # usa, exact
+0x0802F728             music_volume_set                 # usa, exact
+0x0802F968             time_to_frames                   # usa, exact
+0x0802F980             all_times_beaten                 # usa, near 0.97
+0x0802FA38             save_defaults                    # usa, near 1.00
+0x0802FBE4             game_state_reset                 # usa, exact
+0x0802FC84             wrap_range                       # usa, exact
+0x0802FCFC             fe_init                          # usa, near 0.94
+0x080301EC             fe_bg_scroll_update              # usa, near 1.00
+0x0803033C             fe_bg_blend_apply                # usa, near 1.00
+0x080303B0             fe_open_page                     # usa, near 0.93
+0x08030414             fe_windows_close                 # usa, near 1.00
+0x080304BC             fe_bg_crossfade_update           # usa, near 1.00
+0x08030AE0             fe_main                          # usa, near 0.92
+0x08030DA4             fe_title_bar_create              # usa, exact
+0x08030ED0             fe_footer_create                 # usa, exact
+0x08030FF0             fe_window_wipe                   # usa, near 1.00
+0x0803115C             fe_goto_state                    # usa, near 1.00
+0x080311CC             class_is_unlocked                # usa, near 1.00
+0x08031214             fe_time_sprite                   # usa, exact
+0x080312D4             tt_wins_count                    # usa, near 1.00
+0x08031344             tt_lap_wins_count                # usa, near 1.00
+0x080313BC             jc_wins_count                    # usa, near 1.00
+0x080313F0             stats_cup_text                   # usa, near 1.00
+0x080314A0             stats_name_text                  # usa, exact
+0x08031564             course_records_create            # usa, near 0.95
+0x080317CC             cup_records_create               # usa, near 1.00
+0x080318E4             cup_jiggy_stats_create           # usa, near 1.00
+0x08031A04             cup_records_draw                 # usa, near 1.00
+0x08031A44             speech_get                       # usa, exact
+0x08031A7C             default_opponent_get             # usa, exact
+0x08031A9C             autosave_screen_update           # usa, near 0.98
+0x08031B9C             char_icon_sprite_get             # usa, order
+0x08031BA8             selection_reset                  # usa, exact
+0x08031BD8             pause_quit_state_set             # usa, exact
+0x08031C28             is_jinjo_class                   # usa, exact
+0x08031C40             music_volume_get                 # usa, exact
+0x08031C4C             sfx_volume_get                   # usa, exact
+0x08031C78             shop_item_text_get               # usa, near 1.00
+0x08031CC8             charsel_cursors_place            # usa, exact
+0x08031D40             charsel_name_update              # usa, exact
+0x08031DB4             classsel_name_update             # usa, exact
+0x08031E48             cupsel_highlight_update          # usa, near 1.00
+0x0803202C             cup_records_refresh              # usa, near 1.00
+0x08032084             tracksel_highlight_update        # usa, near 1.00
+0x08032154             shop_row_create                  # usa, near 0.99
+0x080322F8             shop_scroll                      # usa, near 1.00
+0x0803236C             shop_list_add                    # usa, near 0.97
+0x080323E8             shop_list_build                  # usa, near 0.96
+0x080325A4             grand_prix_gold_check            # usa, near 0.96
+0x08032640             racer_slot_set                   # usa, exact
+0x08032660             rand_seed_save                   # usa, exact
+0x0803267C             rand_seed_restore                # usa, exact
+0x08032698             race_start                       # usa, near 0.96
+0x08032E68             results_draw                     # usa, near 0.99
+0x08032FC4             results_order_sort               # usa, near 0.87
+0x0803309C             pages_award                      # usa, near 1.00
+0x080330FC             local_place_get                  # usa, exact
+0x08033148             results_update                   # usa, near 0.90
+0x08033DDC             name_entry_default               # usa, near 0.97
+0x08033E64             results_rows_create              # usa, near 0.99
+0x08034104             trophy_store                     # usa, near 1.00
+0x08034168             mode_menu_name_update            # usa, near 0.93
+0x08034244             any_battle_map_unlocked          # usa, near 1.00
+0x0803427C             state_07_quickrace_race          # usa, exact
+0x08034294             state_14_gp_race                 # usa, exact
+0x080342AC             state_17_gp_boss_race            # usa, exact
+0x0803430C             state_23_credits_flight          # usa, exact
+0x08034318             state_24_save_found              # usa, near 0.98
+0x08034A54             state_28_jinjo_race              # usa, exact
+0x08034A60             state_27_jinjo_setup             # usa, exact
+0x08034AFC             state_33_endurance_race          # usa, exact
+0x08034B08             state_32_endurance_setup         # usa, exact
+0x08034B4C             state_42_jiggy_race              # usa, exact
+0x08034B58             state_52_timetrial_race          # usa, exact
+0x08034B74             state_53_timetrial_check_records # usa, near 0.98
+0x080351AC             volume_bar_update                # usa, near 1.00
+0x080358F4             state_66_erase_save              # usa, near 1.00
+0x0803595C             battlesel_highlight_update       # usa, near 1.00
+0x080359F8             state_70_dogfight_race           # usa, exact
+0x08035B00             counter_anim_update              # usa, near 0.97
+0x08036278             state_67_default_name            # usa, exact
+0x08036284             state_54_timetrial_name          # usa, exact
+0x08036344             state_00_title_menu              # usa, near 0.93
+0x08036790             fe_cube_wipe_update              # usa, near 1.00
+0x08036904             state_71_dogfight_results        # usa, near 1.00
+0x0803872C             state_60_cheato                  # usa, near 1.00
+0x08038794             state_56_timetrial_result_speech # usa, exact
+0x0803881C             state_49_timetrial_rare_speech   # usa, exact
+0x0803882C             state_48_timetrial_speech        # usa, exact
+0x08038854             state_43_jiggy_result_speech     # usa, near 0.88
+0x08038950             state_39_jiggy_speech            # usa, exact
+0x08038978             state_35_endurance_result_speech # usa, exact
+0x080389C4             state_31_endurance_speech        # usa, exact
+0x080389D4             state_30_jinjo_result_speech     # usa, exact
+0x08038A20             state_26_jinjo_speech            # usa, exact
+0x08038A30             state_18_gp_boss_result_speech   # usa, near 0.84
+0x08038E98             state_16_gp_result_speech        # usa, exact
+0x08038EDC             state_13_gp_cup_speech           # usa, exact
+0x08038F0C             state_11_gp_intro_speech         # usa, exact
+0x08038F34             state_59_multi_results           # usa, near 1.00
+0x08039228             rosette_page_update              # usa, near 0.96
+0x08039B5C             state_58_timetrial_rosette       # usa, exact
+0x08039B9C             state_45_jiggy_rosette           # usa, exact
+0x08039BC8             state_22_gp_rosette              # usa, exact
+0x08039C00             win_page_update                  # usa, near 0.84
+0x08039EAC             state_57_timetrial_win_page      # usa, exact
+0x08039EE0             state_44_jiggy_win_page          # usa, near 1.00
+0x08039F08             state_21_gp_win_page             # usa, exact
+0x08039F30             state_36_final_standings         # usa, near 1.00
+0x0803A1C0             state_01_mode_select             # usa, near 0.89
+0x0803A750             fe_leave_wipe_update             # usa, exact
+0x0803A79C             state_69_dogfight_map            # usa, near 0.97
+0x0803AC78             charsel_update                   # usa, near 0.92
+0x0803B6F0             state_68_dogfight_char           # usa, exact
+0x0803B700             state_46_timetrial_char          # usa, exact
+0x0803B710             state_37_jiggy_char              # usa, exact
+0x0803B720             state_09_gp_char                 # usa, exact
+0x0803B730             state_03_quickrace_char          # usa, exact
+0x0803B740             confirm_update                   # usa, near 0.98
+0x0803BAF0             state_65_erase_confirm           # usa, exact
+0x0803BB04             state_25_restart_confirm         # usa, exact
+0x0803BB18             state_19_gp_boss_retry           # usa, exact
+0x0803BB2C             state_02_return_confirm          # usa, near 1.00
+0x0803BB54             state_55_timetrial_timesheet     # usa, near 0.98
+0x0803C740             state_51_timetrial_track         # usa, exact
+0x0803C750             state_41_jiggy_track             # usa, exact
+0x0803C760             state_06_quickrace_track         # usa, exact
+0x0803C770             cupsel_update                    # usa, near 0.87
+0x0803D0EC             state_50_timetrial_cup           # usa, exact
+0x0803D0FC             state_40_jiggy_cup               # usa, exact
+0x0803D10C             state_12_gp_cup                  # usa, exact
+0x0803D17C             state_05_quickrace_cup           # usa, exact
+0x0803D18C             classsel_update                  # usa, near 0.87
+0x0803D6BC             state_47_timetrial_class         # usa, near 1.00
+0x0803D734             state_38_jiggy_class             # usa, exact
+0x0803D778             state_10_gp_class                # usa, exact
+0x0803D810             state_04_quickrace_class         # usa, exact
+0x0803D824             legal_update                     # usa, exact
+0x0803D844             legal_init                       # usa, exact
+0x0803D8F8             legal_main                       # usa, near 1.00
+0x0803D9C4             legal_wait                       # usa, exact
+0x0803D9FC             speech_box_place                 # usa, exact
+0x0803DC14             save_pack                        # usa, near 1.00
+0x0803DE44             save_store                       # usa, exact
+0x0803DE64             save_store_safe                  # usa, exact
+0x0803DEA4             save_unpack                      # usa, near 1.00
+0x0803E0D0             save_load_or_init                # usa, exact
+0x0803E12C             scene_alloc                      # usa, exact
+0x0803E264             scene_vblank                     # usa, exact
+0x0803E2EC             music_volume_calc                # usa, exact
+0x0803E320             scene_main_old                   # usa, near 1.00
+0x0803E76C             pause_init                       # usa, exact
+0x0803E7A8             pause_toggle                     # usa, exact
+0x0803E7E0             pause_option_map                 # usa, exact
+0x0803E828             pause_open                       # usa, exact
+0x0803E8B0             pause_highlight                  # usa, exact
+0x0803E91C             pause_menu_update                # usa, near 1.00
+0x0803EC18             pause_close                      # usa, exact
+0x0803EC6C             pause_update                     # usa, near 0.99
+0x0803ED7C             credits_script_init              # usa, exact
+0x0803EDE4             credits_script_update            # usa, exact
+0x0803EFCC             font_get                         # usa, exact
+0x0803EFDC             text_language_load               # usa, exact
+0x0803F008             counter_obj_init                 # usa, near 1.00
+0x0803F170             counter_obj_update               # usa, order
+0x0803F17C             counter_obj_destroy              # usa, exact
+0x0803F1A8             counter_pay                      # usa, exact
+0x0803F278             counter_slide_in                 # usa, exact
+0x0803F2A0             counter_count                    # usa, exact
+0x0803F314             counter_wait                     # usa, exact
+0x0803F334             counter_slide_out                # usa, exact
+0x0803F354             shop_notice_obj_init             # usa, near 1.00
+0x0803F408             shop_notice_obj_update           # usa, order
+0x0803F414             shop_notice_obj_destroy          # usa, exact
+0x0803F534             hud_line_width                   # usa, near 0.88
+0x0803F794             hud_text_draw_line               # usa, exact
+0x0803F7D0             hud_text_draw_id                 # usa, exact
+0x0803F80C             hud_text_draw_wave               # usa, near 0.83
+0x0803F95C             hud_text_draw_wave_id            # usa, exact
+0x080401D4             rare_ghost_get                   # usa, exact
+0x080403B4             music_play_if_new                # usa, exact
+0x080403CC             CpuFastSet                       # usa, order
+0x080403D0             CpuSet                           # usa, order
+0x080403D4             Div                              # usa, order
+0x080403D8             DivRem                           # usa, exact
+0x080403E0             HuffUnComp                       # usa, order
+0x080403E4             LZ77UnCompVram                   # usa, order
+0x080403E8             LZ77UnCompWram                   # usa, order
+0x080403EC             RLUnCompVram                     # usa, order
+0x080403F0             RLUnCompWram                     # usa, order
+0x080403F4             SoftReset                        # usa, exact
+0x0804040C             Sqrt                             # usa, order
 0x08040410             IdentifyEeprom                   # usa, exact
 0x08040458             eeprom_dma3_transmit             # usa, exact
 0x080404D8             ReadEepromDword                  # usa, exact
 0x0804059C             ProgramEepromDword               # usa, exact
 0x080406FC             VerifyEepromDword                # usa, exact
 0x08040754             eeprom_program_verify            # usa, exact
+0x08040798             _call_via_r1                     # usa, order
+0x0804079C             _call_via_r2                     # usa, order
+0x080407A0             _call_via_r3                     # usa, order
+0x080407A4             _call_via_r4                     # usa, order
+0x080407A8             _call_via_r5                     # usa, order
+0x080407AC             _call_via_r6                     # usa, order
+0x080407B0             _call_via_r7                     # usa, order
+0x080407B4             _call_via_r8                     # usa, order
+0x080407B8             _call_via_r9                     # usa, order
+0x080407BC             _call_via_sl                     # usa, order
+0x080407C0             _call_via_fp                     # usa, exact
 0x080407D0             __divsi3                         # usa, exact
 0x08040864             __div0                           # usa, order
 0x08040868             __modsi3                         # usa, exact
 0x08040938             __muldi3                         # usa, exact
+0x080409AC             rng_core                         # usa, order
 0x03000000             cos_fx                           # usa, order
 0x03000004             sin_fx                           # usa, exact
 0x03000044             tan_fx                           # usa, exact
@@ -375,16 +911,53 @@
 0x03003908             pal_copy_bright                  # usa, exact
 0x03003AC0             pal_flush                        # usa, near 0.92
 0x03003C20             pal_slot_get                     # usa, exact
-ovl_a:0x03003E48       ovl_a_stream_map                 # usa, exact
-ovl_a:0x03004150       ovl_a_render                     # usa, exact
-ovl_b:0x03003F8C       ovl_b_render                     # usa, exact
 
 # data
-0x08046668             gSinTable
-0x0804686C             gTanTable
-0x08046C72             gAtanTable
-0x08047074             gReciprocalTable
-0x080578C0             gCourses
-0x082898E0             gSpriteTable
-0x0828A400             gObjClassTable
-0x086EF79C             gCharInfo
+0x08001000             gab_play_note
+0x08003DE4             game_init
+0x08015C24             gamesfx_init
+0x08015CC0             gamesfx_stop_all
+0x08015FD8             gamesfx_stop
+0x08016040             gamesfx_release
+0x080160A8             gamesfx_mute_all
+0x080160DC             gamesfx_unmute_all
+0x08016210             gamesfxPendingNew
+0x08016318             gamesfx_update
+0x08016530             gamesfx_play_voice
+0x0802369C             ghost_checksum
+0x080237C4             ghost_save
+0x080281B0             glyph_blit
+0x0802F280             globals_reset
+0x0802F348             game_main_loop
+0x0802FBE4             game_state_reset
+0x080325A4             grand_prix_gold_check
+0x08046668             gSinTable                        # usa 0x08048694
+0x0804686C             gTanTable                        # usa 0x08048898
+0x08046C72             gAtanTable                       # usa 0x08048C9E
+0x08047074             gReciprocalTable                 # usa 0x080490A0
+0x080578C0             gCourses                         # usa 0x08059A4C
+0x08058448             gLinkUnlockIds                   # usa 0x0805A5D4
+0x08058590             gHdmaRegs                        # usa 0x0805A71C
+0x08062D24             gCharIcons                       # usa 0x08064F90
+0x08062E1C             gBossPoints                      # usa 0x08065088
+0x08062E84             gClassNames                      # usa 0x080650F0
+0x080631F4             gSpeeches                        # usa 0x08065460
+0x08063710             gBossBySlot                      # usa 0x080659BC
+0x08063AD4             gCharNames                       # usa 0x08065D80
+0x08063B84             gModeClassCases                  # usa 0x08065E30
+0x080693F0             gRareGhostCases                  # usa 0x0806B858
+0x08103460             gHorizonBlocks                   # usa 0x08108888
+0x0810A680             gGroundBlocks                    # usa 0x0810FAA8
+0x082898E0             gSpriteTable                     # usa 0x0828E0F0
+0x0828A400             gObjClassTable                   # usa 0x0828ED60
+0x0828AC18             gLevelHeaders
+0x086EF79C             gCharInfo                        # usa 0x0871461C
+0x086F1F38             gPowersOfTen                     # usa 0x08716C74
+0x086F214C             gTextIconTable                   # usa 0x08716E88
+0x086F21DC             gTextSpriteSizes                 # usa 0x08716F18
+0x086F23F8             gFeObjTypes                      # usa 0x08717134
+0x086F2460             gFePages                         # usa 0x0871719C
+0x086F3574             gNameLetters                     # usa 0x087182B0
+0x086F367C             gCreditsScript                   # usa 0x087183C0
+0x086F3BE0             gFonts                           # usa 0x087187BC
+0x08AC08EC             gResTables                       # usa 0x08B47604

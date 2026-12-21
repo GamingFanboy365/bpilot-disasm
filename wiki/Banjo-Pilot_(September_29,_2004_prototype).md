@@ -1,0 +1,32 @@
+The '''September 29, 2004 prototype''' is an unfinished build of ''[[Banjo-Pilot]]'', labelled "BANJO PILOT 29-09-04 v1.1".<ref name="hp">https://hiddenpalace.org/Banjo-Pilot_(Sep_29,_2004_prototype)</ref> It was released to the public on January 1, 2022.<ref name="hp" />
+
+== Differences from the release ==
+* The game starts in the main menu, with no legal screen, logos or title screen.
+* All four [[Battle maps in Banjo-Pilot|battle maps]] have other scenery or starting positions.
+* One booster is in a different place on [[Cauldron Keep (Banjo-Pilot)|Cauldron Keep]], [[Clanker's River (Banjo-Pilot)|Clanker's River]] and [[Hailfire Peaks (Banjo-Pilot)|Hailfire Peaks]], and a little scenery on [[Terrydactyland (Banjo-Pilot)|Terrydactyland]] and [[Grunty Industries (Banjo-Pilot)|Grunty Industries]].
+* [[Cheato (Banjo-Pilot)|Cheato]] does not have the Photo Album.
+* The third place's item chances in 3-player dogfights add up to 90 percent instead of 100.
+* Some lines are worded differently:
+
+{| class="wikitable"
+! Prototype !! Release
+|-
+| YOU'VE PIPPED ME TO THE POST || YOU'VE BEAT ME TO THE POST
+|-
+| HE'S A DAB HAND AT HELPING YOU || HE'S GREAT AT HELPING YOU
+|-
+| NOW CLEAR OFF. || NOW CLEAR OUT.
+|-
+| BETTER LUCK NEXT TIME, IF YOU'RE READY TO TRY AGAIN. || GOOD LUCK, IF YOU'RE READY TO TRY AGAIN.
+|}
+
+The character handling is the same as in the release.
+
+== Technical details ==
+ROM header XXXX 01, SHA-1 <code>f6331989356a644225725bc251af477524385217</code>. The part of the dump above 16 MB is filler.
+
+== References ==
+<references />
+
+[[Category:Banjo-Pilot]]
+[[Category:Banjo-Pilot development]]

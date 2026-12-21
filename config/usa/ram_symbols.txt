@@ -45,6 +45,101 @@
 0x02018084 gItemOdds                    # DKP 2003 0x0202EC44, vote 1.06 of 2 uses
 0x02018088 gBossItemOdds                # DKP 2003 0x0202EC48, vote 1.41 of 2 uses
 0x0201843C gIntrHandlers                # table of 14 interrupt handlers (AgbMain)
+0x02018478 gMusicPauseCount             # vcount_intr
+0x0201847A gVblankFlag                  # vblank_signal / vblank_wait
+0x0201848C gKeysHeld                    # u16, keys_read
+0x0201848E gKeysPressed                 # u16, keys_read
+0x02018490 gSoftResetLock               # u8, keys_read; cleared before a race
+0x020184AA gLinkKeysHeld                # u16 per player, link_keys_exchange
+0x020184B2 gLinkKeysPressed             # u16 per player, link_keys_exchange
+0x020184C0 gLinkMode                    # u8, 1 = multiplayer; tested by is_unlocked and the state handlers
+0x020184C4 gFrameCounter                # frame_wait
+0x020184C8 gVblankCounter               # vblank_intr
+0x020184CC gTextBlocks                  # 4 x 0xC {u16 first, u16 last, block, pointer}
+0x020184FC gRandSync                    # rand_sync_*
+0x02018504 gHeap                        # 0x23000 bytes, heap_init
+0x0203B504 gHeapBlockCount              # heap_alloc / mem_free
+0x0203B508 gScroll                      # scroll_*
+0x0203B574 gFeObjHead                   # feobj_*
+0x0203B578 gFeObjTail                   # feobj_*
+0x0203B580 gPalBgShadow                 # pointer, pal_bg_upload
+0x0203B588 gPalObjShadow                # pointer, pal_obj_upload
+0x0203B594 gPalBgDirty                  # u16 mask
+0x0203B596 gPalObjIds                   # u16[16], pal_obj_ref
+0x0203B5B6 gPalObjRefs                  # u8[16], pal_obj_ref
+0x0203B5C6 gPalObjFlags                 # u8[16]
+0x0203B5D8 gPalFade                     # pointer, palfade_step
+0x0203B5DD gPalNoFade                   # bitset, 21 bytes
+0x0203B5F4 gSaveStatus                  # 1 = ok (emulator); 1, 3, 4, 6 -> defaults
+0x0203B5F8 gSaveBuf                     # pointer to the 0x1D4-byte image
+0x0203B606 gLinkSafeDma                 # u8, link mode: no DMA in vblank
+0x0203B608 gSprCount                    # u16, spr_system_init
+0x0203B60C gSprArray                    # pointer, 0x34 bytes per sprite
+0x0203B614 gObjTileBitmapMode           # u8
+0x0203B618 gObjTileMap                  # u32[32], one bit per OBJ tile
+0x0203B698 gTileDmaQueue                # pointer
+0x0203B6A0 gOamShadow                   # pointer
+0x0203B6B0 gSharedTiles                 # pointer, 10 entries
+0x0203B6B8 gSprResLoaded                # pointer, 40 entries
+0x0203B6C0 gSprDrawList                 # pointer
+0x0203B6C4 gSprFreeList                 # pointer
+0x0203B6E0 gSprResShared                # u8[0xBD]
+0x0203B7A4 gTextWidth                   # s16, text_measure
+0x0203B7A6 gTextHeight                  # s16, text_measure
+0x0203B7A8 gTextChars                   # u16, text_measure
+0x0203B7AA gLanguage                    # s8
+0x0203B7B0 gTextWindow                  # pointer, win_open
+0x0203B7B4 gTextIcons                   # pointer
+0x0203B7B8 gBgSystem                    # pointer, 0x170 bytes: 4 layers x 0x54 at +0x18
+0x0203B7BC gCoursePage                  # s16, 0x1F + course when a course is shown, else -1 (emulator)
+0x0203B7BE gCurrentPage                 # s16, open page id (emulator, all states)
+0x0203B7C4 gHdmaSlots                   # 3 x 0x24
+0x0203B850 gWipe                        # wipe_*
+0x0203B884 gLink                        # pointer, 0xF8 bytes
+0x0203B88C gLinkLobby                   # link_lobby_open
+0x0203C774 gNextMode                    # -1 none, 0 intro, 1 front end, 2 race, 3 legal
+0x0203C778 gCurrentMode                 # game_main_loop
+0x0203C77C gPreviousMode                # game_main_loop
+0x0203C780 gFrameDelta                  # u16
+0x0203C784 gSave                        # unpacked save data; +0 initialised, +1 loaded
+0x0203C786 gUnlockFlags                 # 22 bytes, ids 0-0xAF
+0x0203C79C gDefaultName                 # 3 words, letter numbers
+0x0203C7A8 gNoticeFlags                 # u8, screens with something new
+0x0203C7AA gSaveSfxVolume               # u16, default 0xC0
+0x0203C7AC gSaveMusicVolume             # u16, default 0x80
+0x0203C7B8 gTrophies                    # u8[10]: 0x13 gold, 0x14 silver, 0x15 bronze, 0x16 none; 0-3 Bottles cups, 4-7 Grunty cups, 8 Jinjo, 9 Endurance
+0x0203C7C2 gTrophyPlaces                # u8[10], shuffled
+0x0203C7CC gRosettePlaces               # u8[10], shuffled (last one fixed)
+0x0203C7D6 gJiggies                     # u8[16][2], jiggies per course and class; 6 = complete
+0x0203C7F6 gCheatoPages                 # u16, max 9999
+0x0203C7F8 gRaceRecords                 # u32[16][2], frames
+0x0203C878 gRaceRecordNames             # u8[16][2][3]
+0x0203C8D8 gLapRecords                  # u32[16][2], frames
+0x0203C958 gLapRecordNames              # u8[16][2][3]
+0x0203C9CC gCheatoVisitFlag             # u8, cleared by the speech states
+0x0203CA5C gCourseOrder                 # u8[16], Jinjo GP: random order, +0x10 = reversed variant
+0x0203CA78 gGameMode                    # 1 GP, 2 quick race/multiplayer, 4 time trial, 8 jiggy challenge, 0x100 dogfight (read in pause_quit_state_set); other bits unverified
+0x0203CA7C gFeReturn                    # 0-3
+0x0203CA80 gFeState                     # state 0-72 (emulator)
+0x0203CA84 gFeGameType                  # 0-5, main-menu choice
+0x0203CA88 gGpClass                     # 0 Bottles, 1 Grunty, 2 Endurance, 3 Jinjo
+0x0203CA8C gTimeTrialClass              # 0-1
+0x0203CA90 gJiggyClass                  # 0-1
+0x0203CA94 gCup                         # 0-3
+0x0203CA98 gTrackInCup                  # 0-3
+0x0203CAA4 gChosenChars                 # s8 per player
+0x0203CB28 gRacePoints                  # u8[8], index racer
+0x0203CB50 gLocalPlace                  # u8, local_place_get
+0x0203CB54 gMyLinkId                    # u8
+0x0203CB55 gPlayerCount                 # u8
+0x0203CB56 gRacerCount                  # s16, rows of the results table
+0x0203CB5C gLinkUnlockFlags             # 9 bytes, merged
+0x0203CB74 gFe                          # pointer, 0x28C4 bytes (layout in notes.md)
+0x0203CB78 gCubeWipe                    # pointer, 0x334 bytes, 0 when idle
+0x0203CB7C gLegal                       # pointer
+0x0203CB80 gScene                       # pointer, only used by scene_main_old
+0x0203CB88 gPauseMenu                   # only used by scene_main_old
+0x0203CBA8 gIntro                       # pointer, 0x1D4 bytes
 0x0203CBBC gAudioSong                   # DKP 2003 0x03005A78, vote 2.44 of 4 uses
 0x0203CBC0 gAudioPendingSong            # DKP 2003 0x03005A7C, vote 1.41 of 2 uses
 0x0203CC50 gAudioMixLimit               # DKP 2003 0x0202EFF8, vote 1.83 of 3 uses

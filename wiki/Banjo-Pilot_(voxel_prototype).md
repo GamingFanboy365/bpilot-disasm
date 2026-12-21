@@ -1,0 +1,25 @@
+The '''voxel prototype''' is an unfinished build of ''[[Banjo-Pilot]]'' with a 3D voxel landscape engine, released to the public on December 17, 2011.<ref>https://hiddenpalace.org/Banjo-Pilot_(Voxel_prototype)</ref> The finished game does not use this engine.
+
+== In the game ==
+The menus, single-player modes and shop work. Grand Prix races have five laps, and the first champion duel is about stealing coloured musical notes rather than shooting. After buying them from Cheato, the player can choose between three planes: beginner, standard and expert. Multiplayer stops at an empty screen when tried without a link partner.
+
+=== Courses ===
+Spiral Mountain, Treasure Trove Cove, Chilly Chasm, Clanker's River, Lava Jetty, Terrydactyland, Freezeezy Peak, Jolly Roger's Lagoon, Cauldron Keep, Gobi's Valley, Breegull Beach, Hailfire Peaks, Jinxy's Dunes, Witchyworld, Steamy Vents and Mayahem Temple.
+
+'''Chilly Chasm''' and '''Lava Jetty''' are only in this build; the release has [[Grunty Industries (Banjo-Pilot)|Grunty Industries]] and [[Freezing Furnace (Banjo-Pilot)|Freezing Furnace]].
+
+== Debug features ==
+* '''Level select and sprite viewer''': press L in the menus. Hold R and press left or right to choose, A to start.
+* '''Free movement''': hold SELECT during a race.
+* '''Instant win''': pause and press L (may take a few tries).
+
+The level select includes ''Trev Test Zone'', a playable version of Spiral Mountain with other colours. The credits name Trevor Attwood as lead programmer.
+
+== Technical details ==
+ROM header XXXX 01, SHA-1 <code>51b7fe0af316f4c25e08b2c8348b579e86697e3f</code>. The debug menu is at <code>0x0800F668</code>, free movement at <code>0x0803F874</code>, the renderers at <code>0x08015E30</code> and <code>0x08016970</code>.
+
+== References ==
+<references />
+
+[[Category:Banjo-Pilot]]
+[[Category:Banjo-Pilot development]]

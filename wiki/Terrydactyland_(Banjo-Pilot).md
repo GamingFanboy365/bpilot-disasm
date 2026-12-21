@@ -1,0 +1,49 @@
+'''Terrydactyland''' is a race course in ''[[Banjo-Pilot]]''. It is the third course of the [[Cups in Banjo-Pilot|Feather Cup]].
+
+== In the game ==
+Races last three laps. Flown in the opposite direction, the course returns as '''Terrydactyland R''', the third course of the Broomstick Cup in the Grunty GP. In [[Jiggy Challenge (Banjo-Pilot)|Jiggy Challenge]] six Jiggies are placed on the course.
+
+== Origin ==
+The course is ''Prairie Dash'' from the unreleased ''Diddy Kong Pilot'' (2003 build), whose reverse version is called ''Sunset Shindig''. Both games keep it in level slot 3. Of its 110 objects, 91 are of the same kind and at exactly the same place as in the older game, and these pieces of data are byte-identical: intro flyby, lap checkpoints, camera path.
+
+== Technical details ==
+''Addresses are for the USA release (SHA-1 <code>58551d404c46b14ce3611dbfb70848e05bec2dac</code>).''
+
+{| class="wikitable"
+! Property !! Value
+|-
+| Course records (<code>gCourses</code>) || 14, and 30 for the reverse
+|-
+| Level slot || 3
+|-
+| Level header || <code>0x0828F778</code>
+|-
+| Item honeycombs (''powerup'') || 29
+|-
+| Zippers (''booster'') || 6
+|-
+| Blue boosters (''booster_blue'') || 4
+|-
+| Musical notes (''kong'') || 8
+|-
+| Jiggies (''silvercoin'') || 6
+|-
+| Balloon objects (''balloon'') || 1
+|-
+| Scenery (''static'') || 40
+|-
+| Starting positions (''start_pos'') || 16
+|-
+| Lap checkpoints || 34
+|-
+| Computer racers' path (nodes) || 75
+|}
+
+The [[Banjo-Pilot (September 29, 2004 prototype)|September 29, 2004 prototype]] has 17 of the course's 22 data pieces in identical form.
+
+== See also ==
+* [[Courses in Banjo-Pilot]]
+* [[Banjo-Pilot and Diddy Kong Pilot]]
+
+[[Category:Banjo-Pilot]]
+[[Category:Banjo-Pilot courses]]

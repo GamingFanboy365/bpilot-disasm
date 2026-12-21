@@ -1,0 +1,36 @@
+# The four builds
+
+| | USA | Europe | September 29, 2004 prototype | Voxel prototype |
+|---|---|---|---|---|
+| Name here | `usa` | `eur` | `proto` | `voxel` |
+| Game code / maker | BAJE 78 | BAJP 78 | XXXX 01 | XXXX 01 |
+| Size | 16 MB | 16 MB | 0x1FE0000 | 0xED3560 |
+| `AgbMain` | `0x08020D94` | – | `0x08020368` | `0x0800022C` |
+| Functions found | 1387 | 1386 | 1360 | 1180 |
+| Languages | 5 | 5 | 5 | English only |
+| Text entries | 330 | 330 | 320 | 262 |
+| Engine | tile based | tile based | tile based | voxel |
+
+The upper 16 MB of the September prototype hold no game data: they are the bytes `0C 0F` repeated, which is filler of the dump.
+
+## How close they are
+
+Functions matched by `tools/match.py` (exact / by position between exact ones / similar):
+
+| | exact | order | near |
+|---|--:|--:|--:|
+| USA – Europe | 1174 | 161 | 14 |
+| USA – September prototype | 841 | 110 | 289 |
+| USA – voxel | 65 | 35 | 30 |
+
+USA and Europe are the same program with small changes. All 330 text entries are identical in all five languages, and so are the nine character records. The September prototype is the same game a few months younger. The voxel prototype is a different program: what it shares with the others is mainly the audio library and support code.
+
+## September 29, 2004 prototype and the release
+
+* **Boot**: goes straight to the main menu, without the legal, THQ, Rare and title screens.
+* **Courses**: every course has the same objects in the same places except for a handful (one booster moved on Cauldron Keep, Clanker's River and Hailfire Peaks; a few pieces of scenery moved on Terrydactyland, which also lost one, and one moved on Grunty Industries). The compressed scenery (ground and horizon maps) of all levels was rebuilt.
+* **Battle maps**: these changed most. Scenery and starting positions moved on all four, and terrain polygons, edges and flybys on Arctic Blast and Rusty Bucket Bay.
+* **Characters**: no difference in any of the nine records.
+* **Item odds**: one column of one table. In the 3-player dogfight table the third place added up to 90; the release raised the Golden Feather and Mumbo's Head from 20 to 25 each. (The 4-player table's last column adds up to 95 in every build.)
+* **Photo Album**: the prototype's Cheato price list ends at BATTLE TRACK 4. The release adds PHOTO ALBUM and the text explaining it.
+* **Text**: ten entries fewer, and British wording that the release made more American: "DIDN'T REALISE" → "REALIZE", "YOU'VE PIPPED ME TO THE POST" → "YOU'VE BEAT ME TO THE POST", "HE'S A DAB HAND AT" → "HE'S GREAT AT", "NOW CLEAR OFF" → "NOW CLEAR OUT". The release also explains that Jiggy Challenge starts with one track.
