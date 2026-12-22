@@ -1,0 +1,4 @@
+# Second names of addresses that already have one in symbols.txt: the ends of
+# blocks of code that the game measures and copies to RAM.
+0x080006F0 huff_code_end                # end of the ARM decoders at huff_decode8
+0x08003C10 link_transfer_intr_end       # end of the ARM code copied by link_alloc

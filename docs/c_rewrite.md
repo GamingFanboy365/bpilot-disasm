@@ -110,6 +110,9 @@ Things that decide a match with GCC 3.4:
 * The order of a jump table's blocks in memory does not show the order of the cases in the source. The voxel build's compiler keeps the source order, so its version of a function does (`speech_update`).
 * agbcc: a variable that is set, used up and set again (`d = a; d = sqrt_abs(d << 8);`) keeps its own register instead of sharing its input's. If everything matches but the numbers of the stack slots, a few instructions that vanish later are missing, for example an `s16` where the draft has `s32` (`player_update` of the voxel build).
 * A flag tested with `== 1` is guessed to be less likely than a plain test of the flag, which changes the order of the blocks. Variables that several branches use are declared once for the whole function: copies in inlined helpers each get stack slots of their own (`act_comp_player`).
+* A parameter that is used again for another value shares its register (`c` in `text_sprite_create_custom`). The first of several spilled variables declared gets the highest stack slot. A `case` with only `break` vanishes, one with a dead assignment stays (`text_icons_update`).
+* Blocks of ARM code that are copied to RAM are measured by labels at their ends. Where such an address already has a name, the second one is in `config/<version>/aliases.txt`.
+* agbcc: a variable whose address is taken, for example by an inline helper, is left out of the common subexpression pass (`sfx3d_update` of the voxel build). Signed `n / 4` of a value known to be positive gives a copy and a shift, unsigned or `>> 2` only the shift.
 * In ARM code, registers and stack slots follow the declaration order of the variables when nothing else decides.
 * A store that is kept although a later one overwrites it means `volatile`.
 * `width * row` and `row * width` give different operand orders.
@@ -146,3 +149,5 @@ Seen while reading the code; none of them was looked for on the screen.
 * `charsel_update` tests the address of an array where one of its entries was meant, so the test is always true.
 * `bg_open` works out the extra screen block of a wide layer but never stores it, and the fast path of `bg_stream_rows` writes 31 of 32 columns.
 * European release: the players' labels in the results of a link race (`results_rows_create`) are always the English ones, though the race start (`fe_big_race.c`) picks them by language.
+* `text_sprite_create_custom` asks `char_is_upper` about the number of the letter's tile instead of the letter, to choose the height of an accent.
+* `heap_alloc` clears the flag `MEM_SPLIT` before it tests it, so the test never succeeds.

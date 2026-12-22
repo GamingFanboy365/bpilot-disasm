@@ -1,18 +1,5 @@
 /* Link cable: the keys of all players, and the exchange of data between them */
-#include "types.h"
-
-/* struct LinkKeys, with the halfwords of its unk6 */
-struct Keys {
-    /* 00 */ vu16 held;
-    /* 02 */ vu16 pressed;
-    /* 04 */ u8 noReset;
-    /* 05 */ u8 noLinkReset;
-    /* 06 */ vu16 unk6[10];
-    /* 1A */ u16 unk1A;
-    /* 1C */ u16 unk1C;
-};
-
-extern struct Keys gKeysHeld;
+#include "link.h"
 
 void link_keys_clear(void)
 {

@@ -31,7 +31,24 @@ python3 nonmatching/test/objects.py draw nonmatching/iwram_obj_draw_all.c 300 0
 python3 nonmatching/test/objects.py hits nonmatching/iwram_obj_check_hits.c 300 0
 ```
 
-No difference was found in 700 to 5000 states each. (`player_track_edges` matches by now and is in `src/`.) Two limits: functions of the game that these call are replaced by stand-ins, and not every branch is known to be reached. Only the USA release was tested.
+No difference was found in 700 to 5000 states each of the drafts in the table above. (`player_track_edges` matches by now and is in `src/`.) Two limits: functions of the game that these call are replaced by stand-ins, and not every branch is known to be reached. Only the USA release was tested.
+
+## Small functions (USA)
+
+Complete, and compared with the ROM's code by reading only, **not** by running them.
+
+| File | What differs | Bytes, C / ROM |
+|---|---|---|
+| `small/link_keys_exchange.c` | order of two instructions at the start | 116 / 116 |
+| `small/feobj_create.c` | order of the stores after the allocation | 232 / 232 |
+| `small/player_boss_advance.c` | registers | 96 / 96 |
+| `small/pal_rotate.c` | registers | 138 / 138 |
+| `small/text_icon_place.c` | one register copy too many | 116 / 112 |
+| `small/counter_count.c` | three registers; the file also holds matched neighbours | 116 / 116 |
+| `small/intro_scroll_update.c` | order of the operands of two additions | 352 / 352 |
+| `small/objtile_compact.c` | order of the blocks in its second loop; also holds matched neighbours | – / 448 |
+| `small/init_player_boss.c` | registers and stack slots; also holds matched neighbours | 852 / 852 |
+| `small/scroll_update.c` | registers, and when two values are loaded | 1324 / 1336 |
 
 ## Voxel prototype
 
@@ -42,4 +59,5 @@ Close drafts that were compared with the ROM's code by reading only, **not** by 
 | `voxel/text_create.c` | a sprite with a whole text; one register pair differs | 318 / 320 |
 | `voxel/text_create_per_char.c` | a text sprite with tiles of its own for each letter; two registers are swapped | 490 / 492 |
 | `voxel/glyph_blit.c` | draws a letter into the tiles of a sprite | 342 / 344 |
+| `voxel/sprite_create_no_tiles_p.c` | makes a sprite without tiles; one sign extension differs; also holds matched neighbours | – / 224 |
 | `voxel/players_create.c` | creates the planes at the start and sets the camera | 336 / 344 |
