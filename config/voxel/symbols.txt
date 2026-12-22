@@ -1436,7 +1436,7 @@
 0x08051230 gFmtRaceOf                   # "%d/%d"-like format: race number and number of races of the stored cup (state_17_save_found)
 0x08051238 gLinkNamePlane               # name compared by the lobby (state_53_link_setup)
 0x08051244 gLinkNameFlags               # name of the transfer of the unlock flags
-0x0805124C gLinkNameSeeds               # name of the transfer of gSaveData.randSeedLinkLink
+0x0805124C gLinkNameInvertY             # name of the transfer of gSaveData.invertYLink, the REVERSE CONTROLS option of each player
 0x08051254             gLinkUnlockIdsCopy42             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x0805132C             gLinkUnlockIdsCopy43             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x08051404             gLinkUnlockIdsCopy44             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it

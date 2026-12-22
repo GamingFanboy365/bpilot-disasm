@@ -107,39 +107,4 @@ s32 huff_build_tree(void)
     return n;
 }
 
-/* Halves the counts and builds the tree again */
-void huff_adaptive_rebuild(struct AdaptiveHuff *h)
-{
-    s32 i, j, k, m;
-    u32 count;
-
-    j = h->nodeCount - 1;
-    for (i = j; i >= 0; i--) {
-        if (h->nodes[i].child & LEAF) {
-            h->nodes[j] = h->nodes[i];
-            h->nodes[j].count = (h->nodes[j].count + 1) >> 1;
-            j--;
-        }
-    }
-    for (i = h->nodeCount - 2; j >= 0; i -= 2, j--) {
-        k = i + 1;
-        count = h->nodes[j].count = h->nodes[i].count + h->nodes[k].count;
-        h->nodes[j].child &= 0x7FFF;
-        for (k = j + 1; count < h->nodes[k].count; k++)
-            ;
-        k--;
-        for (m = j; m < k; m++)
-            h->nodes[m] = h->nodes[m + 1];
-        h->nodes[k].count = count;
-        h->nodes[k].child = i;
-    }
-    for (i = h->nodeCount - 1; i >= 0; i--) {
-        u16 child = h->nodes[i].child;
-
-        if (child & LEAF)
-            h->leaves[child & 0x7FFF] = i;
-        else
-            h->nodes[child].parent = h->nodes[child + 1].parent = i;
-    }
-}
 #endif

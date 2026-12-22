@@ -52,41 +52,6 @@ s32 state_02_return_confirm(void)
     return confirm_update(255, 256, 1, gMenuState->returnState);
 }
 
-/* trophy: 0-3 Bottles cups, 4-7 Grunty cups, 8 Jinjo, 9 Endurance. A better one is kept */
-void trophy_store(s32 trophy)
-{
-    s32 metal, full;
-
-    switch (gGameMode.localPlace) {
-    case 0:
-        switch (trophy) {
-        case 9:
-            full = gFullCupPoints[2];
-            break;
-        case 8:
-            full = gFullCupPoints[3];
-            break;
-        default:
-            full = gFullCupPoints[0];
-            break;
-        }
-        if (gGameMode.points[gGameMode.myLinkId] >= full)
-            metal = 0x16;
-        else
-            metal = 0x17;
-        break;
-    case 1:
-        metal = 0x18;
-        break;
-    default:
-        metal = 0x19;
-        break;
-    }
-    gGameMode.trophy = metal;
-    if (metal < gSaveData.trophies[trophy])
-        gSaveData.trophies[trophy] = metal;
-}
-
 /* The bar for the volume (0-0x100) of music or effects; hidden at 0 */
 void volume_bar_update(struct FeItem *item, s32 volume)
 {

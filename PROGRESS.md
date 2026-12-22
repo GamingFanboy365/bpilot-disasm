@@ -7,7 +7,7 @@
 | **USA** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **65.1%** (1187) |
 | **Europe** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **65.2%** (1187) |
 | **Prototype, Sep 29, 2004** | 100% ✔ | 100.0% | 100.0% (1367 / 1367) | 99.9% | `███████████████████░` **99.9%** | **61.2%** (1125) |
-| **Voxel prototype** | 100% ✔ | 100.0% | 99.9% (1226 / 1227) | 99.9% | `███████████████████░` **99.9%** | **64.3%** (1013) |
+| **Voxel prototype** | 100% ✔ | 100.0% | 100.0% (1226 / 1226) | 99.9% | `███████████████████░` **99.9%** | **65.2%** (1015) |
 
 - **Rebuilt**: `make compare` gives a byte-identical ROM. This says nothing about how much is understood.
 - **Code decoded**: bytes of the code areas that are real instructions, literal pools or jump tables, not raw data; alignment is left out.

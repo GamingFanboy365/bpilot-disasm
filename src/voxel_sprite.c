@@ -27,7 +27,7 @@ extern void hud_tile_queue_add(const void *src, s32 tile, s32 size, s32 phase);
 extern void LZ77UnCompVram(const void *src, void *dst);
 extern void RLUnCompVram(const void *src, void *dst);
 
-void sprite_screen_pos(struct Sprite *spr, s32 *x, s32 *y)
+__inline__ void sprite_screen_pos(struct Sprite *spr, s32 *x, s32 *y)
 {
     if (spr->flags & SPRF_BG_RELATIVE) {
         *x = (spr->x >> 8) - gBgSystem->screenX;
@@ -846,7 +846,7 @@ void oam_shadow_flush(void)
 {
     struct OamEntry *p = (struct OamEntry *)gOamWritePtr;
 
-    while (p < gOamShadowEnd) {
+    while (p < (struct OamEntry *)gOamShadowEnd) {
         p->attr01 = 0x200;
         p->attr2 = 0;
         p++;
@@ -1159,26 +1159,6 @@ s32 sprite_shared_frame_tile(s32 res, s32 anim, s32 frame)
     return tile + (u32)(-a->frames[0].tiles + f->tiles) / 32;
 }
 
-s32 shared_tiles_find(s32 res)
-{
-    struct SharedTiles *p = gSharedTiles;
-    s32 i;
-
-    for (i = 0; i < SHARED_TILES_MAX; p++, i++) {
-        if (p->res == res)
-            return i;
-    }
-    return -1;
-}
-
-static inline void dma3_copy32(const void *src, void *dst, s32 size)
-{
-    REG_DMA3->src = src;
-    REG_DMA3->dst = dst;
-    REG_DMA3->cnt = DMA_COPY32 | size / 4;
-    REG_DMA3->cnt;
-}
-
 void oam_dma_commit(void)
 {
     s32 i;
@@ -1256,45 +1236,6 @@ void sprite_list_sort(struct Sprite *spr, u16 oldLayer)
     }
 }
 
-struct Sprite *sprite_create_no_tiles_p(s16 res, s32 tile)
-{
-    u16 id = res;
-    struct SpriteRes *data = sprite_res_get(id);
-    struct Sprite *spr = sprite_pool_pop();
-
-    if (spr) {
-        spr->res = -1;
-        spr->flags = 0;
-        spr->tile = tile;
-        spr->palSlot = pal_obj_ref(data->palette);
-        if (spr->palSlot != -1) {
-            spr->res = id;
-            spr->data = data;
-            spr->x = 80;
-            spr->y = 80;
-            spr->newPalette = -1;
-            spr->anim = 0;
-            spr->frame = 0;
-            spr->flags |= SPRF_REDRAW;
-            spr->flags |= SPRF_NEW_TILES;
-            spr->flags |= SPRF_NO_TILES | SPRF_SHARED_TILES;
-            spr->angle = 0;
-            spr->scaleX = 0x100;
-            spr->scaleY = 0x100;
-            spr->layer = -1;
-            spr->priority = gObjPriority;
-            spr->oam = NULL;
-            spr->prev = NULL;
-            spr->next = NULL;
-            gSpritesInUse++;
-            return spr;
-        }
-        objtile_free(spr->tile, data->tileCount);
-        sprite_pool_push(spr);
-    }
-    return NULL;
-}
-
 /* Allocates and queues the tiles of all animations */
 void shared_tiles_load(struct SharedTiles *shared, s32 id)
 {
@@ -1351,75 +1292,6 @@ void shared_tiles_load(struct SharedTiles *shared, s32 id)
     }
 }
 
-/* The same from the last tile down */
-s32 objtile_alloc_high(s32 count)
-{
-    s32 tile = 0x3FF;
-    s32 last = -1;
-    s32 left = count;
-    s32 end = gObjTileBitmapMode ? 0x200 : 0;
-
-    while (tile >= end && left != 0) {
-        u32 used = gObjTileMap[tile >> 5];
-        s32 n;
-        u32 mask;
-        s32 next;
-
-        if (used == -1) {
-            left = count;
-            last = -1;
-            tile -= 32;
-            continue;
-        }
-        n = left;
-        if (left > 32) {
-            n = 32;
-            if (used & 1) {
-                left = count;
-                last = -1;
-                tile -= 32;
-                continue;
-            }
-        }
-        mask = -1;
-        mask >>= 32 - n;
-        mask <<= 32 - n;
-        if (last != -1) {
-            if (!(used & mask)) {
-                left -= n;
-                tile -= 32;
-            } else {
-                left = count;
-                last = -1;
-            }
-        } else {
-            u32 hit = used & mask;
-
-            next = tile - 32;
-            while (hit) {
-                n -= mask & 1;
-                mask >>= 1;
-                tile--;
-                hit = used & mask;
-            }
-            if (mask) {
-                left -= n;
-                last = tile;
-            }
-            tile = next;
-        }
-    }
-    if (left > 0)
-        last = -1;
-    if (last != -1) {
-        s32 top = last + 1;
-
-        last = top - count;
-        objtile_mark(last, count, 1);
-    }
-    return last;
-}
-
 /* Hides the OAM entries of blinking sprites by an 8-frame counter */
 void sprite_flicker_update(void)
 {
@@ -1466,84 +1338,136 @@ void sprite_flicker_update(void)
     }
 }
 
-/* Moves all OBJ tiles together; those drawn by the program (0x400) go through the heap */
-void objtile_compact(void)
+/* The OBJs of a sprite that is neither scaled nor turned */
+void sprite_oam_plain(struct Sprite *spr, struct SpriteAnim *anim, struct SpriteFrame *frame, u16 attr0, u16 attr2)
 {
-    s32 size;
-    u8 *buf = NULL;
-    u8 *end = NULL;
-    u8 *pos = NULL;
-    struct SharedTiles *shared;
-    struct Sprite *spr;
-    s32 i;
+    struct SpritePart *part = sprite_frame_parts_ptr(anim, frame);
+    s32 count = sprite_frame_part_count(frame);
+    s32 tile, bothFlips, x, y;
+    s32 vFlip;
 
-    size = 0;
-    shared = gSharedTiles;
-    for (i = 9; i != -1; i--) {
-        if (shared->res != -1)
-            objtile_free(shared->tile, shared->count);
-        shared++;
-    }
-    spr = gSprites;
-    for (i = 0; i < gSpriteCount; i++, spr++) {
-        if (spr->res != -1 && !(spr->flags & SPRF_NO_TILES)) {
-            if (spr->flags & 0x400) {
-                void *src;
-                s32 bytes;
-                u8 *next;
+    if (gOamWritePtr + count * 2 >= gOamShadowEnd)
+        return;
+    if (spr->flags & SPRF_SHARED) {
+        tile = gSharedTiles[spr->sharedIndex].tile;
+        if (spr->flags & SPRF_MULTI) {
+            struct SpriteAnim *a = SPR_ANIM(spr->data, spr->anim);
+            s32 n = spr->frame >> 8;
+            struct SpriteFrame *f = &a->frames[n];
+            u8 *first = (u8 *)a + a->frames[0].tiles;
+            u8 *p;
+            s32 i;
 
-                if (buf == NULL) {
-                    buf = mem_alloc_largest(0, &size);
-                    end = buf + size;
-                    pos = buf;
-                }
-                src = (void *)(spr->tile * 32 + OBJ_VRAM);
-                bytes = spr->data->tileCount * 32;
-                next = pos + bytes;
-                if (next <= end) {
-                    CpuFastSet(src, pos, (u32)bytes >> 2);
-                    pos = next;
-                    objtile_free(spr->tile, spr->data->tileCount);
-                    spr->flags |= SPRF_REDRAW;
-                }
+            if (spr->flags & SPRF_TILES_RAW) {
+                p = first;
+                for (i = 0; i < n; i++)
+                    p += *(u32 *)((u8 *)a + a->frames[i].tiles) >> 8;
             } else {
-                objtile_free(spr->tile, spr->data->tileCount);
+                p = (u8 *)a + f->tiles;
             }
+            tile += (u32)(p - first) >> 5;
         }
+    } else {
+        tile = spr->tile;
     }
-    shared = gSharedTiles;
-    for (i = 9; i != -1; i--) {
-        if (shared->res != -1)
-            shared_tiles_load(shared, shared->res);
-        shared++;
-    }
-    pos = buf;
-    spr = gSprites;
-    for (i = 0; i < gSpriteCount; i++, spr++) {
-        if (spr->res != -1 && !(spr->flags & SPRF_NO_TILES)) {
-            if (spr->flags & 0x400) {
-                u8 *src = pos;
-                void *dst = (u8 *)OBJ_VRAM + spr->tile * 32;
-                s32 bytes = spr->data->tileCount * 32;
-                u8 *next;
-                u32 words;
+    attr2 += tile;
+    sprite_screen_pos(spr, &x, &y);
+    spr->oamX = x;
+    spr->oamY = y;
+    spr->oam = (u16 *)((u32 *)0x07000000 + (gOamWritePtr - gOamShadow));
+    spr->oamCount = count;
+    bothFlips = 0x3000;
+    switch (spr->flags & 3) {
+    case 0:
+        do {
+            u32 attr01;
+            s32 attr1;
 
-                next = src + bytes;
-                if (next <= end) {
-                    spr->tile = objtile_alloc(spr->data->tileCount);
-                    pos = next;
-                    words = bytes;
-                    CpuFastSet(src, dst, words >> 2);
-                    spr->flags |= SPRF_REDRAW;
-                }
-            } else {
-                spr->tile = objtile_alloc(spr->data->tileCount);
-                spr->flags |= SPRF_REDRAW | SPRF_NEW_TILES;
-            }
-        }
+            x += part->x;
+            y += part->y;
+            attr01 = (part->shape & 12) << 12 | attr0 | (y & 0xFF);
+            attr1 = (part->shape & 3) << 14;
+            attr1 |= x & 0x1FF;
+            attr1 <<= 16;
+            attr01 |= attr1;
+            ((struct OamEntry *)gOamWritePtr)->attr01 = attr01;
+            *(u16 *)&gOamWritePtr[1] = attr2;
+            gOamWritePtr += 2;
+            attr2 += part->tileCount;
+            part++;
+        } while (--count);
+        break;
+    case 1:
+        do {
+            u32 attr01;
+            s32 attr1;
+            u32 mask = 0x1FF;
+            s32 px;
+
+            x -= part->x;
+            y += part->y;
+            px = x - (s8)gObjShapeWidths[part->shape];
+            attr01 = (part->shape & 12) << 12 | attr0 | (y & 0xFF);
+            attr1 = (part->shape & 3) << 14 | 0x1000;
+            attr1 |= px & mask;
+            attr1 <<= 16;
+            attr01 |= attr1;
+            ((struct OamEntry *)gOamWritePtr)->attr01 = attr01;
+            *(u16 *)&gOamWritePtr[1] = attr2;
+            gOamWritePtr += 2;
+            attr2 += part->tileCount;
+            part++;
+        } while (--count);
+        break;
+    case 2:
+        vFlip = 0x2000;
+        do {
+            u32 attr01;
+            u32 attr1;
+            u8 py;
+
+            x += part->x;
+            y -= part->y;
+            py = y - (s8)gObjShapeHeights[part->shape];
+            attr01 = (part->shape & 12) << 12 | attr0 | py;
+            attr1 = (part->shape & 3) << 14;
+            attr1 |= vFlip;
+            attr1 |= x & 0x1FF;
+            attr1 <<= 16;
+            attr01 |= attr1;
+            ((struct OamEntry *)gOamWritePtr)->attr01 = attr01;
+            *(u16 *)&gOamWritePtr[1] = attr2;
+            gOamWritePtr += 2;
+            attr2 += part->tileCount;
+            part++;
+        } while (--count);
+        break;
+    case 3:
+        do {
+            u32 attr01;
+            u32 attr1;
+            u16 mask = 0x1FF;
+            s16 px;
+            u8 py;
+
+            x -= part->x;
+            y -= part->y;
+            px = x - (s8)gObjShapeWidths[part->shape];
+            py = y - (s8)gObjShapeHeights[part->shape];
+            attr01 = (part->shape & 12) << 12 | attr0 | py;
+            attr1 = (part->shape & 3) << 14 | bothFlips;
+            px &= mask;
+            attr1 |= px;
+            attr1 <<= 16;
+            attr01 |= attr1;
+            ((struct OamEntry *)gOamWritePtr)->attr01 = attr01;
+            *(u16 *)&gOamWritePtr[1] = attr2;
+            gOamWritePtr += 2;
+            attr2 += part->tileCount;
+            part++;
+        } while (--count);
+        break;
     }
-    if (buf)
-        heap_free(buf);
 }
 
 void sprite_draw_all(void)
@@ -1650,137 +1574,6 @@ void sprite_draw_all(void)
                 sprite_queue_tiles(spr, anim, frame);
         }
         spr->flags = (spr->flags | SPRF_DELETE) & ~(SPRF_REDRAW | SPRF_NEW_TILES | 0x40000);
-    }
-}
-
-void sprite_oam_plain(struct Sprite *spr, struct SpriteAnim *anim, struct SpriteFrame *frame, u16 attr0, u16 attr2)
-{
-    struct SpritePart *part = sprite_frame_parts_ptr(anim, frame);
-    s32 count = sprite_frame_part_count(frame);
-    s32 tile, bothFlips, x, y;
-
-    if (gOamWritePtr + count * 2 >= gOamShadowEnd)
-        return;
-    if (spr->flags & SPRF_SHARED) {
-        tile = gSharedTiles[spr->sharedIndex].tile;
-        if (spr->flags & SPRF_MULTI) {
-            struct SpriteAnim *a = SPR_ANIM(spr->data, spr->anim);
-            s32 n = spr->frame >> 8;
-            struct SpriteFrame *f = &a->frames[n];
-            u8 *first = (u8 *)a + a->frames[0].tiles;
-            u8 *p;
-            s32 i;
-
-            if (spr->flags & SPRF_TILES_RAW) {
-                p = first;
-                for (i = 0; i < n; i++)
-                    p += *(u32 *)((u8 *)a + a->frames[i].tiles) >> 8;
-            } else {
-                p = (u8 *)a + f->tiles;
-            }
-            tile += (u32)(p - first) >> 5;
-        }
-    } else {
-        tile = spr->tile;
-    }
-    attr2 += tile;
-    if (spr->flags & SPRF_BG_RELATIVE) {
-        x = (spr->x >> 8) - gBgSystem->screenX;
-        y = (spr->y >> 8) - gBgSystem->screenY;
-    } else {
-        x = spr->x;
-        y = spr->y;
-    }
-    spr->oamX = x;
-    spr->oamY = y;
-    spr->oam = (u16 *)((u32 *)0x07000000 + (gOamWritePtr - gOamShadow));
-    spr->oamCount = count;
-    bothFlips = 0x3000;
-    switch (spr->flags & 3) {
-    case 0:
-        do {
-            u32 attr01, attr1;
-
-            x += part->x;
-            y += part->y;
-            attr01 = (part->shape & 12) << 12 | attr0 | (y & 0xFF);
-            attr1 = (part->shape & 3) << 14;
-            attr1 |= x & 0x1FF;
-            attr1 <<= 16;
-            attr01 |= attr1;
-            ((struct OamEntry *)gOamWritePtr)->attr01 = attr01;
-            *(u16 *)&gOamWritePtr[1] = attr2;
-            gOamWritePtr += 2;
-            attr2 += part->tileCount;
-            part++;
-        } while (--count);
-        break;
-    case 1:
-        do {
-            u32 attr01, attr1;
-            s16 px;
-
-            x -= part->x;
-            y += part->y;
-            px = x - (s8)gObjShapeWidths[part->shape];
-            attr01 = (part->shape & 12) << 12 | attr0 | (y & 0xFF);
-            attr1 = (part->shape & 3) << 14 | 0x1000;
-            px &= 0x1FF;
-            attr1 |= px;
-            attr1 <<= 16;
-            attr01 |= attr1;
-            ((struct OamEntry *)gOamWritePtr)->attr01 = attr01;
-            *(u16 *)&gOamWritePtr[1] = attr2;
-            gOamWritePtr += 2;
-            attr2 += part->tileCount;
-            part++;
-        } while (--count);
-        break;
-    case 2:
-        do {
-            u32 attr01, attr1;
-            u8 py;
-            u32 flip = 0x2000;
-
-            x += part->x;
-            y -= part->y;
-            py = y - (s8)gObjShapeHeights[part->shape];
-            attr01 = (part->shape & 12) << 12 | attr0 | py;
-            attr1 = (part->shape & 3) << 14;
-            attr1 |= flip;
-            attr1 |= x & 0x1FF;
-            attr1 <<= 16;
-            attr01 |= attr1;
-            ((struct OamEntry *)gOamWritePtr)->attr01 = attr01;
-            *(u16 *)&gOamWritePtr[1] = attr2;
-            gOamWritePtr += 2;
-            attr2 += part->tileCount;
-            part++;
-        } while (--count);
-        break;
-    case 3:
-        do {
-            u32 attr01, attr1;
-            s16 px;
-            u8 py;
-
-            x -= part->x;
-            y -= part->y;
-            px = x - (s8)gObjShapeWidths[part->shape];
-            py = y - (s8)gObjShapeHeights[part->shape];
-            attr01 = (part->shape & 12) << 12 | attr0 | py;
-            attr1 = (part->shape & 3) << 14 | bothFlips;
-            px &= 0x1FF;
-            attr1 |= px;
-            attr1 <<= 16;
-            attr01 |= attr1;
-            ((struct OamEntry *)gOamWritePtr)->attr01 = attr01;
-            *(u16 *)&gOamWritePtr[1] = attr2;
-            gOamWritePtr += 2;
-            attr2 += part->tileCount;
-            part++;
-        } while (--count);
-        break;
     }
 }
 

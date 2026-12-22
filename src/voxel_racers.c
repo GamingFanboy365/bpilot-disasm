@@ -201,42 +201,6 @@ void racers_setup(void)
     }
 }
 
-void players_create(void)
-{
-    s32 i;
-
-    for (i = 0; i < gGameMode.racerCount; i++) {
-        struct Racer *racer = gGameMode.racers;
-        struct LayoutRecord *record;
-
-        gPlayerInit.character = racer[i].character;
-        gPlayerInit.plane = racer[i].plane;
-        gPlayerInit.input = racer[i].input;
-        gPlayerInit.invertY = 0;
-        record = obj_layout_find_id(racer[i].slot);
-        gObjLayoutRecord = record;
-        if (gLinkActive) {
-            if (i < link_player_count() && gSaveData.invertYLink[i])
-                gPlayerInit.invertY = 1;
-        } else if (i == gLocalPlayer) {
-            gSaveData.invertY;
-            gPlayerInit.invertY = 1;
-        }
-        gPlayerObjects[i] = obj_create(2, 4, record->x, record->z, record->y);
-        gPlayerObjects[i]->u.player->id = i;
-        obj_add_collider(gPlayerObjects[i], gPlaneColliderKinds[gGameMode.racers[i].character][gGameMode.racers[i].plane]);
-        if (gLocalPlayer == i) {
-            camera_set_target(gPlayerObjects[i]);
-            camera_set_mode2(1);
-            camera_start(2);
-            gLocalPlayerObj = gPlayerObjects[i];
-            gLocalPlayerStruct = gLocalPlayerObj->u.player;
-        }
-    }
-    if (gGameMode.mode != 2)
-        race_positions_update();
-}
-
 /* Sorts the planes by gates and distance; those that are home keep their places */
 void race_positions_update(void)
 {

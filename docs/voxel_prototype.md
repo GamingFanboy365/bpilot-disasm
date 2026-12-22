@@ -78,6 +78,13 @@ Level records (42 of `0x24` bytes at `0x08DA6B80`): +0 id, +4 name, +8 flags, +0
 
 Nine songs and 61 sound effects, in the release's format. Songs 0–6 have the same events as songs 0, 6, 14, 15, 17, 18 and 26 of the USA build, and song 7 is nearly its 28. Song 8 matches no song of the release.
 
+## Details from the code
+
+* **REVERSE CONTROLS does nothing in single player.** `players_create` (`0x0803FF46`) reads the option and overwrites it with 1 in the next instruction, so the local player always has the same setting. Over the link cable each player's own option is used.
+* The start lights beep three times and turn green after a random 30 to 39 frames (`gRaceState->startDelay`). The computer's planes wait that long plus -5 to 31 frames, so some start early and others late.
+* The options menu writes the end byte of a default name one byte behind its four-byte block (`state_55_options`).
+* The interrupt handler of the link cable (`0x080151F0`) is ARM code that `link_init` copies to RAM.
+
 ## Unused in this build
 
 * **Map 8**, an earlier colour map of Spiral Mountain. 4.4% of the cells differ from the final one: rivers stop before the edge of the map, waterfalls are plain light blue, and there are a stray square of water on the track and four stray pieces of rock.

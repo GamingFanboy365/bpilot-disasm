@@ -259,44 +259,4 @@ void name_entry_wheel_draw(void)
 }
 
 /* The three letters of the name with the cursor */
-static inline void pal_rot_if(s32 bank)
-{
-    if (bank != -1)
-        pal_obj_rotate(bank, 2, 15);
-}
-
-void name_entry_letters_draw(void)
-{
-    s32 i, bank;
-    const char *str;
-
-    gMenuState->nameLetters[gMenuState->nameLetterPos] = gMenuState->nameWheelLetter;
-    for (i = 0; i < 3; i++) {
-        if (gMenuState->nameSprites[i].sprite != -1)
-            sprite_destroy(gMenuState->nameSprites[i].sprite);
-        if (gMenuState->nameLetters[i] == -1)
-            str = gStrUnderscore;
-        else
-            str = gNameLetters[gMenuState->nameLetters[i]];
-        gMenuState->nameSprites[i].sprite = text_create(str, 3);
-        sprite_set_layer(gMenuState->nameSprites[i].sprite, 22, 1);
-        if (i == gMenuState->nameLetterPos) {
-            gMenuState->nameCursor.x = gNameLetterPos[i].x + 14;
-            gMenuState->nameCursor.y = gNameLetterPos[i].y + 14;
-            fe_item_draw(&gMenuState->nameCursor);
-            sprite_set_scale(gMenuState->nameSprites[i].sprite, 0x200, 0x200, 0);
-        } else {
-            sprite_set_scale(gMenuState->nameSprites[i].sprite, 0x200, 0x200, 0);
-        }
-        fe_item_draw(gMenuState->nameSprites + i);
-    }
-    if (gMenuState->namePaletteWait == 0) {
-        gMenuState->namePaletteWait = 2;
-        bank = obj_palette_find_bank(0x26);
-        if (bank != -1)
-            pal_obj_rotate(bank, 2, 15);
-    } else {
-        gMenuState->namePaletteWait--;
-    }
-}
 #endif

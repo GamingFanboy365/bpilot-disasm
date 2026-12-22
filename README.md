@@ -10,7 +10,7 @@ A matching disassembly of four builds of *Banjo-Pilot* (Rare, Game Boy Advance).
 | **USA** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **65.1%** (1187) |
 | **Europe** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **65.2%** (1187) |
 | **Prototype, Sep 29, 2004** | 100% ✔ | 100.0% | 100.0% (1367 / 1367) | 99.9% | `███████████████████░` **99.9%** | **61.2%** (1125) |
-| **Voxel prototype** | 100% ✔ | 100.0% | 99.9% (1226 / 1227) | 99.9% | `███████████████████░` **99.9%** | **64.3%** (1013) |
+| **Voxel prototype** | 100% ✔ | 100.0% | 100.0% (1226 / 1226) | 99.9% | `███████████████████░` **99.9%** | **65.2%** (1015) |
 <!-- /progress -->
 
 "Rebuilt" and "understood" are different things: every build is reproduced exactly. "Understood" means that functions have a name and data has a known type; it is not a rewrite in C, which has its own column. Names marked as similar or same place in `config/<build>/symbols.txt` are less certain. [PROGRESS.md](PROGRESS.md) has the details and what each column means.

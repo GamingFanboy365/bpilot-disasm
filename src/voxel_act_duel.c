@@ -219,43 +219,6 @@ void duel_hoop_init(struct Object *obj)
     duel_hoop_set_colour(obj);
 }
 
-/* Who has flown through the last one has won */
-void duel_hoop_update(struct Object *obj)
-{
-    struct Object *player, *next, *o;
-    s32 found;
-
-    if (obj->u.hoop.touched == 1) {
-        player = obj->u.hoop.player;
-        obj->u.hoop.state[player->u.player->id] = 2;
-        next = NULL;
-        found = 0;
-        for (o = gObjWorldHead; o; o = o->next) {
-            if (o->type == TYPE_HOOP) {
-                next = o;
-                if (next->u.hoop.number == obj->u.hoop.number + 1) {
-                    found = 1;
-                    next->u.hoop.state[player->u.player->id] = 1;
-                    break;
-                }
-            }
-        }
-        if (!found) {
-            if (gGameMode.feReturn == 0) {
-                if (player->u.player->id == gGameMode.myLinkId)
-                    gGameMode.feReturn = 1;
-                else
-                    gGameMode.feReturn = 2;
-                gRaceState->nextMode = 0;
-                race_set_state(5);
-            }
-        } else {
-            duel_hoop_set_colour(next);
-            duel_hoop_set_colour(obj);
-        }
-    }
-}
-
 void duel_hoop_destroy(struct Object *obj)
 {
     if (obj->u.hoop.marker)

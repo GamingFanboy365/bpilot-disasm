@@ -202,11 +202,6 @@ void track_bsp_free(void)
     gTrackBsp = NULL;
 }
 
-static inline s32 words(s32 bytes)
-{
-    return bytes / 4;
-}
-
 struct Bsp *bsp_load(s32 type, s32 index)
 {
     struct Bsp *bsp = heap_alloc(sizeof(struct Bsp), 4);

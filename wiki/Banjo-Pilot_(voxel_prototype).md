@@ -15,6 +15,8 @@ Spiral Mountain, Treasure Trove Cove, Chilly Chasm, Clanker's River, Lava Jetty,
 
 The level select includes ''Trev Test Zone'', a playable version of Spiral Mountain with other colours. The credits name Trevor Attwood as lead programmer.
 
+The ''Reverse Controls'' option has no effect in single player: the game reads it and then replaces it with a fixed value.
+
 == Unused content ==
 * An earlier map of Spiral Mountain, with unfinished rivers and stray squares of water and rock
 * A flying saucer weapon that hunts the leading plane. It is finished, but nothing in the game launches it

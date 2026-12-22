@@ -141,16 +141,4 @@ s32 fe_cube_wipe_cover(void)
     return 0;
 }
 
-/* The cubes fall out of the screen; 1 = done */
-s32 fe_cube_wipe_uncover(void)
-{
-    if (gCubeWipe == NULL)
-        return 1;
-    if (fe_cube_wipe_step()) {
-        heap_free(gCubeWipe);
-        gCubeWipe = NULL;
-        return 1;
-    }
-    return 0;
-}
 #endif

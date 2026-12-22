@@ -141,30 +141,4 @@ void debug_print_str(const u8 *text, s32 x, s32 y)
     }
 }
 
-void debug_text_draw(void)
-{
-    const u8 *font;
-    struct DebugLine *line;
-    s32 i, j, x, y, tile;
-
-    if (!gDebugText->off) {
-        font = (u8 *)asset_get_ptr(ASSET_FONT, DEBUG_FONT) + 4;
-        tile = gDebugText->tile;
-        if (gDebugText->count >= DEBUG_TILES)
-            gDebugText->count = DEBUG_TILES - 1;
-        for (i = 0; i < gDebugText->count; i++) {
-            line = &gDebugText->lines[i];
-            x = line->x;
-            y = line->y;
-            for (j = 0; j < 16 && line->text[j]; j++, x += 8) {
-                if (line->text[j] > ' ') {
-                    oam_add_entry(y, x & 0x1FF, gDebugText->palette << 12 | tile);
-                    tile_dma_queue(font + (line->text[j] - ' ') * 32, tile, 32, 0);
-                    tile++;
-                }
-            }
-        }
-        gDebugText->count = 0;
-    }
-}
 #endif
