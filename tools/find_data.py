@@ -10,13 +10,23 @@ samples, songs and text are looked for.
 
 Usage: find_data.py <version>
 """
-import sys, os, struct
+import sys, os, re, struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rare_sprite, music, text   # noqa: E402
 
 TOP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 0x08000000
 # bytes of a level object's settings, by class (the spacing of the records)
+# tables among the code; the same offsets in all three builds (checked by the formulas)
+CODE_DATA = ((0x260, 8, 'code/start_literals'),                    # where IntrMain's address goes, AgbMain
+             (0xE70, 8, 'audio/ram_code_header'),               # size and run address of the mixer behind it
+             (0x5E4, 0x10, 'code/bit_reverse_4'),               # 4-bit numbers mirrored, for the Huffman decoder
+             (0xBDC, 0x24, 'code/obj_sizes'),                   # OBJ widths, heights by shape and size
+             (0x16D4, 0x34, 'audio/event_jumps'),               # relative jumps by event type
+             (0x283C, 0x200, 'audio/note_steps'),               # u32[128]: 0x40000 * 2 ^ ((note - 4) / 12)
+             (0x2A3C, 0x64, 'audio/envelope_rates'),            # u8[100], falling from 254 to 0
+             (0x2AA0, 0x404, 'audio/vibrato_sine'),             # s32[257]: 335544 * sin
+             (0x2EA4, 0xB1A, 'audio/messages'))                 # 30 error messages
 USERS = {'rare_ghost_get': ('ghostkeys', 'rare_ghost'), 'wipe_start': ('wipe', 'wipe_shape'),
          'weaponInit': ('odds', 'item_odds'), 'weaponbossInit': ('odds', 'item_odds_boss'),
          'save_buf_clear': ('constants', 'save_header')}     # who reads a constant says what it is
@@ -393,6 +403,12 @@ class Map:
             o &= ~0xFFFF
             self.add(o, self.d.index(b'\xff', o) - o, 'log', 'debug/sound_monitor_log')
         self.add(4, 0xBC, 'header', 'header')
+        for l in open('%s/config/%s/symbols.txt' % (TOP, self.v)):      # tables with a size in their note
+            m = re.match(r'0x(\w+)\s+(\w+)\s+# (?:own: )?\[(\d+)\]', l)
+            if m:
+                self.add(int(m[1], 16) - BASE, int(m[3]), 'constants', 'code/' + m[2])
+        for o, n, name in CODE_DATA:
+            self.add(o, n, 'table', name)
         t = self.sym.get('gLevelHeaders')
         if t:                                                    # animated tiles of two levels
             for k in range(1, 30):
@@ -412,6 +428,7 @@ class Map:
         import json
         db = json.load(open('%s/build/%s/db.json' % (TOP, v)))
         refs = {x - BASE for x in db['pools'].values() if isinstance(x, int) and BASE <= x < BASE + len(self.d)}
+        refs.discard(self.sym.get('gRareLapTimes', BASE) - BASE + 8)     # the code starts at the second entry
         names = {a - BASE: n for n, a in self.sym.items() if a >= BASE}
         code = {int(k) for k in db['insns']}
         first = min(o for o, x in self.a.items() if x[2] == 'levels/01/palette' or x[2].startswith('courses/') and x[1] == 'pal')

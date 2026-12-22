@@ -13,21 +13,30 @@
 0x08000450             huff_adaptive_update             # usa, exact
 0x080004C0             huff_adaptive_swap_nodes         # usa, exact
 0x08000540             huff_adaptive_rebuild_a2t        # usa, order
-0x08000558             huff_adaptive_rebuild_a2t_thumb  # usa, exact
+0x08000558             huff_adaptive_rebuild_a2t_thumb  # usa, order
 0x08000574             huff_adaptive_start_bits         # usa, exact
 0x08000590             huff_adaptive_read_byte          # usa, exact
 0x08000600             huff_decode8                     # usa, exact
 0x08000660             huff_decode16                    # usa, exact
+0x080006F0             cos_lerp                         # usa, exact
 0x080006F6             sin_lerp                         # usa, exact
-0x0800071A             sin_cos_lerp                     # usa, exact
+0x08000718             sin_cos_lerp                     # usa, exact
+0x08000760             fixmul16                         # usa, exact
+0x08000790             fixmul                           # usa, exact
+0x080007C0             fixmul_round                     # usa, exact
+0x08000800             mul_hi                           # usa, exact
 0x08000830             cpu_prefetch_test                # usa, exact
 0x08000890             rand                             # usa, exact
 0x080008C0             rng_below                        # usa, exact
+0x080008E4             rng_core                         # usa, exact
 0x08000910             dma_channel_abort                # usa, exact
 0x08000930             hdma_slot_start                  # usa, exact
 0x08000980             spr_build_oam_parts              # usa, exact
 0x08000C00             oam_shadow_put                   # usa, exact
 0x08000C20             feobj_cull_list                  # usa, exact
+0x08000D40             pal_888_to_555                   # usa, exact
+0x08000D70             pal_555_to_888                   # usa, exact
+0x08000DA0             pal_888_scale_to_555             # usa, exact
 0x08000DF0             pal_scale_rgb                    # usa, exact
 0x08000E40             pal_obj_find_arm                 # usa, exact
 0x08000E78             audio_mix_frame                  # usa, exact
@@ -50,9 +59,10 @@
 0x08002084             audio_init                       # usa, exact
 0x0800216E             audio_asmprocess                 # usa, exact
 0x08002212             audio_asmprocess_env_music       # usa, exact
-0x0800222A             audio_asmprocess_mix             # usa, order
-0x0800223C             audio_asmprocess_adv_music       # usa, order
+0x0800222A             audio_asmprocess_mix             # usa, exact
+0x0800223C             audio_asmprocess_adv_music       # usa, exact
 0x08002246             audio_asmprocess_adv_sfx         # usa, exact
+0x08002310             update_modulation                # usa, exact
 0x08002342             update_all_fx_durs               # usa, exact
 0x0800236C             audio_sfx_alloc                  # usa, exact
 0x080023EA             snd_is_playing                   # usa, exact
@@ -171,7 +181,7 @@
 0x0800639C             racer_restore_palette            # usa, exact
 0x080063C4             racer_init_character             # usa, exact
 0x080064E0             racer_setup_sprite               # usa, exact
-0x0800652C             char_info                        # usa, order
+0x0800652C             char_info                        # usa, exact
 0x08006548             racer_pal_pulse_reset            # usa, exact
 0x08006568             racer_pal_pulse_end              # usa, order
 0x08006574             racer_pal_pulse_update           # usa, exact
@@ -1060,7 +1070,7 @@
 0x0802FECC             panel_sprite_by_width            # usa, exact
 0x0802FF14             panel_sprite_by_width_2          # usa, exact
 0x0802FF70             panel_sprite_width               # usa, exact
-0x0802FF8C             fe_vblank_intr                   # usa, order
+0x0802FF8C             fe_vblank_intr                   # usa, exact
 0x0802FFA0             fe_slide_setup                   # usa, exact
 0x0802FFC8             fe_get_mode_class                # usa, exact
 0x0803000C             sfx_volume_set                   # usa, exact
@@ -1355,7 +1365,7 @@
 0x08042B80             __div0                           # usa, order
 0x08042B84             __modsi3                         # usa, exact
 0x08042C54             __muldi3                         # usa, exact
-0x08042CC8             rng_core                         # usa, order
+0x08042CC8             rng_core_veneer                  # usa, order
 0x03000000             cos_fx                           # usa, order
 0x03000004             sin_fx                           # usa, exact
 0x03000044             tan_fx                           # usa, exact
@@ -1399,59 +1409,298 @@ ovl_b:0x03003F70       race_draw_view_b                 # usa, exact
 0x08048B6C             gTanTable                        # usa 0x08048898
 0x08048F72             gAtanTable                       # usa 0x08048C9E
 0x08049374             gReciprocalTable                 # usa 0x080490A0
+0x08059590             gHudCreditsScript                # [1080] usa 0x080592BC, same bytes
+0x08059B7C             gSoundVolumeCurve                # [68] usa 0x08059858, same bytes
+0x08059BC0             gCharVoices                      # [432] usa 0x0805989C, same bytes
 0x08059D70             gCourses                         # usa 0x08059A4C
-0x0805A2E8             gWeaponIconSprites               # usa 0x08059FC4
-0x0805A90C             gLinkUnlockIds                   # usa 0x0805A5D4
-0x0805AA54             gHdmaRegs                        # usa 0x0805A71C
-0x08064AC4             gFeStates                        # usa 0x0806478C
-0x08064D0C             gCubeWipeTable                   # usa 0x080649D4
-0x08064D5C             gGalleryPages                    # usa 0x08064A24
-0x08064DB4             gBattleMapNames                  # usa 0x08064A7C
-0x08064DD4             gShopItemSpeech                  # usa 0x08064A9C
-0x08064E7C             gShopItems                       # usa 0x08064B44
-0x08064F78             gTrophyItems                     # usa 0x08064C40
-0x08065068             gRosetteItems                    # usa 0x08064D30
-0x08065234             gGpCupPairs                      # usa 0x08064EFC
-0x080652C8             gCharIcons                       # usa 0x08064F90
-0x0806530C             gNotesMultiplier                 # usa 0x08064FD4
-0x080653C0             gBossPoints                      # usa 0x08065088
-0x08065428             gClassNames                      # usa 0x080650F0
-0x08065618             gModeTextsMulti                  # usa 0x080652E0
-0x08065628             gModeTextsSingle                 # usa 0x080652F0
-0x08065798             gSpeeches                        # usa 0x08065460
-0x08065CF4             gBossBySlot                      # usa 0x080659BC
-0x08066094             gCharSelectSprites               # usa 0x08065D5C
-0x080660B8             gCharNames                       # usa 0x08065D80
-0x08066100             gCharWipeShapes                  # usa 0x08065DC8
+0x0805A2E8             gWeaponIconSprites               # [24] usa 0x08059FC4, same bytes
+0x0805A4B8             gSpriteScaleReciprocals          # [1056] usa 0x0805A180, same bytes
+0x0805A8F4             gObjShapeHeights                 # [12] usa 0x0805A5BC, same bytes
+0x0805A900             gObjShapeWidths                  # [12] usa 0x0805A5C8, same bytes
+0x0805A90C             gLinkUnlockIds                   # [328] usa 0x0805A5D4, same bytes
+0x0805AA54             gHdmaRegs                        # [12] usa 0x0805A71C, same bytes
+0x08064A28             gLinkPlayerSeenBits              # [16] usa 0x080646F0, same bytes
+0x08064A38             gLinkPlayerLostBits              # [16] usa 0x08064700, same bytes
+0x08064A54             gPanelSpritesByWidthSmall        # [56] usa 0x0806471C, same bytes
+0x08064A8C             gPanelSpritesByWidth             # [56] usa 0x08064754, same bytes
+0x08064AC4             gFeStates                        # [584] usa 0x0806478C, same bytes
+0x08064D0C             gCubeWipeTable                   # [16] usa 0x080649D4, same bytes
+0x08064D1C             gCubeWipeColumnDelays            # [24] usa 0x080649E4, same bytes
+0x08064D34             gCubeWipeRowY                    # [16] usa 0x080649FC, same bytes
+0x08064D44             gCubeWipeColumnX                 # [24] usa 0x08064A0C, same bytes
+0x08064D5C             gGalleryPages                    # [88] usa 0x08064A24, same bytes
+0x08064DB4             gBattleMapNames                  # [16] usa 0x08064A7C, same bytes
+0x08064DC4             gFinalStandingsRowY              # [16] usa 0x08064A8C, same bytes
+0x08064DD4             gShopItemSpeech                  # [168] usa 0x08064A9C, same bytes
+0x08064E7C             gShopItems                       # [252] usa 0x08064B44, same bytes
+0x08064F78             gTrophyItems                     # [240] usa 0x08064C40, same bytes
+0x08065068             gRosetteItems                    # [240] usa 0x08064D30, same bytes
+0x08065158             gJiggyPagesTotal                 # [28] usa 0x08064E20, same bytes
+0x08065174             gJiggySpeeches                   # [56] usa 0x08064E3C, same bytes
+0x080651AC             gLapTimeRows                     # [36] usa 0x08064E74, same bytes
+0x080651D0             gBossWinPages                    # [16] usa 0x08064E98, same bytes
+0x080651E0             gWinSequenceNextStates           # [16] usa 0x08064EA8, same bytes
+0x080651F0             gCharRosettePalettes             # [36] usa 0x08064EB8, same bytes
+0x08065214             gClassRosettes                   # [32] usa 0x08064EDC, same bytes
+0x08065234             gGpCupPairs                      # [32] usa 0x08064EFC, same bytes
+0x08065254             gWinRacerLayers                  # [12] usa 0x08064F1C, same bytes
+0x08065260             gWinRacerPositions               # [24] usa 0x08064F28, same bytes
+0x08065278             gCharWinSprites                  # [72] usa 0x08064F40, same bytes
+0x080652C0             gResultsBackdropPos              # [8] usa 0x08064F88, same bytes
+0x080652C8             gCharIcons                       # [36] usa 0x08064F90, same bytes
+0x080652EC             gResultsRowY                     # [32] usa 0x08064FB4, same bytes
+0x0806530C             gNotesMultiplier                 # [20] usa 0x08064FD4, same bytes
+0x08065320             gRacePages                       # [32] usa 0x08064FE8, same bytes
+0x08065340             gGpPages                         # [128] usa 0x08065008, same bytes
+0x080653C0             gBossPoints                      # [16] usa 0x08065088, same bytes
+0x080653D0             gPointsForPlace                  # [32] usa 0x08065098, same bytes
+0x080653F0             gClassSelectSlides               # [32] usa 0x080650B8, same bytes
+0x08065410             gClassSelectNamePos              # [8] usa 0x080650D8, same bytes
+0x08065418             gClassBackgrounds                # [16] usa 0x080650E0, same bytes
+0x08065428             gClassNames                      # [16] usa 0x080650F0, same bytes
+0x08065438             gClassSelectPositions            # [32] usa 0x08065100, same bytes
+0x08065458             gClassPadFrames                  # [16] usa 0x08065120, same bytes
+0x08065468             gClassChosenAnims                # [16] usa 0x08065130, same bytes
+0x08065478             gClassIdleAnims                  # [16] usa 0x08065140, same bytes
+0x08065488             gClassSelectSprites              # [16] usa 0x08065150, same bytes
+0x08065498             gOptionsTexts                    # [20] usa 0x08065160, same bytes
+0x080654AC             gOptionsRowY                     # [20] usa 0x08065174, same bytes
+0x080654C0             gModeNoticeBits                  # [24] usa 0x08065188, same bytes
+0x080654D8             gModeSlidesMulti                 # [48] usa 0x080651A0, same bytes
+0x08065508             gModeSlidesSingle                # [72] usa 0x080651D0, same bytes
+0x08065550             gModeNeighboursMulti             # [64] usa 0x08065218, same bytes
+0x08065590             gModeNeighboursSingle            # [96] usa 0x08065258, same bytes
+0x080655F0             gModeNextStatesMulti             # [16] usa 0x080652B8, same bytes
+0x08065600             gModeNextStatesSingle            # [24] usa 0x080652C8, same bytes
+0x08065618             gModeTextsMulti                  # [16] usa 0x080652E0, same bytes
+0x08065628             gModeTextsSingle                 # [24] usa 0x080652F0, same bytes
+0x08065640             gModeStartFramesMulti            # [16] usa 0x08065308, same bytes
+0x08065650             gModeAnimSpeedsMulti             # [16] usa 0x08065318, same bytes
+0x08065660             gModeStartFramesSingle           # [24] usa 0x08065328, same bytes
+0x08065678             gModeAnimSpeedsSingle            # [24] usa 0x08065340, same bytes
+0x08065690             gModePositionsNoDogfight         # [24] usa 0x08065358, same bytes
+0x080656A8             gModePositionsMulti              # [32] usa 0x08065370, same bytes
+0x080656C8             gModePositionsSingle             # [48] usa 0x08065390, same bytes
+0x080656F8             gModeSpritesMulti                # [16] usa 0x080653C0, same bytes
+0x08065708             gModeSpritesSingle               # [24] usa 0x080653D0, same bytes
+0x08065720             gTitleMenuTexts                  # [12] usa 0x080653E8, same bytes
+0x0806572C             gTitleMenuSlides                 # [48] usa 0x080653F4, same bytes
+0x0806575C             gTitleMenuPositions              # [24] usa 0x08065424, same bytes
+0x08065774             gDefaultNameLetters              # [12] usa 0x0806543C, same bytes
+0x08065780             gNameEntryLetterPos              # [24] usa 0x08065448, same bytes
+0x08065798             gSpeeches                        # [800] usa 0x08065460, same bytes
+0x08065AB8             gFeCharToRaceChar                # [36] usa 0x08065780, same bytes
+0x08065ADC             gTrackSelectJiggyX               # [24] usa 0x080657A4, same bytes
+0x08065AF4             gTrackRowSlides                  # [32] usa 0x080657BC, same bytes
+0x08065B14             gTrackRowPositions               # [32] usa 0x080657DC, same bytes
+0x08065B34             gCourseNameTexts                 # [128] usa 0x080657FC, same bytes
+0x08065BB4             gCupTrackNameTexts               # [160] usa 0x0806587C, same bytes
+0x08065C54             gCupOpponentLoopsWon             # [32] usa 0x0806591C, same bytes
+0x08065C74             gCupOpponentLoops                # [32] usa 0x0806593C, same bytes
+0x08065C94             gCupTrophyFlags                  # [32] usa 0x0806595C, same bytes
+0x08065CB4             gCupChampionPages                # [32] usa 0x0806597C, same bytes
+0x08065CD4             gCupChampionSeenFlags            # [32] usa 0x0806599C, same bytes
+0x08065CF4             gBossBySlot                      # [8] usa 0x080659BC, same bytes
+0x08065CFC             gCupBackgrounds                  # [16] usa 0x080659C4, same bytes
+0x08065D0C             gCupRowSlides                    # [32] usa 0x080659D4, same bytes
+0x08065D2C             gCupEmblemLoops                  # [32] usa 0x080659F4, same bytes
+0x08065D4C             gCupEmblemAnimSpeeds             # [32] usa 0x08065A14, same bytes
+0x08065D6C             gCupSelectSpritePos              # [16] usa 0x08065A34, same bytes
+0x08065D7C             gCupTrophySprites                # [32] usa 0x08065A44, same bytes
+0x08065D9C             gCupEmblemSprites                # [32] usa 0x08065A64, same bytes
+0x08065DBC             gCupNameTextsGrunty              # [16] usa 0x08065A84, same bytes
+0x08065DCC             gCupNameTextsBottles             # [16] usa 0x08065A94, same bytes
+0x08065DDC             gCupShortNameTextsGrunty         # [16] usa 0x08065AA4, same bytes
+0x08065DEC             gCupShortNameTextsBottles        # [16] usa 0x08065AB4, same bytes
+0x08065DFC             gCupRowPositions                 # [32] usa 0x08065AC4, same bytes
+0x08065E1C             gCharSelectNeighbours            # [36] usa 0x08065AE4, same bytes
+0x08065E40             gCharSelectStats                 # [108] usa 0x08065B08, same bytes
+0x08065EAC             gCharSelectStatRowY              # [12] usa 0x08065B74, same bytes
+0x08065EB8             gCharCheerVoices                 # [72] usa 0x08065B80, same bytes
+0x08065F00             gCharSelectVoices                # [72] usa 0x08065BC8, same bytes
+0x08065F48             gCharSelectSlides                # [72] usa 0x08065C10, same bytes
+0x08065F90             gCharSelectNamePos               # [8] usa 0x08065C58, same bytes
+0x08065F98             gCharSelectPositions             # [72] usa 0x08065C60, same bytes
+0x08065FE0             gCharPadFrames                   # [36] usa 0x08065CA8, same bytes
+0x08066004             gCharSelectChosenAnims           # [36] usa 0x08065CCC, same bytes
+0x08066028             gCharSelectIdleAnims             # [36] usa 0x08065CF0, same bytes
+0x0806604C             gCharSelectLayers                # [72] usa 0x08065D14, same bytes
+0x08066094             gCharSelectSprites               # [36] usa 0x08065D5C, same bytes
+0x080660B8             gCharNames                       # [36] usa 0x08065D80, same bytes
+0x080660DC             gCharFlyerSprites                # [36] usa 0x08065DA4, same bytes
+0x08066100             gCharWipeShapes                  # [36] usa 0x08065DC8, same bytes
+0x08066124             gFeBackgroundPalettes            # [16] usa 0x08065DEC, same bytes
+0x08066144             gRareNameLetters                 # [12] usa 0x08065E0C, same bytes
+0x08066150             gGruntyRecordNameLetters         # [12] usa 0x08065E18, same bytes
+0x0806615C             gBottlesRecordNameLetters        # [12] usa 0x08065E24, same bytes
 0x08066168             gModeClassCases                  # usa 0x08065E30
 0x08066388             gFeSoundCues                     # usa 0x08066050
 0x08066DE4             gRaceStartCases                  # usa 0x08066A84
+0x08066F1C             gGhostSaveSize                   # [4] usa 0x08066BBC, same bytes
+0x08066F38             gPauseOptionTexts                # [12] usa 0x08066BD8, same bytes
+0x08066F44             gPauseOptionsJiggy               # [12] usa 0x08066BE4, same bytes
+0x08066F50             gPauseOptionsTimeTrial           # [12] usa 0x08066BF0, same bytes
+0x08066F5C             gPauseOptionsNoRetry             # [8] usa 0x08066BFC, same bytes
 0x0806BBB8             gRareGhostCases                  # usa 0x0806B858
+0x0806BC38             gAudioVoicesPerChannel           # [8] usa 0x0806B8D8, same bytes
+0x0806BC40             gAudioSfxVoiceCount              # [4] usa 0x0806B8E0, same bytes
+0x0806BC44             gAudioSfxVoiceBytes              # [4] usa 0x0806B8E4, same bytes
+0x0806BC48             gAudioChannelVoiceBytes          # [4] usa 0x0806B8E8, same bytes
+0x0806BC4C             gAudioMusicVoiceBytes            # [4] usa 0x0806B8EC, same bytes
+0x0806BC50             gAudioOutBufB2                   # [4] usa 0x0806B8F0, same bytes
+0x0806BC54             gAudioOutBufA                    # [8] usa 0x0806B8F4, same bytes
+0x0806BC5C             gAudioOutBufB                    # [4] usa 0x0806B8FC, same bytes
+0x0806BC60             gObjHalfHeights                  # [12] usa 0x0806B900, same bytes
+0x0806BC6C             gObjHalfWidths                   # [12] usa 0x0806B90C, same bytes
 0x08108BE8             gHorizonBlocks                   # usa 0x08108888
 0x0810FE08             gGroundBlocks                    # usa 0x0810FAA8
 0x0828ECC0             gSpriteTable                     # usa 0x0828E0F0
 0x0828F930             gObjClassTable                   # usa 0x0828ED60
 0x0829018C             gLevelHeaders                    # usa 0x0828F5BC
 0x082912E4             gSpriteViewFrames                # usa 0x08290714
+0x08714578             gEepromLibVersion                # [12] usa 0x087141B8, same bytes
+0x08714584             gEeprom512Config                 # [12] usa 0x087141C4, same bytes
+0x08714590             gEeprom8kConfig                  # [12] usa 0x087141D0, same bytes
+0x0871459C             gEepromLibPointers               # [28] usa 0x087141DC, same bytes
+0x087145B8             gLinkSyncRaceEnd                 # [12] usa 0x087141F8, same bytes
+0x087145C4             gLinkSyncRaceStart               # [12] usa 0x08714204, same bytes
+0x087145D0             gStrHudLapDigit                  # [4] usa 0x08714210, same bytes
+0x087145D4             gStrNewline                      # [4] usa 0x08714214, same bytes
+0x087145D8             gStrSpace                        # [4] usa 0x08714218, same bytes
+0x087145DC             gStrSlash                        # [4] usa 0x0871421C, same bytes
+0x087145E0             gFmtTimeHMS                      # [16] usa 0x08714220, same bytes
+0x087145F0             gFmtTimeMSC                      # [16] usa 0x08714230, same bytes
+0x08714600             gFmtTimeMSCPadded                # [16] usa 0x08714240, same bytes
+0x08714610             gFmtTimeTwoFields                # [12] usa 0x08714250, same bytes
+0x08714968             gLinkSyncNewPage                 # [8] usa 0x087145A8, same bytes
+0x08714970             gFmtOutOf16                      # [8] usa 0x087145B0, same bytes
+0x08714978             gFmtOutOf4                       # [12] usa 0x087145B8, same bytes
+0x08714984             gFmtOutOf24                      # [12] usa 0x087145C4, same bytes
+0x08714990             gFmtPlusColon                    # [4] usa 0x087145D0, same bytes
+0x08714994             gFmtDecimal                      # [4] usa 0x087145D4, same bytes
+0x08714998             gFmtRaceOf                       # [8] usa 0x087145D8, same bytes
+0x087149A0             gLinkLobbyName                   # [12] usa 0x087145E0, same bytes
+0x087149AC             gLinkXferUnlocksName             # [8] usa 0x087145EC, same bytes
+0x087149B4             gLinkXferCoursesName             # [8] usa 0x087145F4, same bytes
+0x087149BC             gLinkXferSeedName                # [8] usa 0x087145FC, same bytes
+0x087149C4             gFmtPageOf                       # [12] usa 0x08714604, same bytes
+0x087149D0             gStrUnderscore                   # [4] usa 0x08714610, same bytes
+0x087149D4             gLinkSyncOldScene                # [8] usa 0x08714614, same bytes
 0x087149DC             gCharInfo                        # usa 0x0871461C
-0x08716E68             gBossWeaponSprites2              # usa 0x08716AA8
-0x08716F48             gBossWeaponSprites               # usa 0x08716B88
-0x08716FC8             gPortraitSprites                 # usa 0x08716C08
-0x08717034             gPowersOfTen                     # usa 0x08716C74
-0x08717248             gTextIconTable                   # usa 0x08716E88
-0x087172D8             gTextSpriteSizes                 # usa 0x08716F18
-0x087174F4             gFeObjTypes                      # usa 0x08717134
+0x08714E5C             gFloorSlowdownCurve              # [264] usa 0x08714A9C, same bytes
+0x087158AC             gJinjoPalettes                   # [32] usa 0x087154EC, same bytes
+0x087158CC             gFloorParticlePictures           # [40] usa 0x0871550C, same bytes
+0x087158F4             gTurnSteps                       # [156] usa 0x08715534, same bytes
+0x08715990             gBankSteps                       # [156] usa 0x087155D0, same bytes
+0x08715A2C             gCompSpeedByClass                # [96] usa 0x0871566C, same bytes
+0x08715A8C             gRaceStartCamPos                 # [108] usa 0x087156CC, same bytes
+0x08715AF8             gRaceStartCamLook                # [108] usa 0x08715738, same bytes
+0x08715B64             gTideAnimPalettes                # [32] usa 0x087157A4, same bytes
+0x08715B84             gCharDamageFactor                # [36] usa 0x087157C4, same bytes
+0x08715BA8             gBattleMeterPos                  # [48] usa 0x087157E8, same bytes
+0x08715BD8             gCourseIconPos                   # [680] usa 0x08715818, same bytes
+0x08715E80             gBossPlayerSteps                 # [156] usa 0x08715AC0, same bytes
+0x08715F1C             gBossDamageFactor                # [36] usa 0x08715B5C, same bytes
+0x08715F40             gTntBlastRange                   # [40] usa 0x08715B80, same bytes
+0x08716E08             gBossShotHitVolume               # [32] usa 0x08716A48, same bytes
+0x08716E28             gBossShotHitPitch                # [32] usa 0x08716A68, same bytes
+0x08716E48             gBossShotHitSounds               # [32] usa 0x08716A88, same bytes
+0x08716E68             gBossWeaponSprites2              # [32] usa 0x08716AA8, same bytes
+0x08716E88             gBossShotPitch                   # [32] usa 0x08716AC8, same bytes
+0x08716EA8             gBossShotVolume                  # [32] usa 0x08716AE8, same bytes
+0x08716EC8             gBossShotSounds                  # [32] usa 0x08716B08, same bytes
+0x08716EE8             gBossShotRadius                  # [32] usa 0x08716B28, same bytes
+0x08716F08             gBossShotGrowth                  # [64] usa 0x08716B48, same bytes
+0x08716F48             gBossWeaponSprites               # [32] usa 0x08716B88, same bytes
+0x08716F68             gBossShotSpeed                   # [96] usa 0x08716BA8, same bytes
+0x08716FC8             gPortraitSprites                 # [36] usa 0x08716C08, same bytes
+0x08716FEC             gPortraitFlashPalettes           # [36] usa 0x08716C2C, same bytes
+0x08717010             gPortraitOffsetX                 # [36] usa 0x08716C50, same bytes
+0x08717034             gPowersOfTen                     # [20] usa 0x08716C74, same bytes
+0x08717048             gSinTable256                     # [512] usa 0x08716C88, same bytes
+0x08717248             gTextIconTable                   # [144] usa 0x08716E88, same bytes
+0x087172D8             gTextSpriteSizes                 # [452] usa 0x08716F18, same bytes
+0x0871749C             gLinkErrorNames                  # [88] usa 0x087170DC, same bytes
+0x087174F4             gFeObjTypes                      # [100] usa 0x08717134, same bytes
+0x08717558             gFirstCoursePage                 # [4] usa 0x08717198, same bytes
 0x0871755C             gFePages                         # usa 0x0871719C
-0x08718270             gRareLapTimes                    # usa 0x08717EB0
-0x08718370             gRareRaceTimes                   # usa 0x08717FB0
-0x08718470             gDefaultLapTimes                 # usa 0x087180B0
-0x08718570             gDefaultRaceTimes                # usa 0x087181B0
-0x08718670             gNameLetters                     # usa 0x087182B0
-0x08718780             gCreditsScript                   # usa 0x087183C0
-0x08718B7C             gFonts                           # usa 0x087187BC
-0x08719D6C             gHudFont1                        # usa 0x087199AC
-0x08719D7C             gHudFont2                        # usa 0x087199BC
-0x08719D8C             gHudFont0                        # usa 0x087199CC
+0x08718080             gJinjoTalkAnims                  # [48] usa 0x08717CC0, same bytes
+0x087180B0             gJinjoTalkFrames5                # [12] usa 0x08717CF0, same bytes
+0x087180BC             gJinjoTalkFrames4                # [9] usa 0x08717CFC, same bytes
+0x087180C5             gJinjoTalkFrames3                # [16] usa 0x08717D05, same bytes
+0x087180D5             gJinjoTalkFrames2                # [9] usa 0x08717D15, same bytes
+0x087180DE             gJinjoTalkFrames1                # [14] usa 0x08717D1E, same bytes
+0x087180EC             gJinjoTalkFrames0                # [8] usa 0x08717D2C, same bytes
+0x087180F4             gGruntyTalkAnims                 # [48] usa 0x08717D34, same bytes
+0x08718124             gGruntyTalkFrames5               # [12] usa 0x08717D64, same bytes
+0x08718130             gGruntyTalkFrames4               # [9] usa 0x08717D70, same bytes
+0x08718139             gGruntyTalkFrames3               # [16] usa 0x08717D79, same bytes
+0x08718149             gGruntyTalkFrames2               # [9] usa 0x08717D89, same bytes
+0x08718152             gGruntyTalkFrames1               # [14] usa 0x08717D92, same bytes
+0x08718160             gGruntyTalkFrames0               # [8] usa 0x08717DA0, same bytes
+0x08718168             gCheatoTalkAnims                 # [48] usa 0x08717DA8, same bytes
+0x08718198             gCheatoTalkFrames5               # [12] usa 0x08717DD8, same bytes
+0x087181A4             gCheatoTalkFrames4               # [9] usa 0x08717DE4, same bytes
+0x087181AD             gCheatoTalkFrames3               # [16] usa 0x08717DED, same bytes
+0x087181BD             gCheatoTalkFrames2               # [9] usa 0x08717DFD, same bytes
+0x087181C6             gCheatoTalkFrames1               # [14] usa 0x08717E06, same bytes
+0x087181D4             gCheatoTalkFrames0               # [8] usa 0x08717E14, same bytes
+0x087181DC             gBottlesTalkAnims                # [48] usa 0x08717E1C, same bytes
+0x0871820C             gBottlesTalkFrames5              # [26] usa 0x08717E4C, same bytes
+0x08718226             gBottlesTalkFrames4              # [13] usa 0x08717E66, same bytes
+0x08718233             gBottlesTalkFrames3              # [23] usa 0x08717E73, same bytes
+0x0871824A             gBottlesTalkFrames2              # [11] usa 0x08717E8A, same bytes
+0x08718255             gBottlesTalkFrames1              # [16] usa 0x08717E95, same bytes
+0x08718265             gBottlesTalkFrames0              # [11] usa 0x08717EA5, same bytes
+0x08718270             gRareLapTimes                    # [256] usa 0x08717EB0, same bytes
+0x08718370             gRareRaceTimes                   # [256] usa 0x08717FB0, same bytes
+0x08718470             gDefaultLapTimes                 # [256] usa 0x087180B0, same bytes
+0x08718570             gDefaultRaceTimes                # [256] usa 0x087181B0, same bytes
+0x08718670             gNameLetters                     # [164] usa 0x087182B0, same bytes
+0x08718714             gRacerJinjoPalettes              # [16] usa 0x08718354, same bytes
+0x08718724             gUnusedPieceSeq0                 # [8] usa 0x08718364, same bytes
+0x0871872C             gUnusedPieceSeq0Frames           # [4] usa 0x0871836C, same bytes
+0x08718730             gUnusedPieceSeq1                 # [8] usa 0x08718370, same bytes
+0x08718738             gUnusedPieceSeq1Frames           # [12] usa 0x08718378, same bytes
+0x08718744             gUnusedPieceSeq2                 # [8] usa 0x08718384, same bytes
+0x0871874C             gUnusedPieceSeq2Frames           # [12] usa 0x0871838C, same bytes
+0x08718758             gUnusedPieceSeq3                 # [8] usa 0x08718398, same bytes
+0x08718760             gUnusedPieceSeq3Frames           # [12] usa 0x087183A0, same bytes
+0x0871876C             gUnusedPieceSeq4                 # [8] usa 0x087183AC, same bytes
+0x08718774             gUnusedPieceSeq4Frames           # [12] usa 0x087183B4, same bytes
+0x08718780             gCreditsScript                   # [1020] usa 0x087183C0, same bytes
+0x08718B7C             gFonts                           # [16] usa 0x087187BC, same bytes
+0x08718B8C             gFont3                           # [24] usa 0x087187CC, same bytes
+0x08718BA4             gFont2                           # [24] usa 0x087187E4, same bytes
+0x08718BBC             gFont1                           # [24] usa 0x087187FC, same bytes
+0x08718BD4             gFont0                           # [24] usa 0x08718814, same bytes
+0x08719D6C             gHudFont1                        # [16] usa 0x087199AC, same bytes
+0x08719D7C             gHudFont2                        # [16] usa 0x087199BC, same bytes
+0x08719D8C             gHudFont0                        # [16] usa 0x087199CC, same bytes
+0x0871A81C             gIntroFlyers                     # [72] usa 0x0871A45C, same bytes
+0x0871A864             gIntroFlyerLeft0                 # [28] usa 0x0871A4A4, same bytes
+0x0871A880             gIntroFlyerLeft1                 # [28] usa 0x0871A4C0, same bytes
+0x0871A89C             gIntroFlyerLeft2                 # [28] usa 0x0871A4DC, same bytes
+0x0871A8B8             gIntroFlyerLeft3                 # [28] usa 0x0871A4F8, same bytes
+0x0871A8D4             gIntroFlyerLeft4                 # [28] usa 0x0871A514, same bytes
+0x0871A8F0             gIntroFlyerLeft5                 # [28] usa 0x0871A530, same bytes
+0x0871A90C             gIntroFlyerLeft6                 # [28] usa 0x0871A54C, same bytes
+0x0871A928             gIntroFlyerLeft7                 # [28] usa 0x0871A568, same bytes
+0x0871A944             gIntroFlyerLeft8                 # [28] usa 0x0871A584, same bytes
+0x0871A960             gIntroFlyerRight0                # [28] usa 0x0871A5A0, same bytes
+0x0871A97C             gIntroFlyerRight1                # [28] usa 0x0871A5BC, same bytes
+0x0871A998             gIntroFlyerRight2                # [28] usa 0x0871A5D8, same bytes
+0x0871A9B4             gIntroFlyerRight3                # [28] usa 0x0871A5F4, same bytes
+0x0871A9D0             gIntroFlyerRight4                # [28] usa 0x0871A610, same bytes
+0x0871A9EC             gIntroFlyerRight5                # [28] usa 0x0871A62C, same bytes
+0x0871AA08             gIntroFlyerRight6                # [28] usa 0x0871A648, same bytes
+0x0871AA24             gIntroFlyerRight7                # [28] usa 0x0871A664, same bytes
+0x0871AA40             gIntroFlyerRight8                # [28] usa 0x0871A680, same bytes
+0x0871AA5C             gIntroScrollPlusX                # [16] usa 0x0871A69C, same bytes
+0x0871AA6C             gIntroScrollPlusXPlusY           # [16] usa 0x0871A6AC, same bytes
+0x0871AA7C             gIntroScrollStop                 # [16] usa 0x0871A6BC, same bytes
+0x0871AA8C             gIntroScrollMinusX               # [16] usa 0x0871A6CC, same bytes
+0x0871AA9C             gIntroScrollMinusXMinusY         # [16] usa 0x0871A6DC, same bytes
 0x08B46F04             gProgramMap
 0x08B4722C             gSongTable                       # usa 0x08B46E6C
 0x08B472B4             gSfxTable                        # usa 0x08B46EF4

@@ -41,6 +41,16 @@ All 55 entries load.
 
 **Chilly Chasm** and **Lava Jetty** are not in the release, which has Grunty Industries and Freezing Furnace instead.
 
+## Renderer
+
+Both renderers are the same 2,864 bytes of ARM code (`0x08015E30`, `0x08016970`) but for three instructions: 512 cells of map width for the champion stages, 1024 for the rest *(all read from the code)*.
+
+* The picture is 120 columns, each two pixels wide. For every column `voxel_cast_ray` walks from the camera into the map and draws the land from the bottom up, nearest cell first, so nothing is drawn twice.
+* The steps get longer with distance. They are worked out once per column and kept on the stack.
+* The routine **writes into itself**: according to the direction of the ray it replaces instructions of its own loop before it runs. This is why it is copied to RAM.
+* A table of 121 cosines, 30° to either side in half degrees, evens out the distance across the screen.
+* `voxel_fill_sky` remembers the top line of each column for both frame buffers and only repaints the sky where it changed.
+
 ## Differences from the release
 
 * Grand Prix races have five laps; Time Trial and Jiggy Challenge three. The release always has three.
@@ -74,4 +84,7 @@ Nine songs and 61 sound effects, in the release's format. Songs 0–6 have the s
 * A **test collision mesh** (17) of two triangles, and two empty object lists.
 * The **saucer** (class 8) has finished code: it flies the course to the best placed plane other than its owner's. Nothing creates it, and the two weapons 1 and 3 (icons: a grey animal and a saucer) do nothing *(code)*.
 * A **lens flare** whose start function has no caller *(code)*.
+* Two **reading loops** (`0x08027E00`, `0x08027E30`) that read the same bytes 1,792 times, probably a speed test, and stubs of a key recorder that return -1.
+* **Ghosts**: the size of a saved ghost is 0 and `ghost_save` has no caller.
+* 72 copies of the list of unlock flags for the link cable, 15.5 KB, of which one is read. It was probably defined in a header that every source file included.
 * Object classes `0x41` and `0x42` have no picture and are placed nowhere.

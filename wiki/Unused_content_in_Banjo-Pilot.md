@@ -33,6 +33,7 @@ The [[Banjo-Pilot (September 29, 2004 prototype)|September 2004 prototype]] cont
 * An older version of the race loop with its own pause menu
 * A scripted credits sequence
 * Functions for saving Time Trial ghosts
+* Five other ways to write a time, such as hours and minutes
 
 [[Category:Banjo-Pilot]]
 [[Category:Banjo-Pilot development]]

@@ -7,10 +7,10 @@ A matching disassembly of four builds of *Banjo-Pilot* (Rare, Game Boy Advance).
 <!-- progress -->
 | Build | Rebuilt | Code decoded | Functions named | Data identified | **Understood overall** |
 |---|---|---|---|---|---|
-| **USA** | 100% ✔ | 97.7% | 100.0% (1393 / 1393) | 99.9% | `███████████████████░` **99.8%** |
-| **Europe** | 100% ✔ | 97.7% | 100.0% (1393 / 1393) | 99.9% | `███████████████████░` **99.8%** |
-| **Prototype, Sep 29, 2004** | 100% ✔ | 97.6% | 100.0% (1355 / 1355) | 99.9% | `███████████████████░` **99.8%** |
-| **Voxel prototype** | 100% ✔ | 91.5% | 100.0% (1209 / 1209) | 99.8% | `███████████████████░` **99.7%** |
+| **USA** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** |
+| **Europe** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** |
+| **Prototype, Sep 29, 2004** | 100% ✔ | 100.0% | 100.0% (1367 / 1367) | 99.9% | `███████████████████░` **99.9%** |
+| **Voxel prototype** | 100% ✔ | 99.9% | 100.0% (1223 / 1223) | 99.9% | `███████████████████░` **99.9%** |
 <!-- /progress -->
 
 "Rebuilt" and "understood" are different things: every build is reproduced exactly. "Understood" means that functions have a name and data has a known type; it is not a rewrite in C, and names marked as similar or same place in `config/<build>/symbols.txt` are less certain. [PROGRESS.md](PROGRESS.md) has the details and what each column means.
@@ -51,7 +51,7 @@ The assembly is written to `generated/<build>/asm` from your ROM. ROMs, assembly
 | `config/dkp2003/` | the same for *Diddy Kong Pilot* (2003), for comparison only |
 | `tools/analyze.py`, `gen_asm.py` | find the code and write the assembly |
 | `tools/find_data.py`, `find_voxel.py` | find graphics, courses, text and samples; the second is for the voxel prototype and also draws its maps |
-| `tools/match.py`, `propagate.py`, `carry_hints.py` | pair functions between builds and carry names and boundaries over |
+| `tools/match.py`, `propagate.py`, `carry_hints.py`, `carry_tables.py` | pair functions between builds and carry names, boundaries and tables over |
 | `tools/match_dkp.py`, `compare_dkp.py` | compare with *Diddy Kong Pilot* |
 | `tools/songs.py`, `sounds.py`, `sprites.py` | list songs, sound effects and sprites, and match them between builds |
 | `tools/text.py` | decode the text in all languages |

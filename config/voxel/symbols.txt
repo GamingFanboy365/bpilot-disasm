@@ -504,7 +504,9 @@
 0x0801149C             joylog_rewind                    # (log, frames): read position that far back; no caller
 0x080114D0             joylog_pack                      # keys without SELECT and START in 8 bits
 0x080114F0             joylog_unpack                    # the reverse
-0x0801151C             stub_0801151C                    # bx lr; no caller
+0x08011508             joylog_stub_a                    # returns -1; no caller
+0x08011510             joylog_stub_b                    # returns -1; no caller
+0x08011518             joylog_stub_c                    # returns -1; no caller
 0x08011520             bsp_ram_init                     # copies the trace code 0x080278C0-0x08027CC0 to the heap, pointer 0x03001030
 0x08011568             bsp_ram_clear                    # 0x0300102C = 0
 0x08011574             bsp_load                         # (asset type, index): nodes with two children, polygons, vertices and planes from a byte stream
@@ -567,14 +569,14 @@
 0x08013450             cos_lerp                         # angle + 0x4000, falls into sin_lerp
 0x08013456             sin_lerp                         # table 0x08DA59F8, interpolated by the low 8 bits
 0x08013478             sin_cos_lerp                     # (angle, *sin, *cos)
-0x080134D0             fixmul_a                         # ARM: signed 32x32 multiplication with a shift
-0x08013500             fixmul_b                         # ARM: the same, other shift
-0x08013530             fixmul_c                         # ARM: the same, other shift
-0x08013570             fixmul_d                         # ARM: the same, other shift
+0x080134D0             fixmul16                         # (a, b): 64-bit product >> 16; no caller
+0x08013500             fixmul                           # (a, b, shift): 64-bit product >> shift; no caller
+0x08013530             fixmul_round                     # (a, b, shift): as fixmul, adds a rounding term from the shift first; no caller
+0x08013570             mul_hi                           # (a, b): upper 32 bits of the product; no caller
 0x080135D0             cpu_prefetch_test                # runs code on the stack that overwrites its own next instruction; no caller
 0x08013630             rand                             # (n): random below n, state gRandSeed
 0x08013660             rng_below                        # (n, state): rng_next(state) * n >> 32; no caller
-0x08013684             rng_core                         # ARM
+0x08013684             rng_core                         # ARM: (seed, *carry): next state of a 33-bit shift register
 0x080136B0             dma_channel_abort                # (DMA registers): dummy one-unit transfer, then without the enable bit
 0x080136D0             hdma_slot_start                  # aborts the channel, sets it to H-blank copies (0xA260), copies the first line by hand
 0x08013714             link_start                       # SIO multiplayer 115200, saves the interrupt table, own IRQ code; magic 0xC0DEF00D
@@ -629,7 +631,7 @@
 0x080151A0             link_is_my_id                    # (&player): equals link_my_id(); no caller
 0x0801532C             link_checksum                    # sum of n (up to 16) bytes modulo 256, unrolled loop
 0x08015380             link_transfer_intr               # copied to RAM: sends the next halfword of a 10-halfword packet, stores the four received
-0x08015580             oam_add_cell_list                # (sprite with 0x14-byte cells at +0x2C): visible cells with +0xE set go to oam_add_entry; no caller
+0x08015570             oam_add_cell_list                # (sprite with 0x14-byte cells at +0x2C): visible cells with +0xE set go to oam_add_entry; no caller
 0x08015630             voxel_level_init                 # loads maps of level, copies renderer 0x15E30 or 0x16970 to heap (ptr 0x03000150)
 0x0801581C             voxel_set_view_distance          # 0x030010D0: 0x168 or 0x1A4, distance from the camera to the view centre
 0x08015828             voxel_render                     # calls through 0x03000150
@@ -641,7 +643,13 @@
 0x08015D50             voxel_get_height                 # (x, y): byte of the 32x32 tile, map of 512 or 1024 pixels; objects are placed on it
 0x08015DE8             voxel_pixel_is_sky               # (x, y): the frame buffer in use holds 0x101 there
 0x08015E30             voxel_draw_boss_arm              # renderer picked when level flag bit0 = 0 (only Boss Challenge 1-8)
+0x08015F98             voxel_fill_sky_boss              # ARM: sky above the land in every column, only where the top line moved since the last frame in this buffer
+0x08016240             voxel_cast_ray_boss              # ARM: (angle, column, frame buffer): one column front to back on the 512-wide map; writes instructions for the direction into its own loop; returns the top line
+0x08016698             voxel_plot_boss                  # ARM: 18 copies of "one pixel up, next line in reach?", called by the ray loop
 0x08016970             voxel_draw_track_arm             # renderer picked when level flag bit0 = 1 (Trev, T1-T32)
+0x08016AD8             voxel_fill_sky_track             # ARM: as 0x08015F98
+0x08016D80             voxel_cast_ray_track             # ARM: as 0x08016240 for the 1024-wide map
+0x080171D8             voxel_plot_track                 # ARM: as 0x08016698
 0x080278C0             bsp_trace_segment_call           # C entry of bsp_trace_segment: saves regs, returns 0 no hit / 1 hit and writes hit surface + 3 words to *r3; no caller
 0x08027910             bsp_trace_segment                # recursive: signed distances of both ends to node plane, picks child, splits segment at the plane, tests leaf polygons
 0x08027AC0             plane_dist_point                 # ARM: dot(point, plane normal) >> 14 - d
@@ -649,6 +657,8 @@
 0x08027B60             poly_contains_point_2d           # loops over the edges, sign of the 2D cross product; 1 inside 0 outside; no caller
 0x08027BE0             poly_side_test_2d                # unrolled three-edge version of the 2D cross product test, called for each leaf polygon
 0x08027CC0             obj_list_frustum_split           # 4 plane tests on the +0x38 chain: visible ones to list 0x03000824, returns the rest; no caller; similar code usa 0x08000C20
+0x08027E00             read_loop_a                      # ARM: reads two bytes behind it 0x700 times, by a literal; looks like a speed test, no caller
+0x08027E30             read_loop_b                      # ARM: the same with add r0, pc; no caller
 0x08027F20             palette_scale_rgb                # (src,dst,n,r,g,b) multiplies each 5-bit channel by an 8.8 factor; same code usa 0x08000DF0
 0x08027F70             obj_palette_find_bank            # searches the 16 halfwords at 0x030002B0 for a palette number, -1 if none; same code usa 0x08000E40
 0x08027FA0             sprite_draw_affine_tiles         # four flip variants, position*scale (+0x18/+0x1A) per OBJ piece, builds attr words and calls oam_queue_put; no direct caller; same code usa 0x08000980
@@ -759,7 +769,7 @@
 0x0802E858             gp_trophy_unlock_check           # all 4 cups x 2 trophies (save +0x44) not 0x16 -> flag 0xA1
 0x0802E8B4             speech_update                    # (speech id, next state, how): talking character pages 5-8, text, shop; flags by speech
 0x0802F620             race_start                       # (state): sets gGameMode, race kind, gSelectedLevel by state and gNextMainMode=1
-0x0802F804             results_draw                     # draws the 8 rows (name, panel, icon) and the bonus/points column; no direct caller, code of results_update follows
+0x0802F7FC             results_draw                     # draws the 8 rows (name, panel, icon) and the bonus/points column; called at 0x08030514
 0x0802F8D4             results_rows_swap                # (a, b): swaps y positions of two result rows
 0x0802F954             pages_award                      # (n): counter object 0x37 and save +0x82 += n
 0x0802F988             results_update                   # states 8, 14, 21, 26: RACE RESULTS, times, points, totals
@@ -768,7 +778,7 @@
 0x0803083C             name_entry_letters_draw          # the three chosen initials and the cursor sprite
 0x080309C4             name_entry_default               # all 0 or all -1 -> 1, 0, 13 = BAN
 0x08030A58             name_entry_update                # (next state): ENTER YOUR NAME, stores the initials at save +0x18
-0x08030E10             rosette_page_draw                # pulsing rosette/trophy, title, plane flying across with engine sound volume and pitch
+0x08030E0C             rosette_page_draw                # pulsing rosette/trophy, title, plane flying across with engine sound volume and pitch; called at 0x080318B8
 0x08031258             rosette_page_update              # (next state, rosette or -1): CHAMPION page 0xA, sets flags 0x84+n / 0x8E+n
 0x080318F0             title_menu_draw                  # logo, three entries, highlight and side arrows
 0x080319DC             state_00_title_menu              # state table 0x08050FB8 entry 0: SINGLE PLAYER / MULTIPLAYER / OPTIONS
@@ -932,6 +942,7 @@
 0x0803A9A2             audio_asmprocess_mix             # usa, order
 0x0803A9B4             audio_asmprocess_adv_music       # usa, order
 0x0803A9BE             audio_asmprocess_adv_sfx         # usa, exact
+0x0803AAB0             update_modulation                # per channel with modulation on: phase += instrument +0x3C, 24 bits; DKP 2003 name
 0x0803AAE2             update_all_fx_durs               # usa, exact
 0x0803AB0C             audio_sfx_alloc                  # usa, exact
 0x0803AB8A             snd_is_playing                   # usa, exact
@@ -1207,7 +1218,7 @@
 0x08042BA4             _call_via_r4                     # bx r4
 0x08042BD0             __udivsi3                        # libgcc unsigned division, calls __div0
 0x08042C48             __div0                           # usa, order
-0x08042C4C             rng_step_veneer                  # ARM veneer (bx pc; b) to the shift-register generator 0x08013684
+0x08042C4C             rng_core_veneer                  # bx pc; b to 0x08013684
 0x08042C54             plane_dist_point_veneer          # ARM veneer to 0x08027AC0: dot(point, normal) >> 14 - d
 0x08042C5C             line_of_sight_blocked_veneer     # ARM veneer to line_of_sight_blocked
 
@@ -1216,6 +1227,233 @@
 0x030031D0             audio_ev_release_voice           # a mixer step, same code as usa 0x080017AC
 0x030033A4             div64_32_shifted                 # ARM: signed r0:r1 / r2; same code as usa 0x08001980
 
+0x08027E70 pal_888_to_555               # (src u32 0x00RRGGBB, dst u16, count): packs to 15-bit colour; no caller
+0x08027EA0 pal_555_to_888               # (src u16, dst u32, count): the reverse; no caller
+0x08027ED0 pal_888_scale_to_555         # (src u32, dst u16, count, red, green, blue scale / 256): tints while packing; no caller
 # data
 0x080174B0             gVoxReciprocalTable              # u32[16384]: 2^32 / n
 0x080274B0             gVoxSineTable                    # u16[513]: 2048 * sin, a quarter turn
+0x08042C64             gLinkUnlockIdsCopy01             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08042D3C             gLinkUnlockIdsCopy02             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08042E14             gLinkUnlockIdsCopy03             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08042EEC             gLinkUnlockIdsCopy04             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08042FC4             gLinkUnlockIdsCopy05             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x0804309C             gLinkUnlockIdsCopy06             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x080431B0             gLinkUnlockIdsCopy07             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08043288             gLinkUnlockIdsCopy08             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08043360             gLinkUnlockIdsCopy09             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08043438             gLinkUnlockIdsCopy10             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08043510             gLinkUnlockIdsCopy11             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x080435E8             gLinkUnlockIdsCopy12             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x080436C0             gDebugNumPowers                  # [20] s32[5], 10000 down to 1, by digit: debug_print_num
+0x080436D4             gLinkUnlockIdsCopy13             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x080437B4             gLinkUnlockIdsCopy14             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x0804388C             gLinkUnlockIdsCopy15             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08043964             gSpriteScaleReciprocals          # [1056] u16[528], 65536 / i, read at [scale + 9]: affine matrix value of a sprite scale (sprite_oam_scaled, sprite_oam_rotated); same table as USA 0x05A180
+0x08043D84             gObjShapeWidthsInit              # [12] s8[12], width in pixels by OAM shape * 4 + size: copied to RAM by sprite_system_init, searched by obj_shape_from_size
+0x08043D90             gObjShapeHeightsInit             # [12] s8[12], height in pixels by OAM shape * 4 + size: copied to RAM by sprite_system_init, searched by obj_shape_from_size
+0x08043D9C             gLinkUnlockIds                   # [216] u32 unlock flag id[54], indexed by bit number: the unlock flags exchanged over the link cable (link_unlock_get finds the bit of a flag in gLinkUnlockFlags, link_flags_pack packs this save's flags); USA has the same table once, with 66 ids, at 0x05A5D4
+0x08043E74             gLinkUnlockIdsCopy16             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08043F4C             gLinkUnlockIdsCopy17             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08044024             gLinkUnlockIdsCopy18             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08044168             gLinkUnlockIdsCopy19             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08044240             gLinkUnlockIdsCopy20             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08044318             gLinkUnlockIdsCopy21             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x080443F0             gLinkUnlockIdsCopy22             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x080444C8             gLinkUnlockIdsCopy23             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x080445A0             gLinkUnlockIdsCopy24             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08044678             gLinkUnlockIdsCopy25             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08044750             gLinkUnlockIdsCopy26             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08044828             gLinkUnlockIdsCopy27             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08044900             gLinkUnlockIdsCopy28             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x0804E974             gLinkUnlockIdsCopy29             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x0804EA4C             gLinkUnlockIdsCopy30             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x0804EB24             gLinkUnlockIdsCopy31             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x0804EBFC             gLinkIrqSlots                    # [16] s8[16], interrupt number -> entry of the interrupt handler table, -1 none: link_irq_set_handler
+0x0804EC0C             gLinkPlayerLostBits              # [16] u32 mask[4] by player: bit of gLink +0xF0 set after 5 polls in a row without that player (link_player_check)
+0x0804EC1C             gLinkPlayerSeenBits              # [16] u32 mask[4] by player: bit of the status word gLink +0x50 that shows the player is there; 0 for player 0 (link_player_check)
+0x0804EC2C             gLinkUnlockIdsCopy32             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x0804ED04             gLinkUnlockIdsCopy33             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x0804EDDC             gLinkUnlockIdsCopy34             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x0804EEB4             gLinkUnlockIdsCopy35             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x0804EF8C             gLinkUnlockIdsCopy36             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x0804F064             gLinkUnlockIdsCopy37             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x0804F13C             gColliderShapes                  # [1296] {s32 x, y, z offset, s32 radius, s32 height, s32 collision class}[54], indexed by collider kind (0 none, 1-27 the planes via gPlaneColliderKinds, others from the object class): obj_add_collider
+0x0804F64C             gLinkUnlockIdsCopy38             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x0804FB1C             gLinkUnlockIdsCopy39             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x0804FBF4             gLinkUnlockIdsCopy40             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x0804FCCC             gLinkUnlockIdsCopy41             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x0804FE40             gDefaultInitialsBottles          # [12] s32 letter number[3] = B O T (letters of the name entry, A = 0): initials of the default time records of class 0 (save_defaults)
+0x0804FE4C             gDefaultInitialsGrunty           # [12] s32 letter number[3] = G T Y: the same for class 1 (save_defaults)
+0x0804FE58             gRareInitials                    # [12] s32 letter number[3] = R A R: initials put on the Rare times (speech_update)
+0x0804FE64             gBackgroundBlendMasks            # [16] s32[4], BG layer number -> layer bit in palette/blend masks: 1 << (layer + 1), fe_bg_blend_init and fe_bg_crossfade_update give them to the blend targets
+0x0804FE74             gMenuBackgroundPalettes          # [16] s32 palette id[4], indexed by menu background number: pal_bg_load in fe_bg_crossfade_update
+0x0804FE84             gCharRacerSprites                # [36] s32 sprite id[9] by character: the character's racing sprite, second piece of the player object (player_init) and the one that flies over the rosette page
+0x0804FEA8             gCharNameTexts                   # [36] s32 text id[9] by character: name under the character select and in the race results
+0x0804FECC             gCharSelectSprites               # [36] s32 sprite id[9] by character: character select (0x7C when still locked) and the boss duel opponent on the cup page
+0x0804FEF0             gCharSelectLayers                # [72] {s32 layer of the character sprite, s32 layer of the panel behind it}[9] by character, so the lower rows overlap the upper ones; cursors use the first
+0x0804FF38             gCharSelectIdleAnims             # [36] s32 animation number[9] by character before it is chosen, 0 for all (menu_character_select)
+0x0804FF5C             gCharSelectChosenAnims           # [36] s32 animation number[9] by character when it is chosen, 1 for all (menu_character_select)
+0x0804FF80             gCharSelectPanelFrames           # [36] s32 frame[9] by character: frame of the panel sprite 0x89 behind the character (menu_character_select)
+0x0804FFA4             gCharSelectPos                   # [72] {s32 x, s32 y}[9] by character, pixels: menu_character_select, charsel_cursors_place
+0x0804FFEC             gCharSelectNamePos               # [8] s32 x, y of the character name, x is the centre (charsel_name_update)
+0x0804FFF4             gCharSelectSlides                # [72] {s32 slide-in side (1 below, 2 above, 3 right, 4 left), s32 delay in frames}[9] by character: menu item fields +0x10/+0x14 used by fe_item_draw
+0x0805003C             gCharSelectSounds                # [36] s32 sound id[9] by the player's character: played when a character is chosen (menu sound request 8 of menu_character_select, frontend_update -> snd_play)
+0x08050060             gCharRatingRowY                  # [12] s32 y offset[3] by rating line: -42, -26, -10 above the character (charsel_draw)
+0x0805006C             gCharRatings                     # [108] s32 1-5 [9 characters][3 lines]: how many marks charsel_draw shows for each of the three ratings
+0x080500D8             gCharSelectMoves                 # [36] s8 character[9][4] by current character and direction (left, right, up, down): next character of the cursor, repeated while that one is locked (menu_character_select)
+0x080500FC             gCupSelectPos                    # [32] {s32 x, s32 y}[4] by cup (cupsel_update)
+0x0805011C             gBottlesCupNameTexts             # [16] s32 text id[4] by cup, "HONEYCOMB" to "FEATHER", shown when unlock flag 0x71 + cup is set (cupsel_update)
+0x0805012C             gGruntyCupNameTexts              # [16] s32 text id[4] by cup, "PUMPKIN" to "BROOMSTICK", shown when unlock flag 0x75 + cup is set (cupsel_update)
+0x0805013C             gBottlesCupTitleTexts            # [16] s32 text id[4] by cup, "HONEYCOMB CUP" ...: page titles (tracksel_update, rosette_page_update, state_17_save_found)
+0x0805014C             gGruntyCupTitleTexts             # [16] s32 text id[4] by cup, "PUMPKIN CUP" ...: page titles in the Grunty class
+0x0805015C             gCupSprites                      # [32] s32 sprite id[4 cups][2 classes]: cup emblem on the cup page (cupsel_update, cupsel_highlight_update)
+0x0805017C             gCupTrophySprites                # [32] s32 sprite id[4 cups][2 classes], the trophy of each cup, same as gTrophyItems[gCupTrophies]; no code reaches it
+0x0805019C             gCupEmblemPos                    # [16] {s32 x, s32 y}[2]: the big emblem or trophy and the boss picture on the cup page (cupsel_update, menu +0xE78 and +0xEA8)
+0x080501AC             gCupAnimSpeeds                   # [32] s32[4 cups][2 classes], animation speed (8.8 frames per tick) of the highlighted cup emblem (cupsel_draw)
+0x080501CC             gCupAnimLoops                    # [32] s32[4 cups][2 classes]: 1 = the emblem's animation runs round (sprite_step_anim), 0 = back and forth (sprite_anim_pingpong) (cupsel_draw)
+0x080501EC             gCupSelectSlides                 # [32] {s32 slide-in side, s32 delay}[4] by cup (cupsel_update)
+0x0805020C             gCupBackgrounds                  # [16] s32 menu background number[4] by highlighted cup (cupsel_update)
+0x0805021C             gCupDuelOpponents                # [8] s8 character[4 cups][2 classes]: opponent of the boss duel after the cup (default_opponent_get, shown by cupsel_highlight_update)
+0x08050224             gDuelReachedFlags                # [32] s32 save flag[4 cups][2 classes], 124-131: set when the boss duel after a cup is started (race_start)
+0x08050244             gDuelLevels                      # [32] s32 level number[4 cups][2 classes], 46-53: level of the boss duel (race_start -> gSelectedLevel)
+0x08050264             gCupTrophyFlags                  # [32] s32 unlock flag[4 cups][2 classes], 0x84 + trophy: with it the cup page shows the trophy instead of the emblem (cupsel_highlight_update)
+0x08050284             gCupEmblemLoops                  # [32] s32[4 cups][2 classes], 0 for all: animation kind (0 back and forth, else round) of the small emblem on the cup page while the trophy is not won (cupsel_highlight_update, menu +0xED8)
+0x080502A4             gCupTrophyLoops                  # [32] s32[4 cups][2 classes], 0 for all: the same for the trophy once it is won
+0x080502C4             gCupCourseTexts                  # [80] s32 text id[4 cups][5]: names of the four courses of a cup, fifth entry "BOSS DUEL" (tracksel, course_text_id_get, time sheet)
+0x08050314             gCourseTexts                     # [64] s32 text id[16] by course: names of the courses; ids above 16 wrap to the reverse course's base name (course_text_id_get, state_17_save_found)
+0x08050354             gTrackSelectPos                  # [32] {s32 x, s32 y}[4] by track row: panel at x + 73, text centred (tracksel_update)
+0x08050374             gTrackSelectSlides               # [32] {s32 slide-in side, s32 delay}[4] by track row (tracksel_update)
+0x08050394             gTrackSelectJiggyX               # [24] s32 x[6]: the six jiggy pictures on the track page in the Jiggy Challenge, y 140 (tracksel_update)
+0x080503AC             gSpeeches                        # [792] {s32 speaker (0 Bottles, 1 Cheato, 2 Grunty, 3 Jinjo), s32 text id}[99] by speech number 1-99: speech_get reads [number - 1] here (its base is 8 bytes earlier)
+0x080506C4             gNameLetterPos                   # [24] {s32 x, s32 y}[3] by letter: name entry (name_entry_letters_draw, name_entry_update)
+0x080506DC             gDefaultName                     # [12] s32 letter number[3] = B A N: name of a new save (game_state_reset) and what an empty name entry becomes (name_entry_update)
+0x080506E8             gTitleMenuPos                    # [24] {s32 x, s32 y}[3] by line of the title menu (state_00_title_menu, title_menu_draw)
+0x08050700             gTitleMenuSlides                 # [48] {s32 side, delay of the text, s32 side, delay of the panel}[3] by line of the title menu (state_00_title_menu)
+0x08050730             gTitleMenuTexts                  # [12] s32 text id[3]: SINGLE PLAYER, MULTIPLAYER, OPTIONS
+0x0805073C             gModeSprites                     # [20] s32 sprite id[5] by mode (Grand Prix, Time Trial, Jiggy Challenge, Cheato, Trophies): mode select, save found page
+0x08050750             gLinkModeSprites                 # [12] s32 sprite id[3] by mode of the multiplayer menu (Grand Prix, Head to Head, Boss Challenge)
+0x0805075C             gModePos                         # [40] {s32 x, s32 y}[5] by mode (state_01_mode_select)
+0x08050784             gLinkModePos                     # [24] {s32 x, s32 y}[3] by multiplayer mode (state_01_mode_select)
+0x0805079C             gModeAnimSpeeds                  # [20] s32[5] by mode, 8.8 frames per tick: animation speed of the mode picture (mode_select_draw; entry 0 also save_found_draw)
+0x080507B0             gLinkModeAnimSpeeds              # [12] s32[3] by multiplayer mode: the same
+0x080507BC             gModeTexts                       # [20] s32 text id[5] by mode (state_01_mode_select)
+0x080507D0             gLinkModeTexts                   # [12] s32 text id[3] by multiplayer mode (state_01_mode_select)
+0x080507DC             gModeStates                      # [20] s32 menu state[5] by mode, where choosing it goes (fe_goto_state)
+0x080507F0             gLinkModeStates                  # [12] s32 menu state[3] by multiplayer mode
+0x080507FC             gModeMoves                       # [80] s32 mode[5][4] by current mode and direction (up, down, left, right), -1 none (state_01_mode_select)
+0x0805084C             gModeCentreMoves                 # [32] s32 mode[2][4] by direction, for leaving the middle picture (mode 4): row 0 if the cursor came from mode 0 or 1, row 1 from 2 or 3
+0x0805086C             gModeSlides                      # [80] {s32 side, delay of the picture and panel, s32 side, delay of the text}[5] by mode (state_01_mode_select)
+0x080508BC             gLinkModeSlides                  # [48] the same record[3] by multiplayer mode
+0x080508EC             gModeNewBits                     # [20] u32 bit[5] by mode, 1 << mode, in gSaveData +0x24: shows the extra sprite 0x10D beside the mode until it is opened (mode_select_draw, state_01_mode_select)
+0x08050900             gOptionsRowY                     # [28] s32 y[7] by line of the options page (state_55_options)
+0x0805091C             gOptionsTexts                    # [28] s32 text id[7] by line: LANGUAGE, MULTIPLAYER WEAPONS, MUSIC VOLUME, SFX VOLUME, REVERSE CONTROLS, DEFAULT NAME, ERASE SAVE DATA (options_items_create)
+0x08050938             gClassSprites                    # [16] s32 sprite id[4] by class (Bottles, Grunty, Endurance, Jinjo): classsel_update
+0x08050948             gClassSpriteAnims                # [16] s32 animation number[4] by class, 0 for all (classsel_update)
+0x08050958             gClassSpriteAnimsChosen          # [16] s32[4] by class: 1 1 1 0; no code reaches it [likely the animation once chosen, like gCharSelectChosenAnims]
+0x08050968             gClassPanelFrames                # [16] s32 frame[4] by class: panel sprite behind the picture (classsel_update)
+0x08050978             gClassPos                        # [32] {s32 x, s32 y}[4] by class (classsel_update)
+0x08050998             gClassNameTexts                  # [16] s32 text id[4] by class: BOTTLES GP, GRUNTY GP, ENDURANCE GP, JINJO GP (classsel_highlight_update)
+0x080509A8             gClassBackgrounds                # [16] s32 menu background number[4] by highlighted class (classsel_update)
+0x080509B8             gClassNamePos                    # [8] s32 x (centre), y of the class name (classsel_highlight_update, classsel_update)
+0x080509C0             gClassSlides                     # [32] {s32 slide-in side, s32 delay}[4] by class (classsel_update)
+0x080509E0             gPlaneSprites                    # [16] s32 sprite id[3] by plane (142-144) and a 0 that is not read: plane select (planesel_update)
+0x080509F0             gPlaneAnimSpeeds                 # [12] s32[3] by plane, 8.8 frames per tick: animation speed of the plane picture, faster planes faster (planesel_draw)
+0x080509FC             gPlanePanelFrames                # [12] s32 frame[3] by plane: panel sprite 0x89 behind the picture (planesel_update)
+0x08050A08             gPlanePos                        # [24] {s32 x, s32 y}[3] by plane (planesel_update)
+0x08050A20             gPlaneNameTexts                  # [12] s32 text id[3] by plane: BEGINNER, STANDARD, EXPERT (planesel_highlight_update)
+0x08050A2C             gPlaneNamePos                    # [8] s32 x (centre), y of the plane name (planesel_highlight_update, planesel_update)
+0x08050A34             gPlaneSlides                     # [24] {s32 slide-in side, s32 delay}[3] by plane (planesel_update)
+0x08050A4C             gRacePointsShown                 # [32] s32[8] by finishing place: 10 6 4 3 2 1 0 0, the "+n" points beside each racer on the results page (results_update)
+0x08050A6C             gFullCupPoints                   # [16] s32[4] by class: points of winning every race (40, 40, 160, 60); picks the best speech (gp_result_speech_id) and the top trophy (trophy_store)
+0x08050A7C             gRacePages                       # [128] s32[8 finishing places][4 classes]: Cheato pages given for the race (results_update -> pages_award), 1 to 25
+0x08050AFC             gResultsRowY                     # [32] s32 y[8] by place (results_update)
+0x08050B1C             gCharIconSprites                 # [36] s32 sprite id[9] by character: small icon (char_icon_sprite_get: results; duel_centre_init)
+0x08050B40             gResultsPanelPos                 # [8] s32 x, y of the window on the results page and the time sheet (menu +0x1BC/+0x1C0)
+0x08050B48             gCupTrophies                     # [32] s32 trophy number[4 cups][2 classes], index into gTrophyItems and the 0x84 flags (gp_trophy_unlock_check, cupsel_highlight_update, rosette_page_update)
+0x08050B68             gClassRosettes                   # [32] {s32 rosette number, s32 unlock flag 0x8E + number}[4] by class: rosette for a finished Grand Prix (rosette_page_update)
+0x08050B88             gCharPaletteRows                 # [36] s32[9] by character: number of the first of two background palettes in that character's colours, copied to palettes 0 and 1 on the rosette page
+0x08050BAC             gRosetteNextStates               # [16] s32 menu state[4] by class: 13, 13, 28, 23, the state after the rosette page (state_15_gp_rosette)
+0x08050BBC             gTimeSheetLapRows                # [36] {s32 y, s32 text id (LAP 1-3), s32 delay}[3] by lap (state_47_timetrial_timesheet)
+0x08050BE0             gJiggySpeeches                   # [56] s32 speech number[7][2] by jiggies collected (0-6) and class (Bottles, Grunty) after a won Jiggy Challenge race (state_35_jiggy_result_speech)
+0x08050C18             gJiggyPages                      # [28] s32[7] by jiggies collected: Cheato pages in total; the difference to the old record is given (state_35_jiggy_result_speech)
+0x08050C34             gRosetteItems                    # [180] {s32 sprite id, s32 x, s32 y, s32 1 = back and forth / 0 = round animation, s32 animation speed}[9] by rosette: trophy page and rosette page; places are shuffled per save (sprite by number, x and y by gSaveData +0x58)
+0x08050CE8             gTrophyItems                     # [200] same record[10] by trophy (0-3 Bottles cups, 4-7 Grunty cups, 8 and 9); places shuffled by gSaveData +0x4E
+0x08050DB0             gShopItems                       # [264] {s32 unlock flag set by buying, s32 flag needed to be on offer, s32 price in pages}[22]: Cheato's shop (shop_list_build, shop_list_add, shop_update); the last costs 999
+0x08050EB8             gShopItemSpeeches                # [176] {s32 speaker (1 Cheato), s32 text id}[22] by shop item: said after buying it (speech_update)
+0x08050F68             gCubeWipeColumnX                 # [24] s32 x[6] by column of the cube wipe (fe_cube_wipe_cover)
+0x08050F80             gCubeWipeRowY                    # [16] s32 y[4] by row
+0x08050F90             gCubeWipeColumnDelay             # [24] s32[6] by column, frames until its cubes start: 0 20 10 30 50 40
+0x08050FA8             gCubeWipeRowDelay                # [16] s32[4] by row: 30 20 10 0, more frames until the cubes of that row start, bottom row first
+0x08050FB8             gMenuStates                      # [472] {pointer to handler, s32 menu state to go back to}[59] by menu state (frontend_update, fe_goto_state)
+0x08051190             gTitlePanelSprites               # [56] s32 sprite id[14] by width / 16, 13 for anything wider: panel behind page titles (title_panel_sprite_by_width)
+0x080511C8             gPanelSprites                    # [56] s32 sprite id[14] by width / 16, 13 for anything wider: panel behind menu texts (panel_sprite_by_width)
+0x0805122C             gStrUnderscore                   # [4] "_": empty letter of the name entry (name_entry_letters_draw)
+0x08051254             gLinkUnlockIdsCopy42             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x0805132C             gLinkUnlockIdsCopy43             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08051404             gLinkUnlockIdsCopy44             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x080514DC             gGhostDataSize                   # [4] s32 0: size of one time trial ghost in the EEPROM; ghosts were dropped, ghost_save has no caller (ghost_save, ghost_checksum, save_write)
+0x080514E0             gSaveDataSize                    # [4] s32 472 bytes: size of the save (save_read, save_write, save_checksum, save_buf_alloc)
+0x080514E4             gLinkUnlockIdsCopy45             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x080515BC             gRaceEndWipeShapes               # [36] s32 wipe shape[9] by the player's character (credits and others: at random): wipe that closes the race (race_state_update -> wipe_start)
+0x080515E8             gLinkUnlockIdsCopy46             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x080516C0             gPauseOptionsGp                  # [8] s32 option[2] by line: continue, quit (pause_option_map: Grand Prix, boss, debug level)
+0x080516C8             gPauseOptionsTimeTrial           # [12] s32 option[3] by line: continue, retry, quit (Time Trial)
+0x080516D4             gPauseOptionsJiggy               # [12] s32 option[3] by line: continue, retry, quit (Jiggy Challenge)
+0x080516E0             gPauseTexts                      # [12] s32 text id[3] by option: CONTINUE, RETRY, QUIT (pause_menu_update)
+0x080516EC             gLinkUnlockIdsCopy47             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x080517C4             gLinkUnlockIdsCopy48             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x0805189C             gLinkUnlockIdsCopy49             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08051974             gLinkUnlockIdsCopy50             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08051A4C             gHudSprites                      # [112] s32 sprite id[28] by HUD element, -1 none (hud_gfx_alloc, hud_sprites_create)
+0x08051ABC             gHudPos                          # [224] {s32 x, s32 y}[28] by HUD element, pixels (hud_sprites_create; title_screen_update uses elements)
+0x08051B9C             gHudGfxGroups                    # [112] s32 group 0-3 or -1 [28] by HUD element: the groups are never shown together and share the same OBJ tile space (hud_gfx_alloc)
+0x08051C0C             gHudGfxGroupStarts               # [20] s32[5]: first HUD element of each group (0 3 6 15 19); not read, hud_gfx_alloc works the same numbers out into gHud +0x6F8
+0x08051C20             gHudElementBits                  # [112] u32 bit[28] by HUD element: created when set in the element mask gHud +0x74 (hud_sprites_create)
+0x08051C90             gHudModeMasks                    # [20] u32 element mask[5] by race kind (Grand Prix, Time Trial, Jiggy Challenge, 0, 0): hud_init for the normal races
+0x08051CA4             gHudWeaponSprites                # [36] s32 sprite id[9] by weapon held (gPlane +0xB4): hud_weapon_draw
+0x08051CC8             gMinimapOrigins                  # [128] {s32 x, s32 y}[16] by course, reverse courses use the same: screen position of the map's origin (hud_minimap_draw)
+0x08051D48             gAudioOutBufA                    # [8] pointer[2] 0x03002260, 0x03002340: mixer output buffer played while the flip flag is 0 and filled while it is not; only the first word is read (audio_vsync_asm, audio_mix_frame)
+0x08051D50             gAudioOutBufB                    # [8] pointer[2] 0x03002420, 0x03002500: filled while the flip flag is 0, played while it is not; only the first word is read
+0x08051D58             gAudioMusicVoiceBytes            # [4] s32 0xF00 = 96 music voices x 0x28 bytes, loop start over the voices (reset_all_notes, audio_mix_frame)
+0x08051D5C             gAudioChannelVoiceBytes          # [4] s32 0xF0 = 6 voices x 0x28 bytes, the voices of one music channel (process_tune)
+0x08051D60             gAudioSfxVoiceBytes              # [4] s32 0xC8 = 5 sfx voices x 0x28 bytes (audio_mix_frame, snd_play)
+0x08051D64             gAudioSfxVoiceCount              # [8] s32 5: sound effect voices (reset_all_fx); the second word (0) is not read
+0x08051D6C             gAudioVoicesPerChannel           # [4] s32 6: music voices per channel (reset_all_notes)
+0x08051D70             gLinkUnlockIdsCopy51             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08051E48             gLinkUnlockIdsCopy52             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08051F20             gLinkUnlockIdsCopy53             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08051FF8             gLinkUnlockIdsCopy54             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x080520D0             gLinkUnlockIdsCopy55             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x080521A8             gLinkUnlockIdsCopy56             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08052280             gLinkUnlockIdsCopy57             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08052358             gHudNoteIconPos                  # [64] {s32 x, s32 y}[4 rows][2]: place of the next delivered-note icon; row from the notes left, column 0 when the argument of hud_note_icon_add is not 0 (sprite 0xA2), column 1 when it is 0 (sprite 0xA1)
+0x08052398             gLinkUnlockIdsCopy58             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08052470             gLinkUnlockIdsCopy59             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08052548             gCheatoPageBob                   # [56] s32[14] by animation frame: height added to the flying Cheato page (cheato_page_fly)
+0x08052580             gLinkUnlockIdsCopy60             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08052658             gLinkUnlockIdsCopy61             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08052734             gLinkUnlockIdsCopy62             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x0805280C             gLinkUnlockIdsCopy63             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x080528E4             gLinkUnlockIdsCopy64             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x080529BC             gCharSoundsUnused                # [36] s32 sound id[9], -1 none: 4 5 7 8 -1 6 -1 -1 -1, equal to gCharSelectSounds where filled in; no code reaches it [likely an unfinished table of the characters' sounds]
+0x080529E0             gCharStandardPlaneFrom           # [18] {u8 cup, u8 race}[9] by character: in the Grunty GP a computer racer flies plane 1 (Standard) from that cup on, in races from that number; before it plane 0 (racer_set)
+0x080529FC             gPlaneColliderKinds              # [108] s32 collider kind 1-27 [9 characters][3 planes], index into gColliderShapes (players_create -> obj_add_collider)
+0x08052A68             gLinkUnlockIdsCopy65             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08052B40             gLinkUnlockIdsCopy66             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08052C18             gLinkUnlockIdsCopy67             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08052CF0             gLinkUnlockIdsCopy68             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08052DC8             gLinkUnlockIdsCopy69             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08052EA0             gLinkUnlockIdsCopy70             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08052F78             gLinkUnlockIdsCopy71             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08053050             gEepromLibVersion                # [12] "EEPROM_V122", version string of Nintendo's EEPROM library; not read
+0x0805305C             gEeprom512Config                 # [12] {u32 512 bytes, u16 64 blocks, u16 wait state bits 0x0300, u8 6 address bits}: 4 Kbit EEPROM, IdentifyEeprom(4) and the fallback
+0x08053068             gEeprom8kConfig                  # [12] same record for the 64 Kbit EEPROM: 0x2000 bytes, 0x400 blocks, 14 address bits; IdentifyEeprom(0x40)
+0x08053074             gEepromWriteTimeout              # [12] {u16 10 overflows, u16 timer reload 0xFFBD, u16 timer control 0xC2, 6 bytes 0}: time limit of a block write (ProgramEepromDword -> eeprom_timer_start)
+0x08053080             gEepromLibPointers               # [88] u32[22]: addresses of the EEPROM library's variables, config records and gEepromWriteTimeout, copies of the constants in its code; not read
+0x08DA59E4             gFormatPowers                    # [20] s32[5], 100000 down to 10, by digit: %d of str_format (fmt_put_int)
+0x08DA5E48             gColliderShapeCount              # [4] s32 54, the number of records in gColliderShapes; not read [likely, from the equal count and its place before the object class table]
+0x08DA7208             gTargetRaceTimes                 # [256] {s32 minutes, s32 seconds}[16 courses][2 classes]: race times to beat, also the default records (save_defaults, tt_race_record_is_default, tt_all_times_beaten, stats_cup_text)
+0x08DA7308             gTargetLapTimes                  # [256] {s32 minutes, s32 seconds}[16 courses][2 classes]: lap times to beat and default lap records (save_defaults, tt_lap_record_is_default)
+0x08DA7408             gRareRaceTimes                   # [256] {s32 minutes, s32 seconds}[16 courses][2 classes]: Rare's race times, used once flag 0x58 is set; speech_update puts them in the records (speech_update, tt_all_times_beaten)
+0x08DA7508             gRareLapTimes                    # [256] {s32 minutes, s32 seconds}[16 courses][2 classes]: Rare's lap times, the same way

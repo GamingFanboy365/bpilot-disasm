@@ -43,6 +43,21 @@ def measure(v):
         seen[int(k):int(k) + x[0]] = b'\1' * x[0]
     for k in db['pools']:
         seen[int(k):int(k) + 4] = b'\1' * 4
+    for k, x in db['jtables'].items():
+        seen[int(k):int(k) + 4 * x['count']] = b'\1' * (4 * x['count'])
+    # zeros and nops that align what follows (at most 32 bytes) are padding, as between data
+    i = pad = 0
+    while i < 0x60000:
+        if code[i] and not seen[i]:
+            j = i
+            while j < 0x60000 and code[j] and not seen[j]:
+                j += 1
+            left = data[i:j].replace(b'\x00\x00\xa0\xe1', b'').replace(b'\xc0\x46', b'').replace(b'\0', b'')
+            if j - i <= 32 and not left:
+                code[i:j] = bytes(j - i)
+                pad += j - i
+            i = j
+        i += 1
     ncode = code.count(1)
     dec = sum(a & b for a, b in zip(code[:0x60000], seen[:0x60000]))
     # named functions
@@ -68,7 +83,7 @@ def measure(v):
             named += 1
             named_bytes += sum(seen[f:end])
     # data
-    known = pad = 0
+    known = 0
     types = {}
     for line in open(rel('config', v, 'data_map.txt')):
         if line[0] != '0':
@@ -110,7 +125,7 @@ def main():
     table = '\n'.join(t)
     p = ['# Progress', '', '*Written by `make progress`; do not edit.*', '', table, '',
          '- **Rebuilt**: `make compare` gives a byte-identical ROM. This says nothing about how much is understood.',
-         '- **Code decoded**: bytes of the code areas that are real instructions or literal pools, not raw data.',
+         '- **Code decoded**: bytes of the code areas that are real instructions, literal pools or jump tables, not raw data; alignment is left out.',
          '- **Functions named**: functions with a meaningful name. Some names are carried over from Diddy Kong Pilot (2003) by '
          'similarity; `config/<build>/symbols.txt` says where each comes from.',
          '- **Data identified**: bytes outside the code whose type and exact extent are known.',

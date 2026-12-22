@@ -399,6 +399,9 @@ class Analyzer:
             tgt = ops[0].imm
             to = seg.to_rom(tgt) if seg.has_vma(tgt) else None
             if to is None:
+                far = self.rom.seg_of_vma(tgt)
+                if cc == AL and far is not None and seg.name == far.name and self.known_func(far.to_rom(tgt)):
+                    return None         # tail call past an IWRAM image
                 u.ok, u.why = False, 'branch out of seg %x' % tgt
                 return False
             if self.known_func(to):
@@ -906,7 +909,7 @@ def main():
             v = rom.u16(off) if mode else rom.u32(off)
             seg = rom.seg_of_rom(off)
             # padding and small data words are not code
-            if (mode and (v in (0, 0x46c0) or rom.u16(off + 2) == 0)) or (not mode and v < 0x01000000):
+            if (mode and (v in (0, 0x46c0) or rom.u16(off + 2) == 0 and v != 0x4770)) or (not mode and v < 0x01000000):
                 off += step
                 continue
             u = an.trace(seg.to_vma(off), mode, seg, True, func_start=max([f for f in an.db.funcs if f <= off] or [off]))

@@ -53,11 +53,17 @@ ovl_a:0x03004134       race_draw_view_a                 # renderer A: from the c
 0x08000590             huff_adaptive_read_byte          # takes 8 bits from the bit stream, reversed through a nibble table at 0x080005E4
 0x08000600             huff_decode8                     # (src,dst,root): static Huffman tree at *0x0203B87C, byte stores until symbol 0x100
 0x08000660             huff_decode16                    # as 0x08000600 with halfword stores
+0x080006F0             cos_lerp                         # sin_lerp of the angle + 0x4000; falls into it
 0x080006F6             sin_lerp                         # sine table 0x08716C88 (256 s16), interpolated by the low 8 bits of the angle
-0x0800071A             sin_cos_lerp                     # (angle,*sin,*cos): same table and interpolation, cosine 0x40 entries on
+0x08000718             sin_cos_lerp                     # (angle, *sin, *cos): same table and interpolation, cosine 0x40 entries on
+0x08000760             fixmul16                         # (a, b): 64-bit product >> 16; no caller
+0x08000790             fixmul                           # (a, b, shift): 64-bit product >> shift; no caller
+0x080007C0             fixmul_round                     # (a, b, shift): as fixmul, adds a rounding term from the shift first; no caller
+0x08000800             mul_hi                           # (a, b): upper 32 bits of the product; no caller
 0x08000830             cpu_prefetch_test                # runs code on the stack that overwrites its own next instruction: 0 if the old one was prefetched, 1 if not; no caller
 0x08000890             rand                             # (n): random below n
 0x080008C0             rng_below                        # (n,state): rng_next(state) * n >> 32
+0x080008E4             rng_core                         # ARM: (seed, *carry): next state of a 33-bit shift register
 0x08000910             dma_channel_abort                # (dma regs): dummy one-unit transfer, then writes control without the enable bit
 0x08000930             hdma_slot_start                  # aborts the channel, sets it up for H-blank copies (0xA260) and copies the first line by hand
 0x08000980             spr_build_oam_parts              # turns a frame's 4-byte part list into OAM entries: scaled positions, 4 loops for no/h/v/both flips
@@ -86,6 +92,7 @@ ovl_a:0x03004134       race_draw_view_a                 # renderer A: from the c
 0x0800222A             audio_asmprocess_mix             # audio library order
 0x0800223C             audio_asmprocess_adv_music       # audio library order
 0x08002246             audio_asmprocess_adv_sfx         # audio library order
+0x08002310             update_modulation                # per channel with modulation on: phase += instrument +0x3C, 24 bits; DKP 2003 name
 0x08002342             update_all_fx_durs               # audio library order
 0x0800236C             audio_sfx_alloc                  # audio library order
 0x080023EA             snd_is_playing                   # audio library order
@@ -638,7 +645,7 @@ ovl_a:0x03004134       race_draw_view_a                 # renderer A: from the c
 0x08021D14             rand_sync_get                    # returns the state
 0x08021D20             rng_seed                         # stores r0 and 0 into the RNG state
 0x08021D28             rng_get                          # returns the RNG state; no caller
-0x08021D2C             rng_next                         # calls the generator core 0x080429F4, called only by rand
+0x08021D2C             rng_next                         # calls the generator core 0x080008E4, called only by rand
 0x08021D40             rng_range                        # scales the generator output
 0x08021D5C             heap_init                        # two heaps: EWRAM 0x02018504 (0x23000 bytes) and a small IWRAM one
 0x08021D9C             heap_check                       # empty (debug check removed)
@@ -1392,7 +1399,7 @@ ovl_a:0x03004134       race_draw_view_a                 # renderer A: from the c
 0x080428AC             __div0                           # libgcc
 0x080428B0             __modsi3                         # libgcc
 0x08042980             __muldi3                         # libgcc
-0x080429F4             rng_core                         # generator core; called by rng_next
+0x080429F4             rng_core_veneer                  # bx pc; b to 0x080008E4, called by rng_next
 
 0x080017AC             audio_ev_release_voice           # a mixer step: if the voice at r5-r2 plays the program in r6, its state becomes 0x12
 0x08001980             div64_32_shifted                 # ARM: signed r0:r1 / r2, unrolled shift and subtract
@@ -1400,71 +1407,308 @@ ovl_a:0x03004134       race_draw_view_a                 # renderer A: from the c
 0x08022BB4             field40_set                      # byte +0x40 = r1; no caller
 ovl_a:0x03003F34       horizon_columns_update_a         # renderer A: the map columns of the horizon
 
+0x08000D40 pal_888_to_555               # (src u32 0x00RRGGBB, dst u16, count): packs to 15-bit colour; no caller
+0x08000D70 pal_555_to_888               # (src u16, dst u32, count): the reverse; no caller
+0x08000DA0 pal_888_scale_to_555         # (src u32, dst u16, count, red, green, blue scale / 256): tints while packing; no caller
 # data
 0x08048694             gSinTable
-0x08290714             gSpriteViewFrames                # 65 x 65 bytes: rotation frame by two view angles; identical to DKP 2003
 0x08048898             gTanTable
 0x08048C9E             gAtanTable
 0x080490A0             gReciprocalTable
+0x080592BC             gHudCreditsScript                # [1080] {s32 op, s32 text id, s32 x << 8, s32 y << 8, s32 hold ticks}[54], indexed by the step at +8 of act_hud_credits' data: in-race credits. op (jump table 0x08059790) 3 = show the text centred on x, y; 2 = fade out and clear between the 4 groups; 4 = fade out, clear, race over; 5 = stay. Text ids 10000-10048
+0x08059858             gSoundVolumeCurve                # [68] s32[17], volume level 0-16 -> 0-128 (about level^2 / 2): sound_volume_apply multiplies music and sfx volume by it (DKP 2003 has the same table under this name)
+0x0805989C             gCharVoices                      # [432] s32 sound id[9 characters][12 clips]: gamesfx_play_voice(racer, clip), clip 0 also from the two boss fight actors; consecutive ids per character
 0x08059A4C             gCourses
+0x08059FC4             gWeaponIconSprites               # sprite numbers by item
+0x0805A180             gSpriteScaleReciprocals          # [1056] u16[528], 65536 / i (0 for i = 0 and 1, last three entries stay at 125): affine matrix value of a sprite scale, read at [scale + 9] by spr_draw_scaled and spr_draw_rotated (so scale 0x100 gives 247, not 256)
+0x0805A5BC             gObjShapeHeights                 # [12] s8[12], height in pixels by OAM shape * 4 + size (8 16 32 64, 8 8 16 32, 16 32 32 64); copied to gSprShapeHeights
+0x0805A5C8             gObjShapeWidths                  # [12] s8[12], width in pixels by OAM shape * 4 + size; copied to gSprShapeWidths
 0x0805A5D4             gLinkUnlockIds                   # u32[66]: unlock flag ids exchanged over the link cable
 0x0805A71C             gHdmaRegs                        # u32[3]: 0x040000B0, 0x040000C8, 0x040000D4 (DMA0, DMA2, DMA3)
+0x080646F0             gLinkPlayerSeenBits              # [16] u32[4], by player: bit in gLink+0x50 "frame received from this player" (0, 0x20, 0x40, 0x80); link_player_check counts missing frames (more than 4 = lost)
+0x08064700             gLinkPlayerLostBits              # [16] u32[4], by player: error bit in gLink+0xE8 "player lost" (0x10, 0x20, 0x40, 0x80). The 12 bytes after it are a separate, unread block
+0x0806471C             gPanelSpritesByWidthSmall        # [56] u32[14] sprite 0x20-0x2D, by text width / 16 (one less if the remainder is <= 6): panel behind texts on results and small panels, panel_sprite_by_width_2
+0x08064754             gPanelSpritesByWidth             # [56] u32[14] sprite 0x12-0x1F, by text width / 16: panel behind a text, panel_sprite_by_width
 0x0806478C             gFeStates                        # 73 x {handler, back state}
 0x080649D4             gCubeWipeTable                   # used by fe_cube_wipe_update
+0x080649E4             gCubeWipeColumnDelays            # [24] s32[6], by column: start delay of the cube wipe column
+0x080649FC             gCubeWipeRowY                    # [16] s32[4] y pixels, by cube in the column: end position of the falling cubes
+0x08064A0C             gCubeWipeColumnX                 # [24] s32[6] x pixels, by column of the cube wipe
 0x08064A24             gGalleryPages                    # 11 x {page, speech flag that shows it}
 0x08064A7C             gBattleMapNames                  # u32[4] text ids 50-53
+0x08064A8C             gFinalStandingsRowY              # [16] s32[4] y pixels, by rank: rows of the FINAL STANDINGS page
 0x08064A9C             gShopItemSpeech                  # 21 x {speaker, text id}: Cheato's text after a trade
 0x08064B44             gShopItems                       # 21 x {flag sold, flag needed, price in pages}
 0x08064C40             gTrophyItems                     # 10 x 0x18 {sprite, x, y, anim, speed, text line}
 0x08064D30             gRosetteItems                    # 10 x 0x18, the last one is the book
+0x08064E20             gJiggyPagesTotal                 # [28] s32[7] Cheato pages in total for 0-6 jiggies of a course; the award is table[new] - table[old]
+0x08064E3C             gJiggySpeeches                   # [56] s32[7 jiggies][2 classes] speech id after a jiggy race (63-69, 75-81)
+0x08064E74             gLapTimeRows                     # [36] {s32 y, s32 text id (137-139, LAP n), s32 slide direction}[3], by lap: rows of the time sheet
+0x08064E98             gBossWinPages                    # [16] s32[4], by GP class: Cheato pages for beating the GP boss (100, 150, 200, 200)
+0x08064EA8             gWinSequenceNextStates           # [16] s32[4], by class: gFeStates number after the win sequence (18, 18, 35, 30)
+0x08064EB8             gCharRosettePalettes             # [36] s32[9], by front-end character: palette pair number (* 16) of the rosette page background
+0x08064EDC             gClassRosettes                   # [32] {s32 rosette number, s32 unlock flag 0x8F-0x92}[4], by class: rosette won with the GP
 0x08064EFC             gGpCupPairs                      # 4 x {trophy Bottles, trophy Grunty}
+0x08064F1C             gWinRacerLayers                  # [12] s32[3], by place: sprite layer of the racer in the win sequence
+0x08064F28             gWinRacerPositions               # [24] {s32 x, s32 y}[3], by place: position of the racer in the win sequence
+0x08064F40             gCharWinSprites                  # [72] {s32 sprite, s32 animation speed (0x80)}[9], by front-end character: racer in the win sequence. win_sequence_prop_update reads the speed with the place as index, harmless because all are equal
+0x08064F88             gResultsBackdropPos              # [8] s32 x 120, y 90 of sprite 0x63 behind the results and the time sheet
 0x08064F90             gCharIcons                       # u32[16] sprite resources by character
+0x08064FB4             gResultsRowY                     # [32] s32[8] y pixels, by place: rows of the race results
 0x08064FD4             gNotesMultiplier                 # 1-5 by notes collected, pages_award
 0x08064FE8             gRacePages                       # Cheato pages by place
 0x08065008             gGpPages                         # Cheato pages, 8 places x 4 GP classes
-0x08065098             gPointsForPlace                  # points by place
 0x08065088             gBossPoints                      # u32[4]: 40, 40, 160, 60 points by class
+0x08065098             gPointsForPlace                  # points by place
+0x080650B8             gClassSelectSlides               # [32] {s32 slide direction, s32 delay}[4], by class: how each class picture enters and leaves
+0x080650D8             gClassSelectNamePos              # [8] s32 x 120, y 150 of the class name
+0x080650E0             gClassBackgrounds                # [16] s32[4], by class: background number for fe_bg_request (0, 1, 3, 2)
 0x080650F0             gClassNames                      # u32[4] text ids 55-58
+0x08065100             gClassSelectPositions            # [32] {s32 x, s32 y}[4], by class: class picture on the class select screen
+0x08065120             gClassPadFrames                  # [16] s32[4], by class: frame of the pad sprite 0x62 under the class picture (3, 1, 8, 0)
+0x08065130             gClassChosenAnims                # [16] [likely] s32[4] all but the last 1, by class: animation when chosen, by its place next to the idle table as on character select (gCharSelectChosenAnims); no reader, unused
+0x08065140             gClassIdleAnims                  # [16] s32[4] all 0, by class: animation of the class picture
+0x08065150             gClassSelectSprites              # [16] s32[4], by class: sprite of the class picture (73, 74, 76, 75)
 0x08065160             gOptionsTexts                    # u32[5]: 28, 31, 32, 38, 34
+0x08065174             gOptionsRowY                     # [20] s32[5] y pixels, by row of the options menu (text -0x12, panel -0xA)
+0x08065188             gModeNoticeBits                  # [24] u32[6], by mode in gModeTextsSingle order: bit in gNoticeFlags "something new here", cleared when the mode is entered
+0x080651A0             gModeSlidesMulti                 # [48] {s32 icon slide direction, s32 panel slide direction, s32 delay}[4], by mode of the link mode select
+0x080651D0             gModeSlidesSingle                # [72] {s32 icon slide direction, s32 panel slide direction, s32 delay}[6], by mode of the single player mode select
+0x08065218             gModeNeighboursMulti             # [64] s32[4 modes][up, down, left, right]: mode the cursor goes to, -1 none; link mode
+0x08065258             gModeNeighboursSingle            # [96] s32[6 modes][up, down, left, right]: mode the cursor goes to, -1 none; single player
+0x080652B8             gModeNextStatesMulti             # [16] s32[4], by mode: gFeStates number opened in link mode (3, 9, 46, 68)
+0x080652C8             gModeNextStatesSingle            # [24] s32[6], by mode: gFeStates number opened in single player (3, 9, 46, 37, 60, 61)
 0x080652E0             gModeTextsMulti                  # u32[4] text ids 54, 43, 48, 49
 0x080652F0             gModeTextsSingle                 # u32[6] text ids 54, 43, 45, 44, 46, 47
+0x08065308             gModeStartFramesMulti            # [16] s32[4] (0, 4, 3, 0) start frame of the mode icons, laid out for link mode. The code has the two tables swapped: single player (0x0803AF06) reads this one with index 0-5 and runs into gModeAnimSpeedsMulti (48) for modes 4 and 5
+0x08065318             gModeAnimSpeedsMulti             # [16] s32[4] all 48, by mode: animation speed of the mode icons, link mode
+0x08065328             gModeStartFramesSingle           # [24] s32[6] (0, 4, 2, 3, 1, 0) start frame of the mode icons, laid out for single player; read only in link mode (0x0803AFF0), see gModeStartFramesMulti
+0x08065340             gModeAnimSpeedsSingle            # [24] s32[6] 48 or 72, by mode: animation speed of the mode icons, single player
+0x08065358             gModePositionsNoDogfight         # [24] {s32 x, s32 y}[3], by mode: mode icons in link mode while no battle map is unlocked
+0x08065370             gModePositionsMulti              # [32] {s32 x, s32 y}[4], by mode: mode icons in link mode with dogfight
+0x08065390             gModePositionsSingle             # [48] {s32 x, s32 y}[6], by mode: mode icons, single player
+0x080653C0             gModeSpritesMulti                # [16] s32[4], by mode: icon sprite in link mode (55, 54, 14, 16)
+0x080653D0             gModeSpritesSingle               # [24] s32[6], by mode: icon sprite in single player (55, 54, 50, 53, 49, 52)
+0x080653E8             gTitleMenuTexts                  # [12] s32[3] text ids 25-27, by row of the title menu
+0x080653F4             gTitleMenuSlides                 # [48] {s32 text slide direction, s32 text delay, s32 panel slide direction, s32 panel delay}[3], by row of the title menu
+0x08065424             gTitleMenuPositions              # [24] {s32 x, s32 y}[3], by row of the title menu
+0x0806543C             gDefaultNameLetters              # [12] s32[3] letter numbers 1, 0, 13 = BAN: copied to gDefaultName by game_state_reset
+0x08065448             gNameEntryLetterPos              # [24] {s32 x, s32 y}[3], by letter: the three entered letters on the name entry
 0x08065460             gSpeeches                        # 100 x {speaker, text id}; speech id = unlock flag id 0-0x63
+0x08065780             gFeCharToRaceChar                # [36] s32[9], by front-end character (select screen order): character number of the race (gCharInfo)
+0x080657A4             gTrackSelectJiggyX               # [24] s32[6] x pixels, by jiggy: the jiggies on track select
+0x080657BC             gTrackRowSlides                  # [32] {s32 slide direction, s32 delay}[4], by row of the track and battle map lists
+0x080657DC             gTrackRowPositions               # [32] {s32 x, s32 y}[4], by row of the track and battle map lists
+0x080657FC             gCourseNameTexts                 # [128] s32[32] text id, by course number of gCourseOrder: name on the track lists
+0x0806587C             gCupTrackNameTexts               # [160] s32[2 classes][4 cups][5] text id: 4 tracks and the champion stage
+0x0806591C             gCupOpponentLoopsWon             # [32] s32[4 cups][2 classes] all 0: 1 = the opponent sprite on cup select loops, 0 = ping-pong, when the cup's trophy is won
+0x0806593C             gCupOpponentLoops                # [32] s32[4 cups][2 classes] all 0: the same when the trophy is not won
+0x0806595C             gCupTrophyFlags                  # [32] s32[4 cups][2 classes] unlock flag 0x85-0x8C: trophy won
+0x0806597C             gCupChampionPages                # [32] s32[4 cups][2 classes] page id 0x3F-0x46 of the champion stage
+0x0806599C             gCupChampionSeenFlags            # [32] s32[4 cups][2 classes] unlock flag 0x7D-0x84, set by race_start when the champion race of the cup starts
 0x080659BC             gBossBySlot                      # s8 pairs per cup and class
+0x080659C4             gCupBackgrounds                  # [16] s32[4], by cup: background number for fe_bg_request
+0x080659D4             gCupRowSlides                    # [32] {s32 slide direction, s32 delay}[4], by cup: rows of cup select
+0x080659F4             gCupEmblemLoops                  # [32] s32[4 cups][2 classes]: 1 = the emblem sprite loops, 0 = ping-pong
+0x08065A14             gCupEmblemAnimSpeeds             # [32] s32[4 cups][2 classes] all 0x60: animation speed of the emblem sprite
+0x08065A34             gCupSelectSpritePos              # [16] {s32 x, s32 y}[2]: the emblem (180, 140) and the opponent (215, 140) on cup select
+0x08065A44             gCupTrophySprites                # [32] [likely] s32[4 cups][2 classes] sprite 144-151: the trophies, same sprites as the first 8 of gTrophyItems paired by cup; no reader, unused
+0x08065A64             gCupEmblemSprites                # [32] s32[4 cups][2 classes] sprite 89-96: emblem of the cup
+0x08065A84             gCupNameTextsGrunty              # [16] s32[4], by cup: text ids 70-76 "... CUP", Grunty class
+0x08065A94             gCupNameTextsBottles             # [16] s32[4], by cup: text ids 62-68 "... CUP", Bottles class
+0x08065AA4             gCupShortNameTextsGrunty         # [16] s32[4], by cup: text ids 69-75, the name without CUP, Grunty class
+0x08065AB4             gCupShortNameTextsBottles        # [16] s32[4], by cup: text ids 61-67, the name without CUP, Bottles class
+0x08065AC4             gCupRowPositions                 # [32] {s32 x, s32 y}[4], by cup: rows of cup select
+0x08065AE4             gCharSelectNeighbours            # [36] s8[9 characters][left, right, up, down]: character the cursor goes to
+0x08065B08             gCharSelectStats                 # [108] s32[9 characters][3 stats] 0-5 in half icons (3 icons of sprite 0x65 per row)
+0x08065B74             gCharSelectStatRowY              # [12] s32[3] y offset, by stat row (-42, -26, -10)
+0x08065B80             gCharCheerVoices                 # [72] s32[9 characters][2] sound id, one picked at random: cheer in the win sequence and on the rosette page
+0x08065BC8             gCharSelectVoices                # [72] s32[9 characters][2] sound id: [0] character chosen, [1] choice cancelled
+0x08065C10             gCharSelectSlides                # [72] {s32 slide direction, s32 delay}[9], by character on character select
+0x08065C58             gCharSelectNamePos               # [8] s32 x 120, y 150 of the character name
+0x08065C60             gCharSelectPositions             # [72] {s32 x, s32 y}[9], by character: also used for the cursors
+0x08065CA8             gCharPadFrames                   # [36] s32[9], by character: frame of the pad sprite 0x62 under the character
+0x08065CCC             gCharSelectChosenAnims           # [36] s32[9] all 1, by character: animation when chosen
+0x08065CF0             gCharSelectIdleAnims             # [36] s32[9] all 0, by character: animation while not chosen
+0x08065D14             gCharSelectLayers                # [72] {s32 layer of the character and cursor, s32 layer of the pad}[9], by character
 0x08065D5C             gCharSelectSprites               # u32[9]
 0x08065D80             gCharNames                       # u32[9] text ids by character
+0x08065DA4             gCharFlyerSprites                # [36] s32[9], by front-end character: sprite that flies across the rosette page (0-8, the same sprites as the intro flyers)
 0x08065DC8             gCharWipeShapes                  # u32[9] wipe shape by character
+0x08065DEC             gFeBackgroundPalettes            # [16] s32[4] palette resource (143, 144, 146, 145), by background number, for pal_bg_load
+0x08065E0C             gRareNameLetters                 # [12] s32[3] letter numbers 17, 0, 17 = RAR: record holder written by speech_update together with gRareRaceTimes and gRareLapTimes
+0x08065E18             gGruntyRecordNameLetters         # [12] s32[3] letter numbers 6, 19, 24 = GTY: default record holder of the Grunty class (save_defaults)
+0x08065E24             gBottlesRecordNameLetters        # [12] s32[3] letter numbers 1, 14, 19 = BOT: default record holder of the Bottles class (save_defaults)
 0x08065E30             gModeClassCases                  # code pointers u32[6]: jump table of fe_get_mode_class by [0x0203CA84]
 0x08066050             gFeSoundCues                     # sounds for the cue number at +0x16C
 0x08066A84             gRaceStartCases                  # jump table of race_start, by state
+0x08066BBC             gGhostSaveSize                   # [4] s32 0: size of the ghost save; only dead functions read it
+0x08066BD8             gPauseOptionTexts                # [12] s32[3] text ids 13-15, by option number (continue, retry, quit); old pause menu, dead
+0x08066BE4             gPauseOptionsJiggy               # [12] s32[3] (0, 1, 2), by menu row: option number (0 continue, 1 retry, 2 quit) in game mode 8, jiggy challenge; pause_option_map
+0x08066BF0             gPauseOptionsTimeTrial           # [12] s32[3] (0, 1, 2), by menu row: option number in game mode 4, time trial
+0x08066BFC             gPauseOptionsNoRetry             # [8] s32[2] (0, 2), by menu row: option number in game modes 1, 2 and 0x10, where RETRY is missing
 0x0806B858             gRareGhostCases                  # jump table of rare_ghost_get, 32 entries
+0x0806B8D8             gAudioVoicesPerChannel           # [8] s32 5: music voices per channel (reset_all_notes gives each run of 5 voices its channel number); the second word (0) is not read
+0x0806B8E0             gAudioSfxVoiceCount              # [4] s32 4: sound effect voices (reset_all_fx)
+0x0806B8E4             gAudioSfxVoiceBytes              # [4] s32 0xA0 = 4 sfx voices x 0x28 bytes, loop start over gAudioSfxVoices
+0x0806B8E8             gAudioChannelVoiceBytes          # [4] s32 0xC8 = 5 voices x 0x28 bytes, the voices of one music channel (note on / note off)
+0x0806B8EC             gAudioMusicVoiceBytes            # [4] s32 0xC80 = 80 music voices x 0x28 bytes, loop start over gAudioVoices
+0x0806B8F0             gAudioOutBufB2                   # [4] pointer 0x03007684, not read: second word of the output buffer pair of gAudioOutBufB [likely the other stereo side]
+0x0806B8F4             gAudioOutBufA                    # [8] pointer[2] 0x030075A4, 0x030074C4: mixer output buffer filled while gAudioBufFlip is 0, played while it is not; only the first word is read
+0x0806B8FC             gAudioOutBufB                    # [4] pointer 0x030073E4: mixer output buffer filled while gAudioBufFlip is not 0
+0x0806B900             gObjHalfHeights                  # [12] u8[12], half the height in pixels by OAM shape * 4 + size: obj_draw_all centres double-size and flipped pieces with it (y)
+0x0806B90C             gObjHalfWidths                   # [12] u8[12], half the width in pixels by OAM shape * 4 + size (x)
 0x08108888             gHorizonBlocks
 0x0810FAA8             gGroundBlocks
 0x0828E0F0             gSpriteTable
 0x0828ED60             gObjClassTable
 0x0828F5BC             gLevelHeaders
+0x08290714             gSpriteViewFrames                # 65 x 65 bytes: rotation frame by two view angles; identical to DKP 2003
+0x087141B8             gEepromLibVersion                # [12] "EEPROM_V124", version string of Nintendo's EEPROM library; not read
+0x087141C4             gEeprom512Config                 # [12] {u32 512 bytes, u16 64 blocks, u16 wait state bits 0x0300, u8 6 address bits}: 4 Kbit EEPROM, IdentifyEeprom(4) and the fallback
+0x087141D0             gEeprom8kConfig                  # [12] same record for the 64 Kbit EEPROM: 0x2000 bytes, 0x400 blocks, 14 address bits; IdentifyEeprom(0x40)
+0x087141DC             gEepromLibPointers               # [28] u32[7]: 0x02001800 (the library's current-config variable), the two config records, 0x02001800 x 4; not read, constants of the library's other files
+0x087141F8             gLinkSyncRaceEnd                 # [12] "RAREDKP2": signature all linked players must send (link_sync_name_strict) when race_main ends
+0x08714204             gLinkSyncRaceStart               # [12] "RAREDKP1": signature all linked players must send (link_sync_name) before race_main starts the race
+0x08714210             gStrHudLapDigit                  # [4] " 0": hud_lap_text_draw puts the lap number over the 0 and appends it to "Lap"
+0x08714214             gStrNewline                      # [4] "\n" between the label and the time of the time-trial clock (hud_clock_draw)
+0x08714218             gStrSpace                        # [4] " ": blank text (hud_credits_clear_text), separator in init_hud_race_count, empty trophy line in state 61
+0x0871421C             gStrSlash                        # [4] "/" of "RACE n/m" in init_hud_race_count
+0x08714220             gFmtTimeHMS                      # [16] "%.2d:%.2d:%.2d", format_time style 7: hours, minutes, seconds; no caller asks for it
+0x08714230             gFmtTimeMSC                      # [16] "%d:%.2d:%.2d", format_time style 44: minutes, seconds, hundredths; no caller asks for it
+0x08714240             gFmtTimeMSCPadded                # [16] "%.1d:%.2d:%.2d", format_time style 14: minutes, seconds, hundredths; the only style in use
+0x08714250             gFmtTimeTwoFields                # [12] "%.2d:%.2d", format_time style 6 (minutes, seconds) and 3 (hours, minutes); no caller asks for them
+0x087145A8             gLinkSyncNewPage                 # [8] "NEWPAGE": signature the linked players exchange before fe_update changes the menu page
+0x087145B0             gFmtOutOf16                      # [8] "%d / 16": track number in the footer (fe_footer_create)
+0x087145B8             gFmtOutOf4                       # [12] "%.1d / 4": count shown by stats_cup_text
+0x087145C4             gFmtOutOf24                      # [12] "%.1d / 24": jiggy count of a cup shown by stats_cup_text
+0x087145D0             gFmtPlusColon                    # [4] "+%d:" followed by "%d" style text: time gap to the leader, minutes part (results_update)
+0x087145D4             gFmtDecimal                      # [4] "%d": points, prices, counters
+0x087145D8             gFmtRaceOf                       # [8] "%d / %d": race number of the saved GP / races in it (state_24_save_found)
+0x087145E0             gLinkLobbyName                   # [12] "RSVBP00A": game signature for link_lobby_open in state_62_link_setup
+0x087145EC             gLinkXferUnlocksName             # [8] "BP00": name of the link transfer that exchanges the unlock flags (link_flags_pack), state 62
+0x087145F4             gLinkXferCoursesName             # [8] "BP02": name of the link transfer that exchanges gLinkHighestCourse, state 62
+0x087145FC             gLinkXferSeedName                # [8] "BP01": name of the link transfer that exchanges the random seed (rand_sync_next), state 62
+0x08714604             gFmtPageOf                       # [12] "%.1d/%.1d": page number / 11 of the gallery
+0x08714610             gStrUnderscore                   # [4] "_": empty letter of the name entry
+0x08714614             gLinkSyncOldScene                # [8] "RSSBP00": link signature checked by the leftover scene_main_old
 0x0871461C             gCharInfo
+0x08714A9C             gFloorSlowdownCurve              # [264] s32[2][33]: speed change per tick by speed (0-32, speed >> 11) while a slowing floor (hits_floor_type) limits the player's top speed; the second row (327 throughout, at +0x84) is not read
+0x087154EC             gJinjoPalettes                   # [32] pointer[8] to 16-colour palettes by racer number: racer_get_palette uses them for the computer racers in the Jinjo class
+0x0871550C             gFloorParticlePictures           # [40] u32[10], floor type (racer +0x144, set by hits_floor_type) -> picture number (low 4 bits of the particle flags) of the particles thrown up there; type 2 uses entry 3 and its own two sounds
+0x08715534             gTurnSteps                       # [156] {s32 low, s32 high, s32 value}[13]: heading change per tick by steering amount (planeControl); identical to DKP 2003
+0x087155D0             gBankSteps                       # [156] {s32 low, s32 high, s32 value}[13]: bank angle aimed at by steering amount (planeControl); identical to DKP 2003
+0x0871566C             gCompSpeedByClass                # [96] {s32 speed factor 16.16, 3 words not read}[6]: factor on the computer racers' speed (init_comp_player). Rows 0-3 by gGameSetup+0x14 (class) in races, 4 and 5 for the Jiggy Challenge (normal, reversed course): 0.86, 0.95, 1.00, 1.07, 0.73, 0.79
+0x087156CC             gRaceStartCamPos                 # [108] {s32 x, y, z}[9]: camera_race_start's camera path before the start, positions in the player's frame
+0x08715738             gRaceStartCamLook                # [108] {s32 pitch, yaw, third angle}[9]: view angles for the same 9 points
+0x087157A4             gTideAnimPalettes                # [32] pointer[8] to colour animations, by byte 1 of the act_tideanim object's parameters (always 7 on course 0x1D): frame * colours are copied into gPalBuffer
+0x087157C4             gCharDamageFactor                # [36] s32[9] by character, 0x1000 = 1: factor on the damage a racer takes in the dogfight (racer_take_damage); 4.0 for everyone, differs per character in DKP 2003
+0x087157E8             gBattleMeterPos                  # [48] {s32 x, s32 y at the start (off screen), s32 y at the end}[4]: health meters of up to 4 players (init_battle_monitor), pixels
+0x08715818             gCourseIconPos                   # [680] {s32 x, s32 y}[85]: icon positions on the course maps; each gCourses record points at its own run (+0x18) and gives its length (+0x14); the pool holds 20 runs in reverse course order
+0x08715AC0             gBossPlayerSteps                 # [156] {s32 low, s32 high, s32 value}[13]: like gTurnSteps for the player's plane against a boss (act_player_boss: heading, bank, pitch); identical to DKP 2003
+0x08715B5C             gBossDamageFactor                # [36] s32[9] by course - 0x20 (the 8 boss courses), 0x1000 = 1: factor on the damage a boss takes (boss_on_hit, boss_take_hit), 0.5 down to 0.34; the 9th entry (0x500) is not reached
+0x08715B80             gTntBlastRange                   # [40] s32[10] by animation frame of the explosion: squared distance within which act_tnt_barrel hits (600, 1100, 1600, 2100, 2600 and back); identical to DKP 2003
+0x08716A48             gBossShotHitVolume               # [32] s32[8] by shot type (gCharInfo +0x68): volume of the sound of a boss shot hitting (react_bossweapon), 127 for all
+0x08716A68             gBossShotHitPitch                # [32] s32[8] by shot type, 16.16: pitch of that sound
+0x08716A88             gBossShotHitSounds               # [32] s32 sound id[8] by shot type: hit sound
+0x08716AA8             gBossWeaponSprites2              # sprite numbers
+0x08716AC8             gBossShotPitch                   # [32] s32[8] by shot type, 16.16: pitch of the flying sound (bossweapon_sfx_pitch_cb adds the Doppler shift)
+0x08716AE8             gBossShotVolume                  # [32] s32[8] by shot type: volume of the flying sound (bossweapon_sfx_vol_cb lowers it with distance)
+0x08716B08             gBossShotSounds                  # [32] s32 sound id[8] by shot type, -1 none: sound of the shot in flight
+0x08716B28             gBossShotRadius                  # [32] s32[8] by shot type: hit radius given to obj_set_hitbox
+0x08716B48             gBossShotGrowth                  # [64] {s32 full sprite scale, s32 step (x4 per tick)}[8] by shot type: a new shot grows from the plane's nose and flies off once it is full size; {40, 2} for all
+0x08716B88             gBossWeaponSprites               # sprite numbers
+0x08716BA8             gBossShotSpeed                   # [96] s32[8 shot types][3]: launch speed (used doubled) by gGameSetup+0x14: 0 -> column 0, 1 -> column 1; any other class gives column -1, the word before (weaponboss_fire)
+0x08716C08             gPortraitSprites                 # sprite numbers by character
+0x08716C2C             gPortraitFlashPalettes           # [36] pointer[9] by character, equal to gCharInfo +0x78: palette of the portrait on the life meter for 10 ticks after its health changed
+0x08716C50             gPortraitOffsetX                 # [36] s32[9] by character: x offset of the portrait on the life meter, -5 for everyone (init_life_meter)
 0x08716C74             gPowersOfTen                     # fmt_put_int
+0x08716C88             gSinTable256                     # [512] s16[256], 256 * sin of a full turn in 256 steps: menus' sine (spr_draw_rotated, sin_cos_lerp, wave text)
 0x08716E88             gTextIconTable                   # 9 x 0x10
 0x08716F18             gTextSpriteSizes                 # 28 x 0x10
 0x087170DC             gLinkErrorNames                  # 7 x {name, bit}: NO ERROR 1, HARD 8, CHECKSUM 0x10, PLAYER 1-3 0x20/0x40/0x80; the 7th (PLAYER 4) has no valid bit, the next word is a RAM address
 0x08717134             gFeObjTypes                      # 4 x 0x18 {id, sprite, init, update, destroy, sizes}
+0x08717198             gFirstCoursePage                 # [4] s32 0x1F: first page id that is a course (page_id_is_course, course_name_get)
 0x0871719C             gFePages
+0x08717CC0             gJinjoTalkAnims                  # [48] {u16 animation 0, u16 count, u8 *frames}[6], picked at random each time one ends: talking head of speaker 4, Jinjo (FE+0x1044)
+0x08717CF0             gJinjoTalkFrames5                # [12] u8[12] sprite frames of gJinjoTalkAnims[5]
+0x08717CFC             gJinjoTalkFrames4                # [9] u8[9] sprite frames of gJinjoTalkAnims[4]
+0x08717D05             gJinjoTalkFrames3                # [16] u8[16] sprite frames of gJinjoTalkAnims[3]
+0x08717D15             gJinjoTalkFrames2                # [9] u8[9] sprite frames of gJinjoTalkAnims[2]
+0x08717D1E             gJinjoTalkFrames1                # [14] u8[14] sprite frames of gJinjoTalkAnims[1]
+0x08717D2C             gJinjoTalkFrames0                # [8] u8[8] sprite frames of gJinjoTalkAnims[0]
+0x08717D34             gGruntyTalkAnims                 # [48] {u16 animation 0, u16 count, u8 *frames}[6], picked at random each time one ends: talking head of speaker 2, Grunty; also set for speaker 3, which no speech has (FE+0x1044)
+0x08717D64             gGruntyTalkFrames5               # [12] u8[12] sprite frames of gGruntyTalkAnims[5]
+0x08717D70             gGruntyTalkFrames4               # [9] u8[9] sprite frames of gGruntyTalkAnims[4]
+0x08717D79             gGruntyTalkFrames3               # [16] u8[16] sprite frames of gGruntyTalkAnims[3]
+0x08717D89             gGruntyTalkFrames2               # [9] u8[9] sprite frames of gGruntyTalkAnims[2]
+0x08717D92             gGruntyTalkFrames1               # [14] u8[14] sprite frames of gGruntyTalkAnims[1]
+0x08717DA0             gGruntyTalkFrames0               # [8] u8[8] sprite frames of gGruntyTalkAnims[0]
+0x08717DA8             gCheatoTalkAnims                 # [48] {u16 animation 0, u16 count, u8 *frames}[6], picked at random each time one ends: talking head of speaker 1, Cheato (FE+0x1044)
+0x08717DD8             gCheatoTalkFrames5               # [12] u8[12] sprite frames of gCheatoTalkAnims[5]
+0x08717DE4             gCheatoTalkFrames4               # [9] u8[9] sprite frames of gCheatoTalkAnims[4]
+0x08717DED             gCheatoTalkFrames3               # [16] u8[16] sprite frames of gCheatoTalkAnims[3]
+0x08717DFD             gCheatoTalkFrames2               # [9] u8[9] sprite frames of gCheatoTalkAnims[2]
+0x08717E06             gCheatoTalkFrames1               # [14] u8[14] sprite frames of gCheatoTalkAnims[1]
+0x08717E14             gCheatoTalkFrames0               # [8] u8[8] sprite frames of gCheatoTalkAnims[0]
+0x08717E1C             gBottlesTalkAnims                # [48] {u16 animation 0, u16 count, u8 *frames}[6], picked at random each time one ends: talking head of speaker 0, Bottles (FE+0x1044)
+0x08717E4C             gBottlesTalkFrames5              # [26] u8[26] sprite frames of gBottlesTalkAnims[5]
+0x08717E66             gBottlesTalkFrames4              # [13] u8[13] sprite frames of gBottlesTalkAnims[4]
+0x08717E73             gBottlesTalkFrames3              # [23] u8[23] sprite frames of gBottlesTalkAnims[3]
+0x08717E8A             gBottlesTalkFrames2              # [11] u8[11] sprite frames of gBottlesTalkAnims[2]
+0x08717E95             gBottlesTalkFrames1              # [16] u8[16] sprite frames of gBottlesTalkAnims[1]
+0x08717EA5             gBottlesTalkFrames0              # [11] u8[9] sprite frames of gBottlesTalkAnims[0], then 2 bytes of padding
 0x08717EB0             gRareLapTimes                    # 32 x {u32 min, u32 sec}: 16 courses x 2 classes
 0x08717FB0             gRareRaceTimes                   # 32 x {u32 min, u32 sec}: 16 courses x 2 classes
 0x087180B0             gDefaultLapTimes                 # 32 x {u32 min, u32 sec}: 16 courses x 2 classes
 0x087181B0             gDefaultRaceTimes                # 32 x {u32 min, u32 sec}: 16 courses x 2 classes
 0x087182B0             gNameLetters                     # u32[41] characters of the name entry
+0x08718354             gRacerJinjoPalettes              # [16] u16[8] palette id, by racer number: Jinjo icons in the results of the Jinjo GP (0x3F, 0x31, 0x32, 0x33, 0x34, 0x3F, 0x35, 0x36)
+0x08718364             gUnusedPieceSeq0                 # [8] [likely] {u16 animation 0, u16 count 4, u8 *frames}: piece_seq record -> 0x0871836C; no pointer to it, unused
+0x0871836C             gUnusedPieceSeq0Frames           # [4] [likely] u8[4] frames 6-9 of gUnusedPieceSeq0
+0x08718370             gUnusedPieceSeq1                 # [8] [likely] {u16 animation 0, u16 count 10, u8 *frames}: piece_seq record -> 0x08718378; no pointer to it, unused
+0x08718378             gUnusedPieceSeq1Frames           # [12] [likely] u8[10] frames 0-5-1 and 2 bytes of padding
+0x08718384             gUnusedPieceSeq2                 # [8] [likely] piece_seq record -> 0x0871838C, 10 frames; unused
+0x0871838C             gUnusedPieceSeq2Frames           # [12] [likely] u8[10] frames 0-5-1 and padding
+0x08718398             gUnusedPieceSeq3                 # [8] [likely] piece_seq record -> 0x087183A0, 10 frames; unused
+0x087183A0             gUnusedPieceSeq3Frames           # [12] [likely] u8[10] frames 0-5-1 and padding
+0x087183AC             gUnusedPieceSeq4                 # [8] [likely] piece_seq record -> 0x087183B4, 10 frames; unused
+0x087183B4             gUnusedPieceSeq4Frames           # [12] [likely] u8[10] frames 0-5-1 and padding
 0x087183C0             gCreditsScript                   # 0x14 per step; only read by unreachable code
 0x087187BC             gFonts                           # pointers, font_get
+0x087187CC             gFont3                           # [24] gFonts[3]: s16 glyph width, line height, main glyph height, y offset of the main glyph (= height of the accent), accent y shift for small letters, accent y shift for capitals, first pixel row of the accent, tiles per glyph, resource id (type 4), palette id of text sprites [likely], then a pointer to the glyph map ({u8 glyph, u8 accent glyph, s8 width, u8} from character 0x20)
+0x087187E4             gFont2                           # [24] gFonts[2]: s16 glyph width, line height, main glyph height, y offset of the main glyph (= height of the accent), accent y shift for small letters, accent y shift for capitals, first pixel row of the accent, tiles per glyph, resource id (type 4), palette id of text sprites [likely], then a pointer to the glyph map ({u8 glyph, u8 accent glyph, s8 width, u8} from character 0x20)
+0x087187FC             gFont1                           # [24] gFonts[1]: s16 glyph width, line height, main glyph height, y offset of the main glyph (= height of the accent), accent y shift for small letters, accent y shift for capitals, first pixel row of the accent, tiles per glyph, resource id (type 4), palette id of text sprites [likely], then a pointer to the glyph map ({u8 glyph, u8 accent glyph, s8 width, u8} from character 0x20)
+0x08718814             gFont0                           # [24] gFonts[0]: s16 glyph width, line height, main glyph height, y offset of the main glyph (= height of the accent), accent y shift for small letters, accent y shift for capitals, first pixel row of the accent, tiles per glyph, resource id (type 4), palette id of text sprites [likely], then a pointer to the glyph map ({u8 glyph, u8 accent glyph, s8 width, u8} from character 0x20)
 0x087199AC             gHudFont1                        # 0x10
 0x087199BC             gHudFont2                        # 0x10
 0x087199CC             gHudFont0                        # 0x10
-0x08B47604             gResTables                       # resource tables by type
+0x0871A45C             gIntroFlyers                     # [72] pointer[18] to the 0x1C-byte flyer records, last to first
+0x0871A4A4             gIntroFlyerLeft0                 # [28] {s32 sprite 7, s32 layer, s32 scale (0x100 = 1), s32 start x, s32 y, s32 x speed (8.8 per frame), s32 end x}: character flying to the left in the intro, intro_flyer_spawn
+0x0871A4C0             gIntroFlyerLeft1                 # [28] {s32 sprite 0, s32 layer, s32 scale (0x100 = 1), s32 start x, s32 y, s32 x speed (8.8 per frame), s32 end x}: character flying to the left in the intro, intro_flyer_spawn
+0x0871A4DC             gIntroFlyerLeft2                 # [28] {s32 sprite 5, s32 layer, s32 scale (0x100 = 1), s32 start x, s32 y, s32 x speed (8.8 per frame), s32 end x}: character flying to the left in the intro, intro_flyer_spawn
+0x0871A4F8             gIntroFlyerLeft3                 # [28] {s32 sprite 1, s32 layer, s32 scale (0x100 = 1), s32 start x, s32 y, s32 x speed (8.8 per frame), s32 end x}: character flying to the left in the intro, intro_flyer_spawn
+0x0871A514             gIntroFlyerLeft4                 # [28] {s32 sprite 8, s32 layer, s32 scale (0x100 = 1), s32 start x, s32 y, s32 x speed (8.8 per frame), s32 end x}: character flying to the left in the intro, intro_flyer_spawn
+0x0871A530             gIntroFlyerLeft5                 # [28] {s32 sprite 2, s32 layer, s32 scale (0x100 = 1), s32 start x, s32 y, s32 x speed (8.8 per frame), s32 end x}: character flying to the left in the intro, intro_flyer_spawn
+0x0871A54C             gIntroFlyerLeft6                 # [28] {s32 sprite 6, s32 layer, s32 scale (0x100 = 1), s32 start x, s32 y, s32 x speed (8.8 per frame), s32 end x}: character flying to the left in the intro, intro_flyer_spawn
+0x0871A568             gIntroFlyerLeft7                 # [28] {s32 sprite 4, s32 layer, s32 scale (0x100 = 1), s32 start x, s32 y, s32 x speed (8.8 per frame), s32 end x}: character flying to the left in the intro, intro_flyer_spawn
+0x0871A584             gIntroFlyerLeft8                 # [28] {s32 sprite 3, s32 layer, s32 scale (0x100 = 1), s32 start x, s32 y, s32 x speed (8.8 per frame), s32 end x}: character flying to the left in the intro, intro_flyer_spawn
+0x0871A5A0             gIntroFlyerRight0                # [28] {s32 sprite 5, s32 layer, s32 scale (0x100 = 1), s32 start x, s32 y, s32 x speed (8.8 per frame), s32 end x}: character flying to the right in the intro, intro_flyer_spawn
+0x0871A5BC             gIntroFlyerRight1                # [28] {s32 sprite 6, s32 layer, s32 scale (0x100 = 1), s32 start x, s32 y, s32 x speed (8.8 per frame), s32 end x}: character flying to the right in the intro, intro_flyer_spawn
+0x0871A5D8             gIntroFlyerRight2                # [28] {s32 sprite 3, s32 layer, s32 scale (0x100 = 1), s32 start x, s32 y, s32 x speed (8.8 per frame), s32 end x}: character flying to the right in the intro, intro_flyer_spawn
+0x0871A5F4             gIntroFlyerRight3                # [28] {s32 sprite 0, s32 layer, s32 scale (0x100 = 1), s32 start x, s32 y, s32 x speed (8.8 per frame), s32 end x}: character flying to the right in the intro, intro_flyer_spawn
+0x0871A610             gIntroFlyerRight4                # [28] {s32 sprite 1, s32 layer, s32 scale (0x100 = 1), s32 start x, s32 y, s32 x speed (8.8 per frame), s32 end x}: character flying to the right in the intro, intro_flyer_spawn
+0x0871A62C             gIntroFlyerRight5                # [28] {s32 sprite 4, s32 layer, s32 scale (0x100 = 1), s32 start x, s32 y, s32 x speed (8.8 per frame), s32 end x}: character flying to the right in the intro, intro_flyer_spawn
+0x0871A648             gIntroFlyerRight6                # [28] {s32 sprite 8, s32 layer, s32 scale (0x100 = 1), s32 start x, s32 y, s32 x speed (8.8 per frame), s32 end x}: character flying to the right in the intro, intro_flyer_spawn
+0x0871A664             gIntroFlyerRight7                # [28] {s32 sprite 7, s32 layer, s32 scale (0x100 = 1), s32 start x, s32 y, s32 x speed (8.8 per frame), s32 end x}: character flying to the right in the intro, intro_flyer_spawn
+0x0871A680             gIntroFlyerRight8                # [28] {s32 sprite 2, s32 layer, s32 scale (0x100 = 1), s32 start x, s32 y, s32 x speed (8.8 per frame), s32 end x}: character flying to the right in the intro, intro_flyer_spawn
+0x0871A69C             gIntroScrollPlusX                # [16] {s32 x speed step, s32 y speed step, s32 x target speed, s32 y target speed} per frame, 8.8 fixed: background scrolling of the intro, held in gIntro+0x1BC, applied by intro_scroll_update (16, 16, 512, 0)
+0x0871A6AC             gIntroScrollPlusXPlusY           # [16] {s32 x speed step, s32 y speed step, s32 x target speed, s32 y target speed} per frame, 8.8 fixed: background scrolling of the intro, held in gIntro+0x1BC, applied by intro_scroll_update (16, 16, 512, 256)
+0x0871A6BC             gIntroScrollStop                 # [16] {s32 x speed step, s32 y speed step, s32 x target speed, s32 y target speed} per frame, 8.8 fixed: background scrolling of the intro, held in gIntro+0x1BC, applied by intro_scroll_update (8, 8, 0, 0): slows down to a stop
+0x0871A6CC             gIntroScrollMinusX               # [16] {s32 x speed step, s32 y speed step, s32 x target speed, s32 y target speed} per frame, 8.8 fixed: background scrolling of the intro, held in gIntro+0x1BC, applied by intro_scroll_update (0, 4, -1024, 0): x speed is not changed by it, y slows to 0
+0x0871A6DC             gIntroScrollMinusXMinusY         # [16] {s32 x speed step, s32 y speed step, s32 x target speed, s32 y target speed} per frame, 8.8 fixed: background scrolling of the intro, held in gIntro+0x1BC, applied by intro_scroll_update (16, 4, -1024, -128). The 8 bytes after it are not part of it
+0x08B46B44             gProgramMap                      # set by audio_init
 0x08B46E6C             gSongTable                       # 34 songs (31 in the prototype)
 0x08B46EF4             gSfxTable                        # 452 sound effect records (440 in the prototype)
 0x08B474F8             gInstrumentTable                 # set by audio_init
-0x08B46B44             gProgramMap                      # set by audio_init
-0x08059FC4             gWeaponIconSprites               # sprite numbers by item
-0x08716B88             gBossWeaponSprites               # sprite numbers
-0x08716AA8             gBossWeaponSprites2              # sprite numbers
-0x08716C08             gPortraitSprites                 # sprite numbers by character
+0x08B47604             gResTables                       # resource tables by type

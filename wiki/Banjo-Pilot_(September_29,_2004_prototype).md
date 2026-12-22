@@ -26,6 +26,7 @@ The '''September 29, 2004 prototype''' is an unfinished build of ''[[Banjo-Pilot
 The character handling is the same as in the release.
 
 == Leftovers ==
+* The signature linked games send each other is "RARE_DKP"; the release has "RAREDKP1" and "RAREDKP2"
 * 49 KB of debug text headed "SOUND MONITOR ACTIVE", with memory statistics and Time Trial ghosts written out as program code
 * The code of an input recorder, which the release has emptied
 * The table of rivalries between characters from ''[[Diddy Kong Pilot]]'', unchanged and unused

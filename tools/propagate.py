@@ -85,9 +85,11 @@ def main():
                         out[t] = (n, 'usa 0x%08X' % a)
             return out
         r, d = carry(ram), carry(data)
+        mine = {n for _, n, _ in own}
+        d = {a: x for a, x in d.items() if x[0] not in mine}
         have = {n for n, _ in d.values()}
         for n, a in olddata.items():
-            if n not in have and a not in d:
+            if n not in have and a not in d and n not in mine:
                 d[a] = (n, '')
         with open(path + 'symbols.txt', 'w') as f:
             f.write('# Function names: <address> <name>   # how it was matched to the USA build (tools/propagate.py)\n\n')

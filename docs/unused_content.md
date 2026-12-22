@@ -65,12 +65,29 @@ Five of the 31 backgrounds are never opened (static scan). Their internal names,
 * **Saving a Time Trial ghost** (`0x080240CC`, `0x080241F4`). The size of a saved ghost is 0, so the game never keeps one.
 * Erasing the save, decompressors, palette fades, a screen layout loader and vector maths.
 
+* **Time formats**: `format_time` knows six styles, among them hours and minutes; every caller asks for the same one.
+* **Fixed-point routines** at `0x760`–`0x82F` (four kinds of 64-bit products) and three colour conversions at `0xD40`.
 * **Straight-edged window shapes, colour conversions and sprite helpers** without callers; `config/usa/symbols.txt` marks them "no caller".
 
 ## Leftover course data
 
 * The complete course edges, checkpoints and camera paths of *Diddy Kong Pilot*'s boss course are stored again in front of eight boss levels. Nothing points at the copies.
 * **Four backgrounds** (`0x93E2C`, `0xB5020`, `0xD0582`, `0xD3604`) with their maps, and **49 palettes** (31 of them in a row from `0x6B918`), have no pointer. The first two backgrounds and part of the palettes are byte for byte in *Diddy Kong Pilot*.
+
+## Small tables
+
+Nothing points at these *(static scan)*:
+
+* Five short **animation sequences** at `0x08718364`, in the format of the menus' animated pieces: frames 6–9, and four times frames 0 to 5 and back.
+* A list of the eight **cup trophy sprites** (`0x08065A44`), and animation numbers for the chosen class (`0x08065130`).
+
+## Swapped tables on the mode select screen
+
+The menu has two lists of start frames for its icons, one for single player (six modes) and one for link play (four). The code reads them the wrong way round (`0x0803AF06`, `0x0803AFF0`), so in single player the last two modes read their start frame from the next table and get 48. What that does on screen was not checked.
+
+## Link signatures
+
+Linked games check that all players send the same text. The release still uses `RAREDKP1` before a race and `RAREDKP2` after it, the September prototype `RARE_DKP`.
 
 ## Only in the September 2004 prototype
 

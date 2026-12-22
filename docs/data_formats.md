@@ -82,6 +82,19 @@ A resource starts with a word: compression type in the low byte, unpacked size a
 
 All three tile-based builds have the same small ARM and Thumb program at `0xFE0000`–`0xFE3090`, close to the end of the ROM, and the September prototype has a second copy at `0xFFF000`. The game has no pointer to it *(static scan)*. mGBA places the interface of the AGBPrint debug library in the same area (`0xFE2FFE`), so it is probably that library's support code *(not proven)*.
 
+## Tables with a name
+
+Every table of constants the code reads has a name, size and description in the `# data` part of `config/usa/symbols.txt` (`# [16] s32[4], by class: ...`). Most were explained by reading the code that uses them, not by watching it run; `[likely]` marks doubtful ones. `tools/carry_tables.py` finds the same tables in Europe and the September prototype and notes where the contents differ.
+
+Tables among the code: 128 note steps (`0x40000 * 2^((n - 4) / 12)`), envelope rates, a vibrato sine and 30 error messages of the audio engine at `0x283C`; 4-bit numbers mirrored for the Huffman decoder at `0x5E4`; OBJ sizes at `0xBDC`.
+
 ## Not explained yet
 
-About 11 KB of USA constants are located but not understood (`unnamed` in `config/usa/data_map.txt`, counted as not identified), among them the parameters at `0x080592BC` and `0x0805A180`. In code, about 7 KB are tables and padding between functions, mostly the audio engine's tables at `0x283C`.
+| Offset (USA) | Bytes | What is there |
+|---|--:|---|
+| `0x064710` | 12 | s32 4, 0, 0; no pointer, no reader found |
+| `0x065DFC` | 16 | s32 2, 4, 8, 16 behind the four menu background palettes; no pointer |
+| `0x2882C0` | 16 | between two sprites; as colours: one red, one black, six blue |
+| `0x71A6EC` | 8 | s32 313, 34 in front of the songs. 34 is the number of songs (302 and 31 in the September prototype, which has 31) |
+
+Europe has the same four. The September prototype has the last three, 1, 4, 1, 0 at `0x062594` instead of the first, and 8 more bytes at `0x28CDF8`. The voxel prototype has 10 bytes at `0x0529F2` (0, 1, 2, 4, 6, 8, 10, 12, 14, 0) that nothing reads.
