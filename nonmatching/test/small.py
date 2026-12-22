@@ -216,14 +216,14 @@ class Machine:
         u = s.u = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
         for a, n in ((0x08000000, 0x1000000), (0x02000000, 0x40000), (0x03000000, 0x8000), (0x06000000, 0x20000)):
             u.mem_map(a, n)
-        u.mem_write(0x08000000, ver.data)
+        u.mem_write(0x08000000, ver.data[:0x1000000])
         s.entry, s.func, s.edges, s.last = A(func), func, set(), None
         if code:
             u.mem_write(HERE, code)
             s.entry = HERE
         else:
             u.hook_add(UC_HOOK_CODE, s.step, None, s.entry, blocks(s.entry)[2])
-        for n, (count, f) in CALLS.items():
+        for n, (count, f) in ((n, c) for n, c in CALLS.items() if n in ver.addr):
             u.hook_add(UC_HOOK_CODE, s.call, (n, count, f), A(n), A(n))
         for k in range(4):
             u.hook_add(UC_HOOK_CODE, s.call, ('init %d' % k, 1, feobj_init), INIT + 16 * k, INIT + 16 * k)

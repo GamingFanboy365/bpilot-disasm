@@ -57,3 +57,7 @@ It changes gradually, by at most 128 a step.
 * **2:** from the last point until the plane crosses the line through it. It then takes the exit heading, and the player flies again.
 
 In all three, each call closes a quarter of the difference in heading and an eighth in nose and bank; the bank aims at 16 times the heading change of that call. This comes from reading the code.
+
+## Prototype of September 2004
+
+`planeControl` has no `edgeSteer`: steering against the edge of the track always counts in full. In the release its effect falls by an eighth with each call. `struct Racer` is 4 bytes shorter for it.

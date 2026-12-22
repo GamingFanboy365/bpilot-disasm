@@ -137,7 +137,7 @@ s32 player_boss_engine_pitch_cb(struct Object *obj)
 
 #ifdef VERSION_PROTO
 #define MARKER_SPRITE_1 0x7B
-#define MARKER_SPRITE_2 0x7C
+#define MARKER_SPRITE_2 0x7A
 #else
 #define MARKER_SPRITE_1 0x7C
 #define MARKER_SPRITE_2 0x7B

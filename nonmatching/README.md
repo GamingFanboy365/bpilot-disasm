@@ -35,16 +35,46 @@ No difference was found in 700 to 5000 states each of the drafts in the table ab
 
 ## In the running game
 
-`python3 tools/nonmatching_rom.py` builds a USA ROM for testing that runs all Thumb drafts, 17 functions, in place of the originals. The originals are overwritten, so nothing can use them unnoticed. (The two ARM drafts run from IWRAM, where they do not fit.)
+`python3 tools/nonmatching_rom.py [-v usa|eur|proto]` builds a ROM for testing that runs the Thumb drafts in place of the originals. The originals are overwritten, so nothing can use them unnoticed. (The two ARM drafts run from IWRAM, where they do not fit.) It runs 17 functions in each build. In the prototype `charsel_update` takes the place of `intro_scroll_update`, which matches there.
 
-With the same buttons pressed in an emulator, this ROM and the original were compared on all 44 courses for about 35 seconds each, and in the intro, three random menu runs and eight runs meant to open speeches (Bottles' were seen). Pictures were compared, and on the courses also the racers and the race setup, 20 times each. What differed:
+**Same buttons in both ROMs**, comparing pictures and the data of the racers and the race setup:
 
-* The pitch of one engine sound, for a moment, on three courses.
-* Where some specks of sand fly on course 13. The original does exactly the same when its `camera_chase` is delayed a little, so this comes from the timing.
+| | Courses (about 35 s each) | Result |
+|---|---|---|
+| USA | all 44 | same, except the pitch of one engine sound for a moment, and some specks of sand on one course |
+| Europe | 13 | the same as USA |
+| Prototype | all 44 | 26 are the same, with all 8 champion fights and 4 battle maps; the other 18 races drift apart at some point |
 
-The first run also showed a mistake that the random states had missed: `planePlayer` halved the angle of a tumbling plane before cutting it to 16 bits, not after, which made the height differ by 1. It is fixed, and `equiv.py` now tries such angles.
+In the prototype the speeches, the shop and character select were also played: no difference. In USA also the intro, menus, 18 runs of speech pages and 18 visits to Cheato's shop, some with purchases: no difference.
 
-Not reached in the game: `text_icon_place`, `objtile_compact` and most of `speech_update`, such as Cheato's shop.
+**Timing.** The drafts take a few cycles more or less, and the game depends on that. The original does exactly what the draft does when its own function is delayed a little: seen for the sand (USA) and for `camera_chase` in the prototype. That is shown for these two cases, not for every race. So for races that drift apart:
+
+**Real calls, without timing.** `test/ingame.py` races in the emulator, saves all of the memory at calls of a function, and runs the original and the draft on that:
+
+```
+python3 nonmatching/test/ingame.py proto act_comp_player build/bpilot_proto-nonmatching.gba 8 60 17
+```
+
+| Function | Calls, USA | Calls, prototype |
+|---|---|---|
+| `act_comp_player` | 120 | 360 |
+| `planeControl` | 120 | 350 |
+| `planePlayer` | 60 | 230 |
+| `act_player_boss` | 60 | 160 |
+| `camera_chase` | 57 | 47 |
+| `racer_pal_pulse_update` | | 18 |
+
+None of them differs. These tests, and random states on the prototype, found mistakes that the tests of the USA drafts could not show, all fixed:
+
+* `planePlayer` halved the angle of a tumbling plane before cutting it to 16 bits, not after, so the height was off by 1. `equiv.py` now tries such angles.
+* `act_player_boss` and `planeControl` did not know what the prototype lacks: the fall of a beaten plane, and steering that fades at a wall.
+* `planeControl` read two angles of a plane that has been hit at fixed places, which are 4 bytes off in the prototype.
+* `init_player_boss` had a wrong sprite number for the prototype.
+* `objtile_compact` did not have a mistake that the prototype makes (see `docs/c_rewrite.md`).
+
+`VERSION=proto` in front of `test/small.py` or `test/speech.py` tests against the prototype: 0 of 1000 random states differ for `objtile_compact`, `scroll_update`, `pal_rotate`, `text_icon_place`, `counter_count`, `player_boss_advance` and `init_player_boss`, and 0 of 6000 for `speech_update`.
+
+Not reached in the game: `objtile_compact`, about 45% of `speech_update` in USA, and character select with link cable in the prototype.
 
 ## Small functions (USA)
 

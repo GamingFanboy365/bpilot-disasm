@@ -1,5 +1,6 @@
 """speech.py [draft.c] [runs] [seed]: runs speech_update of the ROM and the draft on the same random states of the front end
 in unicorn and compares the calls they make (in order, with their arguments), the result and all of the memory afterwards.
+VERSION=proto in the environment runs that of the September prototype.
 The functions that only read memory are the real ones; the others are replaced by stand-ins with random results."""
 import sys, os, random, struct
 P = os.path.dirname(os.path.abspath(__file__))
@@ -10,6 +11,19 @@ from unicorn import *
 from unicorn.arm_const import *
 
 FUNC = 'speech_update'
+PROTO = equiv.VERSION == 'proto'
+ITEMS = 20 if PROTO else 21
+
+
+def O(o):
+    """offset of a field of struct Fe, from that in the usa build"""
+    if not PROTO or o < 0xE8 or 0x380 <= o < 0x610:
+        return o
+    if o < 0x2A4 or 0x1028 <= o < 0x104C:
+        return o - 4
+    return {0x2511: 0x2483, 0x264C: 0x25BC}.get(o) or (o - 0x90 if 0x2514 <= o < 0x274C else o - 0x9C)
+
+
 A = lambda n: ver.addr[n] & ~1
 w = lambda *v: struct.pack('<%dI' % len(v), *[x & 0xffffffff for x in v])
 FE, BOX, DIALOG, NEW, PIECE = 0x02010000, 0x02014000, 0x02014100, 0x02014200, 0x02014400
@@ -38,7 +52,7 @@ CALLS = {
 class Machine:
     def __init__(s, code=None):
         u = s.u = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
-        u.mem_map(0x08000000, 0x1000000); u.mem_map(0x02000000, 0x40000); u.mem_map(0x03000000, 0x8000)
+        u.mem_map(0x08000000, 0x2000000); u.mem_map(0x02000000, 0x40000); u.mem_map(0x03000000, 0x8000)
         u.mem_write(0x08000000, ver.data)
         s.entry, s.cov = A(FUNC), set()
         if code:
@@ -47,7 +61,7 @@ class Machine:
         for n in CALLS:
             u.hook_add(UC_HOOK_CODE, s.call, n, A(n), A(n))
         u.hook_add(UC_HOOK_MEM_INVALID, s.bad)
-        u.hook_add(UC_HOOK_BLOCK, lambda u, a, z, d: s.cov.add(a), None, s.entry, s.entry + 0x1230)
+        u.hook_add(UC_HOOK_BLOCK, lambda u, a, z, d: s.cov.add(a), None, s.entry, s.entry + 0x1210)
 
     def bad(s, u, t, a, sz, v, d):
         s.log.append(('BAD ACCESS', hex(a)))
@@ -120,27 +134,29 @@ def state(seed):
     p(fe, 0xD8, R(0, 72), 0, R(0, 9), step)
     link = R(0, 3)
     for i in range(4):
-        p(fe, 0x114 + 4 * i, pick(0, 1, 2, 3, 4, 5, 5, 6, 7, 8))
-    p(fe, 0x148, R(0, 1)); fe[0x168:0x16A] = struct.pack('<H', R(0, 65535)); p(fe, 0x16C, 0x55)
-    fe[0x27C:0x280] = bytes((R(0, 1), R(0, 1), pick(0, 1, 2), 0)); fe[0x298] = R(0, 255)
-    p(fe, 0x29C, NEW + 0x180); p(fe, 0x38C, BOX, NEW + 0x40)
+        p(fe, O(0x114) + 4 * i, pick(0, 1, 2, 3, 4, 5, 5, 6, 7, 8))
+    p(fe, O(0x148), R(0, 1)); fe[O(0x168):O(0x16A)] = struct.pack('<H', R(0, 65535)); p(fe, O(0x16C), 0x55)
+    fe[O(0x27C):O(0x280)] = bytes((R(0, 1), R(0, 1), pick(0, 1, 2), 0)); fe[O(0x298)] = R(0, 255)
+    p(fe, O(0x29C), NEW + 0x180); p(fe, 0x38C, BOX, NEW + 0x40)
     p(fe, 0x60C, R(0, 1))
     for o in range(0x5AC, 0x60C, 4):
         p(fe, o, R(0, 0xFF))
-    p(fe, 0x1028, PIECE, ver.addr['gBottlesTalkAnims'], R(-1, 40), SPEECH(k), R(0x6B, 0x70), R(0, 240), R(0, 160),
+    p(fe, O(0x1028), PIECE, ver.addr['gBottlesTalkAnims'], R(-1, 40), SPEECH(k), R(0x64, 0x68) if PROTO else R(0x6B, 0x70), R(0, 240), R(0, 160),
       ver.addr['gJinjoTalkAnims'], R(1, 6))
-    fe[0x2511] = R(0, 1); fe[0x2512] = pick(0, 0, 0, 1, 2)
+    fe[O(0x2511)] = R(0, 1); wait = pick(0, 0, 0, 1, 2)
+    if not PROTO:
+        fe[0x2512] = wait
     for o in range(0x2514, 0x264C, 4):
-        p(fe, o, R(0, 0xFF))
-    count = pick(R(4, 21), R(0, 3)); first = R(0, max(0, count - 4)); row = pick(0, 3, R(0, 3))
-    fe[0x264C] = row
-    for i in range(21):
-        p(fe, 0x2650 + 12 * i, R(0, 20), pick(1, R(1, 999)), pick(0, 0, 0, 1))
-    fe[0x274C:0x2750] = bytes((count, first)) + struct.pack('<H', R(0, 999))
+        p(fe, O(o), R(0, 0xFF))
+    count = pick(R(4, ITEMS), R(0, 3)); first = R(0, max(0, count - 4)); row = pick(0, 3, R(0, 3))
+    fe[O(0x264C)] = row
+    for i in range(ITEMS):
+        p(fe, O(0x2650) + 12 * i, R(0, ITEMS - 1), pick(1, R(1, 999)), pick(0, 0, 0, 1))
+    fe[O(0x274C):O(0x274C) + 4] = bytes((count, first)) + struct.pack('<H', R(0, 999))
     save[0x52:0x72] = bytes(6 if r.random() < pick(.95, 1) else R(0, 5) for _ in range(32))
     if r.random() < .5:
         save[0x52:0x72] = bytes([6]) * 32
-    save[0x72:0x74] = struct.pack('<H', pick(R(0, 999), fe[0x274E] | fe[0x274F] << 8))
+    save[0x72:0x74] = struct.pack('<H', pick(R(0, 999), fe[O(0x274E)] | fe[O(0x274F)] << 8))
     for o in list(range(0x74, 0xF4, 4)) + list(range(0x154, 0x1D4, 4)):
         p(save, o, R(0, 20000))
     p(mode, 0xC, pick(3, R(0, 5)), R(0, 3), R(0, 3), R(0, 2), R(0, 3)); mode[0xDC] = link

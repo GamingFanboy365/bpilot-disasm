@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """
-Build a USA ROM that runs the C drafts of nonmatching/ in place of the original functions.
+Build a ROM that runs the C drafts of nonmatching/ in place of the original functions.
 
-Usage: nonmatching_rom.py [-o out.gba] [function ...]        (default: every Thumb draft)
+Usage: nonmatching_rom.py [-v usa|eur|proto] [-o out.gba] [function ...]
+                                                             (default: every Thumb draft)
+       a function can also come from any other file: charsel_update=src/fe_big_char.c
 
 Each draft is compiled, linked into the empty space at the end of the ROM, and the start of
 the original function is overwritten with a jump to it (through the stack, since r0-r3 hold the
@@ -16,7 +18,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cbuild                                                                # noqa: E402
 
 TOP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FREE, FREE_END = 0xD07000, 0xFE0000
+FREE, FREE_END = 0xD07000, 0xFD0000
+# matches in the other builds, but not in the prototype
+PROTO = {'charsel_update': TOP + '/src/fe_big_char.c'}
 
 
 def drafts():
@@ -30,22 +34,31 @@ def drafts():
 
 
 def main():
-    args = sys.argv[1:]
-    out = TOP + '/build/bpilot_usa-nonmatching.gba'
+    args, v = sys.argv[1:], 'usa'
+    if args[:1] == ['-v']:
+        v, args = args[1], args[2:]
+    out = TOP + '/build/bpilot_%s-nonmatching.gba' % v
     if args[:1] == ['-o']:
         out, args = args[1], args[2:]
-    ver = cbuild.Version('usa')
+    ver = cbuild.Version(v)
     rom = bytearray(ver.data)
     if rom[FREE:FREE_END].strip(b'\xff'):
         sys.exit('the free space is not empty')
     files, at = drafts(), FREE
+    if v == 'proto':
+        files.update(PROTO)
+        del files['intro_scroll_update']            # matches there: src/intro_scroll.c
+    for i, x in enumerate(args):
+        if '=' in x:
+            args[i], f = x.split('=')
+            files[args[i]] = os.path.abspath(f)
     unknown = set(args) - set(files)
     if unknown:
         sys.exit('no draft: ' + ' '.join(sorted(unknown)))
     sizes = {o: e - o for o, e in zip(ver.starts, ver.starts[1:])}
     for name in args or files:
         with tempfile.TemporaryDirectory() as t:
-            cbuild.compile_c(files[name], 'usa', t + '/a.s')
+            cbuild.compile_c(files[name], v, t + '/a.s')
             cbuild.assemble(t + '/a.s', t + '/a.o')
             code, rel = cbuild.functions(t + '/a.o')[name]
         base = 0x08000000 + at

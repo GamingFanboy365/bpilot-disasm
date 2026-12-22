@@ -79,10 +79,12 @@ struct Pb {
     /* 120 */ s32 enginePitch;
     /* 124 */ s32 engineVolume;
     /* 128 */ s32 engineState;
+#ifndef VERSION_PROTO
     /* 12C */ s32 fallNose;
     /* 130 */ s32 fallTimer;
     /* 134 */ s32 fallAccel;
     /* 138 */ s32 fallSpeed;
+#endif
     /* 13C */ s32 viewTurn;
     /* 140 */ s32 shakeRollTarget;
     /* 144 */ s32 shakeRoll;
@@ -758,6 +760,7 @@ static inline void boss_shake(struct Object *obj, struct Pb *boss)
     }
 }
 
+#ifndef VERSION_PROTO       /* in the prototype a beaten plane does not fall */
 static inline void boss_set_nose(s32 *nose, s32 angle)
 {
     *nose = angle;
@@ -800,6 +803,7 @@ static inline void boss_fall(struct Object *obj, struct Pb *boss)
         obj_initialise(smoke, 0);
     }
 }
+#endif
 
 /* The view turns around: 0 behind the plane, 0x8000 in front of it */
 
@@ -998,8 +1002,10 @@ void act_player_boss(struct Object *obj)
         boss_move_nose(boss, pad);
         boss_roll(obj, boss);
         boss_shake(obj, boss);
+#ifndef VERSION_PROTO
         if (RACER_INFO(obj)->flags & 0x4000000)
             boss_fall(obj, boss);
+#endif
         break;
     }
     if (!(RACER_INFO(obj)->flags & RACER_ON_ROUTE)) {

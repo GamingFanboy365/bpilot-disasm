@@ -6,8 +6,6 @@ extern const struct Checkpoint *gAutopilotPoints;   /* 0x020162F8, 12 bytes each
 
 extern s16 ram_atan2(s32 x, s32 y) MATH_CODE;
 
-#define HIT_YAW(racer) (*(s16 *)((u8 *)(racer) + 0x66))
-#define SPIN_PITCH(racer) (*(s16 *)((u8 *)(racer) + 0x6E))
 
 /* Eases an angle to another one, twice per call */
 #define EASE_ANGLE(angle, wanted, shift)                                                \
@@ -94,6 +92,9 @@ static inline void plane_turn(struct Object *obj, struct Racer *racer, struct Pa
             rate = gTurnSteps[i].value;
     }
     turn = (racer->turnFactor * rate >> 8) << 1;
+#ifdef VERSION_PROTO
+    RACER_INFO(obj)->heading += turn;
+#else
     if (racer->edgeTurn == 0) {
         RACER_INFO(obj)->heading += turn;
         racer->edgeSteer = 0x100;
@@ -107,6 +108,7 @@ static inline void plane_turn(struct Object *obj, struct Racer *racer, struct Pa
         if (racer->edgeSteer < 0)
             racer->edgeSteer = 0;
     }
+#endif
     RACER_INFO(obj)->heading += racer->edgeTurn;
     RACER_INFO(obj)->lean += angle_diff_iwram(rate << 5, RACER_INFO(obj)->lean) >> 3;
     RACER_INFO(obj)->lean += angle_diff_iwram(rate << 5, RACER_INFO(obj)->lean) >> 3;
@@ -750,8 +752,8 @@ static inline void plane_set_angles(struct Object *obj, struct Racer *racer)
         ANGLE_BACK(racer->boostRollAngle);
     if (racer->hitState != 2)
         ANGLE_BACK(RACER_INFO(obj)->loopAngle);
-    obj->yaw = racer->nose + RACER_INFO(obj)->loopAngle + HIT_YAW(racer) + racer->wobble[WOBBLE_YAW] + racer->shakeYaw;
-    obj->pitch = RACER_INFO(obj)->leanHeading + RACER_INFO(obj)->heading + SPIN_PITCH(racer) + racer->wobble[WOBBLE_PITCH] + racer->shakePitch;
+    obj->yaw = racer->nose + RACER_INFO(obj)->loopAngle + racer->hitYaw + racer->wobble[WOBBLE_YAW] + racer->shakeYaw;
+    obj->pitch = RACER_INFO(obj)->leanHeading + RACER_INFO(obj)->heading + racer->spinPitch + racer->wobble[WOBBLE_PITCH] + racer->shakePitch;
     obj->roll = racer->bank + RACER_INFO(obj)->extraRoll + racer->rollAngle + racer->wobble[WOBBLE_ROLL] + racer->shakeRoll + racer->boostRollAngle;
     RACER_INFO(obj)->bankAndNose = racer->bank;
     *(s16 *)((u8 *)RACER_INFO(obj) + 0x56) = racer->nose;

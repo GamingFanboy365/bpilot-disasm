@@ -5,12 +5,17 @@ The '''September 29, 2004 prototype''' is an unfinished build of ''[[Banjo-Pilot
 * All four [[Battle maps in Banjo-Pilot|battle maps]] have other scenery or starting positions.
 * One booster is in a different place on [[Cauldron Keep (Banjo-Pilot)|Cauldron Keep]], [[Clanker's River (Banjo-Pilot)|Clanker's River]] and [[Hailfire Peaks (Banjo-Pilot)|Hailfire Peaks]], and a little scenery on [[Terrydactyland (Banjo-Pilot)|Terrydactyland]] and [[Grunty Industries (Banjo-Pilot)|Grunty Industries]].
 * [[Cheato (Banjo-Pilot)|Cheato]] does not have the Photo Album.
+* Cheato's question whether to buy something starts on the answer to buy. Buying and leaving make no sounds.
+* Buying the Rare times from Cheato gives the lap record the new name when a race record is beaten, and the other way round.
+* SELECT on the character screen asks whether to return to the main menu.
 * The third place's item chances in 3-player dogfights add up to 90 percent instead of 100.
 * [[Witchyworld (Banjo-Pilot)|Witchyworld]] plays the music of Hailfire Peaks, and the battle maps use race music.
 * Two ostriches stand on Terrydactyland.
 * The credits show a corrupted screen when started by hand.
 * The options menu has a language setting, which the American release leaves out.
 * Beating a champion awards no pages.
+* The player's plane does not smoke and fall when a champion has used up its energy, as it does in the release.
+* Steering against the edge of the track keeps its full effect. In the release it fades while the plane touches the edge.
 * Characters' voices play at a fixed pitch without pauses; the release varies both.
 * In Time Trial, the names of the race and lap record holders are swapped while moving through the course list.
 * Full-screen transitions make no sound.

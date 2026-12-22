@@ -154,3 +154,5 @@ Seen while reading the code; none of them was looked for on the screen.
 * European release: the players' labels in the results of a link race (`results_rows_create`) are always the English ones, though the race start (`fe_big_race.c`) picks them by language.
 * `text_sprite_create_custom` asks `char_is_upper` about the number of the letter's tile instead of the letter, to choose the height of an accent.
 * `heap_alloc` clears the flag `MEM_SPLIT` before it tests it, so the test never succeeds.
+* Prototype of September 2004: `objtile_compact` copies the picture of a sprite back to its old place in video memory after it has given the sprite a new one. The release copies it to the new place.
+* Prototype of September 2004: Cheato's Rare times (`speech_update`) come with the race record names and the lap record names the wrong way round.

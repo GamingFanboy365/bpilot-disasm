@@ -7,7 +7,8 @@ sys.path[:0]=[T+'/tools',P]
 import cbuild
 from unicorn import *
 from unicorn.arm_const import *
-ver=cbuild.Version('usa')
+VERSION=os.environ.get('VERSION','usa')       # VERSION=proto python3 speech.py ...
+ver=cbuild.Version(VERSION)
 A=lambda n:ver.addr[n]&~1
 HERE=0x08200000
 OBJ,INFO,PAD,PART,NEW,NEWD,STK=0x0203E000,0x0203E100,0x0203E200,0x0203E400,0x0203F000,0x0203F100,0x03007E00
@@ -21,7 +22,7 @@ class M:
     def __init__(s,code=None,func=None):
         u=s.u=Uc(UC_ARCH_ARM,UC_MODE_ARM|UC_MODE_THUMB); s.log=[]; s.func=func
         u.mem_map(0x08000000,0x1000000); u.mem_map(0x02000000,0x40000); u.mem_map(0x03000000,0x8000); u.mem_map(0x04000000,0x1000)
-        u.mem_write(0x08000000,ver.data); s.entry=A(func)
+        u.mem_write(0x08000000, ver.data[:0x1000000]); s.entry=A(func)
         if code: u.mem_write(HERE,code); s.entry=HERE
         s.stubs={A(n):n for n in NARG if n in ver.addr and n!=func}
         for a in s.stubs: u.hook_add(UC_HOOK_CODE,s.stub,begin=a,end=a)
@@ -59,7 +60,7 @@ for g in ver.rom.segs:
 s_iwram=bytes(iw)
 def build(src,func):
     with tempfile.TemporaryDirectory() as t:
-        cbuild.compile_c(src,'usa',t+'/a.s'); cbuild.assemble(t+'/a.s',t+'/a.o')
+        cbuild.compile_c(src,VERSION,t+'/a.s'); cbuild.assemble(t+'/a.s',t+'/a.o')
         code,rel=cbuild.functions(t+'/a.o')[func]
     blob=bytearray(code+bytes(-len(code)%4)); rr=[]
     for r in rel:

@@ -7,8 +7,10 @@ struct SpeechBox {
     struct TextBox *dialog;     /* NULL: the speech is over */
     s32 voice;
     s32 speaker;
+#ifndef VERSION_PROTO
     s32 voiceDelay;
     s32 lastSound;
+#endif
 };
 
 struct TextBox {
@@ -30,8 +32,36 @@ struct RecordTime {
 #define SPEAKER_BOTTLES 0
 #define SPEAKER_CHEATO 1
 #define SPEAKER_GRUNTY 2
-#define SPEAKER_GRUNTY_2 3
+#ifdef VERSION_PROTO
+#define SPEAKER_JINJO 3
+#else
+#define SPEAKER_GRUNTY_2 3      /* with another picture */
 #define SPEAKER_JINJO 4
+#endif
+
+#ifdef VERSION_PROTO
+#define WIPE_SHAPE 1
+#define RES_BOTTLES 0x65
+#define RES_CHEATO 0x64
+#define RES_GRUNTY 0x66
+#define RES_CAULDRON 0x67
+#define RES_JINJO 0x68
+#define RES_ANSWER 0x22
+#define YES_FIRST 1             /* the cursor of "buy it?" starts on YES */
+#define NOTICE_CHEATO 0x10      /* Save.noticeFlags: row of the main menu that is marked as new */
+#else
+#define WIPE_SHAPE 0
+#define RES_BOTTLES 0x6C
+#define RES_CHEATO 0x6B
+#define RES_GRUNTY 0x6D
+#define RES_CAULDRON 0x6F
+#define RES_JINJO 0x70
+#define RES_ANSWER 0x23
+#define YES_FIRST 0
+#define NOTICE_CHEATO 0x20
+#endif
+
+#define STEP_AUTOSAVE (STEP_LEAVE - 1)
 
 /* What happened in the shop */
 enum ShopResult {
@@ -47,8 +77,8 @@ extern struct PieceSeq gBottlesTalkAnims[];
 extern struct PieceSeq gCheatoTalkAnims[];
 extern struct PieceSeq gGruntyTalkAnims[];
 extern struct PieceSeq gJinjoTalkAnims[];
-extern const struct ShopItem gShopItems[21];
-extern const struct Speech gShopItemSpeech[21];
+extern const struct ShopItem gShopItems[SHOP_ITEMS];
+extern const struct Speech gShopItemSpeech[SHOP_ITEMS];
 extern const struct RecordTime gRareRaceTimes[16][2];
 extern const struct RecordTime gRareLapTimes[16][2];
 extern const s32 gRareNameLetters[3];
@@ -106,7 +136,9 @@ static inline s32 shop_update(void)
             if (gFe->yesChosen != 0) {
                 struct ShopEntry *entry;
 
+#ifndef VERSION_PROTO
                 gFe->soundCue = 26;
+#endif
                 entry = &gFe->shopList[gFe->shopFirst + gFe->shopRow];
                 entry->sold = 1;
                 unlock_flag_set(gShopItems[entry->item].flag);
@@ -117,7 +149,9 @@ static inline s32 shop_update(void)
             }
             /* fall through */
         case 7:
+#ifndef VERSION_PROTO
             gFe->soundCue = CUE_BACK;
+#endif
             gFe->shopAsking = 0;
             spr_free(gFe->shopRows[gFe->shopRow][0].sprite);
             spr_free(gFe->shopRows[gFe->shopRow][1].sprite);
@@ -133,12 +167,17 @@ static inline s32 shop_update(void)
         }
     } else {
         ret = SHOP_NOTHING;
+#ifndef VERSION_PROTO
         if (gFe->shopWait) {
             gFe->shopWait--;
-        } else {
+        } else
+#endif
+        {
             switch (gFe->action[gGameMode.myLinkId]) {
             case 1:
+#ifndef VERSION_PROTO
                 gFe->soundCue = 18;
+#endif
                 if (gFe->shopFirst + gFe->shopRow == 0) {
                     if (gFe->shopCount < 4) {
                         gFe->shopFirst = 0;
@@ -157,7 +196,9 @@ static inline s32 shop_update(void)
                 }
                 break;
             case 2:
+#ifndef VERSION_PROTO
                 gFe->soundCue = 18;
+#endif
                 if (gFe->shopFirst + gFe->shopRow == gFe->shopCount - 1) {
                     gFe->shopRow = 0;
                     gFe->shopFirst = 0;
@@ -174,7 +215,9 @@ static inline s32 shop_update(void)
             case 6: {
                 struct ShopEntry *entry;
 
+#ifndef VERSION_PROTO
                 gFe->soundCue = 2;
+#endif
                 entry = &gFe->shopList[gFe->shopFirst + gFe->shopRow];
                 if (!entry->sold) {
                     if (gSave.cheatoPages >= entry->price) {
@@ -183,18 +226,18 @@ static inline s32 shop_update(void)
                         gFe->shopRows[gFe->shopRow][1].y = 82;
                         gFe->shopRows[gFe->shopRow][2].y = 82;
                         gFe->shopPanel.y = 90;
-                        gFe->yesChosen = 0;
+                        gFe->yesChosen = YES_FIRST;
 
                         button = &gFe->confirmYes;
-                        if (spr_res_is_compressed(0x23) && !spr_res_is_loaded(0x23))
-                            spr_res_load(0x23);
+                        if (spr_res_is_compressed(RES_ANSWER) && !spr_res_is_loaded(RES_ANSWER))
+                            spr_res_load(RES_ANSWER);
                         button->text.sprite = text_sprite_create_line(304, 0, 1);
                         spr_set_layer(button->text.sprite, 25, 0);
                         button->text.y = 112;
                         button->text.flags = 0;
                         button->text.slideFrom = 1;
                         button->text.slideDelay = 0;
-                        button->panel.sprite = spr_create(0x23);
+                        button->panel.sprite = spr_create(RES_ANSWER);
                         spr_set_layer(button->panel.sprite, 25, 0);
                         button->panel.x = 70;
                         button->panel.y = 120;
@@ -214,7 +257,7 @@ static inline s32 shop_update(void)
                         button->text.flags = 0;
                         button->text.slideFrom = 1;
                         button->text.slideDelay = 0;
-                        button->panel.sprite = spr_create(0x23);
+                        button->panel.sprite = spr_create(RES_ANSWER);
                         spr_set_layer(button->panel.sprite, 25, 0);
                         button->panel.x = 170;
                         button->panel.y = 120;
@@ -284,6 +327,13 @@ static inline s32 shop_update(void)
 }
 
 /* The lap and race records become the Rare times where those are better */
+#ifdef VERSION_PROTO
+#define RARE_RACE_NAMES lapRecordNames      /* the prototype mixes them up: the times are right, the names are not */
+#define RARE_LAP_NAMES raceRecordNames
+#else
+#define RARE_RACE_NAMES raceRecordNames
+#define RARE_LAP_NAMES lapRecordNames
+#endif
 static inline void rare_times_set(void)
 {
     s32 i, j, time;
@@ -293,25 +343,25 @@ static inline void rare_times_set(void)
         if (gSave.raceRecords[i * 2] > time) {
             gSave.raceRecords[i * 2] = time;
             for (j = 0; j < 3; j++)
-                gSave.raceRecordNames[i * 6 + j] = gRareNameLetters[j];
+                gSave.RARE_RACE_NAMES[i * 6 + j] = gRareNameLetters[j];
         }
         time = time_to_frames(&gRareRaceTimes[i][1]);
         if (gSave.raceRecords[i * 2 + 1] > time) {
             gSave.raceRecords[i * 2 + 1] = time;
             for (j = 0; j < 3; j++)
-                gSave.raceRecordNames[i * 6 + 3 + j] = gRareNameLetters[j];
+                gSave.RARE_RACE_NAMES[i * 6 + 3 + j] = gRareNameLetters[j];
         }
         time = time_to_frames(&gRareLapTimes[i][0]);
         if (gSave.lapRecords[i * 2] > time) {
             gSave.lapRecords[i * 2] = time;
             for (j = 0; j < 3; j++)
-                gSave.lapRecordNames[i * 6 + j] = gRareNameLetters[j];
+                gSave.RARE_LAP_NAMES[i * 6 + j] = gRareNameLetters[j];
         }
         time = time_to_frames(&gRareLapTimes[i][1]);
         if (gSave.lapRecords[i * 2 + 1] > time) {
             gSave.lapRecords[i * 2 + 1] = time;
             for (j = 0; j < 3; j++)
-                gSave.lapRecordNames[i * 6 + 3 + j] = gRareNameLetters[j];
+                gSave.RARE_LAP_NAMES[i * 6 + 3 + j] = gRareNameLetters[j];
         }
     }
 }
@@ -370,7 +420,7 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
         case SPEAKER_BOTTLES:
             page = 5;
             music_play_track(29);
-            gFe->speakerRes = 0x6C;
+            gFe->speakerRes = RES_BOTTLES;
             gFe->talkSeqs = gBottlesTalkAnims;
             gFe->talkSeqCount = 6;
             gFe->speakerX = 120;
@@ -379,7 +429,7 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
         case SPEAKER_CHEATO:
             page = 6;
             music_play_track(24);
-            gFe->speakerRes = 0x6B;
+            gFe->speakerRes = RES_CHEATO;
             gFe->talkSeqs = gCheatoTalkAnims;
             gFe->talkSeqCount = 6;
             gFe->speakerX = 120;
@@ -389,12 +439,13 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
         case SPEAKER_GRUNTY:
             page = 7;
             music_play_track(30);
-            gFe->speakerRes = 0x6D;
+            gFe->speakerRes = RES_GRUNTY;
             gFe->talkSeqs = gGruntyTalkAnims;
             gFe->talkSeqCount = 6;
             gFe->speakerX = 135;
             gFe->speakerY = 120;
             break;
+#ifndef VERSION_PROTO
         case SPEAKER_GRUNTY_2:
             page = 7;
             music_play_track(30);
@@ -404,10 +455,11 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
             gFe->speakerX = 135;
             gFe->speakerY = 120;
             break;
+#endif
         case SPEAKER_JINJO:
             page = 8;
             music_play_track(25);
-            gFe->speakerRes = 0x70;
+            gFe->speakerRes = RES_JINJO;
             gFe->talkSeqs = gJinjoTalkAnims;
             gFe->talkSeqCount = 6;
             gFe->speakerX = 140;
@@ -438,10 +490,12 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
         gFe->speakerSway = 0;
         switch ((u32)gFe->speech->speaker) {
         case SPEAKER_GRUNTY:
+#ifndef VERSION_PROTO
         case SPEAKER_GRUNTY_2:
-            if (spr_res_is_compressed(0x6F) && !spr_res_is_loaded(0x6F))
-                spr_res_load(0x6F);
-            gFe->cauldron = spr_create(0x6F);
+#endif
+            if (spr_res_is_compressed(RES_CAULDRON) && !spr_res_is_loaded(RES_CAULDRON))
+                spr_res_load(RES_CAULDRON);
+            gFe->cauldron = spr_create(RES_CAULDRON);
             spr_set_layer(gFe->cauldron, 252, 3);
             break;
         default:
@@ -452,7 +506,7 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
         speech_box_create(gFe->speechBox, gFe->speech->speaker, gFe->speech->text, NULL);
         gFe->speechFrame = gFe->speechBox->dialog->frame;
         if (gCubeWipe == NULL)
-            wipe_start_full(0, 1);
+            wipe_start_full(WIPE_SHAPE, 1);
         gFe->step = 3;
         break;
     case 3:
@@ -492,7 +546,7 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
             if (speech_box_update(gFe->speechBox, 1, 0)) {
                 gFe->speech = speech_get(50);
                 if (!is_unlocked(0x7C)) {
-                    gSave.noticeFlags |= 0x20;
+                    gSave.noticeFlags |= NOTICE_CHEATO;
                     unlock_flag_set(0x7C);
                 }
                 speech_box_create(gFe->speechBox, gFe->speech->speaker, gFe->speech->text, gFe->speechFrame);
@@ -510,7 +564,7 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
             if (speech_box_update(gFe->speechBox, 1, 1)) {
                 grand_prix_gold_check();
                 gSave.cheatoVisit = 0;
-                gFe->step = 10;
+                gFe->step = STEP_AUTOSAVE;
             }
             break;
         /* the champion of the Feather Cup is beaten: Grunty's class opens the first time */
@@ -523,35 +577,43 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
                 } else {
                     grand_prix_gold_check();
                     gSave.cheatoVisit = 0;
-                    gFe->step = 10;
+                    gFe->step = STEP_AUTOSAVE;
                 }
             }
             break;
         case 0xD0:
-            if (speech_box_update(gFe->speechBox, 1, 1)) {
-                gSave.cheatoVisit = 0;
-                gFe->step = 10;
-            }
-            break;
-        /* a trophy from the Jinjos */
+#ifdef VERSION_PROTO
         case 0xD3:
         case 0xD4:
         case 0xD5:
         case 0xD6:
+#endif
+            if (speech_box_update(gFe->speechBox, 1, 1)) {
+                gSave.cheatoVisit = 0;
+                gFe->step = STEP_AUTOSAVE;
+            }
+            break;
+        /* a trophy from the Jinjos */
+#ifndef VERSION_PROTO
+        case 0xD3:
+        case 0xD4:
+        case 0xD5:
+        case 0xD6:
+#endif
         case 0xD7:
             if (speech_box_update(gFe->speechBox, 1, 1)) {
                 if (!is_unlocked(0x7B)) {
                     unlock_flag_set(0x7B);
-                    gSave.noticeFlags |= 0x20;
+                    gSave.noticeFlags |= NOTICE_CHEATO;
                 }
                 gSave.cheatoVisit = 0;
-                gFe->step = 10;
+                gFe->step = STEP_AUTOSAVE;
             }
             break;
         case 0xD9:
         case 0x108:
             if (speech_box_update(gFe->speechBox, 1, 1))
-                gFe->step = 10;
+                gFe->step = STEP_AUTOSAVE;
             break;
         /* a jiggy race is won; one speech more when no course of the class is left */
         case 0xEF:
@@ -570,10 +632,10 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
                 }
             } else if (speech_box_update(gFe->speechBox, 1, 1)) {
                 if (gFe->newJiggies) {
-                    gFe->step = 10;
+                    gFe->step = STEP_AUTOSAVE;
                 } else {
                     if (leaveKind == 3)
-                        wipe_start_full(0, 0);
+                        wipe_start_full(WIPE_SHAPE, 0);
                     gFe->step = STEP_LEAVE;
                 }
             }
@@ -606,7 +668,9 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
         case 0x11E:
         case 0x11F:
         case 0x120:
+#ifndef VERSION_PROTO
         case 0x141:
+#endif
             if (gFe->speechBox->dialog == NULL) {
                 s32 text;
 
@@ -645,7 +709,7 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
         case 0x107:
             if (speech_box_update(gFe->speechBox, 0, 1)) {
                 if (leaveKind == 3)
-                    wipe_start_full(0, 0);
+                    wipe_start_full(WIPE_SHAPE, 0);
                 gFe->step = STEP_LEAVE;
             }
             break;
@@ -654,20 +718,20 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
                 if (gFe->speech->speaker == SPEAKER_CHEATO)
                     counter_finish(gFe->counter);
                 if (gGameMode.gameType == GAME_TYPE_3 && gFe->newJiggies) {
-                    gFe->step = 10;
+                    gFe->step = STEP_AUTOSAVE;
                 } else {
                     if (leaveKind == 3)
-                        wipe_start_full(0, 0);
+                        wipe_start_full(WIPE_SHAPE, 0);
                     gFe->step = STEP_LEAVE;
                 }
             }
             break;
         }
         break;
-    case 10:
+    case STEP_AUTOSAVE:
         if (autosave_screen_update()) {
             if (leaveKind == 3)
-                wipe_start_full(0, 0);
+                wipe_start_full(WIPE_SHAPE, 0);
             gFe->step = STEP_LEAVE;
         }
         break;
@@ -702,7 +766,9 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
     piece_draw(gFe->speaker, gFe->speakerX, gFe->speakerY, 0);
     switch ((u32)gFe->speech->speaker) {
     case SPEAKER_GRUNTY:
+#ifndef VERSION_PROTO
     case SPEAKER_GRUNTY_2:
+#endif
         spr_anim_loop(gFe->cauldron, 0x30);
         spr_set_pos(gFe->cauldron, 48, 85, 0);
         break;

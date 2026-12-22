@@ -20,7 +20,7 @@ Both have an energy of `0x10000`. Damage to the champion is multiplied by `gBoss
 
 * Everything but pellets makes a plane fall and climb back. It cannot be hit like that again while it falls.
 * The player's plane has no such factor: the champion's shot takes `0x2666`, so the **seventh** hit ends the fight.
-* Prototype of September 2004: a shot that takes the player's last energy does not start the end of the fight at once.
+* Prototype of September 2004: a shot that takes the player's last energy does not start the end of the fight at once. The player's plane has no code for smoking and falling (`boss_fall` in the release), and `gPlayerBossAi` is 16 bytes shorter for it.
 
 ## Items
 

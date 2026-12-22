@@ -363,18 +363,30 @@ void objtile_compact(void)
     spr = gSprArray;
     for (i = 0; i < gSprCount; i++, spr++) {
         if (spr->res != -1) {
+#ifndef VERSION_PROTO
         if (spr_res_is_shared(spr->res))
             spr->flags |= SPRF_REDRAW | SPRF_NEW_TILES;
+#endif
         if (!(spr->flags & SPRF_NO_TILES)) {
         if (spr->flags & 0x400) {
                 u8 *src = pos;
                 s32 bytes = spr->data->tileCount * 32;
                 u8 *next = pos + bytes;
 
+#ifdef VERSION_PROTO
+                /* mistake of the prototype: the picture goes back to its old place, not the new one */
+                u8 *dest = (u8 *)OBJ_VRAM + spr->tile * 32;
+
+                if (next <= end) {
+                    spr->tile = objtile_alloc(spr->data->tileCount);
+                    pos = next;
+                    CpuFastCopy(src, dest, bytes);
+#else
                 if (next <= end) {
                     spr->tile = objtile_alloc(spr->data->tileCount);
                     pos = next;
                     CpuFastCopy(src, (u8 *)OBJ_VRAM + spr->tile * 32, bytes);
+#endif
                     spr->flags |= SPRF_REDRAW;
                 }
         } else {
