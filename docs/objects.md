@@ -40,5 +40,6 @@ A frame is treated as `0x100` units of time.
 
 ## Errors in the original
 
+* The prototype does not check whether all parts of a sprite still fit into the 128 places of sprite memory; the release does and leaves the sprite out. With too many sprites the prototype's function writes past the end of its list. This was seen with random states, not in a race.
 * In an enlarged sprite, a part above the screen makes all later parts of that sprite disappear.
 * The list of contacts has 10 places and no check. The 11th and 12th overwrite saved registers; with 13 the function did not return in the test. Whether a race can get that far is not known.

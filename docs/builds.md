@@ -31,6 +31,7 @@ USA and Europe are the same program with small changes. One difference is known:
 * **Courses**: every course has the same objects in the same places except for a handful (one booster moved on Cauldron Keep, Clanker's River and Hailfire Peaks; a few pieces of scenery moved on Terrydactyland, which also lost one, and one moved on Grunty Industries). The compressed scenery (ground and horizon maps) of all levels was rebuilt.
 * **Battle maps**: these changed most. Scenery and starting positions moved on all four, and terrain polygons, edges and flybys on Arctic Blast and Rusty Bucket Bay.
 * **Characters**: no difference in any of the nine records.
+* **Drawing**: the release leaves out a sprite whose parts no longer fit into sprite memory; the prototype writes past the end of the list (see `docs/objects.md`).
 * **Item odds**: one column of one table. In the 3-player dogfight table the third place added up to 90; the release raised the Golden Feather and Mumbo's Head from 20 to 25 each. (The 4-player table's last column adds up to 95 in every build.)
 * **Music**: 31 songs against 34. Witchyworld plays the music of Hailfire Peaks; its own song is in the ROM and used only by the front end. The battle maps use race songs, while the release has a song for them.
 * **Sound effects**: 440 against 452.

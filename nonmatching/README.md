@@ -13,8 +13,8 @@ C for functions that do the same as the ROM but do not compile to the same bytes
 | `speech_update.c` | the speech boxes and Cheato's shop, `speech_update`; in USA and Europe one pointer is kept in another register | 4656 / 4656 |
 | `act_red_zinger.c` | the Fire Egg, `act_red_zinger`; only registers and a few positions differ | 2276 / 2276 |
 | `act_player_boss.c` | the player's plane in the champion fights, `act_player_boss`; mostly registers and stack slots | 8376 / 8392 |
-| `iwram_obj_check_hits.c` | collisions between objects, `obj_check_hits`; close: one load stands first instead of last, some registers are swapped | 4152 / 4152 |
-| `iwram_obj_draw_all.c` | draws the sprites of all objects and the particles, `obj_draw_all` | 7148 / 7124 |
+| `iwram_obj_check_hits.c` | collisions between objects, `obj_check_hits`; 11 instructions differ: one load stands first instead of last, two registers are swapped | 4152 / 4152 |
+| `iwram_obj_draw_all.c` | draws the sprites of all objects and the particles, `obj_draw_all`; mostly the order of the matrix products | 7116 / 7124 |
 
 `test/` runs a draft and the function of the ROM on the same random states in the Unicorn emulator (`pip install unicorn`) and compares the calls they make and all of the memory afterwards. It needs the USA ROM and the compiler of `tools/setup_compiler.sh`:
 
@@ -93,6 +93,7 @@ None of them differs. These tests, and random states on the prototype, found mis
 * `act_player_boss` and `planeControl` did not know what the prototype lacks: the fall of a beaten plane, and steering that fades at a wall.
 * `planeControl` read two angles of a plane that has been hit at fixed places, which are 4 bytes off in the prototype.
 * `obj_check_hits` used the rules of the release for ghosts and the two boosters `0x2D` and `0x2E`. `objects.py` ran only on USA; with `VERSION=proto` it finds the old mistake in 5 of 400 states and none in 1500 now.
+* `obj_draw_all` stopped before a sprite whose parts no longer fit into the 128 places. The prototype has no such check. In 45 of 400 random states, with more sprites than places, its function runs over the end of the list and into invalid memory; the draft now does the same, at the same address.
 * `init_start_pos` had no version for the prototype, which has a table of racers by place where the release searches.
 * `init_player_boss` had a wrong sprite number for the prototype.
 * `objtile_compact` did not have a mistake that the prototype makes (see `docs/c_rewrite.md`).

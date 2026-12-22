@@ -1,6 +1,6 @@
 /* Draws the objects, ARM code in IWRAM.
    DRAFT, does not match, but does the same as the ROM's function on random states (test/objects.py draw).
-   Built: 7148 bytes with padding, ROM: 7124.
+   Built: 7116 bytes with padding, ROM: 7124.
    What differs:
    - the ROM keeps sinPitch in r7, here it is on the stack, and with it the camera's matrix and the
      object's matrix are scheduled differently and the variables behind it are 4 bytes further on;
@@ -61,7 +61,7 @@ static inline s32 abs(s32 x)
 }
 
 /* row i of the body's matrix times row j of the turned camera's */
-#define DOT(i, j) (body[i][0] * turned[j][0] + body[i][1] * turned[j][1] + body[i][2] * turned[j][2])
+#define DOT(i, j) (turned[j][0] * body[i][0] + body[i][1] * turned[j][1] + body[i][2] * turned[j][2])
 
 static inline s32 part_shape(const u16 *part)
 {
@@ -126,12 +126,12 @@ void obj_draw_all(void)
     s32 body[3][3];             /* object to world */
     s32 turned[3][3];           /* the camera's matrix as seen by an object off the centre of the screen */
     s32 rot[3][3];
-    s32 sinYaw, cosYaw, sinPitch, cosPitch, sinRoll, cosRoll;
-    u32 count, affine;
-    s32 viewX, viewZ;
+    s32 sinYaw, cosYaw, sinRoll, sinPitch, cosPitch, cosRoll;
+    u32 affine, count;
+    s32 viewZ, viewX;
     u16 *oam;
-    u32 *links;
     s32 cameraX, cameraY, cameraZ;
+    u32 *links;
     s32 i;
 
     oam = gRsprBuffer2 + gDrawBuffer * (OAM_COUNT * 4);
@@ -161,9 +161,9 @@ void obj_draw_all(void)
 
                 if (dx < width && dy < height) {
                     const u16 *part;
-                    s32 flip, average;
+                    s32 average, flip;
                     u32 i, n;
-                    s32 frame, shape, scale, scaleY, tile, a, b;
+                    s32 frame, shape, scale, scaleY, a, tile, b;
 
                     flip = (flags >> 4) & 1 ? 0x1000 : 0;
                     if ((flags >> 5) & 1)
@@ -180,21 +180,11 @@ void obj_draw_all(void)
                          + (u16)rspr_queue_frame((const u8 *)file, frame);
                     part = rspr_frame_info((const u8 *)file, frame);
                     n = *part++;
+#ifndef VERSION_PROTO         /* the prototype does not look whether all parts still fit */
                     if (count + n > OAM_COUNT)
                         break;
-                    if (average == 0x100) {
-                        for (i = 0; i < n; i++) {
-                            shape = part_shape(part);
-                            oam[count * 4] = ((y + (s8)part[0] - gObjHalfHeights[shape]) & 0xFF)
-                                           | part[0] >> 8 << 8;
-                            oam[count * 4 + 1] = ((part[1] ^ flip) & 0xFE00)
-                                           | ((x + (s8)part[1] - gObjHalfWidths[shape]) & 0x1FF);
-                            oam[count * 4 + 2] = part[2] + tile;
-                            links[count] = count;
-                            count++;
-                            part += PART_SIZE;
-                        }
-                    } else {
+#endif
+                    if (average != 0x100) {
                         if (average > 0x100) {
                             for (i = 0; i < n; i++) {
                                 shape = part_shape(part);
@@ -222,13 +212,25 @@ void obj_draw_all(void)
                                 part += PART_SIZE;
                             }
                         }
-                        a = (u32)gReciprocalTable[scale] >> 16;
                         b = (u32)gReciprocalTable[scaleY] >> 16;
+                        a = (u32)gReciprocalTable[scale] >> 16;
                         oam[affine * 16 + 3] = flags & 0x10 ? -a : a;
-                        oam[affine * 16 + 7] = 0;
                         oam[affine * 16 + 11] = 0;
+                        oam[affine * 16 + 7] = 0;
                         oam[affine * 16 + 15] = (flags >> 5) & 1 ? -b : b;
                         affine++;
+                    } else {
+                        for (i = 0; i < n; i++) {
+                            shape = part_shape(part);
+                            oam[count * 4] = ((y + (s8)part[0] - gObjHalfHeights[shape]) & 0xFF)
+                                           | part[0] >> 8 << 8;
+                            oam[count * 4 + 1] = ((part[1] ^ flip) & 0xFE00)
+                                           | ((x + (s8)part[1] - gObjHalfWidths[shape]) & 0x1FF);
+                            oam[count * 4 + 2] = part[2] + tile;
+                            links[count] = count;
+                            count++;
+                            part += PART_SIZE;
+                        }
                     }
                 }
             }
@@ -244,14 +246,14 @@ void obj_draw_all(void)
     cameraZ = gCamera->z;
     cameraY = gCamera->y;
     view[0][0] = cosPitch >> 4;
-    view[0][1] = 0;
-    view[0][2] = -sinPitch >> 4;
     view[1][0] = sinPitch * sinYaw >> 16;
     view[1][1] = cosYaw >> 4;
+    view[0][2] = -sinPitch >> 4;
+    view[0][1] = 0;
     view[1][2] = cosPitch * sinYaw >> 16;
-    view[2][0] = sinPitch * cosYaw >> 16;
-    view[2][1] = -sinYaw >> 4;
     view[2][2] = cosPitch * cosYaw >> 16;
+    view[2][0] = cosYaw * sinPitch >> 16;
+    view[2][1] = -sinYaw >> 4;
     view[0][3] = -((cameraX * view[0][0] + cameraZ * view[0][2]) >> 8);
     view[1][3] = -((cameraX * view[1][0] + cameraY * view[1][1] + cameraZ * view[1][2]) >> 8);
     view[2][3] = -((cameraX * view[2][0] + cameraY * view[2][1] + cameraZ * view[2][2]) >> 8);
@@ -264,15 +266,15 @@ void obj_draw_all(void)
         s32 distX, distZ;
 
         pos[0] = obj->x;
+        distX = abs(pos[0] - viewX);
         pos[1] = obj->y;
         pos[2] = obj->z;
-        distX = abs(pos[0] - viewX);
         distZ = abs(pos[2] - viewZ);
         if (distX < 0x20000 && distZ < 0x20000) {
             for (index = obj->sprite; index != NO_SPRITE && count < OAM_COUNT && affine < AFFINE_COUNT;
                  index = gSpriteNext[index]) {
-                const struct SpriteFile *file = (const struct SpriteFile *)gSprites[index].gfx;
                 u32 flags = gSprites[index].flags;
+                const struct SpriteFile *file = (const struct SpriteFile *)gSprites[index].gfx;
 
                 if (file != NULL
                  && !((flags & 0x100) && (gRaceTicks & 1))       /* blinks */
@@ -292,17 +294,17 @@ void obj_draw_all(void)
                         depth = gReciprocalTable[cam[2] >> 4];
                         scale = mul_high(gSprites[index].scale << 12, depth);
                         if (scale < 0x200) {
-                            s32 screenX, screenY, x, y, width, height, order, inverse;
+                            s32 screenY, screenX, x, width, y, height, inverse, order;
 
                             screenX = mul_high(cam[0], depth);
                             screenY = mul_high(cam[1], depth);
                             x = abs((file->centerX * scale >> 8) - screenX);
-                            y = abs((file->centerY * scale >> 8) - screenY);
                             width = file->halfWidth * scale >> 8;
-                            height = file->halfHeight * scale >> 8;
-                            screenX = 120 - screenX;
-                            screenY = 80 - screenY;
+                            y = abs((file->centerY * scale >> 8) - screenY);
                             order = cam[2] & ~0xFF;
+                            screenX = 120 - screenX;
+                            height = file->halfHeight * scale >> 8;
+                            screenY = 80 - screenY;
                             if ((width > 2 || height > 2) && x < width + 120 && y < height + 80) {
                                 while (scale < 0xC0 && file->smaller != 0) {
                                     scale *= 2;
@@ -313,7 +315,7 @@ void obj_draw_all(void)
                                 if (flags & 2) {
                                     /* a body with a picture for every direction it can be seen from. The camera's
                                        matrix turned to the object, z the other way round */
-                                    s32 dx, dy, n, upX, upY, facing, length, turnSin, turnCos, frame, shape, tile, x, y;
+                                    s32 dx, dy, n, upX, upY, facing, length, turnSin, turnCos, frame, shape, tile, y;
                                     const u16 *part;
 
                                     dx = screenX - 120;
@@ -324,27 +326,27 @@ void obj_draw_all(void)
 
                                         n = isqrt(n);
                                         a = (u32)gReciprocalTable[n] >> 4;
+                                        tiltY = dy * a >> 20;
                                         tiltX = a * dx >> 20;
-                                        tiltY = a * dy >> 20;
                                         angle = ram_atan2(n, 0x100);
                                         sinYaw = (s16)sin_fx(angle);
                                         cosYaw = (s16)cos_fx(angle);
-                                        rot[0][2] = -tiltX * sinYaw >> 12;
+                                        rot[0][2] = -sinYaw * tiltX >> 12;
                                         rot[2][2] = cosYaw >> 4;
-                                        rot[1][1] = ((tiltX * tiltX << 12) + tiltY * tiltY * cosYaw) >> 20;
-                                        rot[1][2] = tiltY * sinYaw >> 12;
                                         rot[0][0] = ((tiltY * tiltY << 12) + tiltX * tiltX * cosYaw) >> 20;
-                                        rot[2][0] = tiltX * sinYaw >> 12;
+                                        rot[1][1] = ((tiltX * tiltX << 12) + tiltY * tiltY * cosYaw) >> 20;
                                         rot[0][1] = tiltX * tiltY * (0x1000 - cosYaw) >> 20;
-                                        rot[2][1] = -tiltY * sinYaw >> 12;
-                                        rot[1][0] = tiltX * tiltY * (0x1000 - cosYaw) >> 20;
+                                        rot[1][2] = tiltY * sinYaw >> 12;
+                                        rot[2][0] = tiltX * sinYaw >> 12;
+                                        rot[2][1] = -sinYaw * tiltY >> 12;
                                         turned[0][0] = (rot[0][0] * view[0][0] + rot[0][1] * view[1][0] + rot[0][2] * -view[2][0]) >> 8;
+                                        rot[1][0] = tiltX * tiltY * (0x1000 - cosYaw) >> 20;
+                                        turned[2][0] = (rot[2][0] * view[0][0] + view[1][0] * rot[2][1] + rot[2][2] * -view[2][0]) >> 8;
                                         turned[0][1] = (rot[0][1] * view[1][1] + rot[0][2] * -view[2][1]) >> 8;
+                                        turned[1][1] = (view[1][1] * rot[1][1] + rot[1][2] * -view[2][1]) >> 8;
                                         turned[0][2] = (rot[0][0] * -view[0][2] + rot[0][1] * -view[1][2] + rot[0][2] * view[2][2]) >> 8;
                                         turned[1][0] = (rot[1][0] * view[0][0] + rot[1][1] * view[1][0] + rot[1][2] * -view[2][0]) >> 8;
-                                        turned[1][1] = (rot[1][1] * view[1][1] + rot[1][2] * -view[2][1]) >> 8;
-                                        turned[1][2] = (rot[1][0] * -view[0][2] + rot[1][1] * -view[1][2] + rot[1][2] * view[2][2]) >> 8;
-                                        turned[2][0] = (rot[2][0] * view[0][0] + rot[2][1] * view[1][0] + rot[2][2] * -view[2][0]) >> 8;
+                                        turned[1][2] = (rot[1][0] * -view[0][2] + rot[1][1] * -view[1][2] + view[2][2] * rot[1][2]) >> 8;
                                         turned[2][1] = (rot[2][1] * view[1][1] + rot[2][2] * -view[2][1]) >> 8;
                                         turned[2][2] = (rot[2][0] * -view[0][2] + rot[2][1] * -view[1][2] + rot[2][2] * view[2][2]) >> 8;
                                     } else {
@@ -366,14 +368,14 @@ void obj_draw_all(void)
                                     sinRoll = (s16)sin_fx(obj->roll);
                                     cosRoll = (s16)cos_fx(obj->roll);
                                     body[0][0] = (cosRoll * cosPitch - (sinYaw * sinPitch >> 12) * sinRoll) >> 16;
-                                    body[0][1] = -(sinRoll * cosYaw) >> 16;
-                                    body[0][2] = (cosRoll * sinPitch + (sinYaw * cosPitch >> 12) * sinRoll) >> 16;
                                     body[1][0] = (sinRoll * cosPitch + (sinYaw * sinPitch >> 12) * cosRoll) >> 16;
-                                    body[1][1] = cosRoll * cosYaw >> 16;
+                                    body[0][1] = -(cosYaw * sinRoll) >> 16;
+                                    body[0][2] = (cosRoll * sinPitch + (sinYaw * cosPitch >> 12) * sinRoll) >> 16;
                                     body[1][2] = (sinRoll * sinPitch - (sinYaw * cosPitch >> 12) * cosRoll) >> 16;
-                                    body[2][0] = -(cosYaw * sinPitch) >> 16;
-                                    body[2][1] = sinYaw >> 4;
+                                    body[1][1] = cosYaw * cosRoll >> 16;
+                                    body[2][0] = -(sinPitch * cosYaw) >> 16;
                                     body[2][2] = cosYaw * cosPitch >> 16;
+                                    body[2][1] = sinYaw >> 4;
 
                                     /* where the body's up axis points on the screen */
                                     upX = DOT(1, 0) >> 4;
@@ -388,8 +390,8 @@ void obj_draw_all(void)
                                             cosRoll = DOT(0, 0) >> 4;
                                             sinRoll = -(DOT(0, 1) >> 4);
                                             a = (u32)gReciprocalTable[isqrt(sinRoll * sinRoll + cosRoll * cosRoll)] >> 4;
-                                            sinRoll = a * sinRoll >> 20;
                                             cosRoll = cosRoll * a >> 20;
+                                            sinRoll = a * sinRoll >> 20;
                                             turnSin = -sinRoll;
                                             turnCos = cosRoll;
                                             frame = 0;
@@ -400,8 +402,8 @@ void obj_draw_all(void)
                                             cosRoll = DOT(0, 0) >> 4;
                                             sinRoll = -(DOT(2, 0) >> 8);
                                             a = (u32)gReciprocalTable[isqrt(cosRoll * cosRoll + sinRoll * sinRoll)] >> 4;
-                                            sinRoll = a * sinRoll >> 20;
                                             cosRoll = cosRoll * a >> 20;
+                                            sinRoll = a * sinRoll >> 20;
                                             turnSin = -sinRoll;
                                             turnCos = cosRoll;
                                             frame = 0xFF;
@@ -414,7 +416,7 @@ void obj_draw_all(void)
                                         a = (u32)gReciprocalTable[isqrt(length)] >> 4;
                                         sinRoll = a * upX >> 20;
                                         cosRoll = a * upY >> 20;
-                                        if (abs(cosRoll) <= abs(sinRoll)) {
+                                        if (abs(sinRoll) >= abs(cosRoll)) {
                                             sinYaw = sinYaw * sinRoll >> 12;
                                             if (sinRoll < 0)
                                                 sinYaw = -sinYaw;
@@ -441,8 +443,8 @@ void obj_draw_all(void)
 
                                     part = rspr_frame_info((const u8 *)file, frame) + 1;
                                     shape = part_shape(part);
-                                    x = (turnCos * (s8)part[1] + (s8)part[0] * sinRoll) * scale >> 16;
                                     y = (turnSin * (s8)part[1] + (s8)part[0] * cosRoll) * scale >> 16;
+                                    x = (turnCos * (s8)part[1] + (s8)part[0] * sinRoll) * scale >> 16;
                                     screenX += ((s8 *)obj)[0x95];
                                     screenY += ((s8 *)obj)[0x97];
                                     if (scale > 0x100) {
@@ -465,9 +467,9 @@ void obj_draw_all(void)
                                     }
                                     links[count] = order | count;
                                     oam[affine * 16 + 3] = turnCos * inverse >> 16;
-                                    oam[affine * 16 + 7] = turnSin * inverse >> 16;
                                     oam[affine * 16 + 11] = inverse * sinRoll >> 16;
-                                    oam[affine * 16 + 15] = inverse * cosRoll >> 16;
+                                    oam[affine * 16 + 7] = turnSin * inverse >> 16;
+                                    oam[affine * 16 + 15] = cosRoll * inverse >> 16;
                                     count++;
                                     affine++;
                                 } else {
@@ -491,8 +493,10 @@ void obj_draw_all(void)
                                     tile = (u16)(tile + rspr_queue_frame((const u8 *)file, frame));
                                     part = rspr_frame_info((const u8 *)file, frame);
                                     n = *part++;
+#ifndef VERSION_PROTO         /* the prototype does not look whether all parts still fit */
                                     if (count + n > OAM_COUNT)
                                         break;
+#endif
                                     if (scale == 0x100) {
                                         flip = (flags >> 4) & 1 ? 0x1000 : 0;
                                         if (flags & 0x20)
@@ -575,7 +579,7 @@ void obj_draw_all(void)
                     inverse = gReciprocalTable[cam[2] >> 4];
                     x = 120 - mul_high(cam[0] << 4, inverse);
                     y = 80 - mul_high(cam[1] << 4, inverse);
-                    if (x >= -3 && x <= 243 && y >= -3 && y < 164) {
+                    if (x >= -3 && x <= 243 && y >= -3 && 164 > y) {
                         scale = (s32)(p->flags & 0xF0) >> 2;
                         if (scale == 0)
                             scale = 16;
@@ -588,7 +592,7 @@ void obj_draw_all(void)
                             if (y < 167) {
                                 oam[count * 4] = (y - 4) & 0xFF;
                                 oam[count * 4 + 1] = (x - 4) & 0x1FF;
-                                oam[count * 4 + 2] = tile + scale + (p->flags & 0xF) * 4;
+                                oam[count * 4 + 2] = scale + tile + (p->flags & 0xF) * 4;
                                 links[count] = (cam[2] & ~0xFF) | count;
                                 count++;
                             }

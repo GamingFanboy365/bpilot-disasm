@@ -1,7 +1,7 @@
 /* Collisions: the paths of the objects during a frame are cut at the first hit, then go on.
-   DRAFT, does not match, but has the size of the ROM's in every version. What differs: box_misses loads b->maxZ
-   first, the ROM last (then this compiler gives the limits other registers), one store stands one place later, and the
-   registers of the impulse and of the speeds in OBJ_BUMP are swapped.
+   DRAFT, does not match, but 11 lines differ in every version: box_misses loads b->maxZ first, the ROM last (then this
+   compiler gives the limits other registers), two products in OBJ_BUMP swap their registers, and one sum has its
+   operands the other way round.
    The goto out of the loop over b->vectorNext is needed: the compiler takes a block that ends with one for unlikely and
    puts it out of line, as in the ROM. */
 #include "iwram.h"
@@ -333,7 +333,6 @@ void obj_check_hits(void)
                                         contacts[count].b = b;
                                         contacts[count].type = hit;
                                         count++;
-
                                     }
                                     goto next;
                                 }
@@ -376,10 +375,10 @@ void obj_check_hits(void)
             a = contact->a;
             b = contact->b;
             if ((u32)(a->class - 1) <= 1 && (u32)(b->class - 1) <= 1) {
-                s32 type, dz, dot;
+                s32 type, dz, nz, dot;
                 struct RacerInfo *infoA, *infoB;
                 s32 scale = rest;
-                s32 impulseB, bounce, weightA, weightB, inverse, impulse, impulseA;
+                s32 weightA, weightB, inverse, impulse, impulseA, impulseB, bounce;
 
                 type = contact->type;
                 normal.x = b->startX - a->startX;
@@ -398,10 +397,11 @@ void obj_check_hits(void)
                     bounce = 0x200;
                     scale = 0x100 - sdiv(dist, r);
                 }
+                nz = dz * inverse >> 8;
                 normal.y = normal.y * inverse >> 8;
-                normal.z = dz * inverse >> 8;
-                infoA = a->data;
                 normal.x = normal.x * inverse >> 8;
+                normal.z = nz;
+                infoA = a->data;
                 infoB = b->data;
                 weightA = info_weight(infoA);
                 weightB = info_weight(infoB);
@@ -410,9 +410,7 @@ void obj_check_hits(void)
                 speed.z = a->speedZ - b->speedZ;
                 dot = (speed.x * normal.x >> 8) + (speed.y * normal.y >> 8) + (speed.z * normal.z >> 8);
                 impulse = sdiv(dot * -(bounce + 0x100), weightA + weightB);
-                if (infoA->flags & RACER_BOOST)
-                    impulse >>= 2;
-                else if (infoB->flags & RACER_BOOST)
+                if ((infoA->flags & RACER_BOOST) || (infoB->flags & RACER_BOOST))
                     impulse >>= 2;
                 impulseA = impulse * weightA >> 8;
                 impulseB = impulse * weightB >> 8;

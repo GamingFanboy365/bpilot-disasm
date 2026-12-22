@@ -294,6 +294,8 @@ def main(kind, src=None, n=300, seed0=0, verbose=6):
         ma, mb = a.run(st, k), b.run(st, k)
         d = []
         calls += len(a.log)
+        for m in a, b:      # a crash counts as the same at the same address, wherever the code is
+            m.log[:] = [x[:2] if x[0] == 'BAD ACCESS' else x for x in m.log]
         if a.log != b.log:
             q = next((i for i, (x, y) in enumerate(zip(a.log, b.log)) if x != y), min(len(a.log), len(b.log)))
             d.append(('call %d' % q, a.log[q:q + 1], b.log[q:q + 1]))
