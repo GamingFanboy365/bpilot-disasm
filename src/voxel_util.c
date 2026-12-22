@@ -175,4 +175,92 @@ u32 vec2_length_approx(s32 x, s32 y)
         len -= max * 40;
     return (len + 0x200) >> 10;
 }
+
+/* %s and %d, with one digit before d for the width and a point to fill up with 0 instead of blanks;
+   "\%" writes a % sign. The room is taken from the heap block, so out must be one */
+void str_format(u8 *out, const u8 *fmt, ...)
+{
+    u8 spec[12];
+    const u8 *f;
+    s32 *args = (s32 *)&fmt;
+    s32 arg = 0;
+    s32 pad = ' ';
+    s32 digits = 0;
+    u8 *p = out;
+    s32 room = ((struct VoxelHeapBlock *)p - 1)->size * 4 - sizeof(struct VoxelHeapBlock);
+    s32 i;
+
+    f = fmt;
+    while (*f) {
+        if (*f != '%') {
+            *p++ = *f++;
+            continue;
+        }
+        if (f != fmt && f[-1] == '\\') {
+            p--;
+            *p++ = *f++;
+            continue;
+        }
+        i = 0;
+        while (*f) {
+            spec[i++] = *f;
+            switch (*f) {
+            case 'd':
+            case 's':
+                goto done;
+            case '.':
+                pad = '0';
+                break;
+            case '0': case '1': case '2': case '3': case '4':
+            case '5': case '6': case '7': case '8': case '9':
+                digits = *f - '0';
+                break;
+            case 0:
+                goto end;
+            }
+            f++;
+        }
+done:
+        switch (*f) {
+        case 'd':
+            f++;
+            p = fmt_put_int(p, f, args[++arg], room - (p - out), digits, pad);
+            break;
+        case 's':
+            f++;
+            p = fmt_put_string(p, f, (const u8 *)args[++arg], room - (p - out));
+            break;
+        }
+    }
+end:
+    *p = 0;
+}
+
+/* At least digits digits, filled up with pad */
+u8 *fmt_put_int(u8 *out, const u8 *fmt, s32 n, s32 room, u32 digits, s32 pad)
+{
+    u8 buf[32];
+    s32 started = 0;
+    s32 left = n;
+    u8 *dst = out;
+    s32 len = 0;
+    s32 digit;
+    s32 i;
+
+    for (i = 0; i < sizeof(gFormatPowers) / 4; i++) {
+        if (left >= gFormatPowers[i] || started) {
+            digit = div(gFormatPowers[i], left);
+            left -= digit * gFormatPowers[i];
+            started = 1;
+            buf[len++] = digit + '0';
+        } else if (5 - i < digits) {
+            buf[len++] = pad;
+        }
+    }
+    buf[len++] = left + '0';
+    buf[len] = 0;
+    for (i = 0; i < len; i++)
+        *dst++ = buf[i];
+    return dst;
+}
 #endif

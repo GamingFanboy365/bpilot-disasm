@@ -274,4 +274,25 @@ void *asset_unpack(u32 *asset, s32 memflags, u32 *sizeOut)
         *sizeOut = size;
     return data;
 }
+
+void *asset_load(s32 type, s32 index, s32 memflags, u32 *sizeOut)
+{
+    u32 *asset = asset_get_ptr(type, index);
+    u32 size = ASSET_SIZE(asset);
+    void *data;
+
+    size = ALIGN4(size);
+    data = NULL;
+    switch (ASSET_COMPRESSION(asset)) {
+    case COMP_NONE:
+    case COMP_NONE2:
+        data = heap_alloc(size + 4, memflags);
+        CpuSet(asset + 1, data, (size / 4 & 0x1FFFFF) | CPU_32BIT);
+        break;
+    UNPACK_CASES
+    }
+    if (sizeOut)
+        *sizeOut = size;
+    return data;
+}
 #endif

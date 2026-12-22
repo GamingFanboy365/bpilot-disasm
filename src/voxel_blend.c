@@ -82,4 +82,32 @@ void blend_lerp(s32 eva0, s32 evb0, s32 eva1, s32 evb1, s32 t)
 extern s32 (*gIsqrtFunc)(s32 square);
 extern s32 div(s32 divisor, s32 dividend);
 
+/* Distance of a point from a line through another point */
+static inline s32 square_sum(s32 x, s32 y)
+{
+    return x * x + y * y;
+}
+
+static inline s32 sq(s32 x)
+{
+    return x * x;
+}
+
+static inline s32 vec_length(s32 x, s32 y)
+{
+    return gIsqrtFunc(abs((x * x + y * y) << 8));
+}
+
+s32 point_line_distance(s32 x, s32 y, s32 lineX, s32 lineY, s32 dirX, s32 dirY)
+{
+    s32 square = dirY * dirY + dirX * dirX;
+    s32 scale;
+    s32 nx;
+    s32 ny;
+
+    scale = div(gIsqrtFunc(abs(square << 8)), 0x1000000);
+    nx = dirX * scale >> 8;
+    ny = dirY * scale >> 8;
+    return (-(ny * x) + nx * y + ny * lineX - nx * lineY) >> 12;
+}
 #endif

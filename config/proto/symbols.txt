@@ -1572,8 +1572,14 @@ ovl_b:0x03003F8C       race_draw_view_b                 # usa, exact
 0x0810A680             gGroundBlocks                    # usa 0x0810FAA8
 0x0827A5C0 gCoinDigitsGfx
 0x08281B20 gCoinIconGfx
+0x08283240 gPlayerLabelGfx
+0x08283AE0 gLifeMeterGfx
+0x082896E0 gLifeMeterPalette
+0x08289700 gLifeMeterGlowPalette
+0x08289720 gLifeMeterPaletteLocal
 0x08289840 gCoinDigitsPalette
 0x082898A0 gCoinIconPalette
+0x082898C0 gPlayerLabelPalette
 0x082898E0             gSpriteTable                     # usa 0x0828E0F0
 0x0828A400             gObjClassTable                   # usa 0x0828ED60
 0x0828AC18             gLevelHeaders

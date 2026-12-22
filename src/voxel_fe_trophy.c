@@ -52,6 +52,7 @@ void rosette_page_draw(void)
     s32 wave;
     u16 scale;
     s32 front;
+    u32 step;
     s16 frame;
 
     if (!gMenuState->paletteWait) {
@@ -79,13 +80,14 @@ void rosette_page_draw(void)
     fe_item_draw(item);
     fe_item_draw2(&gMenuState->rosetteText);
     front = 1;
-    switch (gMenuState->flyerStep) {
+    step = gMenuState->flyerStep;
+    switch (step) {
     case 0:
         gMenuState->flyer.text.x += 2;
         gMenuState->flyer.panel.x += 2;
         if (gMenuState->flyer.text.x > 260) {
             gMenuState->flyerWait = 60;
-            gMenuState->flyerStep++;
+            gMenuState->flyerStep = step + 1;
         }
         if (gMenuState->flyer.text.x < 120) {
             gMenuState->flyerVolume++;
@@ -152,7 +154,7 @@ void rosette_page_draw(void)
     audio_fx_volume_mod(gMenuState->flyerSound, gMenuState->flyerVolume);
     audio_fx_pitch_mod(gMenuState->flyerSound, gMenuState->flyerPitch);
     gMenuState->flyerRoll += 3;
-    frame = gSinTable256[gMenuState->flyerRoll] * 2 + 0x880;
+    frame = (gSinTable256[gMenuState->flyerRoll] << 1) + 0x880;
     if ((s8)gMenuState->flyerRoll >= 0)
         sprite_set_layer(gMenuState->flyer.text.sprite, 22, front);
     else
@@ -341,9 +343,7 @@ s32 rosette_page_update(s32 nextState, s32 rosette)
                     fresh = 0;
                 } else {
                     class = tt_class_index();
-                    fresh = 0;
-                    if (!unlock_flag_test(gClassRosettes[class].flag))
-                        fresh = 1;
+                    fresh = !unlock_flag_test(gClassRosettes[class].flag);
                     gMenuState->rosette = gClassRosettes[class].rosette;
                     if (class >= 0) {
                         if (class <= 1 && gGameMode.cup != 3)
@@ -376,17 +376,19 @@ s32 rosette_page_update(s32 nextState, s32 rosette)
         }
         break;
     case STEP_LEAVE:
+        done = fe_cube_wipe_cover();
+        break;
     case STEP_BACK:
         done = fe_cube_wipe_cover();
         break;
     }
-    if (!done) {
-        rosette_page_draw();
-        return 0;
+    if (done) {
+        audio_halt_fx(gMenuState->flyerSound);
+        fe_goto_state(nextState);
+        return 1;
     }
-    audio_halt_fx(gMenuState->flyerSound);
-    fe_goto_state(nextState);
-    return 1;
+    rosette_page_draw();
+    return 0;
 }
 
 s32 state_47_timetrial_timesheet(void)

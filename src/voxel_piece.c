@@ -354,4 +354,20 @@ s32 piece_multiseq_once(struct Piece *piece, struct PieceAnimSeq *seq, s32 speed
     return ended;
 }
 
+void piece_anim_loop(struct Piece *piece, s32 speed)
+{
+    s32 count, frames;
+
+    PIECE_COUNT_UPDATE(piece);
+    frames = piece->frameCount;
+    piece->frame += speed;
+    if (speed >= 0) {
+        count = frames;
+        while (piece->frame >= count << 8)
+            piece->frame -= count << 8;
+    } else {
+        while (piece->frame < 0)
+            piece->frame += frames << 8;
+    }
+}
 #endif

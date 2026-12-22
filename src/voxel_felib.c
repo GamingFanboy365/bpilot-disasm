@@ -430,4 +430,40 @@ s32 fe_leave_wipe_update(u32 kind)
     }
     return 0;
 }
+
+void fe_item_draw(struct FeItem *item)
+{
+    s32 x, y, time;
+
+    /*T*/
+    if (gMenuState->slideTimer && item->slideFrom) {
+        time = gMenuState->slideTimer - item->slideDelay;
+        if (time < 0)
+            time = 0;
+        x = time * gMenuState->slideX;
+        y = time * gMenuState->slideY;
+        switch (item->slideFrom) {
+        case 1:
+            x = item->x;
+            y = item->y + y;
+            break;
+        case 2:
+            x = item->x;
+            y = item->y - y;
+            break;
+        case 4:
+            x = item->x - x;
+            y = item->y;
+            break;
+        case 3:
+            x = item->x + x;
+            y = item->y;
+            break;
+        }
+    } else {
+        x = item->x;
+        y = item->y;
+    }
+    sprite_draw_at(item->sprite, x << 8, y << 8, item->flags | 0x80);
+}
 #endif

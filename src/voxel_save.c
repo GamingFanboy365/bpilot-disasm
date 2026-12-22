@@ -4,16 +4,18 @@
 #include "voxel_heap.h"
 
 #define EEPROM_BLOCKS(size) (((size) + 7) >> 3)
-#define EEPROM_OK_WRITE 8
-#define EEPROM_OK_READ 7
 
-/* gSaveStatus */
-#define SAVE_OK 0
-#define SAVE_BAD_SIGNATURE 1
-#define SAVE_NO_EEPROM 3
-#define SAVE_BAD_CHECKSUM 4
-#define SAVE_WRITE_FAILED 5
-#define SAVE_ERASED 6
+enum SaveStatus {
+    SAVE_OK,
+    SAVE_BAD_SIGNATURE,
+    SAVE_NO_EEPROM = 3,
+    SAVE_BAD_CHECKSUM,
+    SAVE_WRITE_FAILED,
+    SAVE_ERASED,
+    EEPROM_OK_READ,
+    EEPROM_OK_WRITE,
+    SAVE_UNKNOWN = 0xFF
+};
 
 #define EEPROM_4K 0x40
 #define EEPROM_ERR_VERIFY 0x8000
@@ -29,7 +31,7 @@ extern const s32 gSaveDataSize;
 extern const s32 gGhostDataSize;
 extern const u8 gSaveMagic[];
 extern u8 *gSaveBuf;
-extern u32 gSaveStatus[];
+extern enum SaveStatus gSaveStatus[];
 
 extern s32 strcmp(const u8 *a, const u8 *b);
 extern void save_irq_off(void);
@@ -112,4 +114,81 @@ s32 save_erase(void)
     return result;
 }
 
+s32 save_validate(void)
+{
+    u8 *image;
+    u32 i;
+
+    switch (gSaveStatus[0]) {
+    case 0:
+    case SAVE_BAD_SIGNATURE:
+    case SAVE_BAD_CHECKSUM:
+    case SAVE_WRITE_FAILED:
+    case SAVE_ERASED:
+    case EEPROM_OK_WRITE:
+    case SAVE_UNKNOWN:
+        return SAVE_OK;
+    case EEPROM_OK_READ:
+        image = gSaveBuf;
+        if (strcmp(image, gSaveMagic)) {
+            for (i = 0; i < 5; i++) {
+                if (image[i] != 0xEE)
+                    return SAVE_BAD_SIGNATURE;
+            }
+            return SAVE_ERASED;
+        }
+        if (save_checksum(image) != ((struct SaveHeader *)image)->checksum)
+            return SAVE_BAD_CHECKSUM;
+        break;
+    case SAVE_NO_EEPROM:
+        return SAVE_NO_EEPROM;
+    }
+    return SAVE_OK;
+}
+
+s32 eeprom_write_block(const u8 *src, s32 size, u16 block)
+{
+    s32 i, n;
+    s32 error;
+
+    IdentifyEeprom(EEPROM_4K);
+    n = EEPROM_BLOCKS(size);
+    for (i = 0; i < n; i++) {
+        error = eeprom_program_verify(block + i, src + i * 8);
+        if (error) {
+            switch (error) {
+            case EEPROM_ERR_TIMEOUT:
+                return SAVE_NO_EEPROM;
+            case EEPROM_ERR_VERIFY:
+                return SAVE_WRITE_FAILED;
+            case EEPROM_ERR_80FF:
+                break;
+            }
+        }
+    }
+    return EEPROM_OK_WRITE;
+}
+
+s32 eeprom_read_block(u8 *dst, s32 size, u16 block)
+{
+    s32 i, n;
+    u32 error;
+    u8 *p = dst;
+
+    IdentifyEeprom(EEPROM_4K);
+    n = EEPROM_BLOCKS(size);
+    for (i = 0; i < n; i++) {
+        p = dst + i * 8;
+        error = ReadEepromDword(block + i, dst + i * 8);
+        if (!error)
+            continue;
+        switch (error) {
+        case EEPROM_ERR_80FF:
+            break;
+        case EEPROM_ERR_TIMEOUT:
+            return SAVE_NO_EEPROM;
+        }
+    }
+    return EEPROM_OK_READ;
+}
 #endif

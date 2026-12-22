@@ -154,6 +154,7 @@
 0x0201808C gBossShotNextId
 0x02018090 gBossShotSfxOwner
 0x02018094 gBossShotCount
+0x02018098 gLifeMeters
 0x02018438 gCurrentSong
 0x0201843C gIntrHandlers                # usa 0x0201843C
 0x02018476 gSaveBusy

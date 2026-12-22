@@ -30,8 +30,14 @@ extern const u16 gLifeMeterPalette[16];
 extern const u16 gLifeMeterGlowPalette[16];
 extern const u16 gLifeMeterPaletteLocal[16];
 extern const u8 gLifeMeterGfx[];
-extern const u8 gBossFaceGfx[];
-extern const u16 gBossFacePalette[16];
+extern const u8 gPlayerLabelGfx[];
+extern const u16 gPlayerLabelPalette[16];
+#ifdef VERSION_EUR
+extern s8 gLanguage;
+/* J1 to J4 (French, Spanish), S1 to S4 (German), G1 to G4 (Italian) */
+extern const u8 gPlayerLabelGfxFrench[], gPlayerLabelGfxGerman[], gPlayerLabelGfxItalian[];
+extern const u16 gPlayerLabelPaletteFrench[16], gPlayerLabelPaletteGerman[16], gPlayerLabelPaletteItalian[16];
+#endif
 extern const s32 gPortraitSprites[9];
 extern const s32 gPortraitOffsetX[9];
 extern const u16 *const gPortraitFlashPalettes[9];
@@ -73,10 +79,14 @@ void init_life_meter(struct Object *obj)
     portrait->palette = info->palette;
     portrait->anim = 0;
     portrait->x = gPortraitOffsetX[character];
-    portrait->scale = 0x100;
     portrait->y = 0;
     portrait->unk4 = 0;
+    portrait->scale = 0x100;
+#ifdef VERSION_PROTO
+    if (player == 0)
+#else
     if (player == gLocalPlayerIndex)
+#endif
         palette = gLifeMeterPaletteLocal;
     else
         palette = gLifeMeterPalette;
@@ -98,8 +108,30 @@ void init_life_meter(struct Object *obj)
         gSprites[sprite].unk4 = 0;
         gSprites[sprite].scale = 0x100;
         gSprites[sprite].flags = 0;
-        gSprites[sprite].gfx = gBossFaceGfx;
-        gSprites[sprite].palette = gBossFacePalette;
+#ifdef VERSION_EUR
+        switch (gLanguage) {
+        case 0:
+            gSprites[sprite].gfx = gPlayerLabelGfx;
+            gSprites[sprite].palette = gPlayerLabelPalette;
+            break;
+        case 4:
+            gSprites[sprite].gfx = gPlayerLabelGfxItalian;
+            gSprites[sprite].palette = gPlayerLabelPaletteItalian;
+            break;
+        case 1:
+        case 3:
+            gSprites[sprite].gfx = gPlayerLabelGfxFrench;
+            gSprites[sprite].palette = gPlayerLabelPaletteFrench;
+            break;
+        case 2:
+            gSprites[sprite].gfx = gPlayerLabelGfxGerman;
+            gSprites[sprite].palette = gPlayerLabelPaletteGerman;
+            break;
+        }
+#else
+        gSprites[sprite].gfx = gPlayerLabelGfx;
+        gSprites[sprite].palette = gPlayerLabelPalette;
+#endif
         gSprites[sprite].anim = player;
     }
     obj_add_draw(obj);

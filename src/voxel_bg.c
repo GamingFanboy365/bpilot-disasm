@@ -536,4 +536,35 @@ void bg_update(void)
         layer++;
     }
 }
+
+/* Frees everything; layers may share a map or blocks */
+void bg_free(void)
+{
+    s32 i;
+    s32 j;
+
+    if (gBgSystem == NULL)
+        return;
+    for (i = 0; i < 4; i++) {
+        if (gBgSystem->layers[i].map) {
+            mem_free_checked(gBgSystem->layers[i].map);
+            for (j = 0; j < 4; j++) {
+                if (i != j && gBgSystem->layers[i].map == gBgSystem->layers[j].map)
+                    gBgSystem->layers[j].map = NULL;
+            }
+            gBgSystem->layers[i].map = NULL;
+        }
+        if (!(gBgSystem->layers[i].flags & BGF_EMPTY)) {
+            mem_free_checked(gBgSystem->layers[i].blocks);
+            for (j = 0; j < 4; j++) {
+                if (i != j && gBgSystem->layers[i].blocks == gBgSystem->layers[j].blocks)
+                    gBgSystem->layers[j].blocks = NULL;
+            }
+            gBgSystem->layers[i].blocks = NULL;
+        }
+    }
+    mem_free_checked(gBgSystem->tiles);
+    heap_free(gBgSystem);
+    gBgSystem = NULL;
+}
 #endif

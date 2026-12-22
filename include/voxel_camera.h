@@ -79,7 +79,7 @@ struct Camera {
     struct CameraPos pos;
     struct CameraPos targetPos;
     u32 targetYaw;
-    s32 targetPitch;
+    s32 targetSpeed;
     s32 pitch;
     s32 yaw;
     s32 speed;

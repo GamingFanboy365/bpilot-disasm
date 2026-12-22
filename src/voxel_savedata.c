@@ -59,13 +59,16 @@ void save_load_or_init(void)
     save_check();
     switch (gSaveStatus) {
     case 1:
-    case 3 ... 4:
-    case 7 ... 8:
+    case 3:
+    case 4:
+    case 6:
         save_defaults();
         save_store();
         break;
     case 5:
-    case 0x100:
+    case 7:
+    case 8:
+    case 0xFF:
         break;
     }
     if (gSaveData.loaded) {

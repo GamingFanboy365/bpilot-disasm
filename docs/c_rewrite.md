@@ -81,6 +81,8 @@ Things that decide a match with GCC 3.4:
 * Fields with an enum type have their own alias set, which changes the order of loads and stores.
 * `volatile` on a global decides which side of `a |= b` is loaded first.
 * Two tests of neighbouring bytes become one halfword compare.
+* A local pointer to a global structure changes the choice of registers (`react_player_boss`).
+* `S * 2 + a * 2`, `S + S + a * 2` and `step = S * 2; step += a * 2` all compile differently, as do `x = a; x -= b + c` and `x = a - (b + c)`.
 * In ARM code, registers and stack slots follow the declaration order of the variables when nothing else decides.
 * A store that is kept although a later one overwrites it means `volatile`.
 * `width * row` and `row * width` give different operand orders.
@@ -110,3 +112,4 @@ Seen while reading the code; none of them was looked for on the screen.
 * `gamesfx_update` gives the end callback of a request that timed out the argument of the last voice instead of the request's own.
 * `obj_draw_all` skips a part of an enlarged sprite that lies above the screen without going on to the next part, so the rest of that sprite is lost too.
 * `obj_check_hits` collects contacts in an array of ten without checking its end.
+* In a boss fight `act_tnt_barrel` tests the barrel's own state for the flags that protect a racer, where the other modes test the racer's.

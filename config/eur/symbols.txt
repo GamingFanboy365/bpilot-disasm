@@ -1603,8 +1603,20 @@ ovl_b:0x03003F70       race_draw_view_b                 # usa, exact
 0x0810FE08             gGroundBlocks                    # usa 0x0810FAA8
 0x0827E900 gCoinDigitsGfx
 0x08285FE0 gCoinIconGfx
+0x08287700 gPlayerLabelGfx
+0x08288040 gPlayerLabelGfxFrench           # "J1" to "J4": French and Spanish
+0x082882F0 gPlayerLabelGfxItalian # "G1" to "G4"
+0x082885A0 gPlayerLabelGfxGerman  # "S1" to "S4"
+0x08288E40 gLifeMeterGfx
+0x0828EA40 gLifeMeterPalette
+0x0828EA60 gLifeMeterGlowPalette
+0x0828EA80 gLifeMeterPaletteLocal
 0x0828EBA0 gCoinDigitsPalette
 0x0828EC00 gCoinIconPalette
+0x0828EC20 gPlayerLabelPalette
+0x0828EC60 gPlayerLabelPaletteFrench       # u16[16]
+0x0828EC80 gPlayerLabelPaletteItalian      # u16[16]
+0x0828ECA0 gPlayerLabelPaletteGerman       # u16[16]
 0x0828ECC0             gSpriteTable                     # usa 0x0828E0F0
 0x0828F930             gObjClassTable                   # usa 0x0828ED60
 0x0829018C             gLevelHeaders                    # usa 0x0828F5BC

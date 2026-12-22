@@ -241,7 +241,8 @@ struct Fe {
     s8 blinkTimer;              /* 0x298 */
     u8 unk299[3];
     struct Counter *counter;     /* 0x29C */
-    u8 unk2A0[8];
+    u8 unk2A0[4];
+    u8 paletteWait;             /* 0x2A4 */
     s32 unk2A8;
 #ifdef VERSION_PROTO
     s32 wipeStarted;            /* set by wipe_start_full */
@@ -249,7 +250,7 @@ struct Fe {
     struct FeItem modeNotices[6];       /* 0x2AC */
     s32 windowFlags;            /* 0x33C */
     void *windows[2];           /* 0x340 */
-    u8 unk348[4];
+    u8 unk348[4];               /* [0]: a scale that pulses */
     s32 titleCursors[2];        /* 0x34C: left and right of the chosen row */
     struct FeButton title;      /* 0x354 */
     s32 titleShown;
@@ -274,10 +275,14 @@ struct Fe {
     struct FeButton savedCourse;
     struct FeItem savedPlayer;  /* 0x6A0 */
     struct FeButton savedRace;  /* 0x6B8 */
-    u8 unk6E8[0x898 - 0x6E8];
+    struct FeButton charIcons[9];       /* 0x6E8 */
     struct FeItem charCursors[4];       /* 0x898 */
     struct FeItem charName;     /* 0x8F8 */
-    u8 unk910[0xB10 - 0x910];
+    struct FeItem charNamePanel;
+    s32 charChanged[4];         /* 0x928 */
+    struct FeItem charStatPanel;        /* 0x938 */
+    struct FeItem charStats[3][6];      /* 0x950: speed and so on, 3 icons each are used */
+    u32 charStates[4];          /* 0xB00: 0 choosing, 1 its animation runs, 2 chosen */
     struct FeButton classIcons[4];      /* 0xB10 */
     struct FeButton className;  /* 0xBD0 */
     struct FeItem classCursor;  /* 0xC00 */
@@ -303,19 +308,18 @@ struct Fe {
     struct FeButton titleRows[3];
     s32 titleChoice;            /* 0x10F8 */
 #ifdef VERSION_PROTO
-    u8 unk10FC[0x1150 - 0x1100];
+    s16 nameWheel[40];
+    s32 nameLetters[3];         /* 0x1150, 0x114C here */
 #else
-    u8 unk10FC[0x1150 - 0x10FC];
+    s16 nameWheel[41];          /* 0x10FC: letter sprites, -1 when not to be seen */
+    s32 nameLetters[4];         /* 0x1150: the last one is where the wheel stands on END */
 #endif
-    s32 nameLetters[3];         /* 0x1150 */
-#ifdef VERSION_PROTO
-    u8 unk115C[0x11A8 - 0x1160];
-#else
-    u8 unk115C[0x11A8 - 0x115C];
-#endif
-    s32 unk11A8;
-    s32 unk11AC;
-    u8 unk11B0[0x11CC - 0x11B0];
+    struct FeItem nameItems[3]; /* 0x1160 */
+    s32 unk11A8;                /* letter on top of the wheel */
+    s32 unk11AC;                /* which of the 3 is being chosen, 3 END */
+    struct FeItem nameCursor;   /* 0x11B0 */
+    s16 nameWheelTurn;          /* 0x11C8: 1/256 angle */
+    u8 nameColourWait;
     struct FeButton modes[6];   /* 0x11CC */
     struct FeButton modeName;   /* 0x12EC */
     s32 previousMode;           /* 0x131C */
@@ -326,9 +330,10 @@ struct Fe {
     struct FeButton resultPoints[8];    /* 0x15B0 */
     u8 unk1730[0x1760 - 0x1730];
     struct FeItem resultPlayers[4];     /* 0x1760 */
-    u8 unk17C0[4];
+    s32 resultPart;             /* 0x17C0: 0 places, 1 points of this race, 2 all points, 3 the end */
     s32 unk17C4;
-    u8 unk17C8[0x17EC - 0x17C8];
+    u8 unk17C8[0x17E8 - 0x17C8];
+    s32 cupFinished;            /* 0x17E8 */
 #ifndef VERSION_PROTO
     u8 resultPlaces[8];         /* 0x17EC: row of each racer */
     s8 winChars[4];             /* 0x17F4: characters of the first three */
@@ -341,9 +346,18 @@ struct Fe {
 #ifndef VERSION_PROTO
     s32 cheerWait[3];           /* 0x1D30 */
 #endif
-    u8 unk1D3C[0x1DE4 - 0x1D3C];
-    s32 unk1DE4;
-    u8 unk1DE8[0x1DFC - 0x1DE8];
+    struct FeItem rosettePicture;       /* 0x1D3C: a rosette or trophy was won */
+    u16 rosetteColours[32];     /* 0x1D54 */
+    s32 rosette;                /* 0x1D94 */
+    u8 rosetteShown;            /* 0x1D98: the picture is a rosette, not a trophy */
+    struct FeButton rosetteText;        /* 0x1D9C */
+    struct FeItem flyer;        /* 0x1DCC: the character flies past */
+    s32 unk1DE4;                /* flyer: 0 to the right, 1 wait, 2 to the left, 3 wait */
+    s32 flyerWait;
+    u8 unk1DEC;
+    s32 flyerSound;             /* 0x1DF0 */
+    s32 flyerVolume;
+    s32 flyerPitch;
     struct FeResultRow finalRows[4];    /* 0x1DFC */
     struct {
         u8 unk0[1];

@@ -69,4 +69,36 @@ s32 joylog_stub_c(void)
 {
     return -1;
 }
+
+void joylog_read(struct JoyLog *log, u16 *pressed, u16 *held)
+{
+    *pressed = 0;
+    *held = 0;
+    if (log->first == 1) {
+        log->first = 0;
+    } else {
+        s32 pos = log->readPos - 1;
+        s16 old;
+        s16 keys;
+
+        while (pos < 0)
+            pos += log->size;
+        old = joylog_unpack(log->data[pos]);
+        keys = joylog_unpack(log->data[log->readPos]);
+        *pressed = (keys ^ old) & keys;
+        *held = keys;
+    }
+    log->readPos++;
+    if (log->readPos >= log->size)
+        log->readPos -= log->size;
+}
+
+/* Without SELECT and START */
+u8 joylog_pack(u16 keys)
+{
+    u8 a = keys & 3;
+
+    a |= (keys & 0xFFF3) >> 2;
+    return a;
+}
 #endif

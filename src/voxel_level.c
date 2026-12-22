@@ -111,6 +111,29 @@ s32 level_get_ceiling(s32 level)
     return gLevelRecords[level - gFirstLevel].ceiling;
 }
 
+static inline s32 cup_flag(s32 cup)
+{
+    return cup + 0x71;
+}
+
+static inline s32 cup_flag2(s32 cup, s32 class)
+{
+    return class * 4 + (cup + 0x71);
+}
+
+void cup_unlock(s32 cup, s32 class)
+{
+    s32 row = class * 4;
+    s32 id = row + cup_flag(cup);
+
+    if (unlock_flag_test(id))
+        return;
+    save_flag_set(id);
+    gSaveData.noticeFlags |= NOTICE_CUP;
+    if ((class == 0 && cup == 2) || (class != 0 && (cup == 1 || cup == 3)))
+        gSaveData.noticeFlags |= NOTICE_SHOP;
+}
+
 void class_unlock(s32 class)
 {
     s32 id = class + 0x6D;

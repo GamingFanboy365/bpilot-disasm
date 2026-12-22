@@ -15,7 +15,7 @@ extern u16 *gPalBgBuffer;
 extern u16 gTextWavePhase;
 extern s32 char_is_lower(s32 c, u32 font);
 extern s32 char_is_upper(s32 c, u32 font);
-extern const s16 gSinTable256[256];
+extern s16 gSinTable256[256];
 
 void text_icons_clear(void)
 {
@@ -801,4 +801,102 @@ s32 text_draw_char(u16 c, u32 fontId, s32 x, s32 y, struct Sprite *spr, const st
     return width;
 }
 
+/* Position of a text in the middle of a box, on a multiple of 8 */
+void text_center_in_box(const u8 *str, u32 font, s32 left, s32 top, s32 right, s32 bottom, s32 *x, s32 *y)
+{
+    s32 width = right - left;
+    s32 height = bottom - top;
+
+    text_measure(str, font);
+    *x = left + 8 + (width - gTextWidth) / 2;
+    *y = top + (height - gTextHeight) / 2;
+    *x &= ~7;
+    *y &= ~7;
+}
+
+/* Shows a layer and lets it blend with everything else */
+void win_bg_enable(s32 layer)
+{
+    switch (layer) {
+    case 0:
+        REG16(0x04000000) |= 0x100;
+        REG16(0x04000010) = 0;
+        REG16(0x04000012) = 0;
+        REG_BLDCNT = (1 << layer) | 0x40 | ((0x1F & ~(1 << layer)) << 8);
+        REG_BLDALPHA = 0x808;
+        break;
+    case 1:
+        REG16(0x04000000) |= 0x200;
+        REG16(0x04000014) = 0;
+        REG16(0x04000016) = 0;
+        REG_BLDCNT = (1 << layer) | 0x40 | ((0x1F & ~(1 << layer)) << 8);
+        REG_BLDALPHA = 0x808;
+        break;
+    case 2:
+        REG16(0x04000000) |= 0x400;
+        REG16(0x04000018) = 0;
+        REG16(0x0400001A) = 0;
+        REG_BLDCNT = (1 << layer) | 0x40 | ((0x1F & ~(1 << layer)) << 8);
+        REG_BLDALPHA = 0x808;
+        break;
+    case 3:
+        REG16(0x04000000) |= 0x800;
+        REG16(0x0400001C) = 0;
+        REG16(0x0400001E) = 0;
+        REG_BLDCNT = (1 << layer) | 0x40 | ((0x1F & ~(1 << layer)) << 8);
+        REG_BLDALPHA = 0x808;
+        break;
+    }
+}
+
+void win_erase(struct WinFrame *frame)
+{
+    u16 *map = gTextWindow->map;
+    s32 left = frame->left;
+    s32 right = frame->right;
+    s32 top = frame->top;
+    s32 bottom = frame->bottom;
+    u16 *p;
+    s32 x;
+    s32 y;
+
+    for (y = top; y <= bottom; y++) {
+        for (x = left; x <= right; x++)
+            map[y * 32 + x] = WIN_EMPTY;
+    }
+    p = (u16 *)((frame->tailY * 32 + frame->tailX) * 2 + (u32)map);
+    map[frame->tailY * 32 + frame->tailX] = WIN_EMPTY;
+    p[1] = WIN_EMPTY;
+    p[32] = WIN_EMPTY;
+    p[33] = WIN_EMPTY;
+    heap_free(frame);
+}
+
+/* Moves the letters of a text_create_per_char sprite up and down */
+void text_sprite_wave_on(s16 id)
+{
+    struct Sprite *spr = &gSprites[id];
+    struct SpriteAnim *anim;
+    struct SpriteFrame *frame;
+    struct SpritePart *piece;
+    u16 last;
+    s16 n;
+    u8 angle;
+
+    spr->flags |= SPRF_REDRAW;
+    anim = SPR_ANIM(spr->data, 0);
+    frame = anim->frames;
+    n = (s16)(frame[1].pieces - frame[0].pieces) >> 2;
+    anim->unk1 += gTextWavePhase * 16;
+    angle = anim->unk1;
+    last = 0;
+    piece = (struct SpritePart *)(frame->pieces + (u32)anim);
+    while (n) {
+        piece->y = (gSinTable256[angle] * 2 >> 8) - last;
+        last = gSinTable256[angle] * 2 >> 8;
+        angle += 0x30;
+        piece++;
+        n--;
+    }
+}
 #endif

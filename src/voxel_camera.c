@@ -1,6 +1,9 @@
 /* Cameras of the voxel prototype: race, path and flat backgrounds */
 #ifdef VERSION_VOXEL
+#include "voxel_object.h"
+#include "voxel_race.h"
 #include "voxel_camera.h"
+#include "voxel_track.h"
 
 extern s16 gRaceLevel;
 extern s32 (*gAtan2Func)(s32 y, s32 x);
@@ -10,6 +13,7 @@ extern struct { s32 x, z, height, pitch, yaw; } gView;
 extern void camera_update_follow(void);
 extern void sin_cos_lerp(s32 angle, s32 *sin, s32 *cos);
 extern s32 sqrt_abs(s32 x);
+extern s32 angle_turn_dir(s32 from, s32 to);
 extern s32 level_get_camera_speed(s32 level);
 extern void *heap_alloc(s32 size, u8 flags);
 
@@ -26,6 +30,254 @@ u16 camera_angle_to(s32 dx, s32 dz)
         dz >>= 4;
     }
     return gAtan2Func(-dz, dx);
+}
+
+static inline s32 sq(s32 x)
+{
+    return x * x;
+}
+
+void camera_update(void)
+{
+    s32 dz, dx, sin, cos, dist, b;
+    s32 angle;
+
+    gCamera.oldPos.x = gCamera.pos.x;
+    gCamera.oldPos.y = gCamera.pos.y;
+    gCamera.oldPos.z = gCamera.pos.z;
+    switch (gCamera.mode) {
+    case 2:
+        camera_update_follow();
+        break;
+    case 4:
+        camera_update_path();
+        break;
+    }
+    dx = gCamera.pos.x - gCamera.oldPos.x;
+    dz = gCamera.pos.z - gCamera.oldPos.z;
+    if (dx == 0 && dz == 0) {
+        gCamera.moveDist = 0;
+    } else {
+        angle = camera_angle_to(dx, dz);
+        sin_cos_lerp(angle, &sin, &cos);
+        dist = sin * dx;
+        if (dist < 0)
+            dist = -dist;
+        b = cos * dz;
+        if (b < 0)
+            b = -b;
+        dist += b;
+        dist >>= 8;
+        gCamera.moveAngle = angle;
+        gCamera.moveDist = dist;
+    }
+    gView.x = gCamera.pos.x;
+    gView.height = gCamera.pos.y;
+    gView.z = gCamera.pos.z;
+    gView.yaw = gCamera.yaw << 8;
+    gView.pitch = gCamera.pitch;
+}
+
+void camera_update_path(void)
+{
+    s32 pitch;
+    s32 x, y, z, tx, ty, tz, dx, dy, dz, dist;
+
+    if (gCamera.init == 1) {
+        gCamera.node = 0;
+        gCamera.nodeFrac = 0;
+    } else {
+        gCamera.nodeFrac += level_get_camera_speed(gRaceLevel);
+        gCamera.node += gCamera.nodeFrac >> 8;
+        gCamera.nodeFrac &= 0xFF;
+    }
+    x = camera_path_eval(0);
+    y = camera_path_eval(1);
+    z = camera_path_eval(2);
+    tx = camera_path_eval(3);
+    ty = camera_path_eval(4);
+    tz = camera_path_eval(5);
+    dx = x - tx;
+    dy = y - ty;
+    dz = z - tz;
+    dist = sq(dx);
+    dist += sq(dz);
+    dist = sqrt_abs(dist);
+    pitch = gAtan2Func(dy, dist);
+    pitch &= 0xFFFF;
+    pitch -= 0x4000;
+    gCamera.pitch = pitch;
+    gCamera.pos.x = x;
+    gCamera.pos.y = y;
+    gCamera.pos.z = z;
+    tx -= x;
+    tz -= z;
+    gCamera.yaw = camera_angle_to(tx, tz);
+}
+
+void camera_update_follow(void)
+{
+    struct Vec3 line[2];
+    struct Vec3 out;
+    struct BspPoly *poly;
+    struct Object *obj;
+    struct Player *player;
+    s32 x, z, wantX, wantZ;
+    u16 angle;
+
+    obj = gCamera.target;
+    switch (obj->type) {
+    case 2:
+        player = obj->u.player;
+        gCamera.targetYaw = player->yaw;
+        gCamera.targetPos.x = obj->x;
+        gCamera.targetPos.z = obj->z;
+        gCamera.targetPos.y = obj->y + 0xA00;
+        gCamera.targetSpeed = player->speed;
+        break;
+    case 10:
+        gCamera.targetYaw = obj->yaw;
+        gCamera.targetPos.x = obj->x;
+        gCamera.targetPos.z = obj->z;
+        gCamera.targetPos.y = obj->y + 0xA00;
+        gCamera.targetSpeed = obj->u.guided.speed;
+        break;
+    }
+    switch (gCamera.follow) {
+    case CAM_BEHIND: {
+        s32 wantSpeed, dx, dz, dist, back, yaw, want, dir, diff, step;
+        s32 sin, cos, sin2, cos2, sin3, cos3;
+
+        x = gCamera.targetPos.x;
+        z = gCamera.targetPos.z;
+        back = gCamera.targetYaw + 0x8000;
+        back -= gCamera.yawOffset;
+        sin_cos_lerp((u16)back, &sin, &cos);
+        wantX = x + (sin * 0x2D00 >> 8);
+        wantZ = z - (cos * 0x2D00 >> 8);
+        if (gCamera.init == 1) {
+            gCamera.pos.x = wantX;
+            gCamera.pos.y = gCamera.targetPos.y;
+            gCamera.pos.z = wantZ;
+            gCamera.oldPos.x = gCamera.targetPos.x;
+            gCamera.oldPos.y = gCamera.targetPos.y;
+            gCamera.oldPos.z = gCamera.targetPos.z;
+            gCamera.yaw = (gCamera.targetYaw + gCamera.yawOffset) & 0xFFFF;
+        }
+        {
+            s32 dx = x - gCamera.pos.x;
+            s32 dz = z - gCamera.pos.z;
+
+            dx = sqrt_abs(sq(dx) + sq(dz));
+            dx -= 0x2D00;
+            wantSpeed = dx * 64;
+            wantSpeed >>= 8;
+        }
+        if (gCamera.speed < wantSpeed) {
+            gCamera.speed += 30;
+            if (gCamera.speed > wantSpeed)
+                gCamera.speed = wantSpeed;
+        } else {
+            gCamera.speed -= 30;
+            if (gCamera.speed < wantSpeed)
+                gCamera.speed = wantSpeed;
+        }
+        sin_cos_lerp((u16)gCamera.targetYaw, &sin2, &cos2);
+        gCamera.pos.x += sin2 * gCamera.speed >> 8;
+        gCamera.pos.z -= cos2 * gCamera.speed >> 8;
+        dx = wantX - gCamera.pos.x;
+        dz = wantZ - gCamera.pos.z;
+        angle = camera_angle_to(dx, dz);
+        dist = sqrt_abs(sq(dx) + sq(dz)) * 128 >> 8;
+        sin_cos_lerp(angle, &sin3, &cos3);
+        gCamera.pos.x += sin3 * dist >> 8;
+        gCamera.pos.z -= cos3 * dist >> 8;
+        gCamera.pos.y += (gCamera.targetPos.y - gCamera.pos.y) * 32 >> 8;
+        gCamera.pitch = 0;
+        yaw = gCamera.yaw;
+        want = (gCamera.targetYaw + gCamera.yawOffset) & 0xFFFF;
+        dir = angle_turn_dir(yaw & 0xFFFF, want & 0xFFFF);
+        diff = (want - yaw) & 0xFFFF;
+        if (diff > 0x7FFF)
+            diff = -diff & 0xFFFF;
+        step = diff * 56 >> 8;
+        if (step < 0)
+            step = -step;
+        if (step < 24)
+            step = 24;
+        if (dir < 0)
+            yaw -= step;
+        else if (dir > 0)
+            yaw += step;
+        yaw &= 0xFFFF;
+        if (angle_turn_dir(yaw & 0xFFFF, want & 0xFFFF) != dir)
+            yaw = want;
+        gCamera.yaw = yaw;
+        break;
+    }
+    case CAM_INSIDE:
+        gCamera.pos.x = gCamera.targetPos.x;
+        gCamera.pos.y = gCamera.targetPos.y;
+        gCamera.pos.z = gCamera.targetPos.z;
+        gCamera.yaw = gCamera.targetYaw;
+        break;
+    case CAM_LOOK_AT: {
+        s32 yaw = gCamera.yaw;
+        s32 x, y, z, dx, dy, dz, dist, want, dir, diff, step;
+
+        x = gCamera.targetPos.x;
+        y = gCamera.targetPos.y;
+        z = gCamera.targetPos.z;
+        dx = x - gCamera.pos.x;
+        dy = y - gCamera.pos.y;
+        dz = z - gCamera.pos.z;
+        want = camera_angle_to(dx, dz);
+        if (gCamera.init == 1) {
+            gCamera.yaw = want;
+            yaw = want;
+        }
+        dir = angle_turn_dir(yaw & 0xFFFF, want & 0xFFFF);
+        diff = (want - yaw) & 0xFFFF;
+        if (diff > 0x7FFF)
+            diff = -diff & 0xFFFF;
+        step = diff * 56 >> 8;
+        if (step < 0)
+            step = -step;
+        if (step < 24)
+            step = 24;
+        if (dir < 0)
+            yaw -= step;
+        else if (dir > 0)
+            yaw += step;
+        yaw &= 0xFFFF;
+        if (angle_turn_dir(yaw & 0xFFFF, want & 0xFFFF) != dir)
+            yaw = want;
+        gCamera.yaw = yaw;
+        dist = sq(dx) + sq(dz);
+        dist = sqrt_abs(dist);
+        gCamera.pitch = (gAtan2Func(-dy, dist) & 0xFFFF) - 0x4000;
+        break;
+    }
+    }
+    switch (gCamera.follow) {
+    case CAM_LOOK_AT:
+        break;
+    case CAM_BEHIND:
+    case CAM_INSIDE:
+        line[0].x = gCamera.oldPos.x;
+        line[0].y = gCamera.oldPos.z;
+        line[0].z = gCamera.oldPos.y;
+        line[1].x = gCamera.pos.x;
+        line[1].y = gCamera.pos.z;
+        line[1].z = gCamera.pos.y;
+        track_collide_slide(line, &poly, &out);
+        if (poly) {
+            gCamera.pos.x = out.x;
+            gCamera.pos.z = out.y;
+            gCamera.pos.y = out.z;
+        }
+        break;
+    }
 }
 
 s32 camera_path_eval(u32 component)

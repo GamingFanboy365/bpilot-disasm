@@ -287,11 +287,14 @@ void radar_marker_update(struct Object *obj)
     dz = (obj->u.marker.obj->z - player->z) >> 8;
     dist = sqrt_abs(dx * dx + dz * dz);
     angle = gAtan2Func(dx, dz);
-    angle = ((angle - player->yaw) >> 8) & 0xFF;
+    angle -= player->yaw;
+    angle = (angle >> 8) & 0xFF;
     obj->x = gSinTable256[(u8)(angle + 64)] * dist;
     obj->y = gSinTable256[angle] * dist;
-    obj->x = (obj->x >> 5) + 0x6500;
-    obj->y = (obj->y >> 6) + 0x9C00;
+    obj->x >>= 5;
+    obj->y >>= 6;
+    obj->x += 0x6500;
+    obj->y += 0x9C00;
     hide = 0;
     if (obj->y > 0x9C00)
         hide = 1;

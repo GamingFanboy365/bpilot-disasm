@@ -23,7 +23,7 @@ Functions matched by `tools/match.py` (exact / by position between exact ones / 
 | USA – September prototype | 841 | 110 | 289 |
 | USA – voxel | 65 | 35 | 30 |
 
-USA and Europe are the same program with small changes. One difference is known: the time record label (`0x0801211C`) is always English in the USA build and follows the language in the European one. About a dozen more functions differ in size and were not examined. All 330 text entries are identical in all five languages, and so are the nine character records. The September prototype is the same game a few months younger. The voxel prototype is a different program: what it shares with the others is mainly the audio library and support code.
+USA and Europe are the same program with small changes. One difference is known: the time record label (`0x0801211C`) is always English in the USA build and follows the language in the European one. About a dozen more functions differ in size and were not examined. The player labels beside the life meters are P1 to P4 in the USA build in every language, while the European one also has J1 to J4 (French, Spanish), S1 to S4 (German) and G1 to G4 (Italian) (`init_life_meter`). All 330 text entries are identical in all five languages, and so are the nine character records. The September prototype is the same game a few months younger. The voxel prototype is a different program: what it shares with the others is mainly the audio library and support code.
 
 ## September 29, 2004 prototype and the release
 

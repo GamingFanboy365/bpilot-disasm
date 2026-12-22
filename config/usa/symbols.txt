@@ -1609,14 +1609,14 @@ ovl_a:0x03003F34       horizon_columns_update_a         # renderer A: the map co
 0x0810FAA8             gGroundBlocks
 0x0827E5A0 gCoinDigitsGfx               # sprite of the number of silver coins; init_hud_silvercoin
 0x08285C80 gCoinIconGfx                 # sprite of the coin next to it
-0x082873A0 gBossFaceGfx                 # sprite: the face for the boss
+0x082873A0 gPlayerLabelGfx                 # "P1" to "P4" beside the life meters
 0x082882D0 gLifeMeterGfx                # sprite of one of the six blocks
 0x0828DED0 gLifeMeterPalette            # u16[16]
 0x0828DEF0 gLifeMeterGlowPalette        # u16[16], the other end of the glow
 0x0828DF10 gLifeMeterPaletteLocal       # u16[16], for the player of this machine
 0x0828E030 gCoinDigitsPalette
 0x0828E090 gCoinIconPalette
-0x0828E0B0 gBossFacePalette             # u16[16]
+0x0828E0B0 gPlayerLabelPalette             # u16[16]
 0x0828E0F0             gSpriteTable
 0x0828ED60             gObjClassTable
 0x0828F5BC             gLevelHeaders
