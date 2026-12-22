@@ -39,14 +39,15 @@ struct RacerData {
     /* 6E */ u16 boosterChain; /* blue boosters touched in a row */
     /* 70 */ s32 unk70;
     /* 74 */ s16 progress;      /* track nodes passed */
-    /* 76 */ s16 trackNode;
-    /* 78 */ u8 unk78;
+    /* 76 */ u16 trackNode;
+    /* 78 */ u8 lapBack;          /* the lap before the plane went back over the start line, or 0 */
     /* 79 */ u8 wrongWay;
     /* 7A */ u8 unk7A_0:4;
              u8 unk7A_4:4;       /* not 0: finished */
     /* 7B */ s8 lap;
     /* 7C */ u8 ghost;
-    /* 7D */ u8 unk7D[7];
+    /* 7D */ u8 unk7D[3];
+    /* 80 */ s32 lastTicks;      /* time spent at the last place */
     /* 84 */ s32 energy;       /* battle */
     /* 88 */ s32 unk88;
     /* 8C */ s32 inHearing;    /* .hearDistance was set by act_sfx */

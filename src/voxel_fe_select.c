@@ -2,6 +2,7 @@
 #ifdef VERSION_VOXEL
 #include "gba.h"
 #include "voxel_frontend.h"
+#include "voxel_race.h"
 
 struct Speech {
     s32 speaker;

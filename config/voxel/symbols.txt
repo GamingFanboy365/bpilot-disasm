@@ -1430,6 +1430,7 @@
 0x08051214 gFmtOutOf24                  # "%.1d / 24"
 0x08051220 gFmtShopPrice                # "%d": price of a shop item (shop_row_create)
 0x0805122C             gStrUnderscore                   # [4] "_": empty letter of the name entry (name_entry_letters_draw)
+0x08051230 gFmtRaceOf                   # "%d/%d"-like format: race number and number of races of the stored cup (state_17_save_found)
 0x08051238 gLinkNamePlane               # name compared by the lobby (state_53_link_setup)
 0x08051244 gLinkNameFlags               # name of the transfer of the unlock flags
 0x0805124C gLinkNameSeeds               # name of the transfer of gSaveData.randSeedLinkLink
@@ -1440,6 +1441,7 @@
 0x080514E0             gSaveDataSize                    # [4] s32 472 bytes: size of the save (save_read, save_write, save_checksum, save_buf_alloc)
 0x080514E4             gLinkUnlockIdsCopy45             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x080515BC             gRaceEndWipeShapes               # [36] s32 wipe shape[9] by the player's character (credits and others: at random): wipe that closes the race (race_state_update -> wipe_start)
+0x080515E0 gLinkNameRace                # name exchanged by the linked consoles before a race (race_main)
 0x080515E8             gLinkUnlockIdsCopy46             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x080516C0             gPauseOptionsGp                  # [8] s32 option[2] by line: continue, quit (pause_option_map: Grand Prix, boss, debug level)
 0x080516C8             gPauseOptionsTimeTrial           # [12] s32 option[3] by line: continue, retry, quit (Time Trial)
@@ -1513,4 +1515,7 @@
 0x08DA7308             gTargetLapTimes                  # [256] {s32 minutes, s32 seconds}[16 courses][2 classes]: lap times to beat and default lap records (save_defaults, tt_lap_record_is_default)
 0x08DA7408             gRareRaceTimes                   # [256] {s32 minutes, s32 seconds}[16 courses][2 classes]: Rare's race times, used once flag 0x58 is set; speech_update puts them in the records (speech_update, tt_all_times_beaten)
 0x08DA7508             gRareLapTimes                    # [256] {s32 minutes, s32 seconds}[16 courses][2 classes]: Rare's lap times, the same way
+0x08DA7854 gCreditsScript               # 20-byte entries {u16 kind, s32 args[4]}: 1 wait, 2 move BG2, 3 text (id, x, y, frames), 4 next course, 5 end (credits_update)
 0x08ED2F1C gFonts                       # fonts of the front end by number
+0x08ED2F30 gAiPlaneStats                # {min, max} pairs of the 24 values of struct PlaneStats [3 planes], 0x60 bytes each: the AI's plane gets a random value between them (player_init)
+0x08ED3050 gCharPlaneStats              # struct PlaneStats[9 characters][3 planes], 0x30 bytes: speed, turning, climbing, roll (player_init)

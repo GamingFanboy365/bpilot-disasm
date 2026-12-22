@@ -8,7 +8,7 @@
 struct BossAi {
     /* 000 */ s32 unk0;
     /* 004 */ s32 unk4;
-    /* 008 */ s16 heading;
+    /* 008 */ s32 heading;
     /* 00C */ s32 unkC;
     /* 010 */ s32 speed;
     /* 014 */ s32 climb;
@@ -64,6 +64,15 @@ extern struct BossAi gBossAi;
 /* Object.data of a boss-race plane is a struct RacerInfo, of which: */
 #define BOSS_HEALTH(obj) (*(s32 *)((u8 *)(obj)->data + 0x84))       /* 0x10000 full */
 #define BOSS_DISTANCE(obj) (*(s32 *)((u8 *)(obj)->data + 0x90))     /* square of the distance to the player */
+
+/* More of the RacerInfo of a boss */
+struct BossPlane {
+    /* 00 */ u8 unk0[0x38];
+    /* 38 */ u16 heading2;
+    /* 3C */ s32 x;
+    /* 40 */ s32 y;
+    /* 44 */ s32 z;
+};
 
 extern const struct AiPathNode *gCompBossPathNodes;
 extern const struct AiPathLink *gCompBossPathLinks;

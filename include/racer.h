@@ -246,7 +246,9 @@ struct AiPathNode {
     /* 16 */ s16 gateZ;
     /* 18 */ s16 gateDX;         /* vector to the other end */
     /* 1A */ s16 gateDZ;
-    /* 1C */ s32 unk1C[2];
+    /* 1C */ s16 normalX;        /* of the gate, 8.8 */
+    /* 1E */ s16 normalZ;
+    /* 20 */ s32 distance;
     /* 24 */ s32 fraction;      /* where to cross the gate, 0-0x10000 */
     /* 28 */ s32 unk28;
 };

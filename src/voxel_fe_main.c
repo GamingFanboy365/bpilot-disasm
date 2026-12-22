@@ -130,7 +130,7 @@ void fe_init(void)
     gMenuState->cueHandle = -1;
     gMenuState->wipeOpen = 0;
     gMenuState->wipeStarted = 0;
-    gMenuState->unk11C0 = 0;
+    gMenuState->titleRow = 0;
     gMenuState->cupOpponentShown = 1;
     gMenuState->unk2A8 = 0;
     gMenuState->unk2AC = 0;

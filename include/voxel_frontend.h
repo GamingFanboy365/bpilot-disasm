@@ -5,11 +5,12 @@
 
 struct Racer {
     s8 character;
-    s8 unk1;
-    s8 slot;
-    u8 unk3;
-    s8 unk4;
-    u8 unk5[0xB];
+    s8 plane;
+    s8 slot;                    /* start place */
+    s8 input;                   /* 1 this console, 2 and up linked, 6 none */
+    s8 rank;                    /* 0: first */
+    s32 lapsBehind;
+    s32 timeBehind;
 };
 
 /* What is being played: set by the menus, read by the race set-up */
@@ -32,7 +33,7 @@ struct GameMode {
     /* BC */ u8 jiggyPages;     /* jiggies collected */
     /* BD */ u8 unkBD[3];
     /* C0 */ s32 raceTime;
-    /* C4 */ s32 unkC4;
+    /* C4 */ s32 lapTime;
     /* C8 */ s32 lapTimes[5];
     /* DC */ s32 lapCount;
     /* E0 */ u8 localPlace;
@@ -43,10 +44,17 @@ struct GameMode {
     /* E6 */ s16 racerCount;
     /* E8 */ s32 startPage;     /* or level */
     /* EC */ s32 titleStep;
-    /* F0 */ s32 unkF0;
-    /* F4 */ u8 linkUnlockFlags[9];
-    /* FD */ u8 unkFD[0xB];
-    /* 108 */ s32 creditsBg2Off;
+    /* F0 */ u8 notesLeft[2];   /* red, blue */
+    /* F2 */ u8 unkF2[2];
+    /* F4 */ u8 linkUnlockFlags[8];
+    /* FC */ s16 creditsText;   /* sprite */
+    /* FE */ s16 creditsX;
+    /* 100 */ s16 creditsY;
+    /* 102 */ u16 creditsTimer;
+    /* 104 */ u16 creditsFade;  /* 1 text comes, 2 stays, 3 goes */
+    /* 106 */ u16 creditsEntry;
+    /* 108 */ u8 creditsBg2Off;
+    /* 109 */ u8 creditsBg2Change; /* with the next course */
 };
 
 struct Save {
@@ -58,9 +66,9 @@ struct Save {
     /* 025 */ u8 unk25;
     /* 026 */ s16 sfxVolume;
     /* 028 */ s16 musicVolume;
-    /* 02C */ u32 randSeed;
-    /* 030 */ u32 randSeedLink;
-    /* 034 */ u32 randSeedsLink[4]; /* of each player */
+    /* 02C */ u32 linkWeapons;   /* option MULTIPLAYER WEAPONS */
+    /* 030 */ vu32 invertY;      /* option REVERSE CONTROLS */
+    /* 034 */ u32 invertYLink[4]; /* of each player */
     /* 044 */ u8 trophies[10];
     /* 04E */ u8 trophyPlaces[10];
     /* 058 */ u8 rosettePlaces[9];
@@ -74,13 +82,13 @@ struct Save {
     /* 244 */ u8 cheatoVisit;
     /* 245 */ u8 unk245[3];
     /* 248 */ struct Racer racers[8];
-    /* 2C8 */ u8 unk2C8;
-    /* 2CC */ s32 unk2CC;
-    /* 2D0 */ s32 unk2D0;
+    /* 2C8 */ u8 character;     /* 2C8-2F0: the Grand Prix that was left */
+    /* 2CC */ s32 cup;
+    /* 2D0 */ s32 track;
     /* 2D4 */ u8 courseOrder[16];
-    /* 2E4 */ u8 unk2E4[8];
-    /* 2EC */ s32 unk2EC;
-    /* 2F0 */ s32 unk2F0;
+    /* 2E4 */ u8 points[8];
+    /* 2EC */ u32 gpClass;
+    /* 2F0 */ s32 plane;
 };
 
 /* A sprite of a menu with its position */
@@ -95,6 +103,14 @@ struct FeItem {
 
 /* A text on a panel */
 struct FeButton {
+    struct FeItem text;
+    struct FeItem panel;
+};
+
+/* A mode of the mode page */
+struct FeMode {
+    struct FeItem picture;
+    struct FeItem shadow;
     struct FeItem text;
     struct FeItem panel;
 };
@@ -182,10 +198,11 @@ struct Fe {
     /* 01D4 */ s32 counter;     /* Cheato pages being paid */
     /* 01D8 */ s32 unk1D8;
     /* 01DC */ s32 wipeStarted; /* set by wipe_start_full */
-    /* 01E0 */ u8 unk1E0[0x78];
+    /* 01E0 */ struct FeItem modeNew[5];
     /* 0258 */ s32 windowFlags;
     /* 025C */ void *windows[2];
-    /* 0264 */ u8 unk264[0xC];
+    /* 0264 */ u8 pulse;
+    /* 0268 */ s32 titleArrows[2];      /* sprites */
     /* 0270 */ struct FeButton title;
     /* 02A0 */ s32 titleShown;
     /* 02A4 */ u8 footerShown;
@@ -198,12 +215,17 @@ struct Fe {
     /* 0460 */ struct FeButton optionWeapons[2];    /* on, off */
     /* 04C0 */ struct FeButton optionVolumes[2];
     /* 0520 */ struct FeButton optionReverse[2];    /* on, off */
-    /* 0580 */ u8 unk580[0x34];
+    /* 0580 */ struct FeButton optionName;
+    /* 05B0 */ s32 optionShown;
     /* 05B4 */ struct FeButton confirmText;
     /* 05E4 */ struct FeButton confirmYes;
     /* 0614 */ struct FeButton confirmNo;
     /* 0644 */ s32 confirmChoice;       /* 1: YES */
-    /* 0648 */ u8 unk648[0x720 - 0x648];
+    /* 0648 */ struct FeButton savePicture;
+    /* 0678 */ struct FeButton saveCup;
+    /* 06A8 */ struct FeButton saveCourse;
+    /* 06D8 */ struct FeItem saveCharacter;
+    /* 06F0 */ struct FeButton saveRace;
     /* 0720 */ struct FeButton characters[9];
     /* 08D0 */ struct FeItem charCursors[4];
     /* 0930 */ struct FeButton charName;
@@ -232,8 +254,10 @@ struct Fe {
     /* 0EE4 */ struct FeButton trackTitle;
     /* 0F14 */ struct FeButton tracks[4];
     /* 0FD4 */ struct FeButton trackJiggies[6];
-    /* 10F4 */ u8 unk10F4[0x11C0 - 0x10F4];
-    /* 11C0 */ s32 unk11C0;
+    /* 10F4 */ u8 unk10F4[0x1118 - 0x10F4];
+    /* 1118 */ struct FeItem titleLogo;
+    /* 1130 */ struct FeButton titleRows[3];
+    /* 11C0 */ s32 titleRow;
     /* 11C4 */ s16 nameWheel[39];       /* letter sprites */
     /* 1214 */ s32 nameLetters[3];
     /* 1220 */ struct FeItem nameSprites[3];
@@ -242,7 +266,9 @@ struct Fe {
     /* 1270 */ struct FeItem nameCursor;
     /* 1288 */ s16 nameWheelTurn;       /* 8.8, on its way to 0 */
     /* 128A */ u8 namePaletteWait;
-    /* 128B */ u8 unk128B[0x1474 - 0x128B];
+    /* 128C */ struct FeMode modes[5];
+    /* 146C */ s32 modeFrom;            /* the one left last */
+    /* 1470 */ s32 modeCount;
     /* 1474 */ s32 returnState;
     /* 1478 */ struct FeResultRow resultRows[8];
     /* 16B8 */ u8 unk16B8[0x48];
@@ -257,9 +283,14 @@ struct Fe {
     /* 1A74 */ u8 pagesWon;
     /* 1A76 */ s16 multiFace;
     /* 1A78 */ u8 rosetteLoops[9];
-    /* 1A81 */ u8 unk1A81[0x1B5C - 0x1A81];
+    /* 1A84 */ struct FeItem rosettes[9];
     /* 1B5C */ u8 trophyLoops[10];
-    /* 1B66 */ u8 unk1B66[0x1E6C - 0x1B66];
+    /* 1B68 */ struct FeItem trophies[10];
+    /* 1C58 */ struct FeItem sparkles[10][2];
+    /* 1E38 */ u8 sparkleBack[10][2];
+    /* 1E4C */ struct FeItem walker;    /* 24.8; sprite 0xCA of the trophy page */
+    /* 1E64 */ u32 walkerStep;          /* 0 walks, 1 turns, 2 turns back */
+    /* 1E68 */ s32 walkerTarget;
     /* 1E6C */ u8 unk1E6C[4];
     /* 1E70 */ struct FeItem shopRows[4][3];
     /* 1F90 */ struct FeItem shopPanel;
@@ -316,16 +347,10 @@ struct BgSystem {
     } layers[4];
 };
 
-struct RaceBrightness {
-    u8 unk0[4];
-    u16 brightness;
-};
-
 extern struct GameMode gGameMode;
 extern struct Save gSaveData;
 extern struct Fe *gMenuState;
 extern struct BgSystem *gBgSystem;
-extern struct RaceBrightness *gRaceState;
 extern const struct PageRecord gPageRecords[];
 extern const s32 gFirstLevel;
 extern const struct LevelRecord gLevelRecords[];

@@ -10,7 +10,7 @@ extern const s32 gJiggyPages[7];
 extern const s32 gJiggySpeeches[7][2];
 extern const s32 gFullCupPoints[4];
 
-extern s16 credits_reset(void);
+extern s32 credits_reset(void);
 extern void cup_unlock(s32 cup, s32 class);
 extern void class_unlock(s32 class);
 extern void pages_award(s32 pages);
@@ -26,7 +26,9 @@ void trophy_store(s32 trophy);
 
 s32 state_03_gp_char(void)
 {
-    return menu_character_select(unlock_flag_test(0x9E) ? 4 : 5, 1);
+    if (unlock_flag_test(0x9E))
+        return menu_character_select(4, 1);
+    return menu_character_select(5, 1);
 }
 
 s32 state_04_gp_plane(void)
@@ -40,39 +42,39 @@ s32 state_05_gp_class(void)
 
     switch (gGameMode.gpClass) {
     case 0:
-        if (!gLinkActive && !unlock_flag_test(1)) {
-            next = 6;
-            kind = 2;
-        } else {
+        if (gLinkActive || unlock_flag_test(1)) {
             next = 7;
             kind = 1;
+        } else {
+            next = 6;
+            kind = 2;
         }
         break;
     case 1:
-        if (!gLinkActive && !unlock_flag_test(0x17)) {
-            next = 6;
-            kind = 2;
-        } else {
+        if (gLinkActive || unlock_flag_test(0x17)) {
             next = 7;
             kind = 1;
+        } else {
+            next = 6;
+            kind = 2;
         }
         break;
     case 3:
-        if (!gLinkActive && !unlock_flag_test(0x34)) {
-            next = 0x13;
-            kind = 2;
-        } else {
+        if (gLinkActive || unlock_flag_test(0x34)) {
             next = 0x14;
             kind = 3;
+        } else {
+            next = 0x13;
+            kind = 2;
         }
         break;
     case 2:
-        if (!gLinkActive && !unlock_flag_test(0x2D)) {
-            next = 0x18;
-            kind = 2;
-        } else {
+        if (gLinkActive || unlock_flag_test(0x2D)) {
             next = 0x19;
             kind = 3;
+        } else {
+            next = 0x18;
+            kind = 2;
         }
         break;
     default:
@@ -119,9 +121,9 @@ s32 state_07_gp_cup(void)
         speech = -1;
         break;
     }
-    if (!gLinkActive && !unlock_flag_test(speech))
-        return cupsel_update(8, 2);
-    return cupsel_update(9, 3);
+    if (gLinkActive || unlock_flag_test(speech))
+        return cupsel_update(9, 3);
+    return cupsel_update(8, 2);
 }
 
 s32 state_08_gp_cup_speech(void)
@@ -220,7 +222,7 @@ s32 state_13_gp_boss_result_speech(void)
             }
             return speech_update(0x16, 14, 2);
         }
-        break;
+        return 0;
     case 1:
         switch ((u32)gGameMode.cup) {
         case 0:
@@ -248,7 +250,7 @@ s32 state_13_gp_boss_result_speech(void)
             }
             return speech_update(0x2C, 14, 2);
         }
-        break;
+        return 0;
     }
     return 0;
 }
@@ -287,7 +289,7 @@ s32 state_20_jinjo_setup(void)
             course = rand(32);
             used = 0;
             for (j = 0; j < i; j++) {
-                if (gSaveData.courseOrder[j] == course)
+                if (gSaveData.courseOrder[i] == course)
                     used = 1;
             }
         } while (used);
@@ -376,7 +378,7 @@ s32 state_29_jiggy_char(void)
 /* Bottles gives the standard, Grunty the expert plane */
 s32 state_30_jiggy_class(void)
 {
-    s32 done = 0;
+    s32 done;
 
     switch (gGameMode.jiggyClass) {
     case 0:
@@ -390,6 +392,9 @@ s32 state_30_jiggy_class(void)
             done = classsel_update(&gGameMode.jiggyClass, 0x20, 1);
         else
             done = classsel_update(&gGameMode.jiggyClass, 0x1F, 2);
+        break;
+    default:
+        done = 0;
         break;
     }
     if (done) {
@@ -471,7 +476,9 @@ s32 state_36_jiggy_rosette(void)
 
 s32 state_37_timetrial_char(void)
 {
-    return menu_character_select(unlock_flag_test(0x9E) ? 0x26 : 0x27, 1);
+    if (unlock_flag_test(0x9E))
+        return menu_character_select(0x26, 1);
+    return menu_character_select(0x27, 1);
 }
 
 s32 state_38_timetrial_plane(void)
@@ -489,21 +496,21 @@ s32 state_39_timetrial_class(void)
     } else {
         switch (gGameMode.timeTrialClass) {
         case 0:
-            if (!gLinkActive && !unlock_flag_test(0x54)) {
-                next = 0x28;
-                kind = 2;
-            } else {
+            if (gLinkActive || unlock_flag_test(0x54)) {
                 next = 0x2A;
                 kind = 1;
+            } else {
+                next = 0x28;
+                kind = 2;
             }
             break;
         case 1:
-            if (!gLinkActive && !unlock_flag_test(0x56)) {
-                next = 0x28;
-                kind = 2;
-            } else {
+            if (gLinkActive || unlock_flag_test(0x56)) {
                 next = 0x2A;
                 kind = 1;
+            } else {
+                next = 0x28;
+                kind = 2;
             }
             break;
         default:
@@ -543,7 +550,9 @@ s32 state_43_timetrial_track(void)
 
 s32 state_44_timetrial_race(void)
 {
-    return race_start(gLinkActive ? 0x32 : 0x2D);
+    if (gLinkActive)
+        return race_start(0x32);
+    return race_start(0x2D);
 }
 
 /* New records and the pages for them; name entry only for a new record */
@@ -604,7 +613,7 @@ s32 state_50_multi_result(void)
         fe_open_page(11);
         wipe_start_full(1, 1);
         menu_set_background(3, 3);
-        character = gGameMode.racers[gGameMode.myLinkId].unk4;
+        character = gGameMode.racers[gGameMode.myLinkId].rank;
         gMenuState->multiFace = sprite_create(0x41);
         sprite_set_layer(gMenuState->multiFace, 25, 0);
         sprite_set_frame(gMenuState->multiFace, character << 8);
@@ -619,7 +628,7 @@ s32 state_50_multi_result(void)
             gMenuState->step = 5;
         break;
     case 5:
-        switch (gMenuState->action[0]) {
+        switch ((u32)gMenuState->action[0]) {
         case 5:
         case 6:
         case 7:
@@ -649,7 +658,7 @@ s32 state_46_timetrial_name(void)
 
 s32 state_48_timetrial_result_speech(void)
 {
-    s32 speech;
+    s32 speech, beaten;
     s32 rare = unlock_flag_test(0x58);
 
     switch (gGameMode.timeTrialClass) {
@@ -659,13 +668,7 @@ s32 state_48_timetrial_result_speech(void)
             speech = 0x59;
         else
             speech = 0x55;
-        if (tt_all_times_beaten(1)) {
-            gSaveData.noticeFlags |= 8;
-            if (rare)
-                save_flag_set(0x7A);
-            else
-                save_flag_set(0x79);
-        }
+        beaten = tt_all_times_beaten(1);
         break;
     case 1:
         save_flag_set(0x95);
@@ -675,17 +678,19 @@ s32 state_48_timetrial_result_speech(void)
             save_flag_set(0x95);
             speech = 0x57;
         }
-        if (tt_all_times_beaten(0)) {
-            gSaveData.noticeFlags |= 8;
-            if (rare)
-                save_flag_set(0x7A);
-            else
-                save_flag_set(0x79);
-        }
+        beaten = tt_all_times_beaten(0);
         break;
     default:
         speech = 0;
+        beaten = 0;
         break;
+    }
+    if (beaten) {
+        gSaveData.noticeFlags |= 8;
+        if (rare)
+            save_flag_set(0x7A);
+        else
+            save_flag_set(0x79);
     }
     return speech_update(speech, 0x31, 2);
 }

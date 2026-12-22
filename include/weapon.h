@@ -23,6 +23,7 @@ struct Vec {
     s32 z;
 };
 #define POS(obj) ((struct Vec *)&(obj)->x)
+#define PREV(obj) ((struct Vec *)&(obj)->prevX)
 #define SPEED(obj) ((struct Vec *)&(obj)->speedX)
 
 /* RacerItems.item */
@@ -175,9 +176,10 @@ extern s32 gBossShotCount;
 extern const s32 gBossWeaponSprites[8];
 extern const s32 gBossWeaponSprites2[8];
 extern s32 gBossShotSpeed[8 * 3];     /* not const: that decides the order of the loads */
+extern s32 gBossShotGrowth[8][2];     /* the scale of the grown shot, and the growth per frame / 4 */
 extern const s32 gBossShotPitch[8];
 extern const s32 gBossShotVolume[8];
-extern const s32 gBossShotSounds[8];
+extern s32 gBossShotSounds[8];        /* not const either */
 extern const s32 gBossShotRadius[8];
 extern const s32 gBossShotHitVolume[8];
 extern const s32 gBossShotHitPitch[8];

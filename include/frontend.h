@@ -16,6 +16,13 @@ struct Racer {
 };
 
 /* An enum and not an s32: classsel_update needs GCC to know that it is another type */
+enum Cup {
+    CUP_0,
+    CUP_1,
+    CUP_2,
+    CUP_3
+};
+
 enum PlaneClass {
     PLANE_CLASS_1,
     PLANE_CLASS_2,
@@ -50,7 +57,7 @@ struct GameMode {
     enum PlaneClass gpClass;    /* 0x10 */
     enum PlaneClass timeTrialClass;
     enum PlaneClass jiggyClass;
-    s32 cup;
+    enum Cup cup;
     s32 track;                  /* 0x20 */
     s32 unk24;
     s32 unk28;
@@ -115,13 +122,13 @@ struct Save {
     u8 cheatoVisit;             /* 0x248 */
     u8 unk249[3];
     struct Racer racers[8];     /* 0x24C */
-    u8 unk2CC;
+    u8 unk2CC;                  /* character of the saved GP */
     u8 unk2CD[3];
-    s32 unk2D0;
+    enum Cup unk2D0;            /* cup and track of the saved GP */
     s32 unk2D4;
     u8 courseOrder[16];         /* 0x2D8 */
-    u8 unk2E8[8];
-    s32 unk2F0;
+    u8 unk2E8[8];               /* points */
+    enum PlaneClass unk2F0;
 };
 
 /* A sprite of a menu with its position */
@@ -262,7 +269,12 @@ struct Fe {
     struct FeButton confirmYes;
     struct FeButton confirmNo;
     s32 unk60C;                 /* confirm_update: YES is chosen */
-    u8 unk610[0x898 - 0x610];
+    struct FeButton savedPicture;       /* 0x610: page of the saved GP */
+    struct FeButton savedCup;   /* 0x640 */
+    struct FeButton savedCourse;
+    struct FeItem savedPlayer;  /* 0x6A0 */
+    struct FeButton savedRace;  /* 0x6B8 */
+    u8 unk6E8[0x898 - 0x6E8];
     struct FeItem charCursors[4];       /* 0x898 */
     struct FeItem charName;     /* 0x8F8 */
     u8 unk910[0xB10 - 0x910];

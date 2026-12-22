@@ -156,7 +156,7 @@ s32 level_obj_in_mode(s32 flags, s32 mode)
         mask = 8;
         break;
     case 0x34:
-        mask = gLinkActive && gSaveData.randSeed == 0 ? 2 : 0x53;
+        mask = gLinkActive && gSaveData.linkWeapons == 0 ? 2 : 0x53;
         break;
     case 0x3F ... 0x44:
     case 0x48:

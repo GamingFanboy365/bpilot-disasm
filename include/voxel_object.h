@@ -4,6 +4,9 @@
 #include "voxel_piece.h"
 
 struct Object;
+struct Player;
+struct StartLights;
+struct Waypoint;
 
 struct Collider {
     /* 00 */ u8 active;
@@ -86,6 +89,155 @@ struct LayoutRecord {
 #define OBJ_KEEP 0x400
 #define OBJ_DEAD 0x800
 
+/* What the classes keep behind the common part */
+struct NoteData {               /* 0x3F, 0x40: a red or blue note of the first duel */
+    /* 50 */ s32 touched;
+    /* 54 */ void (*update)(struct Object *obj);
+    /* 58 */ struct Object *carrier;
+    /* 5C */ struct Object *centre;
+    /* 60 */ struct Object *marker;
+};
+
+struct MarkerData {             /* radar marker, and the centre, which has one */
+    /* 50 */ struct Object *obj;
+};
+
+struct HoopData {
+    /* 50 */ s32 touched;
+    /* 54 */ struct Object *player;
+    /* 58 */ struct Object *marker;
+    /* 5C */ s32 state[2];      /* by player: 1 the next one, 2 done */
+    /* 64 */ u8 number;
+};
+
+struct PageData {               /* Cheato page */
+    /* 50 */ s32 floor;
+    /* 54 */ s32 timer;
+    /* 58 */ s32 touched;
+    /* 5C */ void (*update)(struct Object *obj);
+};
+
+struct HoneycombData {
+    /* 50 */ s32 touched;
+    /* 54 */ s16 timer;
+    /* 56 */ u8 there;
+};
+
+struct SparkleData {
+    /* 50 */ s16 speed;
+    /* 52 */ s16 gravity;
+    /* 54 */ u8 timer;
+};
+
+struct ShadowData {
+    /* 50 */ struct Object *obj;
+    /* 54 */ s32 serial;
+};
+
+struct RockData {               /* flies up and falls back */
+    /* 50 */ u8 unk50[0xC];
+    /* 5C */ s16 speedX;
+    /* 5E */ s16 speedY;
+    /* 60 */ s16 speedZ;
+    /* 62 */ s16 timer;
+    /* 64 */ s16 startX;
+    /* 66 */ s16 startY;
+    /* 68 */ s16 startZ;
+};
+
+struct SnowflakeData {
+    /* 50 */ s32 floor;
+    /* 54 */ s32 speed;
+};
+
+/* The fire, ice and guided egg and the saucer share the first half */
+struct EggData {                /* 9 fire egg, 0x11 ice egg */
+    /* 50 */ s32 oldX;
+    /* 54 */ s32 oldY;
+    /* 58 */ s32 oldZ;
+    /* 5C */ s32 speed;
+    /* 60 */ s32 turn;
+    /* 64 */ s32 pitch;         /* 0x4000 level */
+    /* 68 */ s32 pitchSpeed;
+    /* 6C */ s32 timer;         /* no longer looks for a plane at 0 */
+    /* 70 */ struct Object *target;
+    /* 74 */ struct Object *owner;
+};
+
+struct SaucerData {
+    /* 50 */ s32 oldX;
+    /* 54 */ s32 oldY;
+    /* 58 */ s32 oldZ;
+    /* 5C */ s32 speed;
+    /* 60 */ s32 turn;
+    /* 64 */ s32 pitch;
+    /* 68 */ s32 pitchSpeed;
+    /* 6C */ s32 gate;
+    /* 70 */ struct Waypoint *waypoint;
+    /* 74 */ u8 lost;
+    /* 78 */ struct Object *target;
+    /* 7C */ struct Object *owner;
+};
+
+struct GuidedEggData {
+    /* 50 */ s32 oldX;
+    /* 54 */ s32 oldY;
+    /* 58 */ s32 oldZ;
+    /* 5C */ s32 speed;
+    /* 60 */ s32 turn;
+    /* 64 */ s32 pitch;
+    /* 68 */ s32 pitchSpeed;
+    /* 6C */ struct Object *owner;
+    /* 70 */ u8 guided;
+    /* 72 */ s16 unk72;
+    /* 74 */ vu16 keys;
+    /* 76 */ u8 invertY;
+};
+
+struct ExplosionData {
+    /* 50 */ s32 oldX;
+    /* 54 */ s32 oldY;
+    /* 58 */ s32 oldZ;
+    /* 5C */ s32 speed;
+    /* 60 */ s32 pitch;
+    /* 64 */ s32 drag;
+    /* 68 */ s32 rise;          /* 8.8 factor */
+};
+
+struct BoulderData {
+    /* 50 */ void (*state)(struct Object *obj);
+    /* 54 */ s32 timer;
+    /* 58 */ struct Object *owner;
+    /* 5C */ s32 velocity[3];   /* x, height, z */
+    /* 68 */ s32 gravity;
+    /* 6C */ s32 oldX;
+    /* 70 */ s32 oldY;
+    /* 74 */ s32 oldZ;
+};
+
+struct IceMineData {
+    /* 50 */ void (*state)(struct Object *obj);
+    /* 54 */ s32 timer;
+    /* 58 */ struct Object *owner;
+};
+
+struct FeathersData {
+    /* 50 */ s32 timer;
+    /* 54 */ struct Object *owner;
+};
+
+struct EggShieldData {
+    /* 50 */ u8 strength;
+    /* 54 */ s32 angle;
+    /* 58 */ struct Object *owner;
+};
+
+struct TargetCursorData {
+    /* 50 */ u32 angle;
+    /* 54 */ s32 unk54;
+    /* 58 */ s32 beep;
+};
+
 struct Object {
     /* 00 */ s32 x;             /* 24.8 */
     /* 04 */ s32 z;
@@ -96,7 +248,7 @@ struct Object {
     /* 18 */ s32 yaw;
     /* 1C */ u16 serial;
     /* 20 */ u32 flags;
-    /* 24 */ s32 unk24;
+    /* 24 */ s16 unk24;
     /* 28 */ struct Piece *pieces;
     /* 2C */ struct LayoutRecord *record;
     /* 30 */ struct Object *next;
@@ -107,7 +259,29 @@ struct Object {
     /* 44 */ struct ObjCollider *colliders;
     /* 48 */ struct Hit *hits;
     /* 4C */ u8 moved;          /* the colliders must follow */
-    /* 50 */ void *data;
+    union {
+        void *data;
+        struct Player *player;
+        struct NoteData note;   /* also a jiggy */
+        struct MarkerData marker;
+        struct HoopData hoop;
+        struct PageData page;
+        struct HoneycombData honeycomb;
+        struct SparkleData sparkle;
+        struct ShadowData shadow;
+        struct RockData rock;
+        struct SnowflakeData snowflake;
+        struct EggData egg;
+        struct SaucerData saucer;
+        struct GuidedEggData guided;
+        struct ExplosionData explosion;
+        struct BoulderData boulder;
+        struct IceMineData mine;
+        struct FeathersData feathers;
+        struct EggShieldData shield;
+        struct TargetCursorData cursor;
+        struct StartLights *lights;
+    } u;
 };
 
 struct ObjClass {

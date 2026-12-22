@@ -111,6 +111,7 @@
 0x02017646 gInputHeld
 0x02017648 gRaceInputDelay              # usa 0x02017648
 0x0201764C gPausePlayer                 # usa 0x0201764C
+0x02017650 gPlayerRaceTicks
 0x02017660 gSoundVolume                 # usa 0x02017660
 0x02017674 gMusicJingleOn               # usa 0x02017674
 0x02017678 gMusicJingleTimer            # usa 0x02017678

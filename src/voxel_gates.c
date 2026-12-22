@@ -36,7 +36,7 @@ extern void *mem_alloc_largest(s32 flags, s32 *size);
 extern void mem_shrink(void *p, void *end);
 extern s32 sqrt_abs(s32 x);
 
-#define PLAYER(obj) ((struct Player *)(obj)->data)
+#define PLAYER(obj) ((struct Player *)(obj)->u.data)
 #define GATE(n) (&gRaceState->gates[n])
 
 /* The race is over: results for everybody still under way */
@@ -61,8 +61,8 @@ void race_finish_all(void)
 
 void race_estimate_result(struct Object *obj)
 {
-    struct Player *player = obj->data;
-    struct Player *leader = race_get_leader()->data;
+    struct Player *player = obj->u.data;
+    struct Player *leader = race_get_leader()->u.data;
     struct Player *before;
     struct Object *last;
     s32 dist, time;
@@ -73,7 +73,7 @@ void race_estimate_result(struct Object *obj)
             gGameMode.racers[player->id].timeBehind = (player->time - gGameMode.lapTimes[gGameMode.lapCount - 1]) << 8;
         } else {
             last = race_last_finished();
-            before = last->data;
+            before = last->u.data;
             dist = before->gate - player->gate;
             if (dist < 0)
                 dist += gRaceState->gateCount;
@@ -99,7 +99,7 @@ struct Object *race_last_finished(void)
     s32 i;
 
     for (i = 0; i < gGameMode.racerCount; i++) {
-        struct Player *player = gPlayerObjects[i]->data;
+        struct Player *player = gPlayerObjects[i]->u.data;
         s32 id = player->id;
 
         if (player->finished && gGameMode.racers[id].rank > rank) {
@@ -123,7 +123,7 @@ struct Object *race_get_leader(void)
 /* Ends the race for the first one */
 void player_mark_finished(void)
 {
-    struct Player *player = race_get_leader()->data;
+    struct Player *player = race_get_leader()->u.data;
 
     player->finished = 1;
     player->lap = gGameMode.lapCount;
@@ -298,12 +298,12 @@ void gate_load_waypoints(s32 gate, s32 id)
     n = 0;
     for (i = 0; i < count; i++) {
         if (points[i].id == id) {
-            w[n].height = (s16)points[i].unkA;
+            w[n].kind = (s16)points[i].unkA;
             w[n].x = (s16)points[i].unk2;
             w[n].z = (s16)points[i].unk4;
             w[n].id = points[i].sub;
-            w[n].type = (u16)(points[i].unkC << 6) >> 6;
-            w[n].branch = (s16)points[i].unkC >> 10;
+            w[n].height = (u16)(points[i].unkC << 6) >> 6;
+            w[n].heightKind = (s16)points[i].unkC >> 10;
             n++;
         }
     }

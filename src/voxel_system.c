@@ -253,8 +253,8 @@ void joypad_buffer_reset(void)
     gJoyHeld.bufferOn = 0;
     for (i = 0; i < 10; i++)
         gJoyHeld.buffer[i] = 0xFFFF;
-    gJoyHeld.bufferPos = 0;
-    gJoyHeld.unk1C = 0;
+    gJoyHeld.readPos = 0;
+    gJoyHeld.writePos = 0;
 }
 
 /* A+B+SELECT+START resets, but only when one of them was just pressed */
@@ -267,10 +267,10 @@ void joypad_poll(void)
     if (!gJoyHeld.noReset && (gJoyHeld.held & 0xF) == 0xF && (gJoyHeld.pressed & 0xF))
         SoftReset(0xFF);
     if (gJoyHeld.bufferOn) {
-        gJoyHeld.buffer[gJoyHeld.unk1C] = gJoyHeld.held;
-        gJoyHeld.unk1C++;
-        if (gJoyHeld.unk1C == 10)
-            gJoyHeld.unk1C = 0;
+        gJoyHeld.buffer[gJoyHeld.writePos] = gJoyHeld.held;
+        gJoyHeld.writePos++;
+        if (gJoyHeld.writePos == 10)
+            gJoyHeld.writePos = 0;
     }
 }
 

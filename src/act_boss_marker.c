@@ -117,7 +117,7 @@ s32 boss_node_height(struct Object *obj, struct BossAi *ai, const struct AiPathN
 void boss_weave(struct Object *obj, struct BossAi *ai)
 {
     s32 d = (ai->speed * 0x5C8 >> 16) * 2 + ai->weave;
-    s32 angle = ai->heading;
+    s32 angle = (s16)ai->heading;
     s32 cos = (s16)cos_fx(angle);
     s32 sin = (s16)sin_fx(angle);
 

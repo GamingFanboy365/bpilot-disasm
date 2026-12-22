@@ -149,6 +149,29 @@ void counter_state_slide_in(struct Counter *obj)
     }
 }
 
+void counter_state_count(struct Counter *obj)
+{
+    s32 n = obj->timer;
+
+    if (n == 0) {
+        if (obj->value == obj->target) {
+            obj->update = counter_state_hold;
+            if (!obj->stay)
+                obj->timer = 60;
+        } else {
+            if (obj->value < obj->target)
+                obj->value++;
+            else
+                obj->value--;
+            str_format(obj->text, gFmtCounter, n = obj->value);
+            obj->pieces->next->sprite = sprite_ptr(text_create(obj->text, 2));
+            obj->timer = 7;
+        }
+    } else {
+        obj->timer = n - 1;
+    }
+}
+
 void counter_state_hold(struct Counter *obj)
 {
     if (obj->timer == 0) {

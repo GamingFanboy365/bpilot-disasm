@@ -143,7 +143,6 @@ struct CoursePoints {
 
 extern struct Camera gCamera;
 extern struct CoursePoints *gCoursePoints;
-extern struct VoxelBgSystem *gBgSystem;
 
 extern void camera_update(void);
 extern u16 camera_angle_to(s32 dx, s32 dz);

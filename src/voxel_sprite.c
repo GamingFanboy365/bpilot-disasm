@@ -4,6 +4,8 @@
 #include "voxel_sprite.h"
 #include "voxel_camera.h"
 
+extern struct VoxelBgSystem *gBgSystem;
+
 #define DMA_COPY32 0x84000000
 #define OBJ_TILE(n) ((void *)(OBJ_VRAM + (n) * 32))
 #define SPRITE_MAX 64

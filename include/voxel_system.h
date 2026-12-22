@@ -11,8 +11,8 @@ struct VoxelKeys {
     u8 noReset;
     u8 bufferOn;
     vu16 buffer[10];            /* the keys of the last frames */
-    vu16 bufferPos;
-    vu16 unk1C;
+    vu16 readPos;
+    vu16 writePos;
 };
 
 extern struct VoxelKeys gJoyHeld;

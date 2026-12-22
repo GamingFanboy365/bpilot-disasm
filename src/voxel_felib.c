@@ -39,7 +39,7 @@ void fe_slide_setup(s32 time, s32 x, s32 y)
     gMenuState->slideTimer = time;
     gMenuState->slideX = x;
     gMenuState->slideY = y;
-    gMenuState->unk264[0] = 0;
+    gMenuState->pulse = 0;
 }
 
 void sfx_volume_set(s32 volume)
@@ -102,11 +102,11 @@ void game_state_reset(s32 keepMode)
     gGameMode.chosenChars[3] = 3;
     gGameMode.cup = 0;
     gGameMode.track = 0;
-    gSaveData.unk2CC = 0;
-    gSaveData.unk2D0 = 0;
-    gSaveData.unk2C8 = 0;
-    gSaveData.unk2F0 = 0;
-    gSaveData.unk2EC = 0;
+    gSaveData.cup = 0;
+    gSaveData.track = 0;
+    gSaveData.character = 0;
+    gSaveData.plane = 0;
+    gSaveData.gpClass = 0;
     race_points_clear();
     gSaveData.cheatoVisit = 0;
 }

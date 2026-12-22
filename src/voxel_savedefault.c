@@ -22,8 +22,8 @@ void save_defaults(void)
     save_flags_clear();
     gSaveData.musicVolume = 0xB3;
     gSaveData.sfxVolume = 0xC8;
-    gSaveData.randSeed = 1;
-    gSaveData.randSeedLink = 1;
+    gSaveData.linkWeapons = 1;
+    gSaveData.invertY = 1;
     for (i = 0; i < 16; i++) {
         gSaveData.jiggies[i][0] = 0;
         gSaveData.jiggies[i][1] = 0;

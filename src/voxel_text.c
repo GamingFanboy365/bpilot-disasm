@@ -4,6 +4,8 @@
 #include "voxel_heap.h"
 #include "voxel_system.h"
 #include "voxel_camera.h"
+
+extern struct VoxelBgSystem *gBgSystem;
 #include "voxel_util.h"
 #include "voxel_text.h"
 

@@ -242,8 +242,8 @@ void name_entry_wheel_draw(void)
             }
             a = angle >> 8;
             if (i == gMenuState->nameWheelLetter) {
-                gMenuState->unk264[0] += 10;
-                s = gSinTable256[gMenuState->unk264[0] >> 1];
+                gMenuState->pulse += 10;
+                s = gSinTable256[gMenuState->pulse >> 1];
                 size = s + 0x100;
                 sprite_set_scale(gMenuState->nameWheel[i], size, size, a);
             } else {

@@ -9,7 +9,7 @@
 #include "types.h"
 
 /* hand-written */
-extern s32 ram_divide(s32 num, s32 denom) MATH_CODE;
+extern u32 ram_divide(u32 num, u32 denom) MATH_CODE;
 extern u32 grid_span_mask(s32 lo, s32 hi, s32 start, s32 size);
 extern void iwram_copy16(const void *src, void *dst, s32 size);
 extern void iwram_fill16(u32 value, void *dst, s32 size);
