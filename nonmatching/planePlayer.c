@@ -280,7 +280,7 @@ static inline void plane_tumble(struct Object *obj, struct Racer *racer)
     u32 picture;
 
     if (racer->hitStage == 0) {
-        floor = tumble_floor(racer, racer->hitYaw);
+        floor = tumble_floor(racer, (u16)racer->hitYaw);
         fall = (racer->stuntSpeed << 1) + (racer->stuntAccel << 1);
         racer->stuntSpeed += racer->stuntAccel << 1;
         step = fall;
@@ -409,7 +409,7 @@ static inline void plane_spin(struct Object *obj, struct Racer *racer)
 
 void planePlayer(struct Object *obj, struct Racer *racer, struct Pad *pad)
 {
-    s32 accel, speed, limit, friction;
+    s32 accel, speed = 0, limit, friction;
     s32 step, floor, level, forward, sin, cos, vx, vz;
     s32 next;                   /* one variable for the speed, the sideways speed and their new values */
 
@@ -425,15 +425,10 @@ void planePlayer(struct Object *obj, struct Racer *racer, struct Pad *pad)
         obj->speedY = 0;
 
     /* Speed. 0x10000 is the top speed of the character, 0x13333 with the invincibility, 0x8000 while it wobbles */
-    /* the ROM tests the flag only once here, but keeps speed on the stack as this switch does */
-    switch (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_ON_ROUTE))) {
-    case 1:
+    if (RACER_INFO(obj)->flags & RACER_ON_ROUTE)
         speed = obj->forwardSpeed * racer->speedScale >> 12;
-        break;
-    case 0:
+    else
         speed = racer->speed;
-        break;
-    }
     step = speed >> 11;
 
     if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_INVINCIBLE))) {
@@ -586,7 +581,7 @@ void planePlayer(struct Object *obj, struct Racer *racer, struct Pad *pad)
         forward = forward * (s16)cos_fx((s16)RACER_INFO(obj)->loopAngle) >> 12;
     }
     vx = (cos * next >> 12) + (sin * forward >> 12);
-    vz = (sin * -next >> 12) + (cos * forward >> 12);
+    vz = (-sin * next >> 12) + (cos * forward >> 12);
     obj->speedX = vx;
     obj->speedZ = vz;
 

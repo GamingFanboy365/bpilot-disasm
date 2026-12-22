@@ -4,8 +4,8 @@ C for functions that do the same as the ROM but do not compile to the same bytes
 
 | File | Function (USA) | Bytes, C / ROM |
 |---|---|---|
-| `planePlayer.c` | speed, height and movement of the player's plane, `planePlayer` | 5008 / 5028 |
-| `planeControl.c` | steering, stunts, boosts and autopilot, `planeControl` | 8204 / 8372 |
+| `planePlayer.c` | speed, height and movement of the player's plane, `planePlayer` | 4984 / 5028 |
+| `planeControl.c` | steering, stunts, boosts and autopilot, `planeControl` | 8212 / 8372 |
 | `act_comp_player.c` | the computer's planes, `act_comp_player` | 8224 / 8260 |
 | `camera_chase.c` | the camera behind the plane, `camera_chase` | 672 / 668 |
 | `init_start_pos.c` | the planes at the start line, `init_start_pos` | 600 / 588 |
@@ -31,7 +31,7 @@ python3 nonmatching/test/objects.py draw nonmatching/iwram_obj_draw_all.c 300 0
 python3 nonmatching/test/objects.py hits nonmatching/iwram_obj_check_hits.c 300 0
 ```
 
-No difference was found in 700 to 5000 states each of the drafts in the table above. (`player_track_edges` matches by now and is in `src/`.) Two limits: functions of the game that these call are replaced by stand-ins, and not every branch is known to be reached. Only the USA release was tested.
+No difference was found in 700 to 5000 states each of the drafts in the table above. (`player_track_edges` matches by now and is in `src/`.) Two limits: functions of the game that these call are replaced by stand-ins, and not every branch is known to be reached. The prototype was tested on fewer states, and not for every draft: `VERSION=proto` in front of the command.
 
 ## In the running game
 

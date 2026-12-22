@@ -483,7 +483,7 @@ static inline void plane_boost_update(struct Object *obj, struct Racer *racer, s
 
 static inline void plane_wobble(struct Object *obj, struct Racer *racer)
 {
-    s32 diff, accel, next, stop, old, roll, yaw, pitch;
+    s32 diff, accel, next, stop, old;
 
     if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_WOBBLE)) && !bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_HIT_SPIN))) {
         if (!racer->wobbling) {
@@ -496,18 +496,12 @@ static inline void plane_wobble(struct Object *obj, struct Racer *racer)
         WOBBLE_AXIS(racer->wobble[WOBBLE_YAW_TARGET], racer->wobble[WOBBLE_YAW], racer->wobble[WOBBLE_YAW_SPEED]);
         WOBBLE_AXIS(racer->wobble[WOBBLE_PITCH_TARGET], racer->wobble[WOBBLE_PITCH], racer->wobble[WOBBLE_PITCH_SPEED]);
     } else {
-        roll = racer->wobble[WOBBLE_ROLL];
-        yaw = racer->wobble[WOBBLE_YAW];
-        pitch = racer->wobble[WOBBLE_PITCH];
-        roll -= roll >> 3;
-        yaw -= yaw >> 3;
-        pitch -= pitch >> 3;
-        roll -= roll >> 3;
-        yaw -= yaw >> 3;
-        pitch -= pitch >> 3;
-        racer->wobble[WOBBLE_ROLL] = roll;
-        racer->wobble[WOBBLE_YAW] = yaw;
-        racer->wobble[WOBBLE_PITCH] = pitch;
+        racer->wobble[WOBBLE_ROLL] -= racer->wobble[WOBBLE_ROLL] >> 3;
+        racer->wobble[WOBBLE_YAW] -= racer->wobble[WOBBLE_YAW] >> 3;
+        racer->wobble[WOBBLE_PITCH] -= racer->wobble[WOBBLE_PITCH] >> 3;
+        racer->wobble[WOBBLE_ROLL] -= racer->wobble[WOBBLE_ROLL] >> 3;
+        racer->wobble[WOBBLE_YAW] -= racer->wobble[WOBBLE_YAW] >> 3;
+        racer->wobble[WOBBLE_PITCH] -= racer->wobble[WOBBLE_PITCH] >> 3;
     }
 }
 
@@ -515,41 +509,25 @@ static inline void plane_wobble(struct Object *obj, struct Racer *racer)
 static inline void plane_ease_offsets(struct Object *obj, struct Racer *racer)
 {
     if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_SHAKE))) {
-        s32 roll, yaw, pitch;
-
         if (!racer->shaking) {
             racer->shaking = 1;
             racer->shakeRollTarget = (s16)rng_b_u16() >> 2;
             racer->shakeYawTarget = (s16)rng_b_u16() >> 2;
             racer->shakePitchTarget = (s16)rng_b_u16() >> 2;
         }
-        roll = racer->shakeRoll;
-        roll -= (roll - racer->shakeRollTarget) >> 3;
-        yaw = racer->shakeYaw;
-        yaw -= (yaw - racer->shakeYawTarget) >> 3;
-        pitch = racer->shakePitch;
-        pitch -= (pitch - racer->shakePitchTarget) >> 3;
-        roll -= (roll - racer->shakeRollTarget) >> 3;
-        racer->shakeRoll = roll;
-        yaw -= (yaw - racer->shakeYawTarget) >> 3;
-        racer->shakeYaw = yaw;
-        pitch -= (pitch - racer->shakePitchTarget) >> 3;
-        racer->shakePitch = pitch;
+        racer->shakeRoll -= (racer->shakeRoll - racer->shakeRollTarget) >> 3;
+        racer->shakeYaw -= (racer->shakeYaw - racer->shakeYawTarget) >> 3;
+        racer->shakePitch -= (racer->shakePitch - racer->shakePitchTarget) >> 3;
+        racer->shakeRoll -= (racer->shakeRoll - racer->shakeRollTarget) >> 3;
+        racer->shakeYaw -= (racer->shakeYaw - racer->shakeYawTarget) >> 3;
+        racer->shakePitch -= (racer->shakePitch - racer->shakePitchTarget) >> 3;
     } else {
-        s32 roll, yaw, pitch;
-
-        roll = racer->shakeRoll;
-        roll -= roll >> 3;
-        yaw = racer->shakeYaw;
-        yaw -= yaw >> 3;
-        pitch = racer->shakePitch;
-        pitch -= pitch >> 3;
-        roll -= roll >> 3;
-        yaw -= yaw >> 3;
-        pitch -= pitch >> 3;
-        racer->shakeRoll = roll;
-        racer->shakeYaw = yaw;
-        racer->shakePitch = pitch;
+        racer->shakeRoll -= racer->shakeRoll >> 3;
+        racer->shakeYaw -= racer->shakeYaw >> 3;
+        racer->shakePitch -= racer->shakePitch >> 3;
+        racer->shakeRoll -= racer->shakeRoll >> 3;
+        racer->shakeYaw -= racer->shakeYaw >> 3;
+        racer->shakePitch -= racer->shakePitch >> 3;
     }
 }
 
