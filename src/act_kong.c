@@ -158,19 +158,19 @@ void init_hud_kong(struct Object *obj)
     anim = gSpriteTable[LETTER_SPRITE].anim;
     sprite = obj->sprite;
     if (anim)
-        anim_get(sprite, anim, anim);
+        anim_get(sprite, (s32)anim, anim);
     anim = gSpriteTable[LETTER_SPRITE + 1].anim;
     sprite = gSpriteNext[sprite];
     if (anim)
-        anim_get(sprite, anim, anim);
+        anim_get(sprite, (s32)anim, anim);
     anim = gSpriteTable[LETTER_SPRITE + 2].anim;
     sprite = gSpriteNext[sprite];
     if (anim)
-        anim_get(sprite, anim, anim);
+        anim_get(sprite, (s32)anim, anim);
     anim = gSpriteTable[LETTER_SPRITE + 3].anim;
     sprite = gSpriteNext[sprite];
     if (anim)
-        anim_get(sprite, anim, anim);
+        anim_get(sprite, (s32)anim, anim);
     obj_add_draw(obj);
 }
 

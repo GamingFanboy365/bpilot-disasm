@@ -100,6 +100,9 @@ Things that decide a match with GCC 3.4:
 * Block layout follows GCC's guesses: a `continue` counts as 56% taken, a pointer comparison 81%, `x > 0` 79%.
 * `switch` instead of `if ... else if` stops a spilled value from being carried into the cases.
 * A constant mask built in two steps (`m = A | B; m |= C;`) leaves nothing in the code but lengthens the life of other variables, which can swap two registers (`game_process` in the prototype).
+* Two `case` labels with the same body written out twice change the order of the blocks, though the compiler merges them (`react_comp_player`).
+* A pointer parameter compared with 0 is guessed to be set, an `s32` is not (`anim_get`).
+* Reading a table entry each time instead of through a local pointer changes the registers (`playerInit`).
 * In ARM code, registers and stack slots follow the declaration order of the variables when nothing else decides.
 * A store that is kept although a later one overwrites it means `volatile`.
 * `width * row` and `row * width` give different operand orders.

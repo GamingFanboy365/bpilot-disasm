@@ -85,7 +85,7 @@ void act_random(struct Object *obj)
             sprite = obj->sprite;
             script = gSpriteTable[((const struct RandomInfo *)obj->level->info)->sprite].anim;
             if (script) {
-                anim_get(sprite, obj, script);
+                anim_get(sprite, (s32)obj, script);
                 ((struct RandomData *)obj->data)->state = 2;
             }
         }

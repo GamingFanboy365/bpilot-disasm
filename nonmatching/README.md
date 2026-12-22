@@ -4,7 +4,6 @@ C for functions that do the same as the ROM but do not compile to the same bytes
 
 | File | Function (USA) | Bytes, C / ROM |
 |---|---|---|
-| `player_track_edges.c` | the player and the walls of the course, `player_track_edges` | 1804 / 1824 |
 | `planePlayer.c` | speed, height and movement of the player's plane, `planePlayer` | 5288 / 5028 |
 | `planeControl.c` | steering, stunts, boosts and autopilot, `planeControl` | 7672 / 8372 |
 | `act_comp_player.c` | the computer's planes, `act_comp_player` | 7764 / 8260 |
@@ -19,11 +18,11 @@ C for functions that do the same as the ROM but do not compile to the same bytes
 python3 nonmatching/test/equiv.py nonmatching/planePlayer.c planePlayer 300
 python3 nonmatching/test/equiv.py nonmatching/planeControl.c planeControl 300
 python3 nonmatching/test/comp_player.py nonmatching/act_comp_player.c 300 0
-python3 nonmatching/test/track_edges.py nonmatching/player_track_edges.c 300
+python3 nonmatching/test/track_edges.py src/plane_player_track_edges.c 300
 python3 nonmatching/test/player_boss.py nonmatching/act_player_boss.c 300 0
 python3 nonmatching/test/red_zinger.py nonmatching/act_red_zinger.c 300 0
 python3 nonmatching/test/objects.py draw nonmatching/iwram_obj_draw_all.c 300 0
 python3 nonmatching/test/objects.py hits nonmatching/iwram_obj_check_hits.c 300 0
 ```
 
-No difference was found in 700 to 3000 states each. Two limits: functions of the game that these call are replaced by stand-ins, and not every branch is known to be reached. Only the USA release was tested.
+No difference was found in 700 to 3000 states each. (`player_track_edges` matches by now and is in `src/`.) Two limits: functions of the game that these call are replaced by stand-ins, and not every branch is known to be reached. Only the USA release was tested.

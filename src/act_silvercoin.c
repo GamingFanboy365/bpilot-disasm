@@ -170,7 +170,7 @@ void init_hud_silvercoin(struct Object *obj)
     gSprites[sprite].anim = 0;
     script = gSpriteTable[153].anim;
     if (script)
-        anim_get(sprite, script, script);
+        anim_get(sprite, (s32)script, script);
     obj_add_draw(obj);
     gHudCoins.state = 0;
     gHudCoins.prevState = -1;

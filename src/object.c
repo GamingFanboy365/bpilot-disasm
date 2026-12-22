@@ -53,7 +53,7 @@ extern u16 gRsprCache2[32];
 extern u16 gRsprCache3[32];
 
 extern void *mem_alloc(u32 size, s32 align);
-extern void anim_get(s32 sprite, const void *owner, const u8 *script);
+extern void anim_get(s32 sprite, s32 owner, const u8 *script);
 extern void spr_release_anim(s32 sprite);
 extern u32 grid_span_mask(s32 lo, s32 hi, s32 areaMin, s32 areaSize) IWRAM_CODE;
 extern void rspr_unpack_frame_vram(const void *frame, s32 tile) IWRAM_CODE;
@@ -197,7 +197,7 @@ void obj_setup_sprite(struct Object *obj, s32 entry, u16 flags)
     if (bit_get(flags, 1)) {
         anim = gSpriteTable[entry].anim;
         if (anim)
-            anim_get(sprite, bit_get(flags, 5) ? (const void *)obj : anim, anim);
+            anim_get(sprite, bit_get(flags, 5) ? (s32)obj : (s32)anim, anim);
     }
     if (bit_get(flags, 0))
         gSprites[sprite].palette = gSpriteTable[entry].palette;

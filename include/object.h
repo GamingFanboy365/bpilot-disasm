@@ -120,7 +120,7 @@ struct SpriteInfo {
 
 struct Anim {
     /* 00 */ const u8 *script;
-    /* 04 */ const void *owner;
+    /* 04 */ s32 owner;           /* address of the object or of the script */
     /* 08 */ s32 frame;
     /* 0C */ s32 timer;
     /* 10 */ s32 pos;
@@ -244,7 +244,7 @@ void obj_set_hitbox(struct Object *obj, s32 radius, s32 a, s32 b, u16 flags);
 void obj_project_to_screen(struct Object *obj);
 void spr_set_shadow_size(s32 sprite);
 void spr_release_anim(s32 sprite);
-void anim_get(s32 sprite, const void *owner, const u8 *script);
+void anim_get(s32 sprite, s32 owner, const u8 *script);
 void spr_hide_shadow(s32 sprite);
 extern void obj_check_hits(void) IWRAM_CODE;
 extern void obj_update_sweep_box(struct Object *obj) IWRAM_CODE;

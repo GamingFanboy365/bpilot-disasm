@@ -109,9 +109,10 @@ void player_resolve_edges(struct Object *obj, struct Racer *racer)
         ;
 }
 
+#define EDGE_LIST(n) ((const struct EdgeList *)gLevelHeaders[gGameSetup.level].unk44[n])
+
 void playerInit(void)
 {
-    const struct EdgeList *list;
     const struct Edge *edge1, *edge2;
     s32 count1, count2, i;
     u16 zero;
@@ -119,19 +120,15 @@ void playerInit(void)
     zero = 0;
     CpuSet(&zero, gRacerData, CPU_FILL | sizeof(gRacerData) / 2);
     if (gGameSetup.sky != 1) {
-        list = gLevelHeaders[gGameSetup.level].unk44[0];
-        count1 = list->count;
-        edge1 = list->edges;
-        list = gLevelHeaders[gGameSetup.level].unk44[1];
-        count2 = list->count;
-        edge2 = list->edges;
+        count1 = EDGE_LIST(0)->count;
+        edge1 = EDGE_LIST(0)->edges;
+        count2 = EDGE_LIST(1)->count;
+        edge2 = EDGE_LIST(1)->edges;
     } else {
-        list = gLevelHeaders[gGameSetup.level].unk44[2];
-        count1 = list->count;
-        edge1 = list->edges;
-        list = gLevelHeaders[gGameSetup.level].unk44[3];
-        count2 = list->count;
-        edge2 = list->edges;
+        count1 = EDGE_LIST(2)->count;
+        edge1 = EDGE_LIST(2)->edges;
+        count2 = EDGE_LIST(3)->count;
+        edge2 = EDGE_LIST(3)->edges;
     }
     for (i = 0; i < count1; i++) {
         gTrackEdgeCells[i].x = grid_span_mask_sorted(edge1[i].x1, edge1[i].x2, gAreaMinX, gAreaSizeX);
@@ -499,11 +496,16 @@ void react_player(struct Object *obj, struct Object *other)
     case 43:
         player_on_hit(obj);
         break;
+#ifdef VERSION_PROTO
+    case 45:
+#endif
     case 46:
         OBJ_TOUCHED(obj) = other;
         break;
+#ifndef VERSION_PROTO
     default:
         OBJ_TOUCHED(obj) = other;
         break;
+#endif
     }
 }
