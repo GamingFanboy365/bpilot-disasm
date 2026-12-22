@@ -10,7 +10,8 @@ import cbuild
 from unicorn import *
 from unicorn.arm_const import *
 
-ver = cbuild.Version('usa')
+VERSION = os.environ.get('VERSION', 'usa')     # VERSION=proto python3 objects.py ...
+ver = cbuild.Version(VERSION)
 ver.addr.setdefault('gParticlePalette', 0x08287CE0)    # as long as it is not in config/
 A = lambda n: ver.addr[n] & ~1
 u32 = lambda a: struct.unpack_from('<I', ver.data, a - 0x08000000)[0]
@@ -31,7 +32,7 @@ REACTS = {u32(ver.addr['gObjClassTable'] + 16 * k + 8) & ~1 for k in range(64)} 
 class Machine:
     def __init__(s, entry, code=None):
         u = s.u = Uc(UC_ARCH_ARM, UC_MODE_ARM)
-        u.mem_map(0x08000000, 0x1000000); u.mem_map(0x02000000, 0x40000)
+        u.mem_map(0x08000000, 0x2000000); u.mem_map(0x02000000, 0x40000)
         u.mem_map(0x03000000, 0x8000); u.mem_map(HERE, 0x100000)
         u.mem_write(0x08000000, ver.data)
         if code:
@@ -93,7 +94,7 @@ def build(src, func):
     with tempfile.TemporaryDirectory() as t:
         c = t + '/iwram_draft.c'            # the name makes it ARM code
         open(c, 'w').write(open(src).read())
-        cbuild.compile_c(c, 'usa', t + '/a.s'); cbuild.assemble(t + '/a.s', t + '/a.o')
+        cbuild.compile_c(c, VERSION, t + '/a.s'); cbuild.assemble(t + '/a.s', t + '/a.o')
         code, rel = cbuild.functions(t + '/a.o')[func]
     out, bad = cbuild.link(code, rel, HERE, ver.addr)
     assert not bad, bad
@@ -221,6 +222,7 @@ def hits_state(seed):
     for k in range(pick(1, 2, 3, 4, 6)):
         a = RAM + 0x400 * k; vec.append(a)
         cl = pick(1, 1, 2, 2, 1, 2, r.choice(CLASSES), r.choice(CLASSES), 0x32, 0x35)
+        if VERSION == 'proto' and r.random() < .25: cl = pick(0x2D, 0x2E)        # they are in this list there
         old = [R(-span, span), R(0, span // 2), R(-span, span)]
         sp = [R(-1500, 1500), R(-500, 500), R(-1500, 1500)]
         if vec and r.random() < .7:         # towards or into another one

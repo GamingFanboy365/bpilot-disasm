@@ -1,6 +1,6 @@
 """race_small.py function draft.c [runs] [seed]: camera_chase, init_start_pos or racer_pal_pulse_update, the draft against
 the ROM, on random states of the racers and the camera"""
-import sys
+import os,sys
 import equiv
 from equiv import *
 SIZE={'camera_chase':668,'init_start_pos':588,'racer_pal_pulse_update':344}
@@ -22,9 +22,12 @@ def init_start_pos(r,ix,ai):
     R=lambda a,b:r.randint(a,b); pick=lambda *x:r.choice(x)
     o=bytearray(0xA4); o[0x24:0x30]=w(*[R(0,0x60000) for _ in range(3)]); o[0x9C:0xA0]=w(LEVEL)
     place=pick(0,1,2,3,R(0,7)); order=list(range(8)); r.shuffle(order); gs=A('gGameSetup')
+    proto=os.environ.get('VERSION')=='proto'     # there: the racer of each place, and other offsets
     st=[(OBJ,bytes(o)),(LEVEL+0xC,w(START)),(START,bytes((0,place,R(0,255),0))+w(pick(0,0,1,1,2))),(gs,h(pick(0,1,1,1,2,3,3,4,6),pick(0,0,1,1,2))),
-        (gs+0x16,bytes(order)),(gs+0x22,h(pick(8,8,4,2))),(A('gRacePlayerCount'),w(R(1,4)))]
-    if r.random()<.5: order.remove(place); st[4]=(gs+0x16,bytes([place]+order))     # the player's own place, needed for the ghost
+        (gs+(0x3A if proto else 0x16),bytes(order)),(gs+(0x84 if proto else 0x22),h(pick(8,8,4,2))),(A('gRacePlayerCount'),w(R(1,4)))]
+    if r.random()<.5:
+        if proto: order.remove(0); order.insert(place,0); st[4]=(gs+0x3A,bytes(order))
+        else: order.remove(place); st[4]=(gs+0x16,bytes([place]+order))     # the player's own place, needed for the ghost
     st.append((A('gRacerObjects'),w(*[RACERS+0x100*k for k in range(8)])))
     for k in range(8): st+=[(RACERS+0x100*k+0xA0,w(DATA+0x100*k)),(DATA+0x100*k,bytes(r.getrandbits(8) for _ in range(0xA0)))]
     return st

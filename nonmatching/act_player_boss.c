@@ -178,7 +178,7 @@ static inline void boss_turn_to(s32 x, s32 z)
 /* A point of the path moves along ahead of the plane, which turns to it */
 static inline void boss_follow_path(struct Object *obj, struct Pb *boss)
 {
-    s32 x0, x1, x2, x3, t, x, z, dx, dz, accel;
+    s32 x0, x1, x3, x2, t, x, z, dx, dz, accel;
 
     t = boss->pathTime;
     x0 = boss->pathX[boss->pathFirst];
@@ -400,14 +400,14 @@ static inline void boss_move_bank(struct Pb *boss, struct Pad *pad)
     }
     if (boss->bankTarget != target) {
         if (pad->steer) {
-            if (bit_get(pad->held, KEY_R)) {
-                boss->bankFactor = 0x40;
-                boss->swings = 3;
-                force = 0x100;
-            } else {
+            if (!bit_get(pad->held, KEY_R)) {
                 boss->bankFactor = 0x40;
                 boss->swings = 1;
                 force = 0x80;
+            } else {
+                boss->bankFactor = 0x40;
+                boss->swings = 3;
+                force = 0x100;
             }
         } else {
             boss->bankFactor = 0x40;
@@ -421,8 +421,8 @@ static inline void boss_move_bank(struct Pb *boss, struct Pad *pad)
         else
             boss->swing = 0;
     }
-    boss->bankTarget = target;
     level = 0;
+    boss->bankTarget = target;
     if (target == 0)
         level = 1;
     target += boss->swing;
@@ -524,13 +524,13 @@ static inline s32 boss_spin(struct Object *obj, struct Pb *boss)
 
         y = obj->y + move;
         if (y >= low || accel == 0) {
-            boss->hitPhase = 0;
-            boss->hitNose = 0;
-            move = obj->y - low;     /* sic, not low - y */
-            boss->engineState = 1;
             boss->hit = 0;
-            boss->atTop = 0;
+            boss->hitPhase = 0;
+            move = obj->y - low;     /* sic, not low - y */
             boss->hitAccel = 0;
+            boss->hitNose = 0;
+            boss->engineState = 1;
+            boss->atTop = 0;
             boss->hitSpeed = 0;
             boss->atBottom = 1;
             RACER_INFO(obj)->flags &= ~RACER_HIT;
@@ -576,8 +576,8 @@ static inline s32 boss_climb(struct Object *obj, struct Pb *boss, struct Pad *pa
     diff = target - speed;
     if (speed < 0 && boss->pathPosY <= bottom) {
         speed = 0;
-        target = 0;
         boss->climb = 0;
+        target = 0;
         boss->pathPosY = bottom;
         accel = 0;
         kind = 1;
@@ -593,8 +593,8 @@ static inline s32 boss_climb(struct Object *obj, struct Pb *boss, struct Pad *pa
         kind = 4;
     }
     if (kind == 0 && speed >= 0 && boss->pathPosY < low && diff <= 0) {
-        target = boss->diveSpeed;
         accel = boss->sinkAccel;
+        target = boss->diveSpeed;
         if (speed > 0) {
             left = low - boss->pathPosY;
             if (sdiv(-(speed * speed), -accel << 1) > left)
@@ -648,7 +648,7 @@ static inline s32 boss_climb(struct Object *obj, struct Pb *boss, struct Pad *pa
     else if (kind == 8 && boss->pathPosY + move > high)
         boss->atTop = 1;
     next = speed + accel * 2;
-    if ((speed <= target && target <= next) || (speed >= target && target >= next))
+    if ((speed <= target && target <= next) || (target <= speed && target >= next))
         speed = target;
     else
         speed = next;
@@ -692,25 +692,25 @@ static inline void boss_move_nose(struct Pb *boss, struct Pad *pad)
 /* One turn around its axis, which also carries the plane to the side */
 static inline void boss_roll(struct Object *obj, struct Pb *boss)
 {
-    s32 step, roll, next;
+    s32 step, next, roll;
 
     if (boss->rolling) {
         step = (boss->rollSpeed << 1) + (boss->rollAccel << 1);
         boss->rollSpeed += boss->rollAccel * 2;
         roll = boss->roll;
         next = roll + step;
-        if ((step > 0 && roll <= 0x10000 && next >= 0x10000) || (step < 0 && roll >= -0x10000 && next <= -0x10000)) {
+        if ((step > 0 && 0x10000 >= roll && next >= 0x10000) || (step < 0 && roll >= -0x10000 && next <= -0x10000)) {
             boss->bankFactor = 0x80;
             boss->swings = 3;
             if (boss->rollSpeed > 0)
                 boss->swing = boss->rollSpeed * boss->rollSpeed >> 5;
             else
                 boss->swing = -(boss->rollSpeed * boss->rollSpeed) >> 5;
-            boss->rolling = 0;
             boss->rollSpeed = 0;
+            boss->rolling = 0;
             boss->rollAccel = 0;
-            next = 0;
             RACER_INFO(obj)->flags &= ~RACER_ROLL;
+            next = 0;
             boss->engineState = 1;
         } else if (boss->rollAccel > 0 && roll <= 0x8000 && next >= 0x8000) {
             step = 0x10000 - next;
@@ -778,9 +778,9 @@ static inline void boss_fall(struct Object *obj, struct Pb *boss)
     if (boss->fallTimer >= 80) {
         y = boss->pathPosY + (boss->fallAccel + boss->fallSpeed) * 2;
         if (y <= -3000) {
+            boss->fallSpeed = 0;
             boss->fallAccel = 0;
             boss->fallTimer = 0;
-            boss->fallSpeed = 0;
             RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags & ~RACER_BEATEN) | RACER_CRASHED;
         }
         boss->fallSpeed += boss->fallAccel * 2;
@@ -1002,7 +1002,7 @@ void act_player_boss(struct Object *obj)
         boss_roll(obj, boss);
         boss_shake(obj, boss);
 #ifndef VERSION_PROTO
-        if (RACER_INFO(obj)->flags & RACER_BEATEN)
+        if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_BEATEN)) == 1)
             boss_fall(obj, boss);
 #endif
         break;
@@ -1013,9 +1013,9 @@ void act_player_boss(struct Object *obj)
         obj->startZ = obj->z;
     }
     PREV(obj)->x = obj->x;
+    obj->x = boss->pathPosX;
     PREV(obj)->y = obj->y;
     PREV(obj)->z = obj->z;
-    obj->x = boss->pathPosX;
     obj->y = boss->pathPosY + boss->dashY;
     obj->z = boss->pathPosZ;
     obj->speedX = obj->x - obj->prevX;

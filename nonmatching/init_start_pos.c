@@ -1,6 +1,6 @@
 /* A place of the starting grid: puts the racer there that starts from it. Does the same as the ROM, which loads the
- * address of gGameSetup again where this keeps it in a register. USA and Europe only: the prototype has a table of
- * racers by place and does not search. */
+ * address of gGameSetup again where this keeps it in a register. The prototype has
+ * a table of racers by place, the others search for the racer. */
 #include "racer.h"
 
 /* LevelObject.info */
@@ -35,11 +35,15 @@ static inline void place_racer(struct Object *racer, struct Object *obj)
 
 static inline s32 racer_of_place(s32 place)
 {
+#ifdef VERSION_PROTO
+    return gGameSetup.startPlace[place];
+#else
     s32 i;
 
     for (i = 0; gGameSetup.startPlace[i] != place; i++)
         ;
     return i;
+#endif
 }
 
 void init_start_pos(struct Object *obj)

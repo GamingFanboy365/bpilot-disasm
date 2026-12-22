@@ -1,10 +1,9 @@
 /* Collisions: the paths of the objects during a frame are cut at the first hit, then go on.
-   DRAFT, does not match: 4164 bytes built, 4152 in the ROM. Outside of the calls of box_misses and the code of
-   sweep_spheres mostly registers and the order of single instructions differ.
-   What blocks it is the last test of box_misses in the loop over b->vectorNext. The ROM keeps its result
-   and uses it as the 0 for t and hit, which this compiler does for "if (box_misses(...))"; but the ROM also
-   has the code behind it out of line, which happens only with "> 0" (the compiler then thinks a hit
-   unlikely). No wording found gives both. */
+   DRAFT, does not match, but has the size of the ROM's in every version. What differs: box_misses loads b->maxZ
+   first, the ROM last (then this compiler gives the limits other registers), one store stands one place later, and the
+   registers of the impulse and of the speeds in OBJ_BUMP are swapped.
+   The goto out of the loop over b->vectorNext is needed: the compiler takes a block that ends with one for unlikely and
+   puts it out of line, as in the ROM. */
 #include "iwram.h"
 #include "object.h"
 #include "racer.h"
@@ -66,12 +65,12 @@ static inline s32 obj_is_ghost(struct Object *obj)
 /* the boxes around the two ways do not touch */
 static inline s32 box_misses(s32 minX, s32 minY, s32 minZ, s32 maxX, s32 maxY, s32 maxZ, struct Object *b)
 {
+    s32 maxZ2 = b->maxZ;
     s32 minX2 = b->minX;
     s32 minY2 = b->minY;
     s32 minZ2 = b->minZ;
     s32 maxX2 = b->maxX;
     s32 maxY2 = b->maxY;
-    s32 maxZ2 = b->maxZ;
     if (minX < minX2 && maxX < minX2)
         return 1;
     if (minX > maxX2 && maxX > maxX2)
@@ -101,14 +100,16 @@ static inline s32 sweep_sphere(struct Object *a, struct Object *b, s32 *time)
     s32 vx = a->speedX >> 4;
     s32 vy = a->speedY >> 4;
     s32 vz = a->speedZ >> 4;
-    s32 dot = (vx * dx >> 4) + (vy * dy >> 4) + (vz * dz >> 4);
     u32 r = (a->radius + b->radius) >> 4;
+    s32 dot = (dx * vx >> 4) + (dy * vy >> 4) + (dz * vz >> 4);
     s32 disc = (dot * dot >> 4) - ((dx * dx >> 4) + (dy * dy >> 4) + (dz * dz >> 4) - (r * r >> 4));
     u32 t;
     s32 hit = 0;
 
     if (disc >= 0) {
-        t = -dot - isqrt(disc << 4);
+        s32 root = isqrt(disc << 4);
+
+        t = -dot - root;
         if (t <= 0x10) {
             *time = t << 4;
             hit = 1;
@@ -161,7 +162,7 @@ static inline s32 sweep_spheres(struct Object *a, struct Object *b, s32 *time)
         dx = b->startX - a->startX;
         dy = b->startY - a->startY;
         dz = b->startZ - a->startZ;
-        qb = ((dx * bx >> 7) - (dx * ax >> 7)) + ((dy * by >> 7) - (dy * ay >> 7)) + ((dz * bz >> 7) - (dz * az >> 7));
+        qb = ((dx * bx >> 7) - (ax * dx >> 7)) + ((dy * by >> 7) - (dy * ay >> 7)) + ((dz * bz >> 7) - (az * dz >> 7));
         qc = (dx * dx >> 8) + (dy * dy >> 8) + (dz * dz >> 8) - r;
         disc = (qb * qb >> 8) - (qa * qc >> 6);
         if (disc > 0) {
@@ -244,31 +245,33 @@ void obj_check_hits(void)
         for (a = gObjVectorHitList; a != NULL; a = a->vectorNext) {
             s32 minX, minY, minZ, maxX, maxY, maxZ;
 
-if (!bit_get(a->flags, OBJ_DELETED)) {
+            if (!bit_get(a->flags, OBJ_DELETED)) {
                 minX = a->minX;
                 minY = a->minY;
                 minZ = a->minZ;
                 maxX = a->maxX;
                 maxY = a->maxY;
                 maxZ = a->maxZ;
-if (is_weapon(a)) {
-for (b = gObjStaticHitList; b != NULL; b = b->staticNext) {
-s32 staticTime;
+                if (is_weapon(a)) {
+                    for (b = gObjStaticHitList; b != NULL; b = b->staticNext) {
+                        s32 staticTime;
 
-if (a->gridX & b->gridX) {
-if (a->gridZ & b->gridZ) {
-                            ignore = 0;
-                            if (a->class == CLASS_COMPUTER) {
-                                if (b->class == 0x18 || b->class == 4 || b->class == 0x1B || b->class == 0x2D || b->class == 0x2E)
-                                    ignore = 1;
-                            }
-                            if (a->class == CLASS_PLAYER && ((struct RacerInfo *)a->data)->isGhost) {
-                                if (b->class == 0x2D || b->class == 0x2E)
-                                    ignore = 1;
-                            }
-if (may_hit(a, b, ignore)) {
-if (box_misses(minX, minY, minZ, maxX, maxY, maxZ, b))
-continue;
+                        if (a->gridX & b->gridX) {
+                            if (a->gridZ & b->gridZ) {
+                                ignore = 0;
+                                if (a->class == CLASS_COMPUTER) {
+                                    if (b->class == 0x18 || b->class == 4 || b->class == 0x1B || b->class == 0x2D || b->class == 0x2E)
+                                        ignore = 1;
+                                }
+#ifndef VERSION_PROTO
+                                if (a->class == CLASS_PLAYER && ((struct RacerInfo *)a->data)->isGhost) {
+                                    if (b->class == 0x2D || b->class == 0x2E)
+                                        ignore = 1;
+                                }
+#endif
+                                if (may_hit(a, b, ignore)) {
+                                    if (box_misses(minX, minY, minZ, maxX, maxY, maxZ, b))
+                                        continue;
                                     s32 hit = 0;
 
                                     if (b->flags & (1 << OBJ_HIT_SPHERE))
@@ -281,54 +284,66 @@ continue;
                                         contacts[count].time = staticTime;
                                         count++;
                                     }
-}
-}
-}
-}
-}
-for (b = a->vectorNext; b != NULL; b = b->vectorNext) {
-s32 hit;
-
-if (!bit_get(b->flags, OBJ_DELETED)) {
-if ((a->gridX & b->gridX) && (a->gridZ & b->gridZ)) {
-                        ignore = 0;
-                        if (a->class == 0x2B) {
-                            if (b->class == 0x2B || b->class == 0x16 || b->class == 0x17)
-                                ignore = 1;
-                            else if (b->class == CLASS_PLAYER && ((struct RacerInfo *)b->data)->isGhost)
-                                ignore = 1;
-                        } else if (a->class == 0x2C) {
-                            if (b->class == 0x2C || b->class == 0x15 || b->class == 0x16 || b->class == 0x17
-                             || b->class == CLASS_COMPUTER || b->class == CLASS_PLAYER)
-                                ignore = 1;
-                        } else if (a->class == CLASS_PLAYER || a->class == CLASS_COMPUTER) {
-                            if (b->class == 0x2C) {
-                                ignore = 1;
-                            } else if (b->class == CLASS_PLAYER) {
-                                if (((struct RacerInfo *)a->data)->isGhost != ((struct RacerInfo *)b->data)->isGhost)
-                                    ignore = 1;
-                            } else if (((struct RacerInfo *)a->data)->isGhost) {
-                                ignore = b->class == 0x2B;
+                                }
                             }
                         }
-if (may_hit(a, b, ignore)) {
-if (box_misses(minX, minY, minZ, maxX, maxY, maxZ, b) > 0)
-continue;
-                                hit = sweep_spheres(a, b, &time);
-                                if (!hit)
-continue;
+                    }
+                }
+                for (b = a->vectorNext; b != NULL; b = b->vectorNext) {
+                    s32 hit;
 
-                                    contacts[count].a = a;
-                                    contacts[count].b = b;
-                                    contacts[count].time = time;
-                                    contacts[count].type = hit;
-                                    count++;
+                    if (!bit_get(b->flags, OBJ_DELETED)) {
+                        if ((a->gridX & b->gridX) && (a->gridZ & b->gridZ)) {
+                            ignore = 0;
+                            if (a->class == 0x2B) {
+                                if (b->class == 0x2B || b->class == 0x16 || b->class == 0x17)
+                                    ignore = 1;
+                                else if (b->class == CLASS_PLAYER && ((struct RacerInfo *)b->data)->isGhost)
+                                    ignore = 1;
+                            } else if (a->class == 0x2C) {
+                                if (b->class == 0x2C || b->class == 0x15 || b->class == 0x16 || b->class == 0x17
+                                                                    || b->class == CLASS_COMPUTER || b->class == CLASS_PLAYER)
+                                    ignore = 1;
+                            } else if (a->class == CLASS_PLAYER || a->class == CLASS_COMPUTER) {
+                                if (b->class == 0x2C) {
+                                    ignore = 1;
+                                } else if (b->class == CLASS_PLAYER) {
+                                    if (((struct RacerInfo *)a->data)->isGhost != ((struct RacerInfo *)b->data)->isGhost)
+                                        ignore = 1;
+                                } else if (((struct RacerInfo *)a->data)->isGhost) {
+#ifdef VERSION_PROTO
+                                    if (b->class == 0x2B || b->class == 0x2D || b->class == 0x2E)
+                                        ignore = 1;
+#else
+                                    ignore = b->class == 0x2B;
+#endif
                                 }
-}
-}
-}
-}
-}
+#ifdef VERSION_PROTO
+                            } else if (a->class == 0x2D || a->class == 0x2E) {
+                                if (b->class == CLASS_PLAYER)
+                                    ignore = ((struct RacerInfo *)b->data)->isGhost != 0;
+#endif
+                            }
+                            if (may_hit(a, b, ignore)) {
+                                if (!box_misses(minX, minY, minZ, maxX, maxY, maxZ, b)) {
+                                    hit = sweep_spheres(a, b, &time);
+                                    if (hit) {
+                                        contacts[count].time = time;
+                                        contacts[count].a = a;
+                                        contacts[count].b = b;
+                                        contacts[count].type = hit;
+                                        count++;
+
+                                    }
+                                    goto next;
+                                }
+                            next:;
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
         best = -1;
         bestTime = 0x100;
@@ -339,9 +354,7 @@ continue;
                 bestTime = contact->time;
             }
         }
-        if (best == -1) {
-            rest = 0;
-        } else {
+        if (best != -1) {
             contact = &contacts[best];
             rest = rest * (0x100 - contact->time) >> 8;
             ghost = 0;
@@ -349,15 +362,15 @@ continue;
                 ghost = 1;
             for (a = gObjVectorHitList; a != NULL; a = a->vectorNext) {
                 if (obj_is_ghost(a) == ghost) {
-s32 px, py, pz, t;
+                    s32 px, py, pz, t;
 
-t = contact->time;
-px = a->startX + (t * (a->x - a->startX) >> 8);
-py = a->startY + (t * (a->y - a->startY) >> 8);
-pz = a->startZ + (t * (a->z - a->startZ) >> 8);
-a->startX = px;
-a->startY = py;
-a->startZ = pz;
+                    t = contact->time;
+                    px = a->startX + (t * (a->x - a->startX) >> 8);
+                    py = a->startY + (t * (a->y - a->startY) >> 8);
+                    pz = a->startZ + (t * (a->z - a->startZ) >> 8);
+                    a->startX = px;
+                    a->startY = py;
+                    a->startZ = pz;
                 }
             }
             a = contact->a;
@@ -373,7 +386,7 @@ a->startZ = pz;
                 normal.y = b->startY - a->startY;
                 dz = b->startZ - a->startZ;
                 if (type == 1) {
-                    inverse = ram_divide(0x10000, a->radius + b->radius);
+                    inverse = ram_divide(0x10000, b->radius + a->radius);
                     bounce = 0xCC;
                 } else {
                     s32 dist = normal.x * normal.x + normal.y * normal.y + dz * dz;
@@ -381,8 +394,8 @@ a->startZ = pz;
 
                     inverse = sdiv(0x10000, isqrt(dist));
                     r = a->radius + b->radius;
-                    bounce = 0x200;
                     r = r * r >> 8;
+                    bounce = 0x200;
                     scale = 0x100 - sdiv(dist, r);
                 }
                 normal.y = normal.y * inverse >> 8;
@@ -403,7 +416,7 @@ a->startZ = pz;
                     impulse >>= 2;
                 impulseA = impulse * weightA >> 8;
                 impulseB = impulse * weightB >> 8;
-infoA = a->data;
+                infoA = a->data;
                 if (!(infoA->flags & RACER_HEAVY)) {
                     a->speedX += impulseA * normal.x >> 8;
                     a->speedY += impulseA * normal.y >> 8;
@@ -430,6 +443,8 @@ infoA = a->data;
                 }
                 rest = 0;
             }
+        } else {
+            rest = 0;
         }
     }
 }

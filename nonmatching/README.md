@@ -4,16 +4,16 @@ C for functions that do the same as the ROM but do not compile to the same bytes
 
 | File | Function (USA) | Bytes, C / ROM |
 |---|---|---|
-| `planePlayer.c` | speed, height and movement of the player's plane, `planePlayer` | 4984 / 5028 |
-| `planeControl.c` | steering, stunts, boosts and autopilot, `planeControl` | 8268 / 8372 |
-| `act_comp_player.c` | the computer's planes, `act_comp_player`; which values stay in registers, and the order of some blocks | 8236 / 8260 |
+| `planePlayer.c` | speed, height and movement of the player's plane, `planePlayer` | 5020 / 5028 |
+| `planeControl.c` | steering, stunts, boosts and autopilot, `planeControl` | 8236 / 8372 |
+| `act_comp_player.c` | the computer's planes, `act_comp_player`; which values stay in registers, and the order of some blocks | 8216 / 8260 |
 | `camera_chase.c` | the camera behind the plane, `camera_chase` | 672 / 668 |
 | `init_start_pos.c` | the planes at the start line, `init_start_pos` | 600 / 588 |
 | `racer_pal_pulse_update.c` | a plane's pulsing colours, `racer_pal_pulse_update` | 344 / 344 |
 | `speech_update.c` | the speech boxes and Cheato's shop, `speech_update`; in USA and Europe one pointer is kept in another register | 4656 / 4656 |
 | `act_red_zinger.c` | the Fire Egg, `act_red_zinger`; only registers and a few positions differ | 2276 / 2276 |
-| `act_player_boss.c` | the player's plane in the champion fights, `act_player_boss`; mostly registers and stack slots | 8392 / 8392 |
-| `iwram_obj_check_hits.c` | collisions between objects, `obj_check_hits` | 4164 / 4152 |
+| `act_player_boss.c` | the player's plane in the champion fights, `act_player_boss`; mostly registers and stack slots | 8376 / 8392 |
+| `iwram_obj_check_hits.c` | collisions between objects, `obj_check_hits`; close: one load stands first instead of last, some registers are swapped | 4152 / 4152 |
 | `iwram_obj_draw_all.c` | draws the sprites of all objects and the particles, `obj_draw_all` | 7148 / 7124 |
 
 `test/` runs a draft and the function of the ROM on the same random states in the Unicorn emulator (`pip install unicorn`) and compares the calls they make and all of the memory afterwards. It needs the USA ROM and the compiler of `tools/setup_compiler.sh`:
@@ -92,6 +92,8 @@ None of them differs. These tests, and random states on the prototype, found mis
 * `planePlayer` halved the angle of a tumbling plane before cutting it to 16 bits, not after, so the height was off by 1. `equiv.py` now tries such angles.
 * `act_player_boss` and `planeControl` did not know what the prototype lacks: the fall of a beaten plane, and steering that fades at a wall.
 * `planeControl` read two angles of a plane that has been hit at fixed places, which are 4 bytes off in the prototype.
+* `obj_check_hits` used the rules of the release for ghosts and the two boosters `0x2D` and `0x2E`. `objects.py` ran only on USA; with `VERSION=proto` it finds the old mistake in 5 of 400 states and none in 1500 now.
+* `init_start_pos` had no version for the prototype, which has a table of racers by place where the release searches.
 * `init_player_boss` had a wrong sprite number for the prototype.
 * `objtile_compact` did not have a mistake that the prototype makes (see `docs/c_rewrite.md`).
 
