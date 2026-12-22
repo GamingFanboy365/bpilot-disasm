@@ -62,6 +62,7 @@ void game_process(void)
     struct RaceResults *results;
     s32 *ending;
     s32 error = 0;
+    u32 ended;
 
     obj_process_staggered();
     particles_update();
@@ -81,7 +82,9 @@ void game_process(void)
         race_flag_set(RACE_QUIT);
     }
 #endif
-    if (gRaceFlags & (1 << RACE_QUIT | 1 << RACE_RESTART | 1 << RACE_FINISHED)) {
+    ended = 1 << RACE_QUIT | 1 << RACE_RESTART;
+    ended |= 1 << RACE_FINISHED;
+    if (gRaceFlags & ended) {
         race_shutdown();
         race_flag_clear(RACE_RUNNING);
         REG_BLDCNT = 0xFF;

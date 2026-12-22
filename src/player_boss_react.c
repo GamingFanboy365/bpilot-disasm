@@ -35,12 +35,12 @@ void react_player_boss(struct Object *obj, struct Object *other)
     case 0x38:
 #ifdef VERSION_PROTO
         if (!(RACER_INFO(obj)->flags >> 12 & 1)) {
-            gPlayerBossAi.unkEC = gPlayerBossAi.unk14;
-            gPlayerBossAi.unk128 = 5;
-            gPlayerBossAi.unk84[22] = 1;
-            gPlayerBossAi.unk84[23] = 0;
-            gPlayerBossAi.unk14 = 0;
-            gPlayerBossAi.unk84[25] = -5;
+            gPlayerBossAi.hitSpeed = gPlayerBossAi.climb;
+            gPlayerBossAi.engineState = 5;
+            gPlayerBossAi.hit = 1;
+            gPlayerBossAi.hitPhase = 0;
+            gPlayerBossAi.climb = 0;
+            gPlayerBossAi.hitAccel = -5;
             RACER_INFO(obj)->flags |= 0x80;
             RACER_INFO(obj)->unk84 -= BOSS_SHOT_DAMAGE;     /* BOSS_HEALTH */
         }
@@ -53,18 +53,18 @@ void react_player_boss(struct Object *obj, struct Object *other)
                 struct PlayerBoss *boss = &gPlayerBossAi;
 
                 items->flags = flags | 0x4000000;
-                boss->unk134 = 0;
-                boss->unk138 = 0;
-                boss->unk130 = 0;
-                boss->unk14 = 0;
-                boss->unk128 = 5;
+                boss->fallAccel = 0;
+                boss->fallSpeed = 0;
+                boss->fallTimer = 0;
+                boss->climb = 0;
+                boss->engineState = 5;
             } else {
-                gPlayerBossAi.unkEC = gPlayerBossAi.unk14;
-                gPlayerBossAi.unk128 = 5;
-                gPlayerBossAi.unk84[22] = 1;
-                gPlayerBossAi.unk84[23] = 0;
-                gPlayerBossAi.unk14 = 0;
-                gPlayerBossAi.unk84[25] = -5;
+                gPlayerBossAi.hitSpeed = gPlayerBossAi.climb;
+                gPlayerBossAi.engineState = 5;
+                gPlayerBossAi.hit = 1;
+                gPlayerBossAi.hitPhase = 0;
+                gPlayerBossAi.climb = 0;
+                gPlayerBossAi.hitAccel = -5;
                 items->flags |= 0x80;
             }
         }

@@ -101,21 +101,27 @@ void music_jingle_update(void)
 
 void music_play_jingle(s32 song, s32 timer)
 {
-    s32 volume, current;
+    s32 current;
+#ifndef VERSION_PROTO
+    s32 volume = music_volume_get();
 
-    volume = music_volume_get();
     if (volume == 0)
         volume = sfx_volume_get();
+#endif
     current = music_current();
     if (gMusicJingleOn) {
         if (song != current) {
             music_play_if_changed(song);
+#ifndef VERSION_PROTO
             music_set_volume(volume * 100 >> 8);
+#endif
         }
     } else if (song != current) {
         gMusicResumeSong = current;
         music_play_if_changed(song);
+#ifndef VERSION_PROTO
         music_set_volume(volume * 100 >> 8);
+#endif
     }
     gMusicJingleTimer = timer;
     gMusicJingleOn = 1;
@@ -271,6 +277,7 @@ s32 gamesfx_play(s32 sfx, s32 volume, s32 pitch, s32 priority, s32 timeout, s32 
     return gSfxNextHandle++;
 }
 
+#ifndef VERSION_PROTO
 /* 0 from 181 units on */
 s32 sfx_distance_volume(struct Object *listener, s32 x, s32 y, s32 z, s32 volume)
 {
@@ -290,23 +297,44 @@ s32 sfx_distance_volume(struct Object *listener, s32 x, s32 y, s32 z, s32 volume
     }
     return 0;
 }
+#endif
 
 s32 gamesfx_play_at(s32 x, s32 y, s32 z, s32 sfx, s32 volume, s32 pitch, s32 priority, s32 timeout, s32 flags)
 {
     struct Object *listener;
     struct SfxRequest *request;
     s32 audible;
+#ifdef VERSION_PROTO
+    s32 dx, dy, dz, distance;
+#endif
 
     if (((struct CameraData *)gCamera->data)->mode == 4)
         listener = gCamera;
     else
         listener = gRacerObjects[gLocalPlayerIndex];
+#ifdef VERSION_PROTO
+    dx = (listener->x - x) >> 8;
+    dy = (listener->y - y) >> 8;
+    dz = (listener->z - z) >> 8;
+    distance = dx * dx + dy * dy + dz * dz;
+    if (distance > 0x8000)
+        return -1;
+    request = sfx_request_alloc();
+    if (request == NULL)
+        return -1;
+    audible = volume * (0x8000 - distance) >> 15;
+    if (audible > volume)
+        audible = volume;
+    else if (audible < 0)
+        audible = 0;
+#else
     audible = sfx_distance_volume(listener, x, y, z, volume);
     if (audible == 0)
         return -1;
     request = sfx_request_alloc();
     if (request == NULL)
         return -1;
+#endif
     request->handle = gSfxNextHandle;
     request->sfx = sfx;
     request->volume = audible * sfx_volume_get() >> 8;
@@ -354,6 +382,34 @@ s32 gamesfx_play_cb(s32 (*volumeCallback)(void *arg), s32 (*pitchCallback)(void 
     return gSfxNextHandle++;
 }
 
+#ifdef VERSION_PROTO
+/* here the volume does not depend on the distance yet */
+#define gamesfx_play_at_endcb gamesfx_play_endcb
+
+s32 gamesfx_play_endcb(void (*endCallback)(void *arg), void *arg, s32 sfx, s32 volume,
+                       s32 pitch, s32 priority, s32 timeout, s32 flags)
+{
+    struct SfxRequest *request = sfx_request_alloc();
+
+    if (request == NULL)
+        return -1;
+    request->handle = gSfxNextHandle;
+    request->sfx = sfx;
+    request->volume = volume * sfx_volume_get() >> 8;
+    request->pitch = pitch;
+    request->priority = priority;
+    request->ticks = gRaceTicks;
+    request->timeout = timeout;
+    request->flags = flags;
+    request->source = NULL;
+    request->volumeCallback = NULL;
+    request->pitchCallback = NULL;
+    request->endCallback = endCallback;
+    request->arg = arg;
+    sfx_request_insert(request);
+    return gSfxNextHandle++;
+}
+#else
 s32 gamesfx_play_at_endcb(void (*endCallback)(void *arg), struct Object *source, s32 sfx, s32 volume,
                           s32 pitch, s32 priority, s32 timeout, s32 flags)
 {
@@ -382,6 +438,7 @@ s32 gamesfx_play_at_endcb(void (*endCallback)(void *arg), struct Object *source,
     sfx_request_insert(request);
     return gSfxNextHandle++;
 }
+#endif
 
 s32 gamesfx_play_cb_endcb(s32 (*volumeCallback)(void *arg), s32 (*pitchCallback)(void *arg),
                           void (*endCallback)(void *arg), void *arg, s32 sfx, s32 volume, s32 pitch, s32 priority, s32 timeout, s32 flags)

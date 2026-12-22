@@ -384,7 +384,6 @@
 0x08015A98             music_jingle_update              # usa, exact
 0x08015AFC             music_play_jingle                # usa, near 0.81
 0x08015B3C             music_jingle_set_timer           # usa, place 0.91
-0x08015B46             music_set_resume_song            # usa, place 0.50
 0x08015B50             sfx_request_alloc                # usa, near 0.95
 0x08015B98             sfx_request_insert               # usa, exact
 0x08015BE8             sfx_request_free                 # usa, exact

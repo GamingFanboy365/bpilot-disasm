@@ -302,6 +302,7 @@
 0x0203CB8C gPauseDelay                  # s32, the pause menu does not open or close while it is not 0
 0x0203CB90 gPauseStoppedFx              # s32, sound handle, -1 none
 0x0203CB94 gPauseMenuOpen               # u8, pause_update
+0x0203CB98 gIntroScrollNone             # struct IntroScroll (16 bytes, never written): the scroll the intro starts with
 0x0203CBA8 gIntro                       # pointer, 0x1D4 bytes
 0x0203CBBC gAudioSong                   # DKP 2003 0x03005A78, vote 2.44 of 4 uses
 0x0203CBC0 gAudioPendingSong            # DKP 2003 0x03005A7C, vote 1.41 of 2 uses

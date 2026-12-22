@@ -40,7 +40,9 @@ About 15.7 KB of the USA release's code (5%) never was C and stays assembly, so 
 * `dma_channel_abort`, `hdma_slot_start`, `link_checksum`, `link_transfer_intr`, and the palette loops `pal_888_to_555`, `pal_555_to_888`, `pal_888_scale_to_555`, `pal_scale_rgb`, `pal_obj_find_arm`
 * BIOS calls, the EEPROM library and libgcc, `0x08042414`-`0x080429FC` (some of it C, but not Rare's)
 
-The start-up code, the Huffman decoder and a few others below `0x08000E78` have not been examined.
+* the start-up code and most of what lies below `0x08000E78`: the Huffman decoders (`huff_decode8`, `huff_decode16`, `huff_adaptive_*`), which save registers no compiler saves; `spr_build_oam_parts`, four copies of one loop with a table inside the code; `feobj_cull_list`; `rand`, `cos_lerp`, `cpu_prefetch_test`
+
+`iwram_copy16`, `mem_copy32` and `iwram_fill16` (`0x03003CEC`-`0x03003E24`) were probably C functions around inline assembly.
 
 ## Working on a function
 
@@ -97,6 +99,7 @@ Things that decide a match with GCC 3.4:
 * A variable updated in place keeps one register across blocks, two variables do not. A temporary inside a block is allocated apart from one of the whole function.
 * Block layout follows GCC's guesses: a `continue` counts as 56% taken, a pointer comparison 81%, `x > 0` 79%.
 * `switch` instead of `if ... else if` stops a spilled value from being carried into the cases.
+* A constant mask built in two steps (`m = A | B; m |= C;`) leaves nothing in the code but lengthens the life of other variables, which can swap two registers (`game_process` in the prototype).
 * In ARM code, registers and stack slots follow the declaration order of the variables when nothing else decides.
 * A store that is kept although a later one overwrites it means `volatile`.
 * `width * row` and `row * width` give different operand orders.
@@ -129,3 +132,4 @@ Seen while reading the code; none of them was looked for on the screen.
 * In a boss fight `act_tnt_barrel` tests the barrel's own state for the flags that protect a racer, where the other modes test the racer's.
 * `act_comp_player` (`0x0800ED56`) fades one of the wobble offsets with `>> 30` where the others use `>> 3`, so that one hardly fades.
 * `act_player_boss`: at the end of the fall after a hit the plane is moved by `obj->y - low`, away from the lower limit instead of back to it. This looks like a swapped sign.
+* `feobj_cull_list` jumps to its callback through a register that has been overwritten with a value of the object. It would crash; the pointer to the routine is dropped after it is copied to RAM, so it is probably never called.

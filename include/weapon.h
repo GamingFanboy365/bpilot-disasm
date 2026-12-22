@@ -132,6 +132,12 @@ struct BlueZinger {
     /* 3C */ s32 id;
     /* 40 */ u32 gridX;
     /* 44 */ u32 gridZ;
+    /* 48 */ s32 pathX[4];      /* the last four nodes of the track, a ring */
+    /* 58 */ s32 pathZ[4];
+    /* 68 */ s32 node;
+    /* 6C */ s32 pathTime;      /* 0..0xFFF between two nodes */
+    /* 70 */ s32 pathFirst;
+    /* 74 */ s32 pathSpeed;
 };
 #define BLUE_ZINGER(obj) ((struct BlueZinger *)(obj)->data)
 

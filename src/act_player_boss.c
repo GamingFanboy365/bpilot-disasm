@@ -60,16 +60,16 @@ void player_boss_on_hit(struct Object *obj)
         if (!(DATA(obj)->flags & 0x04002180)) {
             DATA(obj)->flags |= RACER_FLASH;
             DATA(obj)->flashTimer = 20;
-            gPlayerBossAi.unk158 = 0;
+            gPlayerBossAi.hitTimer = 0;
             DATA(obj)->energy -= 3276;
 #ifndef VERSION_PROTO
             if (DATA(obj)->energy <= 0) {
                 DATA(obj)->flags |= 0x04000000;
-                gPlayerBossAi.unk134 = 0;
-                gPlayerBossAi.unk138 = 0;
-                gPlayerBossAi.unk130 = 0;
-                gPlayerBossAi.unk14 = 0;
-                gPlayerBossAi.unk128 = 5;
+                gPlayerBossAi.fallAccel = 0;
+                gPlayerBossAi.fallSpeed = 0;
+                gPlayerBossAi.fallTimer = 0;
+                gPlayerBossAi.climb = 0;
+                gPlayerBossAi.engineState = 5;
             }
 #endif
         }
@@ -93,9 +93,9 @@ s32 player_boss_engine_pitch2_cb(struct Object *obj)
     s32 speed = boss->speed >> 4;
     s32 cube = (speed * speed >> 12) * speed >> 12;
     s32 thrust = cube * speed >> 8;
-    s32 climb = boss->unk14 << 8;
-    s32 turn = absolute(boss->unk80);
-    s32 extra = boss->unk154 + boss->unk14C + boss->unk144;
+    s32 climb = boss->climb << 8;
+    s32 turn = absolute(boss->bankPos);
+    s32 extra = boss->shakePitch + boss->shakeYaw + boss->shakeRoll;
     s32 pitch;
 
     pitch = thrust - climb - turn * 2 + 0xA000;
@@ -110,8 +110,8 @@ s32 player_boss_engine_vol2_cb(struct Object *obj)
     struct PlayerBoss *boss = &gPlayerBossAi;
     s32 volume;
 
-    if (boss->unkEC > 0)
-        volume = boss->unkEC * 160 >> 8;
+    if (boss->hitSpeed > 0)
+        volume = boss->hitSpeed * 160 >> 8;
     else
         volume = 160;
     boss->engineVolume -= (boss->engineVolume - volume) >> 3;
@@ -123,8 +123,8 @@ s32 player_boss_engine_pitch_cb(struct Object *obj)
     struct PlayerBoss *boss = &gPlayerBossAi;
     s32 pitch;
 
-    if (boss->unkEC > 0)
-        pitch = boss->unkEC * 0x30000 >> 8;
+    if (boss->hitSpeed > 0)
+        pitch = boss->hitSpeed * 0x30000 >> 8;
     else
         pitch = 0x30000;
     boss->enginePitch -= (boss->enginePitch - pitch) >> 3;
