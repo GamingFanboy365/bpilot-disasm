@@ -85,8 +85,7 @@ void shared_tiles_load(struct SharedTiles *shared, s32 id)
     s32 i, j, n, size, count, tile;
     u32 src;
 
-    if (type == 1 || type == 2 || type == 3 || type == 5 || type == 6)
-    {
+    if (type == 1 || type == 2 || type == 3 || type == 5 || type == 6) {
         struct SprRes *gfx = gSprResLoaded;
 
         for (;; gfx++) {
@@ -94,9 +93,9 @@ void shared_tiles_load(struct SharedTiles *shared, s32 id)
                 break;
         }
         res = gfx->data;
-    }
-    else
+    } else {
         res = (struct SprData *)(p + 4);
+    }
     count = 0;
     for (i = 0; i < res->animCount; i++) {
         anim = SPR_ANIM(res, i);

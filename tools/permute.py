@@ -66,7 +66,7 @@ def main():
                 'perm_empty_stmt = 0\nperm_add_self_assignment = 0\nperm_duplicate_assignment = 0\nperm_pad_var_decl = 0\n'
                 'perm_float_literal = 0\n')
     # (only -j, never -J: that would hand the work to other computers)
-    subprocess.run(['timeout', '-s', 'INT', seconds, os.environ.get('PERMUTER_PYTHON', sys.executable),
+    subprocess.run(['timeout', '-k', '10', '-s', 'INT', seconds, os.environ.get('PERMUTER_PYTHON', sys.executable),
                     os.path.join(tool, 'permuter.py'), out, '-j', jobs, '--best-only', '--stop-on-zero'])
 
 

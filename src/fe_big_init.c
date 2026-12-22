@@ -110,8 +110,8 @@ void fe_init(void)
         gFe->bgTint = 0;
     gFe->titleChoice = 0;
     gFe->cupOpponentShown = 1;
-    gFe->unk38C = 0;
-    gFe->unk390 = 0;
+    gFe->speechBox = 0;
+    gFe->speechFrame = 0;
     gFe->autosaveStep = 0;
     gFe->returnState = -1;
 #ifndef VERSION_PROTO

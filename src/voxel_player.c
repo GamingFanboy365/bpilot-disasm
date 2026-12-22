@@ -747,6 +747,21 @@ void vec_project_on_line(s32 x, s32 z, s32 y, s32 *a, s32 x2, s32 z2, s32 y2, s3
 
 #define VEC3_SQUARE(a) (a[0] * a[0] + a[1] * a[1] + a[2] * a[2])
 
+/* k = 0x100: all a, 0: all b */
+static inline void vec3_mix(s32 *o, s32 *a, s32 *b, s32 k)
+{
+    o[0] = ((a[0] - b[0]) * k >> 8) + b[0];
+    o[1] = ((a[1] - b[1]) * k >> 8) + b[1];
+    o[2] = ((a[2] - b[2]) * k >> 8) + b[2];
+}
+
+static inline s32 abs_s32(s32 x)
+{
+    if (x < 0)
+        return -x;
+    return x;
+}
+
 void player_sparkle_reset(struct Object *obj)
 {
     obj->u.player->sparkleTimer = 0;
@@ -983,6 +998,204 @@ s32 debug_free_move(struct Object *obj, struct Player *player)
         return 1;
     }
     return 0;
+}
+
+/* What the plane touched in this frame: other planes, weapons, things to collect, rings */
+void player_handle_hits(struct Object *obj, struct RingTouch *touch)
+{
+    struct Hit *hit;
+    struct Player *player = obj->u.player;
+
+    for (hit = obj->hits; hit; hit = hit->next) {
+        struct Object *other = hit->obj;
+
+        switch (hit->class) {
+        case 1: {
+            /* both go back to where they touched; this one bounces off the way of the other */
+            struct RaceMotion *me = &gRaceState->motion[player->id];
+            struct RaceMotion *it = &gRaceState->motion[other->u.player->id];
+            s32 b[3], a[3], v[3], bounce[3], back1[3], back2[3], p1[3], p2[3], n[3], pos[3];
+            s32 dist, len, d, t, i, count, dx, dy, dz;
+            struct RaceHitPair *pair;
+
+            dist = obj->colliders->box.radius + other->colliders->box.radius;
+            VEC3_SUB(a, me->pos, me->velocity);
+            VEC3_SUB(b, it->pos, it->velocity);
+            dx = a[0] - b[0];
+            dy = a[1] - b[1];
+            dz = a[2] - b[2];
+            d = dx * dx + dy * dy + dz * dz;
+            d = sqrt_abs(d);
+            dist = d - dist;
+            d = VEC3_SQUARE(me->velocity);
+            d = sqrt_abs(d);
+            len = d;
+            d = VEC3_SQUARE(it->velocity);
+            d = sqrt_abs(d);
+            len += d;
+            dist <<= 16;
+            t = div(len, dist);
+            VEC3_MUL(back1, me->velocity, t);
+            VEC3_MUL(back2, it->velocity, t);
+            VEC3_ADD(p1, a, back1);
+            VEC3_ADD(p2, b, back2);
+            vec3_mix(v, player->bumpVelocity, player->velocity, player->bump);
+            vec_project_on_line(p1[0], p1[2], p1[1], v, p2[0], p2[2], p2[1], it->velocity, bounce);
+            player->bumpVelocity[0] = ((v[0] << 19) + bounce[0]) >> 19;
+            player->bumpVelocity[1] = ((v[1] << 19) + bounce[1]) >> 19;
+            player->bumpVelocity[2] = ((v[2] << 19) + bounce[2]) >> 19;
+            player->bump = 0x110;
+            {
+                s32 c1 = player->character;
+                s32 c2 = other->u.player->character;
+
+                count = gRaceState->hitPairCount;
+                pair = gRaceState->hitPairs;
+                for (i = 0; i < count; pair++, i++) {
+                    if (pair->a != c2)
+                        continue;
+                    if (pair->b == c1)
+                        break;
+                }
+                if (i == count) {
+                    s32 nx = p2[0] - p1[0];
+                    s32 ny = p2[1] - p1[1];
+                    s32 nz = p2[2] - p1[2];
+                    s32 d = nx * nx + ny * ny + nz * nz;
+
+                    d = gIsqrtFunc(d);
+                    d = abs_s32(d);
+                    d = div(d, 0x1000000);
+                    n[0] = nx * d >> 8;
+                    n[1] = ny * d >> 8;
+                    n[2] = nz * d >> 8;
+                    VEC3_MUL(n, n, obj->colliders->box.radius);
+                    VEC3_ADD(pos, p1, n);
+                    if (player->ai == 0)
+                        snd_play(0x2B, 0x7F, 0x10000);
+                    obj_create(12, 4, pos[0] >> 8, pos[1] >> 8, pos[2] >> 8);
+                    /* pair has moved on by count already */
+                    pair[count].a = c1;
+                    pair[count].b = c2;
+                    gRaceState->hitPairCount++;
+                }
+            }
+            break;
+        }
+        case 2:
+            switch ((u32)other->type) {
+            case 9:
+                if (other->u.egg.owner != obj) {
+                    obj_destroy(other);
+                    player_set_on_fire(obj, player);
+                }
+                break;
+            case 8:
+                if (other->u.saucer.owner != obj)
+                    obj_destroy(other);
+                break;
+            case 10:
+                if (other->u.guided.owner != obj) {
+                    guided_egg_release(other, other->u.guided.owner->u.player);
+                    obj_destroy(other);
+                    player_set_on_fire(obj, player);
+                }
+                break;
+            case 0x11:
+                if (other->u.egg.owner != obj) {
+                    obj_destroy(other);
+                    player_freeze(obj, player);
+                }
+                break;
+            case 0x12:
+                if (other->u.mine.owner != obj) {
+                    obj_destroy(other);
+                    player_freeze(obj, player);
+                }
+                break;
+            case 0x3A:
+                break;
+            }
+            break;
+        case 3:
+            switch ((u32)other->type) {
+            case 0x13:
+                if (obj->u.player->id == gGameMode.myLinkId) {
+                    gGameMode.jiggyResult++;
+                    other->u.note.touched = 1;
+                } else {
+                    obj_colliders_enable(other);
+                }
+                break;
+            case 0x35:
+                other->u.page.touched = 1;
+                break;
+            case 0x34:
+                if (obj->u.player->id == gGameMode.myLinkId) {
+                    snd_play(0, 200, 0x10000);
+                    weapon_roulette_start(player);
+                }
+                other->u.honeycomb.touched = 1;
+                break;
+            case 0x3F:
+            case 0x40:
+                if ((obj->u.player->id == 0 && other->type == 0x3F) || (obj->u.player->id == 1 && other->type == 0x40)) {
+                    other->u.note.touched = 1;
+                    other->u.note.carrier = obj;
+                } else {
+                    obj_colliders_enable(other);
+                }
+                break;
+            }
+            break;
+        case 4:
+            switch ((u32)other->type) {
+            case 0x14:
+                if (touch->ring != other) {
+                    touch->touched = 1;
+                    touch->ring = other;
+                }
+                break;
+            case 0x16:
+            case 0x17:
+            case 0x18:
+            case 0x19:
+            case 0x1A:
+            case 0x1B:
+            case 0x1C:
+            case 0x1D:
+            case 0x1E:
+            case 0x1F:
+            case 0x20:
+            case 0x21:
+            case 0x22:
+            case 0x23:
+            case 0x24:
+            case 0x25:
+            case 0x26:
+            case 0x27:
+            case 0x28:
+            case 0x29:
+            case 0x2A:
+            case 0x2B:
+            case 0x2C:
+            case 0x2D:
+            case 0x2E:
+            case 0x2F:
+                break;
+            case 0x48: {
+                struct Object *hoop = other;
+
+                if ((obj->u.player->id == 0 && hoop->u.hoop.state[0] == 1) || (obj->u.player->id == 1 && hoop->u.hoop.state[1] == 1)) {
+                    hoop->u.hoop.touched = 1;
+                    hoop->u.hoop.player = obj;
+                }
+                break;
+            }
+            }
+            break;
+        }
+    }
 }
 
 #endif

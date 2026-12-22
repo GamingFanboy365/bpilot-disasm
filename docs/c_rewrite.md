@@ -104,6 +104,9 @@ Things that decide a match with GCC 3.4:
 * A pointer parameter compared with 0 is guessed to be set, an `s32` is not (`anim_get`).
 * Reading a table entry each time instead of through a local pointer changes the registers (`playerInit`).
 * `a->field = expression` works out the address of the field first, a variable in between does not (`init_comp_player`).
+* A call counts as unlikely and its block is moved away, except when GCC knows the function only reads: it finds that out itself for functions compiled earlier in the same file. `__attribute__((pure))` on the declaration has the same effect.
+* Loads and stores are moved out of loops by type: `*gOamNext++` only matches when `gOamNext` is declared `u32 *`, not through a cast (`spr_draw_all`).
+* The address of an object held in an integer avoids the guess that a pointer is set, and with it changes the order of the blocks (`player_track_edges`, `spr_draw_plain`).
 * In ARM code, registers and stack slots follow the declaration order of the variables when nothing else decides.
 * A store that is kept although a later one overwrites it means `volatile`.
 * `width * row` and `row * width` give different operand orders.

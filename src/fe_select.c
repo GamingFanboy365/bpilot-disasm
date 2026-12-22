@@ -2,11 +2,6 @@
 #include "frontend.h"
 #include "scene.h"
 
-struct Speech {
-    s32 speaker;
-    s32 text;
-};
-
 extern const struct Speech gSpeeches[100];
 extern const s32 gCharSelectSprites[];
 extern const s32 gCupTrophyFlags[8];

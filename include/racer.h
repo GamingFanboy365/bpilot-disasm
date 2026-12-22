@@ -96,8 +96,10 @@ struct Racer {
     /* 05C */ s32 unk5C;
     /* 060 */ s32 unk60;
     /* 064 */ s16 unk64;
+    /* 066 */ s16 hitYaw;
     /* 068 */ s32 unk68;
     /* 06C */ s16 unk6C;
+    /* 06E */ s16 spinPitch;
     /* 070 */ s32 unk70[2];
     /* 078 */ s32 unk78;
     /* 07C */ s32 unk7C[3];

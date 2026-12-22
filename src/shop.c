@@ -50,9 +50,9 @@ void shop_list_build(void)
     struct FeItem *item;
     s32 i, j;
 
-    gFe->unk2511 = 0;
+    gFe->shopAsking = 0;
 #ifndef VERSION_PROTO
-    gFe->unk2512 = 2;
+    gFe->shopWait = 2;
 #endif
     gFe->shopCount = 0;
     for (i = 0; i < SHOP_ITEMS; i++)
@@ -68,7 +68,7 @@ void shop_list_build(void)
             gFe->shopList[j].sold = 1;
         }
     gFe->shopFirst = 0;
-    gFe->unk264C = 0;
+    gFe->shopRow = 0;
     for (i = 0; i < 4; i++)
         shop_row_create(i);
 

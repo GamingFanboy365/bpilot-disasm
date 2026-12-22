@@ -165,6 +165,12 @@ struct FePos {
 #define SHOP_ITEMS 21
 #endif
 
+/* gSpeeches: who speaks and what */
+struct Speech {
+    s32 speaker;                /* 0 Bottles, 1 Cheato, 2 and 3 Grunty, 4 Jinjo */
+    s32 text;
+};
+
 struct ShopEntry {
     s32 item;
     s32 price;
@@ -173,6 +179,11 @@ struct ShopEntry {
 
 /* An object of the front end's own list (feobj_*.c), positions in 1/256 pixel */
 struct Counter;
+struct ShopNotice;
+struct SpeechBox;
+struct WinFrame;
+struct Piece;
+struct PieceSeq;
 
 /* How far a page is; the numbers below are its own, 0 = to be set up */
 enum FeStep {
@@ -228,7 +239,8 @@ struct Fe {
     s32 bgFade;
     u32 background;             /* 0x160 */
     s32 nextBackground;
-    s32 unk168;
+    u16 speakerSway;            /* 0x168: angle, for the height of Cheato */
+    u8 unk16A[2];
     s32 soundCue;               /* 0x16C */
     s32 unk170;
     struct FeItem courseRecords[7];     /* 0x174 */
@@ -241,7 +253,7 @@ struct Fe {
     s8 blinkTimer;              /* 0x298 */
     u8 unk299[3];
     struct Counter *counter;     /* 0x29C */
-    u8 unk2A0[4];
+    struct ShopNotice *shopNotice;      /* 0x2A0 */
     u8 paletteWait;             /* 0x2A4 */
     s32 unk2A8;
 #ifdef VERSION_PROTO
@@ -256,8 +268,8 @@ struct Fe {
     s32 titleShown;
     u8 footerShown;             /* 0x388 */
     u8 unk389[3];
-    s32 unk38C;
-    s32 unk390;
+    struct SpeechBox *speechBox;        /* 0x38C */
+    struct WinFrame *speechFrame;       /* its window, for the next speech */
     struct FeButton footer;     /* 0x394 */
     u32 optionChoice;           /* 0x3C4 */
     struct FeButton options[5]; /* 0x3C8 */
@@ -301,9 +313,16 @@ struct Fe {
     struct FeButton trackTitle; /* 0xE18: cup name on track select */
     struct FeButton battleMaps[4];      /* 0xE48 */
     struct FeButton trackJiggies[6];    /* 0xF08 */
-    u8 unk1028[0x1034 - 0x1028];
-    struct ShopEntry *shopEntry;        /* 0x1034 */
-    u8 unk1038[0x1050 - 0x1038];
+    struct Piece *speaker;      /* 0x1028: the one who speaks (speech_update) */
+    struct PieceSeq *speakerSeq;
+    s32 cauldron;               /* 0x1030: a second sprite for Grunty, else -1 */
+    const struct Speech *speech;        /* 0x1034 */
+    s32 speakerRes;
+    s32 speakerX;
+    s32 speakerY;               /* 0x1040 */
+    struct PieceSeq *talkSeqs;  /* one is chosen at random again and again */
+    s32 talkSeqCount;
+    u8 unk104C[4];
     struct FeItem titlePicture; /* 0x1050 */
     struct FeButton titleRows[3];
     s32 titleChoice;            /* 0x10F8 */
@@ -388,7 +407,7 @@ struct Fe {
     s32 walkerTarget;
     u16 walkerWait;             /* 0x2480 */
     u8 walks;                   /* until the walker comes to the middle and speaks */
-    u8 unk2511;
+    u8 shopAsking;
 #else
     struct FeItem lapNames[3];  /* 0x1F24: the time sheet */
     struct FeItem lapTimes[3];
@@ -417,12 +436,12 @@ struct Fe {
     s32 cursorSpeedX;           /* 0x2508 */
     s32 cursorSpeedY;
     u8 trophyEgg;               /* 0x2510: the cursor is on the last rosette */
-    u8 unk2511;
-    u8 unk2512;
+    u8 shopAsking;              /* 0x2511: "buy it?" */
+    u8 shopWait;                /* frames without keys */
 #endif
     struct FeItem shopRows[4][3];       /* 0x2514 */
     struct FeItem shopPanel;    /* 0x2634 */
-    u8 unk264C;
+    s8 shopRow;                 /* 0x264C */
     struct ShopEntry shopList[SHOP_ITEMS];      /* 0x2650 */
     u8 shopCount;               /* 0x274C */
     s8 shopFirst;

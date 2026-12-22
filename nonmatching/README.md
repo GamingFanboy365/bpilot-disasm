@@ -4,7 +4,7 @@ C for functions that do the same as the ROM but do not compile to the same bytes
 
 | File | Function (USA) | Bytes, C / ROM |
 |---|---|---|
-| `planePlayer.c` | speed, height and movement of the player's plane, `planePlayer` | 5288 / 5028 |
+| `planePlayer.c` | speed, height and movement of the player's plane, `planePlayer` | 4996 / 5028 |
 | `planeControl.c` | steering, stunts, boosts and autopilot, `planeControl` | 7672 / 8372 |
 | `act_comp_player.c` | the computer's planes, `act_comp_player` | 7764 / 8260 |
 | `camera_chase.c` | the camera behind the plane, `camera_chase` | 672 / 668 |

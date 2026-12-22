@@ -150,7 +150,7 @@ void fe_time_sprite(struct FeItem *item, s32 kind)
 
 s32 shop_item_text_get(void)
 {
-    switch (gFe->shopEntry->price) {
+    switch (gFe->speech->text) {
     case 0x9E:
         return 0x9F;
     case 0xA2:
