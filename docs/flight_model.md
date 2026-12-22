@@ -47,3 +47,13 @@ It lacks walls, stunts, slowing ground and the height zones. A boost has no hold
 It changes gradually, by at most 128 a step.
 
 **Items** are used when the path marks a place for that kind, with a chance of 1000 in 65536 a call, or when an opponent is close behind.
+
+## Autopilot
+
+`plane_autopilot` flies the plane, once every two frames, in three states:
+
+* **0:** it follows a smooth curve through the course's autopilot points. The point it aims at moves faster when the plane is near it. The speed rises in steps of 655 up to `autopilotSpeed`.
+* **1:** from the point marked as the exit, for 120 frames. The speed falls in steps of 655 to `0x10000`, the normal top speed.
+* **2:** from the last point until the plane crosses the line through it. It then takes the exit heading, and the player flies again.
+
+In all three, each call closes a quarter of the difference in heading and an eighth in nose and bank; the bank aims at 16 times the heading change of that call. This comes from reading the code.

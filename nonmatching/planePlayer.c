@@ -425,9 +425,14 @@ void planePlayer(struct Object *obj, struct Racer *racer, struct Pad *pad)
         obj->speedY = 0;
 
     /* Speed. 0x10000 is the top speed of the character, 0x13333 with the invincibility, 0x8000 while it wobbles */
+    /* the ROM tests the flag only once here, but keeps speed on the stack as this switch does */
     switch (bit_get(RACER_INFO(obj)->flags, 16)) {
-    case 1: speed = obj->unk50 * racer->speedScale >> 12; break;
-    case 0: speed = racer->speed; break;
+    case 1:
+        speed = obj->unk50 * racer->speedScale >> 12;
+        break;
+    case 0:
+        speed = racer->speed;
+        break;
     }
     step = speed >> 11;
 

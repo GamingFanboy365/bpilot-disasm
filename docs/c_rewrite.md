@@ -115,6 +115,7 @@ Things that decide a match with GCC 3.4:
 * agbcc: a variable whose address is taken, for example by an inline helper, is left out of the common subexpression pass (`sfx3d_update` of the voxel build). Signed `n / 4` of a value known to be positive gives a copy and a shift, unsigned or `>> 2` only the shift.
 * GCC orders blocks by guessed probability: `x > 0` counts as likely, `x != 0` gives no guess. Code that the ROM keeps behind the end of a function is a clue to how the condition was written. An enum field is not reloaded after a store through an `s32` (`feobj_create`).
 * Stack slots are handed out downwards as values are created, so they show the order of the declarations and which values never had a name.
+* Values used in only one block get their registers first. If they take `fp` or `r8` there, a variable that lives through the whole function goes to the stack (`racer` in `planeControl`). Of two variables with the same priority, the one declared first gets the lower register.
 * In ARM code, registers and stack slots follow the declaration order of the variables when nothing else decides.
 * A store that is kept although a later one overwrites it means `volatile`.
 * `width * row` and `row * width` give different operand orders.

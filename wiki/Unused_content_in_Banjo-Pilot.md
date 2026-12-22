@@ -16,6 +16,7 @@ The finished game still contains a free camera that can be flown around a course
 Three songs from ''Diddy Kong Pilot'' are still in the game but never play: its menu, title screen and Cranky Kong themes.
 
 == Graphics ==
+* In the [[Banjo-Pilot (September 29, 2004 prototype)|September 2004 prototype]] only: a hot-air balloon shaped like a crocodile with a crown. It comes from ''Diddy Kong Pilot'', where it is unused as well
 * An orange winged creature sitting in a nest, with 12 frames of animation
 * A chequered ball, a chequered balloon, clouds and pieces of ice
 

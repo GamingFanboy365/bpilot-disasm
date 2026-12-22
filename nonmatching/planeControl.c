@@ -118,7 +118,7 @@ static inline void plane_turn(struct Object *obj, struct Racer *racer, struct Pa
 /* Banks to the angle that belongs to the turn rate and swings past it a few times */
 static inline void plane_bank(struct Object *obj, struct Racer *racer, struct Pad *pad)
 {
-    s32 wanted, level, diff, accel, next, swing, damping, stop, i;
+    s32 old, wanted, level, diff, accel, next, swing, damping, stop, i;
 
     wanted = 0;
     for (i = 0; i < 13; i++) {
@@ -190,14 +190,15 @@ static inline void plane_bank(struct Object *obj, struct Racer *racer, struct Pa
     }
     if (racer->bankSwings == 0)
         accel = accel * racer->bankScale >> 8;
-    next = racer->bank + (racer->bankSpeed << 1) + (accel << 1);
+    old = racer->bank;
+    next = old + (racer->bankSpeed << 1) + (accel << 1);
     if ((racer->bankSpeed > 0 && diff > 0) || (racer->bankSpeed < 0 && diff < 0)) {
         stop = stop_distance(racer->bankSpeed, -accel);
         diff = wanted - next;
         if ((racer->bankSpeed > 0 && stop >= diff) || (racer->bankSpeed < 0 && stop <= diff))
             accel = -accel;
     }
-    if (racer->bank != next && ((racer->bank <= wanted && wanted <= next) || (racer->bank >= wanted && wanted >= next))) {
+    if (old != next && ((old <= wanted && wanted <= next) || (old >= wanted && wanted >= next))) {
         if (racer->bankSwings) {
             if (pad->held & PAD_R)
                 damping = 160;
@@ -514,9 +515,9 @@ static inline void plane_wobble(struct Object *obj, struct Racer *racer)
 /* The plane stands askew while it flashes */
 static inline void plane_ease_offsets(struct Object *obj, struct Racer *racer)
 {
-    s32 roll, yaw, pitch;
-
     if (bit_get(RACER_INFO(obj)->flags, 21)) {
+        s32 roll, yaw, pitch;
+
         if (!racer->unk140) {
             racer->unk140 = 1;
             racer->unk128 = (s16)rng_b_u16() >> 2;
@@ -530,12 +531,14 @@ static inline void plane_ease_offsets(struct Object *obj, struct Racer *racer)
         pitch = racer->unk13C;
         pitch -= (pitch - racer->unk138) >> 3;
         roll -= (roll - racer->unk128) >> 3;
-        yaw -= (yaw - racer->unk130) >> 3;
-        pitch -= (pitch - racer->unk138) >> 3;
         racer->unk12C = roll;
+        yaw -= (yaw - racer->unk130) >> 3;
         racer->unk134 = yaw;
+        pitch -= (pitch - racer->unk138) >> 3;
         racer->unk13C = pitch;
     } else {
+        s32 roll, yaw, pitch;
+
         roll = racer->unk12C;
         roll -= roll >> 3;
         yaw = racer->unk134;
@@ -579,7 +582,7 @@ static inline void plane_autopilot(struct Object *obj, struct Racer *racer)
 {
     const struct Checkpoint *point, *last;
     s32 x, y, z, t, dx, dz, first, p0, p1, p2, p3, accel, step, limit, speedStep, old, found, heading, lineX, lineZ, side, forward, friction, speed;
-    s32 sinHeading, cosHeading, sinNose, cosNose, sinBank, cosBank;
+    s32 sinHeading, cosHeading, sinNose, cosNose, sinBank, cosBank, sinBankCosHeading, cosBankSinHeading;
 
     first = racer->unk1D8;
     t = racer->unk19C[1];
@@ -694,7 +697,8 @@ static inline void plane_autopilot(struct Object *obj, struct Racer *racer)
     }
 
     friction = obj->unk48 > 0 ? -5 : obj->unk48 < 0 ? 5 : 0;
-    forward = (((racer->speed << 1) + (speedStep << 1)) * racer->topSpeed >> 16) + (racer->boostPower * 0x780 >> 16);
+    forward = (racer->speed << 1) + (speedStep << 1);
+    forward = (forward * racer->topSpeed >> 16) + (racer->boostPower * 0x780 >> 16);
     side = (racer->slideSpeed + (friction + obj->unk48)) * 2;
     cosBank = (s16)cos_fx((s16)racer->unk160);
     sinBank = (s16)sin_fx((s16)racer->unk160);
@@ -704,8 +708,10 @@ static inline void plane_autopilot(struct Object *obj, struct Racer *racer)
     sinHeading = (s16)sin_fx(racer->unk15C);
     obj->speedX = (side * ((sinNose * (sinHeading * sinBank >> 12) >> 12) + (cosBank * cosHeading >> 12)) >> 12)
         + (forward * (sinHeading * cosNose >> 12) >> 12);
+    sinBankCosHeading = cosHeading * sinBank >> 12;
+    cosBankSinHeading = cosBank * sinHeading >> 12;
     obj->speedY = (side * (sinBank * cosNose >> 12) >> 12) - (sinNose * forward >> 12);
-    obj->speedZ = (side * ((sinNose * (cosHeading * sinBank >> 12) >> 12) - (sinHeading * cosBank >> 12)) >> 12)
+    obj->speedZ = (side * ((sinNose * sinBankCosHeading >> 12) - cosBankSinHeading) >> 12)
         + (forward * (cosNose * cosHeading >> 12) >> 12);
     RACER_INFO(obj)->heading = racer->unk168;
     racer->nose = racer->unk164;
