@@ -31,6 +31,66 @@ s32 boss_engine_pitch_cb(struct Object *obj)
     return sfx_doppler(listener, obj, ai->enginePitch);
 }
 
+/* Hit by a zinger; 1 when it spins */
+s32 boss_take_hit(struct Object *obj, s32 attacker, s32 damage)
+{
+    s32 i;
+    struct BossAi *ai = &gBossAi;
+    s32 factor;
+    s32 result = 0;
+
+    if (!(RACER_INFO(obj)->flags & 0x4001180)) {
+        i = 0;
+        switch (gGameSetup.course - 0x20) {
+        case 0:
+            i = 0;
+            break;
+        case 3:
+            i = 3;
+            break;
+        case 2:
+            i = 2;
+            break;
+        case 4:
+            i = 4;
+            break;
+        case 5:
+            i = 5;
+            break;
+        case 6:
+            i = 6;
+            break;
+        case 1:
+            i = 1;
+            break;
+        case 7:
+            i = 7;
+            break;
+        }
+        factor = gBossDamageFactor[i];
+        BOSS_HEALTH(obj) -= damage * factor >> 12;
+        if (BOSS_HEALTH(obj) <= 0) {
+            RACER_INFO(obj)->flags |= 0x4000000;
+            ai->spinSpeed = 0;
+            ai->hitSpeed = 0;
+            ai->spin = 0;
+            ai->climb = 0;
+            ai->state = 7;
+        } else {
+            RACER_INFO(obj)->flags |= 0x80;
+            ai->spinSpeed = -15;
+            ai->hitSpeed = ai->climb;
+            ai->spin = 0;
+            ai->state = 7;
+            ai->unk88 = 0x40;
+            ai->climb = 0;
+            ai->unk8C = 0;
+            result = 1;
+        }
+    }
+    return result;
+}
+
 void react_comp_boss(struct Object *obj, struct Object *other)
 {
     switch (other->class) {

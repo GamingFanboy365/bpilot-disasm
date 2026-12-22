@@ -6,7 +6,7 @@
 
 #define FLAG_WIDE 0x2000
 
-extern const s32 gFormatPowers[5];      /* 100000 to 10 */
+extern s32 gFormatPowers[5];      /* 100000 to 10 */
 extern u32 gRandSeed;
 extern u32 gRandStateHigh;
 extern const u8 gFmtTimeHMS[], gFmtTimeTwoFields[], gFmtTimeMSC[], gFmtTimeMSCPadded[];

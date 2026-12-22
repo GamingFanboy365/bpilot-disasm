@@ -580,7 +580,7 @@ s32 link_xfer_update(struct LinkXfer *xfer)
         return 0;
     }
     n = xfer->pos;
-#ifndef VERSION_PROTO                   /* there the number runs over the buffer from 10000 on */
+#ifndef VERSION_PROTO                   /* there the end of the text is past the buffer from 1000 on */
     while (n > 999)
         n -= 1000;
 #endif

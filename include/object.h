@@ -5,7 +5,9 @@
 #include "types.h"
 
 /* functions in IWRAM are too far away for a normal call */
+#ifndef IWRAM_CODE    /* src/iwram_*.c define it empty: their calls are near */
 #define IWRAM_CODE __attribute__((long_call))
+#endif
 
 #define NO_SPRITE 0xFF
 
@@ -241,7 +243,9 @@ s32 spr_get_info(s32 count);
 void spr_free_chain(s32 sprite);
 
 /* no side effects: the compiler may move the calls */
+#ifndef MATH_CODE
 #define MATH_CODE __attribute__((long_call, const))
+#endif
 extern s32 sin_fx(s32 angle) MATH_CODE;
 extern s32 cos_fx(s32 angle) MATH_CODE;
 

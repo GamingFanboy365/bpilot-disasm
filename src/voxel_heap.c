@@ -107,10 +107,10 @@ void heap_free_unlocked(struct VoxelHeapBlock *b)
 
     do {
         next = NEXT(b);
-        if (!(b->flags & BLOCK_USED) || !(b->flags & BLOCK_LOCKED)) {
+        if (!(b->flags & BLOCK_USED) || !(b->flags >> 1 & 1)) {
             b->flags = 0;
             b->checksum = CHECKSUM(b);
-            if (!(next->flags & BLOCK_USED) || !(next->flags & BLOCK_LOCKED)) {
+            if (!(next->flags & BLOCK_USED) || !(next->flags >> 1 & 1)) {
                 b->size += next->size;
                 b->checksum = CHECKSUM(b);
                 next->flags = 0;
@@ -150,9 +150,9 @@ s32 heap_free_total_iwram(void)
     s32 size;
 
     do {
-        size = b->size * 4;
+        size = b->size << 2;
         if (!(b->flags & BLOCK_USED))
-            total = total - 8 + size;
+            total += size - 8;
         b = (struct VoxelHeapBlock *)((u8 *)b + size);
     } while (b->size);
     return total;
@@ -165,9 +165,9 @@ s32 heap_free_total_ewram(void)
     s32 size;
 
     do {
-        size = b->size * 4;
+        size = b->size << 2;
         if (!(b->flags & BLOCK_USED))
-            total = total - 8 + size;
+            total += size - 8;
         b = (struct VoxelHeapBlock *)((u8 *)b + size);
     } while (b->size);
     return total;

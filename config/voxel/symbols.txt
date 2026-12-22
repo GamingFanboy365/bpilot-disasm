@@ -1234,6 +1234,7 @@
 # data
 0x080174B0             gVoxReciprocalTable              # u32[16384]: 2^32 / n
 0x080274B0             gVoxSineTable                    # u16[513]: 2048 * sin, a quarter turn
+0x08027DF4 gObjSortCodeEnd              # end of the code that obj_system_init copies
 0x08042C64             gLinkUnlockIdsCopy01             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x08042D3C             gLinkUnlockIdsCopy02             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x08042E14             gLinkUnlockIdsCopy03             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
@@ -1462,6 +1463,7 @@
 0x08053200 gAssetData                   # the offsets in gAssetBanks and in the banks are relative to this
 0x08DA59E4             gFormatPowers                    # [20] s32[5], 100000 down to 10, by digit: %d of str_format (fmt_put_int)
 0x08DA5E48             gColliderShapeCount              # [4] s32 54, the number of records in gColliderShapes; not read [likely, from the equal count and its place before the object class table]
+0x08DA5E4C gObjClasses                  # 0x1C bytes per class: sprite, collider kind, init, update, free, record size, object size
 0x08DA7208             gTargetRaceTimes                 # [256] {s32 minutes, s32 seconds}[16 courses][2 classes]: race times to beat, also the default records (save_defaults, tt_race_record_is_default, tt_all_times_beaten, stats_cup_text)
 0x08DA7308             gTargetLapTimes                  # [256] {s32 minutes, s32 seconds}[16 courses][2 classes]: lap times to beat and default lap records (save_defaults, tt_lap_record_is_default)
 0x08DA7408             gRareRaceTimes                   # [256] {s32 minutes, s32 seconds}[16 courses][2 classes]: Rare's race times, used once flag 0x58 is set; speech_update puts them in the records (speech_update, tt_all_times_beaten)

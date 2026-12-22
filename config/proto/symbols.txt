@@ -1293,8 +1293,8 @@ ovl_a:0x03004150       race_draw_view_a                 # usa, exact
 ovl_b:0x03003E48       horizon_columns_update           # usa, exact
 ovl_b:0x03003F8C       race_draw_view_b                 # usa, exact
 0x08006640             char_info                        # own: as usa
-0x08025FDC             racer_rec_s16_12                 # own: (racer): s16 at +0x12 of its 0x34-byte record in *0x0203B5E4; no caller
-0x08025FF0             racer_rec_u8_1F                  # own: (racer): byte at +0x1F of the same record; no caller
+0x08025FDC             spr_get_frame                    # own: Sprite.frame; no caller; not in the release
+0x08025FF0             spr_get_anim                     # own: Sprite.anim; no caller; not in the release
 0x08006410             race_grid_setup_cup              # own: DKP 2003 name; the grid sorted by bias; no caller
 0x0800651C             race_grid_setup                  # own: DKP 2003 name; called by game_init; not in the release
 0x0800664C             setup_char_bias                  # own: DKP 2003 name (0.95): gGameSetup+0x44[i] = gCharBiasTable[character][i]; no caller; not in the release
@@ -1323,7 +1323,7 @@ ovl_b:0x03003F8C       race_draw_view_b                 # usa, exact
 0x08021E70             scroll_start                     # own: calls scroll_update
 0x08022184             field40_set                      # own: same code as in usa
 0x08025FC0             spr_set_palette                  # own: (id): calls spr_set_palette_p
-0x08025FEC             spr_byte1f_get                   # own: byte +0x1F of a sprite; no caller; not in the release
+0x08026004             spr_get_pal_slot                 # own: Sprite.palSlot; no caller; not in the release
 0x080290E0             bg_system_alloc                  # own: gBgSystem = mem_alloc(0x170); inlined in the release
 0x0802C230             wipe_shape2_start_hold           # own: starts the shape at 0x0806216C with the palette hold; no caller; not in the release
 0x0802C5D4             wipe_update                      # own: same place as in usa
@@ -1357,7 +1357,7 @@ ovl_b:0x03003F8C       race_draw_view_b                 # usa, exact
 0x0802F798             fe_read_actions                  # own: same code as in usa
 0x0802F950             music_play_track                 # own: same code as in usa
 0x0802F964             main_loop_start_null             # own: same code as in usa
-0x0802FCA0             fe_cube_wipe_reset               # own: clears four pairs at gFe+0x124; called by fe_cube_wipe_update
+0x0802FCA0             fe_bg_scroll_reset               # usa: clears four pairs at gFe+0x124; called by fe_cube_wipe_update
 0x08034EE4             state_62_link_setup              # own: link_start and link_stop, similar to usa (0.70)
 0x08035238             options_items_create             # own: same place as in usa
 0x08035328             state_64_options                 # own: similar to usa (0.67)

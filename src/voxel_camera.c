@@ -8,7 +8,7 @@ extern s32 gViewX;
 extern struct { s32 x, z, height, pitch, yaw; } gView;
 
 extern void stub_080009FC(void);
-extern void sin_cos_lerp(u16 angle, s32 *sin, s32 *cos);
+extern void sin_cos_lerp(s32 angle, s32 *sin, s32 *cos);
 extern s32 sqrt_abs(s32 x);
 extern s32 level_get_camera_speed(s32 level);
 extern void *heap_alloc(s32 size, u8 flags);

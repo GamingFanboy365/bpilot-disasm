@@ -15,6 +15,6 @@ extern s32 angle8_diff(s32 a, s32 b);
 extern s32 sqrt_abs(s32 x);
 extern s32 vec3_dot(const s32 *a, const s32 *b);
 extern u32 vec2_length_approx(s32 x, s32 y);
-extern void sin_cos_lerp(u16 angle, s32 *sin, s32 *cos);
+extern void sin_cos_lerp(s32 angle, s32 *sin, s32 *cos);
 
 #endif

@@ -379,7 +379,9 @@ extern const struct CompSpeed gCompSpeedByClass[6];
 
 /* mathematical functions: the result depends on the arguments only. The compiler moves such calls and
    gives other odds to the branches around them. */
+#ifndef MATH_CODE
 #define MATH_CODE __attribute__((long_call, const))
+#endif
 
 extern s32 sin_fx(s32 angle) MATH_CODE;
 extern s32 cos_fx(s32 angle) MATH_CODE;

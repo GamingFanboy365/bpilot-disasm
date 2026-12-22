@@ -9,6 +9,7 @@ Compile C with the game's compiler and compare it with a ROM.
 
 Every function is placed at the address its name has in
 config/<version>/symbols.txt and compared byte for byte, pools included.
+Files named src/iwram_*.c are compiled to ARM code, all others to Thumb code.
 CC1 and CFLAGS can be set in the environment to try another compiler, NAMES to a
 file of extra names (lines of <version> <address> <name>).
 """
@@ -21,9 +22,14 @@ PREFIX = os.environ.get('PREFIX', 'arm-none-eabi-')
 AS = PREFIX + 'as'
 GCC34 = 'cc1', '-quiet -O2 -mthumb -mthumb-interwork'     # GCC 3.4, September 2004 and later
 AGBCC = 'agbcc', '-mthumb-interwork -O2'                  # the GCC 2.9 of Nintendo's kit
+GCC34_ARM = 'cc1', '-quiet -O2 -marm -mthumb-interwork'    # its ARM code, for src/iwram_*.c
 CC = {'usa': GCC34, 'eur': GCC34, 'proto': GCC34, 'voxel': AGBCC}
 
 HERE = '(this function)'                                  # relocation against the function itself
+
+
+def is_arm(path):
+    return os.path.basename(path).startswith('iwram_')
 
 
 class Version:
@@ -71,7 +77,7 @@ class Version:
 
 
 def compile_c(path, version, out):
-    cc1, flags = CC[version]
+    cc1, flags = GCC34_ARM if is_arm(path) else CC[version]
     cc1 = os.environ.get('CC1', os.path.join(TOP, 'build', 'gcc', cc1))
     if not os.path.exists(cc1):
         raise SystemExit('%s is missing: run tools/setup_compiler.sh' % cc1)
@@ -148,6 +154,8 @@ def functions(obj):
 def link(code, relocs, base, addr):
     b, bad = bytearray(code), []
     for o, t, sym, _ in relocs:
+        if t == 40:                                            # R_ARM_V4BX: marks a bx
+            continue
         if sym != HERE and sym not in addr:
             bad.append(sym)
             continue
@@ -157,6 +165,10 @@ def link(code, relocs, base, addr):
         elif t == 10:                                          # R_ARM_THM_CALL
             x = ((a & ~1) - (base + o + 4)) >> 1
             struct.pack_into('<HH', b, o, 0xf000 | x >> 11 & 0x7ff, 0xf800 | x & 0x7ff)
+        elif t in (1, 28, 29) and not a & 1:                   # R_ARM_PC24, R_ARM_CALL, R_ARM_JUMP24
+            w, = struct.unpack_from('<I', b, o)
+            add = ((w & 0xffffff) << 2) - ((w & 0x800000) << 3)
+            struct.pack_into('<I', b, o, w & 0xff000000 | (a + add - (base + o)) >> 2 & 0xffffff)
         else:
             bad.append('%s (relocation %d)' % (sym, t))
     return bytes(b), bad
@@ -258,8 +270,23 @@ def emit(ver):
     print('%s: %d functions, %d bytes from C' % (ver.v, sum(x[1] is not None for x in index.values()), sum(x[0] for x in index.values())))
 
 
-def listing(b, base):
+def listing(b, base, arm=False):
     import capstone as cs
+    if arm:
+        md = cs.Cs(cs.CS_ARCH_ARM, cs.CS_MODE_ARM)
+        out = []
+        for i in range(0, len(b) - 3, 4):
+            x = next(md.disasm(b[i:i + 4], base + i, 1), None)
+            t = '%s %s' % (x.mnemonic, x.op_str) if x else '.word 0x%08x' % struct.unpack_from('<I', b, i)
+            m = re.match(r'(ldr\w*) (\w+), \[pc(?:, #(\w+))?\]$', t)
+            p = i + 8 + int(m[3] or '0', 0) if m else len(b)
+            if p + 4 <= len(b):
+                t = '%s %s, =0x%x' % (m[1], m[2], struct.unpack_from('<I', b, p)[0])
+            m = re.match(r'(b\w{0,3}) #(0x\w+)$', t)
+            if m and base <= int(m[2], 0) < base + len(b):
+                t = '%s +%x' % (m[1], int(m[2], 0) - base)
+            out.append((i, t))
+        return out
     md = cs.Cs(cs.CS_ARCH_ARM, cs.CS_MODE_THUMB)
     out, i = [], 0
     while i + 1 < len(b):
@@ -285,7 +312,7 @@ def main():
         import difflib
         fs, warn = build(ver, rest[0])
         ok, built, want, bad = compare(ver, rest[1], *fs[rest[1]])
-        a, b = (listing(x, ver.addr[rest[1]] & ~1) for x in (built, want))
+        a, b = (listing(x, ver.addr[rest[1]] & ~1, is_arm(rest[0])) for x in (built, want))
         print('match' if ok else 'NO MATCH', '%d bytes built, %d in the ROM (with padding)' % (len(built), len(want)), *bad)
         sm = difflib.SequenceMatcher(None, [re.sub(r'#0x8\w{6}', '', x[1]) for x in a], [re.sub(r'#0x8\w{6}', '', x[1]) for x in b], False)
         print('   %-36s   %s' % ('C', 'ROM'))

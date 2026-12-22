@@ -17,6 +17,11 @@ The compiler ran on Windows. GCC 3.4 sorts the operands of an addition with the 
 
 The assembler of the time filled alignment inside a file with zeros. A `mov r8, r8` (`0x46C0`) before a function is the padding at the end of an object file, so it marks where one of the original source files ends.
 
+
+### ARM code
+
+Most of the code that is copied to IWRAM is C as well, from the same GCC 3.4 with `-O2 -marm -mthumb-interwork`. Files named `src/iwram_*.c` are compiled that way. They define `IWRAM_CODE` and `MATH_CODE` as empty before the headers, because their calls to each other are near.
+
 ## Working on a function
 
 ```
@@ -47,6 +52,8 @@ Things that decide a match with GCC 3.4:
 * A small getter such as `(flags >> bit) & 1` as a `static inline` function gives `lsrs`, `tst`.
 * Search loops of the game often leave with `i = count` instead of `break` (`weaponAllocate`).
 * `volatile` on a key variable swaps the operands of `tst`.
+* A separate counter (`n = count; ... n++`) instead of `count + i` changes the register allocation of the whole function.
+* The order of local arrays decides their places on the stack.
 * A store through a `u8 *` makes the compiler load global pointers again, which shows the order of the statements.
 * The compiler removes calls to an empty function of the same file, so if the ROM calls one, it was in another file.
 * `sprintf` is the game's own and returns nothing: declare it `extern void sprintf(char *dst, const char *fmt, ...);`. The compiler warns about it; that is fine.

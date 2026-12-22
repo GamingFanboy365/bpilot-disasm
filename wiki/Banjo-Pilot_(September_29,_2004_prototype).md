@@ -9,6 +9,11 @@ The '''September 29, 2004 prototype''' is an unfinished build of ''[[Banjo-Pilot
 * [[Witchyworld (Banjo-Pilot)|Witchyworld]] plays the music of Hailfire Peaks, and the battle maps use race music.
 * Two ostriches stand on Terrydactyland.
 * The credits show a corrupted screen when started by hand.
+* The options menu has a language setting, which the American release leaves out.
+* Beating a champion awards no pages.
+* Characters' voices play at a fixed pitch without pauses; the release varies both.
+* In Time Trial, the names of the race and lap record holders are swapped while moving through the course list.
+* Full-screen transitions make no sound.
 * Some lines are worded differently:
 
 {| class="wikitable"
