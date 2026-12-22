@@ -1544,6 +1544,7 @@ ovl_b:0x03003F70       race_draw_view_b                 # usa, exact
 0x080660DC             gCharFlyerSprites                # [36] usa 0x08065DA4, same bytes
 0x08066100             gCharWipeShapes                  # [36] usa 0x08065DC8, same bytes
 0x08066124             gFeBackgroundPalettes            # [16] usa 0x08065DEC, same bytes
+0x08066134             gBackgroundBlendMasks            # [16] s32[4], BG layer number -> bit in the blend registers: 1 << (layer + 1). Same bytes as in the voxel prototype, whose fe_bg_blend_init reads it; not read here
 0x08066144             gRareNameLetters                 # [12] usa 0x08065E0C, same bytes
 0x08066150             gGruntyRecordNameLetters         # [12] usa 0x08065E18, same bytes
 0x0806615C             gBottlesRecordNameLetters        # [12] usa 0x08065E24, same bytes
@@ -1779,6 +1780,7 @@ ovl_b:0x03003F70       race_draw_view_b                 # usa, exact
 0x0871AA7C             gIntroScrollStop                 # [16] usa 0x0871A6BC, same bytes
 0x0871AA8C             gIntroScrollMinusX               # [16] usa 0x0871A6CC, same bytes
 0x0871AA9C             gIntroScrollMinusXMinusY         # [16] usa 0x0871A6DC, same bytes
+0x0871AAAC             gAudioCounts                     # [8] {s32 sound effects, s32 songs} = 313, 34: the entries of gSfxTable before the instruments, and those of gSongTable. Not read
 0x08B46F04             gProgramMap
 0x08B4722C             gSongTable                       # usa 0x08B46E6C
 0x08B472B4             gSfxTable                        # usa 0x08B46EF4

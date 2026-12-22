@@ -88,13 +88,23 @@ Every table of constants the code reads has a name, size and description in the 
 
 Tables among the code: 128 note steps (`0x40000 * 2^((n - 4) / 12)`), envelope rates, a vibrato sine and 30 error messages of the audio engine at `0x283C`; 4-bit numbers mirrored for the Huffman decoder at `0x5E4`; OBJ sizes at `0xBDC`.
 
+## Read by nothing, but explained
+
+| Offset (USA) | Bytes | What it is |
+|---|--:|---|
+| `0x065DFC` | 16 | `gBackgroundBlendMasks`: s32 2, 4, 8, 16. The voxel prototype has the same table and reads it, to pick the background layers that fade; the later builds do not |
+| `0x2882C0` | 16 | the first 8 of the 16 colours of `gLifeMeterGlowPalette`: black, one red, then blue as filler |
+| `0x71A6EC` | 8 | `gAudioCounts`: 313 sound effects and 34 songs. `gSongTable` has 34 entries, and in `gSfxTable` the records change from sound effects to instruments at entry 313. The September prototype says 302 and 31, and both fit its tables too |
+
+Europe has the same three, and so has the September prototype.
+
 ## Not explained yet
 
-| Offset (USA) | Bytes | What is there |
-|---|--:|---|
-| `0x064710` | 12 | s32 4, 0, 0; no pointer, no reader found |
-| `0x065DFC` | 16 | s32 2, 4, 8, 16 behind the four menu background palettes; no pointer |
-| `0x2882C0` | 16 | between two sprites; as colours: one red, one black, six blue |
-| `0x71A6EC` | 8 | s32 313, 34 in front of the songs. 34 is the number of songs (302 and 31 in the September prototype, which has 31) |
+| Build | Offset | Bytes | What is there |
+|---|---|--:|---|
+| USA | `0x064710` | 12 | s32 4, 0, 0 |
+| Europe | `0x064A48` | 12 | the same |
+| September 2004 | `0x062594` | 16 | s32 1, 4, 1, 0 |
+| Voxel | `0x0529F2` | 10 | u8 0, 1, 2, 4, 6, 8, 10, 12, 14, then 0; it lies between two tables by character, and there are nine characters |
 
-Europe has the same four. The September prototype has the last three, 1, 4, 1, 0 at `0x062594` instead of the first, and 8 more bytes at `0x28CDF8`. The voxel prototype has 10 bytes at `0x0529F2` (0, 1, 2, 4, 6, 8, 10, 12, 14, 0) that nothing reads.
+Nothing points at them. The first three lie behind the tables of the link code. *Likely, not proven:* fixed settings of that code, 4 players and then recording and playback on or off. The prototype, which has a 1 where the others have a 0, is also the one that still records link games (`link_record_keys`); in USA and Europe those functions are empty, and playback is empty in all three.

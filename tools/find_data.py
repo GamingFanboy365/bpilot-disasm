@@ -476,11 +476,12 @@ class Map:
                     continue
                 w = [self.ptr(x) for x in range(o, e - 3, 4)] if o % 4 == 0 else []
                 typ = 'jumptable' if w and all(x in code for x in w) else 'constants' if o in names else 'unnamed'
-                if typ == 'unnamed':
+                if typ != 'jumptable':
                     for f in user.get(o, ()):
                         if f in USERS:
                             typ, n = USERS[f]
-                            names[o] = '%s_%06x' % (n, o)
+                            names.setdefault(o, '%s_%06x' % (n, o))
+                if typ == 'unnamed':
                     if lo == regions[1][0] and self.d[o:e].find(b'\xff') >= 0:
                         typ, names[o] = 'anim', 'anim_%06x' % o
                     if (e - o) % 896 == 0 and all(self.d[i + 3] == 0 for i in range(o, e, 4)):
@@ -523,7 +524,7 @@ class Map:
                 g, around = o - end, {prev[0], typ}
                 tag = where(end)
                 blob = self.d[end:o]
-                if g < 8 and not any(blob):
+                if g <= 8 and not any(blob):
                     self.add(end, g, 'fill', 'align/%06x' % end)
                 elif around == {'sample'}:
                     self.add(end, g, 'sample', 'audio/samples/' + tag)
@@ -532,6 +533,8 @@ class Map:
                     step = 0x200 if g % 0x200 == 0 else 0x20
                     for i in range(0, g, step):
                         self.add(end + i, step, 'pal', where(end + i))
+                elif 'gLifeMeterGlowPalette' in self.sym and g == 16 and blob == self.d[self.sym['gLifeMeterGlowPalette'] - BASE:][:16]:
+                    self.add(end, g, 'pal', 'sprites/life_meter_glow_half')      # 8 colours of the 16
                 elif around <= {'rsprite'} and self.u16(end + 2) == 0x16:
                     self.add(end, g, 'rsprite', tag)
                 elif self.fill(end, o):                          # padding, or what lies between padding

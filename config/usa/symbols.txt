@@ -1440,7 +1440,7 @@ ovl_a:0x03003F34       horizon_columns_update_a         # renderer A: the map co
 0x080624B0 gWipeShape8                  # s16, edges of wipe 8
 0x08064444 gWipeShape10                 # s16, edges of wipe 10
 0x080646F0             gLinkPlayerSeenBits              # [16] u32[4], by player: bit in gLink+0x50 "frame received from this player" (0, 0x20, 0x40, 0x80); link_player_check counts missing frames (more than 4 = lost)
-0x08064700             gLinkPlayerLostBits              # [16] u32[4], by player: error bit in gLink+0xE8 "player lost" (0x10, 0x20, 0x40, 0x80). The 12 bytes after it are a separate, unread block
+0x08064700             gLinkPlayerLostBits              # [16] u32[4], by player: error bit in gLink+0xE8 "player lost" (0x10, 0x20, 0x40, 0x80). The 12 bytes after it are a separate, unread block (docs/data_formats.md)
 0x0806471C             gPanelSpritesByWidthSmall        # [56] u32[14] sprite 0x20-0x2D, by text width / 16 (one less if the remainder is <= 6): panel behind texts on results and small panels, panel_sprite_by_width_2
 0x08064754             gPanelSpritesByWidth             # [56] u32[14] sprite 0x12-0x1F, by text width / 16: panel behind a text, panel_sprite_by_width
 0x0806478C             gFeStates                        # 73 x {handler, back state}
@@ -1550,6 +1550,7 @@ ovl_a:0x03003F34       horizon_columns_update_a         # renderer A: the map co
 0x08065DA4             gCharFlyerSprites                # [36] s32[9], by front-end character: sprite that flies across the rosette page (0-8, the same sprites as the intro flyers)
 0x08065DC8             gCharWipeShapes                  # u32[9] wipe shape by character
 0x08065DEC             gFeBackgroundPalettes            # [16] s32[4] palette resource (143, 144, 146, 145), by background number, for pal_bg_load
+0x08065DFC             gBackgroundBlendMasks            # [16] s32[4], BG layer number -> bit in the blend registers: 1 << (layer + 1). Same bytes as in the voxel prototype, whose fe_bg_blend_init reads it; not read here
 0x08065E0C             gRareNameLetters                 # [12] s32[3] letter numbers 17, 0, 17 = RAR: record holder written by speech_update together with gRareRaceTimes and gRareLapTimes
 0x08065E18             gGruntyRecordNameLetters         # [12] s32[3] letter numbers 6, 19, 24 = GTY: default record holder of the Grunty class (save_defaults)
 0x08065E24             gBottlesRecordNameLetters        # [12] s32[3] letter numbers 1, 14, 19 = BOT: default record holder of the Bottles class (save_defaults)
@@ -1779,6 +1780,7 @@ ovl_a:0x03003F34       horizon_columns_update_a         # renderer A: the map co
 0x0871A6BC             gIntroScrollStop                 # [16] {s32 x speed step, s32 y speed step, s32 x target speed, s32 y target speed} per frame, 8.8 fixed: background scrolling of the intro, held in gIntro+0x1BC, applied by intro_scroll_update (8, 8, 0, 0): slows down to a stop
 0x0871A6CC             gIntroScrollMinusX               # [16] {s32 x speed step, s32 y speed step, s32 x target speed, s32 y target speed} per frame, 8.8 fixed: background scrolling of the intro, held in gIntro+0x1BC, applied by intro_scroll_update (0, 4, -1024, 0): x speed is not changed by it, y slows to 0
 0x0871A6DC             gIntroScrollMinusXMinusY         # [16] {s32 x speed step, s32 y speed step, s32 x target speed, s32 y target speed} per frame, 8.8 fixed: background scrolling of the intro, held in gIntro+0x1BC, applied by intro_scroll_update (16, 4, -1024, -128). The 8 bytes after it are not part of it
+0x0871A6EC             gAudioCounts                     # [8] {s32 sound effects, s32 songs} = 313, 34: the entries of gSfxTable before the instruments, and those of gSongTable. Not read
 0x08B46B44             gProgramMap                      # set by audio_init
 0x08B46E6C             gSongTable                       # 34 songs (31 in the prototype)
 0x08B46EF4             gSfxTable                        # 452 sound effect records (440 in the prototype)
