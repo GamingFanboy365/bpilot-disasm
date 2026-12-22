@@ -102,9 +102,9 @@ void shop_notice_obj_init(struct ShopNotice *obj)
 {
     struct Piece *piece;
 
-    if (spr_res_is_compressed(0x2D) && !spr_res_is_loaded(0x2D))
-        spr_res_load(0x2D);
-    spr_res_set_shared(0x2D);
+    if (spr_res_is_compressed(SPRITE_ID(0x2D)) && !spr_res_is_loaded(SPRITE_ID(0x2D)))
+        spr_res_load(SPRITE_ID(0x2D));
+    spr_res_set_shared(SPRITE_ID(0x2D));
     obj->pieces->visible = 1;
     obj->pieces->unk18 = 4;
     if (obj->type == 3)
@@ -190,8 +190,10 @@ void shop_notice_hold(struct ShopNotice *obj)
     if (obj->timer == 0) {
         if (obj->stay == 0)
             obj->update = shop_notice_slide_out;
+#ifndef VERSION_PROTO
     } else if (gFe->step > 9) {
         obj->timer = 0;
+#endif
     } else {
         obj->timer--;
     }
@@ -227,9 +229,9 @@ void counter_obj_init(struct Counter *obj)
     s32 icon, class;
 
     obj->text = mem_alloc(0x100, 8);
-    if (spr_res_is_compressed(34) && !spr_res_is_loaded(34))
-        spr_res_load(34);
-    spr_res_set_shared(34);
+    if (spr_res_is_compressed(SPRITE_ID(34)) && !spr_res_is_loaded(SPRITE_ID(34)))
+        spr_res_load(SPRITE_ID(34));
+    spr_res_set_shared(SPRITE_ID(34));
     obj->pieces->visible = 1;
     obj->pieces->unk18 = 4;
     obj->pieces->x = 24;
@@ -237,11 +239,11 @@ void counter_obj_init(struct Counter *obj)
     case 1:
         class = fe_get_mode_class();
         obj->value = gSave.jiggies[gGameMode.cup * 2 + class];
-        icon = 105;
+        icon = SPRITE_ID(105);
         break;
     case 2:
         obj->value = gSave.cheatoPages;
-        icon = 104;
+        icon = SPRITE_ID(104);
         break;
     default:
         icon = -1;

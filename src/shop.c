@@ -55,10 +55,10 @@ void shop_list_build(void)
     gFe->unk2512 = 2;
 #endif
     gFe->shopCount = 0;
-    for (i = 0; i < 21; i++)
+    for (i = 0; i < SHOP_ITEMS; i++)
         if (is_unlocked(gShopItems[i].needs) && !is_unlocked(gShopItems[i].flag))
             shop_list_add(i);
-    for (i = 0; i < 21; i++)
+    for (i = 0; i < SHOP_ITEMS; i++)
         if (is_unlocked(gShopItems[i].needs) && is_unlocked(gShopItems[i].flag))
             shop_list_add(i);
     if (gFe->shopCount < 4)
@@ -72,11 +72,11 @@ void shop_list_build(void)
     for (i = 0; i < 4; i++)
         shop_row_create(i);
 
-    if (spr_res_is_compressed(0x2B) && !spr_res_is_loaded(0x2B))
-        spr_res_load(0x2B);
-    spr_res_set_shared(0x2B);
+    if (spr_res_is_compressed(SPRITE_ID(0x2B)) && !spr_res_is_loaded(SPRITE_ID(0x2B)))
+        spr_res_load(SPRITE_ID(0x2B));
+    spr_res_set_shared(SPRITE_ID(0x2B));
     item = &gFe->shopPanel;
-    item->sprite = spr_create(0x2B);
+    item->sprite = spr_create(SPRITE_ID(0x2B));
     spr_set_layer(item->sprite, 30, 0);
     item->x = 120;
     item->flags = 0;

@@ -31,6 +31,9 @@ const struct Speech *speech_get(s32 id)
 
 void wipe_start_full(s32 shape, s32 direction)
 {
+#ifdef VERSION_PROTO
+    gFe->wipeStarted = 1;
+#endif
     gScene->brightness = 0x100;
     wipe_start(shape, direction);
 }

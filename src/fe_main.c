@@ -63,12 +63,15 @@ void fe_bg_scroll_wrap_y(s32 layer)
 
 void fe_bg_request(s32 background, s32 how)
 {
+#ifndef VERSION_PROTO
     if (gLinkMode) {
         gFe->background = 3;
         gFe->nextBackground = 3;
         gFe->scroll[0].x = 0x30000;
         gFe->scroll[0].y = 0x36000;
-    } else if (background != gFe->background || gFe->nextBackground != how) {
+    } else
+#endif
+    if (background != gFe->background || gFe->nextBackground != how) {
         gFe->background = background;
         gFe->nextBackground = how;
         gFe->bgFade = 1;
@@ -80,15 +83,24 @@ void fe_bg_blend_apply(void)
     blend_lerp(0, 16, 16, 0, gFe->blend);
 }
 
+#ifdef VERSION_PROTO
+void fe_bg_blend_init(s32 background, s32 next)
+#else
 void fe_bg_blend_init(void)
+#endif
 {
     blend_set_mode(1);
     blend_set_first(2, 16);
     blend_set_second(0x1C, 16);
+#ifdef VERSION_PROTO
+    gFe->background = background;
+    gFe->nextBackground = next;
+#else
     gFe->background = 3;
     gFe->nextBackground = 3;
     gFe->scroll[0].x = gFe->background << 16;
     gFe->scroll[0].y = 0x36000;
+#endif
     gFe->blend = 0;
     gFe->bgFade = 0;
     fe_bg_blend_apply();
@@ -103,13 +115,19 @@ void fe_open_page(s32 page)
         pal_obj_set_brightness(0x100);
         pal_obj_mark_dirty();
         if (page == 3)
+#ifdef VERSION_PROTO
+            fe_bg_blend_init(3, 3);
+#else
             fe_bg_blend_init();
+#endif
         else
             blend_set_mode(0);
         scroll_set_target(0, 0);
         scroll_set_mode(4);
         scroll_start(1);
+#ifndef VERSION_PROTO
         fe_bg_scroll_reset();
+#endif
     }
 }
 
@@ -184,16 +202,16 @@ s32 track_name_text_get(s32 track)
 void fe_goto_state(s32 state)
 {
     switch (gFe->step) {
-    case 11:
+    case STEP_LEAVE:
         gFe->nextState = state;
         break;
-    case 12:
+    case STEP_BACK:
         if (gGameMode.state == 2)
             gFe->nextState = gFe->returnState;
         else
             gFe->nextState = gFeStates[gGameMode.state].backState;
         break;
-    case 13:
+    case STEP_ASK_RETURN:
         gFe->returnState = gGameMode.state;
         gFe->nextState = 2;
         break;
@@ -247,11 +265,11 @@ s32 fe_window_wipe(void)
 
     if (!gFe->wipeActive) {
         if (gFe->wipeOpen) {
-            gFe->soundCue = 5;
+            gFe->soundCue = CUE_WIPE_OPEN;
             gFe->wipePos = -0x7400;
             gFe->scroll[2].y = 0x10000;
         } else {
-            gFe->soundCue = 6;
+            gFe->soundCue = CUE_WIPE_CLOSE;
             gFe->wipePos = 0x15400;
             gFe->scroll[2].y = 0;
         }

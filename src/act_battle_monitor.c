@@ -7,8 +7,6 @@
 #include "act_hud.h"
 #include "act_pause.h"
 
-#define FONT_BIG 3
-
 struct BattleMonitorData {
     s32 timer;
     s32 clock;
@@ -137,7 +135,11 @@ void race_input_init(void)
         gPlayerRacePhase[i] = 0xFFFF;
     }
     gPausePlayer = -1;
+#ifdef VERSION_PROTO
+    gRaceInputDelay = 20;
+#else
     gRaceInputDelay = 10;
+#endif
 }
 
 void pause_player_set(s32 player)
@@ -193,7 +195,11 @@ void sound_set_sfx_volume(s32 volume)
 
 void sound_set_music_volume(s32 volume)
 {
+#ifdef VERSION_PROTO
+    gSoundVolume.music = volume;
+#else
     gSoundVolume.music = volume * music_volume_get() >> 8;
+#endif
     sound_volume_apply();
 }
 

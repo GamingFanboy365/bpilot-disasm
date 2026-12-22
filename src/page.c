@@ -120,5 +120,5 @@ void class_unlock(s32 class)
     gSave.noticeFlags |= NOTICE_CUP;
     if (id != 0x70)
         gSave.noticeFlags |= NOTICE_SHOP;
-    unlock_flag_set(0xA9);
+    unlock_flag_set(UNLOCK_ID(0xA9));
 }

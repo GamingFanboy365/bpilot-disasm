@@ -74,11 +74,17 @@ void legal_init(void)
     hdma_lock(0);
 }
 
+#ifdef VERSION_PROTO
+#define LEGAL_SPRITES 70
+#else
+#define LEGAL_SPRITES 80
+#endif
+
 void legal_main(void)
 {
     gLegal = mem_alloc(sizeof(struct Legal), 8);
     pal_obj_reset();
-    spr_system_init(80);
+    spr_system_init(LEGAL_SPRITES);
     feobj_init();
     legal_init();
     text_icon_create();

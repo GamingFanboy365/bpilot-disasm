@@ -306,13 +306,19 @@ s32 state_45_jiggy_rosette(void)
     return 0;
 }
 
+#ifdef VERSION_PROTO
+#define WIN_PAGE_KIND 2
+#else
+#define WIN_PAGE_KIND 3
+#endif
+
 s32 state_44_jiggy_win_page(void)
 {
     switch (fe_get_mode_class()) {
     case 0:
-        return win_page_update(0x17, 0x2D, 3, 3);
+        return win_page_update(0x17, 0x2D, WIN_PAGE_KIND, 3);
     case 1:
-        return win_page_update(0x18, 0x2D, 3, 3);
+        return win_page_update(0x18, 0x2D, WIN_PAGE_KIND, 3);
     }
     return 0;
 }
@@ -583,10 +589,20 @@ s32 state_43_jiggy_result_speech(void)
         }
     }
     if (gGameMode.feReturn == 1) {
+#ifdef VERSION_PROTO
+        return speech_update(gJiggySpeeches[gGameMode.jiggyPages * 2 + gGameMode.jiggyClass], 41, 2);
+#else
         if (speech_update(gJiggySpeeches[gGameMode.jiggyPages * 2 + gGameMode.jiggyClass], 41, 3))
             goto done;
+#endif
     } else {
         switch (gGameMode.jiggyClass) {
+#ifdef VERSION_PROTO
+        case 0:
+            return speech_update(0x46, 41, 2);
+        case 1:
+            return speech_update(0x52, 41, 2);
+#else
         case 0:
             if (speech_update(0x46, 41, 3))
                 goto done;
@@ -595,21 +611,26 @@ s32 state_43_jiggy_result_speech(void)
             if (speech_update(0x52, 41, 3))
                 goto done;
             break;
+#endif
         }
     }
     return 0;
+#ifndef VERSION_PROTO
 done:
     gFe->unkE14 = 1;
     return 1;
+#endif
 }
 
 /* The boss after the race: a win opens the next cup, the last one the next class */
 s32 state_18_gp_boss_result_speech(void)
 {
+#ifndef VERSION_PROTO                   /* no pages for beating a boss yet */
     if (gFe->step == 0 && gGameMode.feReturn == 1) {
         gGameMode.notes = 0;
         pages_award(gBossWinPages[gGameMode.gpClass]);
     }
+#endif
     switch (gGameMode.gpClass) {
     case 0:
         switch ((u32)gGameMode.cup) {
@@ -673,14 +694,24 @@ s32 state_18_gp_boss_result_speech(void)
 
 s32 state_63_link_error(void)
 {
+#ifdef VERSION_PROTO
+    s32 done = 0;
+#endif
+
     switch (gFe->step) {
     case 0:
+#ifndef VERSION_PROTO
         audio_resume();
+#endif
         fe_open_page(3);
+#ifdef VERSION_PROTO
+        REG16(0x04000000) &= ~0x100;
+#endif
         REG16(0x04000000) &= ~0x2000;
         REG16(0x04000000) &= ~0x4000;
         fe_bg_request(3, 3);
         link_stop_wrapper();
+#ifndef VERSION_PROTO
         link_reset_wrapper();
         if (gFe->wipeActive) {
             if (gFe->wipeOpen)
@@ -692,17 +723,25 @@ s32 state_63_link_error(void)
         }
         gFe->wipeOpen = 0;
         wipe_finish();
+#endif
         gLinkMode = 0;
         gLinkSafeDma = 0;
         link_error_box_open(gRaceResults.error);
         gFe->step = 5;
+#ifndef VERSION_PROTO
         gGameMode.feReturn = 0;
+#endif
         /* fall through */
     case 5:
         fe_bg_scroll_update();
         if (gCubeWipe)
             counter_anim_update();
+#ifdef VERSION_PROTO
+        done = link_error_box_update();
+        if (done) {
+#else
         if (link_error_box_update()) {
+#endif
             link_error_box_close();
             gFe->nextState = 0;
             return 1;

@@ -71,10 +71,12 @@ struct RacerInfo {
 
 /* A racer flown by a player (or a ghost), by RacerInfo.index */
 struct Racer {
+    /* 000 */ s32 unk0;
+    /* 004 */ s32 unk4[2];
 #ifndef VERSION_PROTO
-    /* 000 */ s32 unk0;         /* every offset is 4 less in the prototype */
+    /* 00C */ s32 unkC;         /* every offset from here on is 4 less in the prototype */
 #endif
-    /* 004 */ s32 unk4[4];
+    /* 010 */ s32 unk10;
     /* 014 */ s32 unk14;
     /* 018 */ s32 unk18[3];
     /* 024 */ s32 boostState;   /* 1 on, 4 cut short */
@@ -157,9 +159,33 @@ struct Racer {
 struct AiRacer {
     /* 000 */ s16 unk0;
     /* 002 */ s16 unk2;
-    /* 004 */ s32 unk4[3];
+    /* 004 */ s16 unk4;
+    /* 006 */ s16 unk6;
+    /* 008 */ s32 unk8;
+    /* 00C */ s16 unkC;
     /* 010 */ s32 spread;       /* how far it strays from the ideal line */
-    /* 014 */ s32 unk14[34];
+    /* 014 */ s32 unk14[2];
+    /* 01C */ s32 node;         /* the last of the four gates ahead */
+    /* 020 */ s32 gateX[4];     /* where it wants to cross them */
+    /* 030 */ s32 gateY[4];
+    /* 040 */ s32 gateZ[4];
+    /* 050 */ s32 unk50;
+    /* 054 */ s32 unk54;
+    /* 058 */ s32 unk58;
+    /* 05C */ s32 unk5C;
+    /* 060 */ s32 unk60;
+    /* 064 */ s32 unk64;
+    /* 068 */ s32 unk68;
+    /* 06C */ s32 unk6C;
+    /* 070 */ s32 unk70;
+    /* 074 */ s32 unk74;
+    /* 078 */ s32 unk78;
+    /* 07C */ s32 unk7C;
+    /* 080 */ s32 unk80;
+    /* 084 */ s32 unk84;
+    /* 088 */ s32 unk88;
+    /* 08C */ s32 unk8C;
+    /* 090 */ s32 unk90[3];
     /* 09C */ s32 speed;
     /* 0A0 */ s32 unkA0;
     /* 0A4 */ s32 unkA4;
@@ -190,7 +216,11 @@ struct AiRacer {
     /* 138 */ s32 unk138;
     /* 13C */ s32 hitSpeed;
     /* 140 */ s32 maxVolume;
-    /* 144 */ s32 unk144[5];
+    /* 144 */ s32 unk144;
+    /* 148 */ s32 unk148;       /* top speed */
+    /* 14C */ s32 unk14C;       /* 0x10000000 / unk148 */
+    /* 150 */ const void *unk150;
+    /* 154 */ const void *unk154;
 };
 
 /* gPlayerPads: the keys of one player */
@@ -210,7 +240,11 @@ struct AiPathNode {
     /* 08 */ u16 linkCount;
     /* 0A */ u16 unkA[4];
     /* 12 */ u16 fixedHeight;
-    /* 14 */ s32 unk14[4];
+    /* 14 */ s16 gateX;          /* one end of the gate */
+    /* 16 */ s16 gateZ;
+    /* 18 */ s16 gateDX;         /* vector to the other end */
+    /* 1A */ s16 gateDZ;
+    /* 1C */ s32 unk1C[2];
     /* 24 */ s32 fraction;      /* where to cross the gate, 0-0x10000 */
     /* 28 */ s32 unk28;
 };
@@ -333,8 +367,15 @@ extern struct AiRacer gAiRacers[8];
 extern struct Pad gPlayerPads[4];
 extern const struct AiPathNode *gAiPathNodes;
 extern const struct AiPathLink *gAiPathLinks;
-extern u16 gAiPathHeader;
+extern s16 gAiPathHeader;
 extern s16 gAiPathCount;
+
+struct CompSpeed {
+    s32 factor;                 /* 16.16 */
+    s32 unk4[3];
+};
+
+extern const struct CompSpeed gCompSpeedByClass[6];
 
 /* mathematical functions: the result depends on the arguments only. The compiler moves such calls and
    gives other odds to the branches around them. */
@@ -369,6 +410,9 @@ static inline s32 sdiv(s32 num, s32 denom)
     return r;
 }
 
+s32 ai_choose_next_node(struct Object *obj, struct AiRacer *ai, s32 index);
+s32 ai_pick_gate_fraction(struct Object *obj, struct AiRacer *ai, const struct AiPathNode *node);
+s32 ai_pick_gate_height(struct Object *obj, struct AiRacer *ai, const struct AiPathNode *node);
 u32 grid_span_mask_sorted(s32 a, s32 b, s32 min, s32 size);
 struct Particle *particle_new_reserved(void);
 s32 div(s32 denom, s32 num);
@@ -381,6 +425,7 @@ s32 gamesfx_play_at(s32 x, s32 y, s32 z, s32 sfx, s32 volume, s32 pitch, s32 loo
 void gamesfx_play_voice(struct Object *obj, s32 clip, s32 unk);
 void gamesfx_stop(s32 *handle);
 void gamesfx_release(s32 *handle);
+s32 gamesfx_play_endcb(void (*end)(void), s32 unk, s32 sfx, s32 volume, s32 pitch, s32 loop, s32 priority, s32 unk2);
 s32 gamesfx_play_cb(s32 (*volume)(struct Object *obj), s32 (*pitch)(struct Object *obj), struct Object *obj,
                     s32 sfx, s32 startVolume, s32 startPitch, s32 loop, s32 priority, s32 unk);
 s32 gamesfx_play_cb_endcb(s32 (*volume)(struct Object *obj), s32 (*pitch)(struct Object *obj), void (*end)(struct Object *obj),

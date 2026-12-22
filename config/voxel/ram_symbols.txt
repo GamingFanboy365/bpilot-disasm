@@ -74,6 +74,7 @@
 0x030004A0             gSaveBusy                        # set during a save access
 0x030004A4             gRaceState                       # heap ptr: +0x18 paused, +0x1C state
 0x030004A8             gSpriteGfxList                   # 40 entries of 8 bytes
+0x030004AC gVblanksSinceFrame           # u16, counted by vblank_handler
 0x030004C0             gSaveData                        # flags at +2
 0x030007B8             gOamAffineCount                  # affine sets used this frame
 0x030007C0             gMemCopyFunc                     # RAM copy of the copy routine
@@ -93,6 +94,7 @@
 0x03000830             gPalBgShadow                     # BG palette to upload
 0x03000834             gTextChars                       # number of characters of the text sprite in work (text_create_per_char)
 0x03000838 gPalBgSource
+0x03000934 gVcountPhase                 # 0-3, vcount_intr_4phase
 0x03000938             gHud                             # pointer to the 0x744-byte HUD struct allocated by hud_init
 0x03000940             gViewX                           # camera x used by the renderer
 0x03000944             gViewZ                           # camera second ground coordinate
@@ -149,5 +151,6 @@
 0x030010F4             gPauseStoppedFx                  # looping sound stopped by pause_menu_open, -1 none
 0x03001110             gMusicTune                       # tune playing, read by music_volume_calc
 0x030012B4             gMusicTuneNext                   # tune requested, -1 none; music_volume_calc prefers it
+0x03001310 gAudioVoices                 # [banks][6] of 0x28 bytes, first byte is the state
 0x030060FC             gPlane0                          # first plane object: x,y,z 24.8; next planes every 0x5C bytes
 0x03007600 gNibbleTable

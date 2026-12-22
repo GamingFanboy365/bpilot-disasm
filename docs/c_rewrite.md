@@ -43,6 +43,8 @@ Things that decide a match with GCC 3.4:
 * `return a >= b;` gives `movs #0`, `cmp`, `movs #1`; an `if` with two returns does not.
 * Variables declared inside each block instead of at the top of the function can decide everything (`win_draw_frame`).
 * The order in which fields are stored matters; trying the orders by script works well (`piece_init`).
+* The order of `case` labels in the source decides the order of the blocks; permuting them by script works well.
+* A small getter such as `(flags >> bit) & 1` as a `static inline` function gives `lsrs`, `tst`.
 * A store through a `u8 *` makes the compiler load global pointers again, which shows the order of the statements.
 * The compiler removes calls to an empty function of the same file, so if the ROM calls one, it was in another file.
 * `sprintf` is the game's own and returns nothing: declare it `extern void sprintf(char *dst, const char *fmt, ...);`. The compiler warns about it; that is fine.
@@ -62,3 +64,5 @@ Seen while reading the code; none of them was looked for on the screen.
 * `save_erase`, which nothing calls, passes the address of the buffer pointer instead of the buffer.
 * `wipe_hold_update_to` loads a scale in its case 2 and never uses it.
 * `text_icon_place` never counts up the slot it looks at, so with more than four icons it writes past the end of the array.
+* `sfx_request_insert` writes through a null pointer when a request goes to the front of the list. The address is in the BIOS, so the write is lost and nothing happens.
+* `init_comp_player` has no speed table for game modes 1, 3 and above 4, and reads the factor from address 0. Whether computer racers appear in such a mode was not checked.

@@ -7,8 +7,6 @@
 #include "act_race_monitor.h"
 #include "act_hud.h"
 
-#define FONT_BIG 3
-
 struct WrongWayData {
     /* 00 */ u16 timer;
     /* 02 */ u16 state;
@@ -20,7 +18,7 @@ struct CreditsData {
     /* 08 */ s32 step;
     /* 0C */ s32 unkC;
     /* 10 */ s32 unk10;
-    /* 14 */ s32 state;
+    /* 14 */ u32 state;
     /* 18 */ s32 sprite;        /* -1 none */
 };
 
@@ -44,6 +42,7 @@ extern const char gStrHudLapDigit[3] __attribute__((aligned(4)));
 extern const char gStrSpace[];
 
 void act_hud_credits(struct Object *obj);
+void hud_credits_clear_text(struct Object *obj);
 
 void init_hud_wrongway(struct Object *obj)
 {
@@ -95,7 +94,11 @@ void init_hud_crosshair(struct Object *obj)
     obj->flags = HUD_FLAGS;
     obj->x = 120 << 8;
     obj->y = 80 << 8;
+#ifdef VERSION_PROTO
+    obj_setup_sprite(obj, 115, SETUP_PALETTE | SETUP_ANIM);
+#else
     obj_setup_sprite(obj, 116, SETUP_PALETTE | SETUP_ANIM);
+#endif
 }
 
 void act_hud_crosshair(struct Object *obj)
@@ -117,7 +120,11 @@ void hud_lap_text_draw(s32 sprite, s32 lap)
 void init_hud_lapcounter(struct Object *obj)
 {
     obj->y = 4 << 8;
+#ifdef VERSION_PROTO
+    obj->x = -(64 << 8);
+#else
     obj->x = -(96 << 8);
+#endif
     obj->flags = HUD_FLAGS;
     *(s32 *)obj->data = 0;
     obj->sprite = spr_get_info(text_length(23));
@@ -134,7 +141,11 @@ void init_hud_position(struct Object *obj)
     hud_text_draw_line(21, 7, FONT_BIG, obj->sprite, 0, 0);
     obj_add_draw(obj);
     obj->x = 288 << 8;
+#ifdef VERSION_PROTO
+    obj->y = 4 << 8;
+#else
     obj->y = 8 << 8;
+#endif
 }
 
 void act_hud_position(struct Object *obj)
@@ -365,7 +376,7 @@ void hud_credits_set_text(struct Object *obj, const char *str)
         spr_free_chain(obj->sprite);
     }
     data->sprite = obj->sprite = spr_get_info(40);
-    hud_text_draw(str, 1, data->sprite, 0, 0);
+    hud_text_draw(str, FONT_BIG - 2, data->sprite, 0, 0);
 }
 
 void hud_credits_clear_text(struct Object *obj)
@@ -391,4 +402,68 @@ void init_hud_credits(struct Object *obj)
     data->sprite = -1;
     act_hud_credits(obj);
     obj_add_draw(obj);
+}
+
+void act_hud_lapcounter(struct Object *obj)
+{
+    u32 lap = gGameSetup.unk28[gLocalPlayerIndex];
+    s32 song;
+    struct RacerData *racer;
+
+    if (lap > 3)
+        hud_lap_text_draw(obj->sprite, 3);
+    else
+        hud_lap_text_draw(obj->sprite, lap);
+    switch (*(u32 *)obj->data) {
+    case 1:
+        if (obj->x < 4 << 8) {
+            if (obj->x + 0x700 > 4 << 8)
+                obj->x = 4 << 8;
+            else
+                obj->x += 0x700;
+        } else {
+            *(s32 *)obj->data = 2;
+        }
+        break;
+    case 5:
+        if (obj->x > -(96 << 8))
+            obj->x -= 0x700;
+        else
+            obj_free(obj);
+        break;
+    case 0:
+        if (gGameSetup.phase == 6)
+            *(s32 *)obj->data = 1;
+        break;
+    case 2:
+        racer = gRacerObjects[gLocalPlayerIndex]->data;
+        if (racer->unk7A_0 && racer->lap == 2) {
+            gamesfx_play(261, 127, 0x10000, 1, -1, 0);
+            obj_initialise(obj_new(28), 0);
+            *(s32 *)obj->data = 3;
+        }
+        break;
+    case 3:
+        racer = gRacerObjects[gLocalPlayerIndex]->data;
+        if (racer->unk7A_0 && racer->lap == 3) {
+            gamesfx_play(264, 127, 0x10000, 1, -1, 0);
+            song = gLevelHeaders[gGameSetup.level].music;
+            music_request(song, 0);
+            if (song == 32) {
+                music_play_jingle(31, 110);
+                music_set_resume_song(32);
+            }
+            obj_initialise(obj_new(29), 0);
+            *(s32 *)obj->data = 4;
+        }
+        break;
+    case 4:
+        if (gGameSetup.phase == 8) {
+            gamesfx_play(265, 127, 0x10000, 1, -1, 0);
+            obj_initialise(obj_new(32), 0);
+            *(s32 *)obj->data = 5;
+            audio_halt_tune();
+        }
+        break;
+    }
 }

@@ -1,36 +1,8 @@
 /* Screen wipes: a shape drawn into the window registers, line by line */
 #include "gba.h"
 #include "hdma.h"
+#include "wipe.h"
 
-#define REG_DISPCNT REG16(0x04000000)
-#define REG_WIN0H REG16(0x04000040)
-#define REG_WIN1H REG16(0x04000042)
-#define REG_WIN0V REG16(0x04000044)
-#define REG_WIN1V REG16(0x04000046)
-#define REG_WININ REG16(0x04000048)
-#define REG_WINOUT REG16(0x0400004A)
-
-#define WINDOWS_ON 0x6000
-#define CLOSED 0xF0F0           /* a window from 240 to 240 */
-
-struct Wipe {
-    s16 opening;
-    s16 shape;                  /* -1 none */
-    s16 twoWindows;
-    s16 rows;
-    s32 scale;                  /* 0x10000 = 1 */
-    const s16 *edges;           /* the middle row, then the edges of each row */
-    s32 frames;
-    u8 interlaced;              /* closes every other line, in turn */
-    u8 phase;
-    u8 growing;
-    u8 request;
-    s32 timer;
-    u16 savedColour;            /* BG colour 0 */
-};
-
-extern struct Wipe gWipe;
-extern u16 gPalBgDirty;
 extern const s16 gWipeShape0[];
 extern const s16 gWipeShape1[];
 extern const s16 gWipeShape2[];
@@ -42,13 +14,16 @@ extern const s16 gWipeShape7[];
 extern const s16 gWipeShape8[];
 extern const s16 gWipeShapePulse[];
 extern const s16 gWipeShape10[];
+#ifdef VERSION_PROTO
+extern const s16 gWipeShapeHoldClose[];
+extern const s16 gWipeShapeHoldTo[];
+/* 0 and 13 set no shape there */
+#define WIPE_ID(n) ((n) == 10 ? 14 : (n) + 1)
+#else
+#define WIPE_ID(n) (n)
+#endif
 
 extern s32 snd_play(s32 sound, s32 volume, s32 pitch);
-extern void wipe_draw(struct Wipe *w);
-extern void pal_bg_save(u16 *dst, s32 first, s32 count);
-extern void pal_bg_restore(const u16 *src, s32 first, s32 count);
-
-s32 wipe_pulse_update(void);
 
 void wipe_init(void)
 {
@@ -57,9 +32,14 @@ void wipe_init(void)
     hdma_lock(1);
 }
 
+#ifdef VERSION_PROTO
+static inline
+#endif
 void wipe_finish(void)
 {
+#ifndef VERSION_PROTO
     if (!hdma_is_locked(1))
+#endif
         hdma_lock(1);
     if (gWipe.opening) {
         REG_DISPCNT &= ~WINDOWS_ON;
@@ -79,15 +59,15 @@ s32 wipe_update(void)
 {
     s32 done = 0;
 
-    if (gWipe.opening != 1) {
-        wipe_draw(&gWipe);
-        gWipe.scale -= 0x400;
-        if (gWipe.scale < 0x400)
-            done = 1;
-    } else {
+    if (gWipe.opening == 1) {
         wipe_draw(&gWipe);
         gWipe.scale += 0x400;
         if (gWipe.scale > 0x10000)
+            done = 1;
+    } else {
+        wipe_draw(&gWipe);
+        gWipe.scale -= 0x400;
+        if (gWipe.scale < 0x400)
             done = 1;
     }
     gWipe.frames++;
@@ -104,6 +84,7 @@ s32 wipe_start(s32 shape, s32 opening)
 {
     s32 other;
 
+#ifndef VERSION_PROTO                   /* wipes are silent there */
     if (shape == 0) {
         if (opening)
             snd_play(0x134, 0xC0, 0x10000);
@@ -112,62 +93,75 @@ s32 wipe_start(s32 shape, s32 opening)
     } else {
         snd_play(0xFA, 0xC0, 0x10000);
     }
+#endif
     other = gWipe.shape != shape;
     gWipe.shape = shape;
     gWipe.frames = 0;
     gWipe.interlaced = 0;
     switch (shape) {
-    case 0:
+    case WIPE_ID(0):
         gWipe.edges = gWipeShape0;
         gWipe.rows = 480;
         gWipe.twoWindows = 1;
         break;
-    case 1:
+    case WIPE_ID(1):
         gWipe.edges = gWipeShape1;
         gWipe.rows = 366;
         gWipe.twoWindows = 1;
         break;
-    case 2:
+    case WIPE_ID(2):
         gWipe.edges = gWipeShape2;
         gWipe.rows = 482;
         gWipe.twoWindows = 1;
         break;
-    case 3:
+    case WIPE_ID(3):
         gWipe.edges = gWipeShape3;
         gWipe.rows = 491;
         gWipe.twoWindows = 1;
         break;
-    case 4:
+    case WIPE_ID(4):
         gWipe.edges = gWipeShape4;
         gWipe.rows = 393;
         gWipe.twoWindows = 1;
         break;
-    case 5:
+    case WIPE_ID(5):
         gWipe.edges = gWipeShape5;
         gWipe.rows = 296;
         gWipe.twoWindows = 1;
         break;
-    case 7:
+    case WIPE_ID(7):
         gWipe.edges = gWipeShape7;
         gWipe.rows = 466;
         gWipe.twoWindows = 1;
         break;
-    case 8:
+    case WIPE_ID(8):
         gWipe.edges = gWipeShape8;
         gWipe.rows = 400;
         gWipe.twoWindows = 1;
         break;
-    case 9:
+    case WIPE_ID(9):
         gWipe.edges = gWipeShapePulse;
         gWipe.rows = 575;
         gWipe.twoWindows = 1;
         break;
-    case 6:
+    case WIPE_ID(6):
         gWipe.edges = gWipeShape6;
         gWipe.rows = 459;
         gWipe.twoWindows = 1;
         break;
-    case 10:
+#ifdef VERSION_PROTO
+    case 11:
+        gWipe.edges = gWipeShapeHoldClose;
+        gWipe.rows = 206;
+        gWipe.twoWindows = 1;
+        break;
+    case 12:
+        gWipe.edges = gWipeShapeHoldTo;
+        gWipe.rows = 360;
+        gWipe.twoWindows = 1;
+        break;
+#endif
+    case WIPE_ID(10):
         gWipe.edges = gWipeShape10;
         gWipe.rows = 159;
         gWipe.twoWindows = 0;

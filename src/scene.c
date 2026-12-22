@@ -29,7 +29,11 @@ extern u8 gWorldPaused;
 extern u8 gPauseMenuOpen;
 extern s32 gPauseDelay;
 extern s32 gPauseStoppedFx;
+#ifdef VERSION_PROTO
+extern u8 gLinkVblankResult;
+#else
 extern vu8 gLinkVblankResult;
+#endif
 extern vu16 gVblanksSinceFrame;
 extern u16 gFrameDelta;
 extern s32 gAudioPendingSong;

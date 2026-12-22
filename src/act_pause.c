@@ -3,6 +3,7 @@
 #include "main.h"
 #include "gba.h"
 #include "gamesfx.h"
+#include "animation.h"
 #include "act_hud.h"
 #include "act_pause.h"
 
@@ -16,12 +17,41 @@ struct LavaBubbleData {
     s32 timer;
 };
 
+#ifdef VERSION_EUR
+extern s8 gLanguage;
+#endif
+
 void init_pause_confirm_restart(struct Object *obj)
 {
+#ifdef VERSION_EUR
+    s32 sprite = -1;
+#endif
+
     obj->flags = 1 << OBJ_SCREEN | 3;
     obj->x = 120 << 8;
     obj->y = 80 << 8;
+#ifdef VERSION_EUR
+    switch (gLanguage) {
+    case 0:
+        sprite = 175;
+        break;
+    case 1:
+        sprite = 188;
+        break;
+    case 2:
+        sprite = 189;
+        break;
+    case 3:
+        sprite = 190;
+        break;
+    case 4:
+        sprite = 191;
+        break;
+    }
+    obj_setup_sprite(obj, sprite, SETUP_ANIM | SETUP_PALETTE);
+#else
     obj_setup_sprite(obj, 175, SETUP_ANIM | SETUP_PALETTE);
+#endif
     gPauseState.choice = 1;
 }
 
@@ -43,10 +73,14 @@ void act_pause_confirm_restart(struct Object *obj)
         gPauseState.choice = 1;
     } else if (keys & (KEY_START | KEY_A)) {
         if (gPauseState.choice == 1) {
+#ifndef VERSION_PROTO
             gamesfx_play(0xBA, 127, 0x10000, 0, 10, 0);
+#endif
             gPauseState.state = 0;
         } else {
+#ifndef VERSION_PROTO
             gamesfx_play(0x132, 127, 0x10000, 0, 10, 0);
+#endif
             gPauseState.state = 3;
         }
         obj_free(obj);
@@ -55,10 +89,35 @@ void act_pause_confirm_restart(struct Object *obj)
 
 void init_pause_confirm_quit(struct Object *obj)
 {
+#ifdef VERSION_EUR
+    s32 sprite = -1;
+#endif
+
     obj->flags = 1 << OBJ_SCREEN | 3;
     obj->x = 120 << 8;
     obj->y = 80 << 8;
+#ifdef VERSION_EUR
+    switch (gLanguage) {
+    case 0:
+        sprite = 174;
+        break;
+    case 1:
+        sprite = 192;
+        break;
+    case 2:
+        sprite = 193;
+        break;
+    case 3:
+        sprite = 194;
+        break;
+    case 4:
+        sprite = 195;
+        break;
+    }
+    obj_setup_sprite(obj, sprite, SETUP_ANIM | SETUP_PALETTE);
+#else
     obj_setup_sprite(obj, 174, SETUP_ANIM | SETUP_PALETTE);
+#endif
     gPauseState.choice = 1;
 }
 
@@ -80,10 +139,14 @@ void act_pause_confirm_quit(struct Object *obj)
         gPauseState.choice = 1;
     } else if (keys & (KEY_START | KEY_A)) {
         if (gPauseState.choice == 1) {
+#ifndef VERSION_PROTO
             gamesfx_play(0xBA, 127, 0x10000, 0, 10, 0);
+#endif
             gPauseState.state = 0;
         } else {
+#ifndef VERSION_PROTO
             gamesfx_play(0x132, 127, 0x10000, 0, 10, 0);
+#endif
             gPauseState.state = 4;
         }
         obj_free(obj);

@@ -29,13 +29,19 @@ extern const s32 gCubeWipeColumnDelays[6];
 extern const s32 gCubeWipeColumnX[6];
 extern const s32 gCubeWipeRowY[4];
 
+#ifdef VERSION_PROTO
+extern s32 counter_anim_step(void);
+#define CUBE_STEP(sound) counter_anim_step()    /* silent */
+#else
 extern s32 counter_anim_step(s32 sound);
+#define CUBE_STEP(sound) counter_anim_step(sound)
+#endif
 
 /* The cubes fall out of the screen; 1 = done */
 s32 counter_anim_update(void)
 {
     if (gCubeWipe) {
-        if (counter_anim_step(0)) {
+        if (CUBE_STEP(0)) {
             mem_free(gCubeWipe);
             gCubeWipe = NULL;
         } else {
@@ -53,16 +59,16 @@ s32 fe_cube_wipe_update(void)
 
     if (gCubeWipe == NULL) {
         gCubeWipe = mem_alloc(sizeof(struct CubeWipe), 8);
-        if (spr_res_is_compressed(0x6A) && !spr_res_is_loaded(0x6A))
-            spr_res_load(0x6A);
-        spr_res_set_shared(0x6A);
+        if (spr_res_is_compressed(SPRITE_ID(0x6A)) && !spr_res_is_loaded(SPRITE_ID(0x6A)))
+            spr_res_load(SPRITE_ID(0x6A));
+        spr_res_set_shared(SPRITE_ID(0x6A));
         for (i = 0; i < 6; i++) {
             gCubeWipe->columns[i].delay = gCubeWipeColumnDelays[i];
             gCubeWipe->columns[i].x = gCubeWipeColumnX[i];
             for (j = 0; j < 4; j++) {
                 cube = &gCubeWipe->columns[i].cubes[j];
                 cube->state = 0;
-                cube->sprite = spr_create(0x6A);
+                cube->sprite = spr_create(SPRITE_ID(0x6A));
                 spr_set_layer(cube->sprite, 0, 0);
                 spr_set_pos(cube->sprite, 0, 0, 0x40);
                 cube->delay = gCubeWipeTable[j];
@@ -74,7 +80,7 @@ s32 fe_cube_wipe_update(void)
             }
         }
     }
-    if (counter_anim_step(1)) {
+    if (CUBE_STEP(1)) {
         for (i = 0; i < 6; i++) {
             gCubeWipe->columns[i].delay = gCubeWipeColumnDelays[i];
             for (j = 0; j < 4; j++) {

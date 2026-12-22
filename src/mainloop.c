@@ -72,6 +72,14 @@ void game_main_loop(void)
 {
     main_loop_start_null();
     ghost_reset();
+#ifdef VERSION_PROTO
+    gCoursePage = -1;
+    gNextMode = 1;              /* starts in the menus */
+    gGameMode.mode = 0x20;
+    gSave.loaded = 1;
+    gLinkSafeDma = 0;
+    hdma_init();
+#else
     gNextMode = 0;
     gSave.loaded = 1;
     gCoursePage = -1;
@@ -83,6 +91,7 @@ void game_main_loop(void)
         gSave.initialised = 1;
         save_load_or_init();
     }
+#endif
     for (;;) {
         frame_wait();
         if (hdma_active(0))

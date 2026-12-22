@@ -4,6 +4,18 @@
 #include "animation.h"
 #include "gamesfx.h"
 
+struct BalloonInfo {
+    /* 00 */ u8 class;
+    /* 01 */ u8 kind;           /* 0 blue booster, 1 autopilot booster */
+    /* 04 */ s32 unk4;
+    /* 08 */ s32 laps[3];       /* there in lap 1, 2, 3 */
+    /* 14 */ u16 unk14;
+    /* 16 */ u16 returns;
+    /* 18 */ u16 booster;
+    /* 1C */ s32 present;       /* in sky 0 */
+    /* 20 */ s32 present2;      /* in sky 1 */
+};
+
 struct BalloonData {
     /* 00 */ s32 state;         /* 0 hidden, 1 there, 2 goes away, 3 pops */
     /* 04 */ s32 scale;
@@ -34,10 +46,54 @@ struct ShotData {
     s32 racer;
 };
 
+#define INFO(obj) ((const struct BalloonInfo *)(obj)->level->info)
 #define DATA(obj) ((struct BalloonData *)(obj)->data)
 
+s32 is_unlocked(s32 id);
 void booster_blue_set(s32 id, s32 racer);
 void booster_autopilot_set(s32 id, s32 racer);
+
+void init_balloon(struct Object *obj)
+{
+    struct BalloonData *data;
+    s32 unlocked = 0;
+
+    switch (gRaceParams.mode) {
+    case 1:
+    case 5:
+        if ((is_unlocked(155) && INFO(obj)->kind == 1) || (is_unlocked(156) && INFO(obj)->kind == 0))
+            unlocked = 1;
+        break;
+    case 2:
+    case 7:
+        if ((is_unlocked(157) && INFO(obj)->kind == 1) || (is_unlocked(158) && INFO(obj)->kind == 0))
+            unlocked = 1;
+        break;
+    case 3:
+        if ((is_unlocked(159) && INFO(obj)->kind == 1) || (is_unlocked(160) && INFO(obj)->kind == 0))
+            unlocked = 1;
+        break;
+    }
+    if (!unlocked || !((gGameSetup.sky == 0 && INFO(obj)->present == 1)
+                       || (gGameSetup.sky == 1 && INFO(obj)->present2 == 1))) {
+        obj_free(obj);
+        return;
+    }
+    obj->flags = 1;
+    data = obj->data;
+    data->state = 0;
+    data->scale = 128;
+    data->unk8 = 48;
+    data->radius = 10;
+    data->booster = INFO(obj)->booster;
+    data->kind = INFO(obj)->kind;
+    if (INFO(obj)->laps[0])
+        data->laps |= 1 << 0;
+    if (INFO(obj)->laps[1])
+        data->laps |= 1 << 1;
+    if (INFO(obj)->laps[2])
+        data->laps |= 1 << 2;
+}
 
 void balloon_pop_sfx(void *arg)
 {

@@ -23,6 +23,8 @@ GCC34 = 'cc1', '-quiet -O2 -mthumb -mthumb-interwork'     # GCC 3.4, September 2
 AGBCC = 'agbcc', '-mthumb-interwork -O2'                  # the GCC 2.9 of Nintendo's kit
 CC = {'usa': GCC34, 'eur': GCC34, 'proto': GCC34, 'voxel': AGBCC}
 
+HERE = '(this function)'                                  # relocation against the function itself
+
 
 class Version:
     def __init__(self, v):
@@ -131,17 +133,25 @@ def functions(obj):
                     span = range(k, used[used.index(k) + 1], 4)
                     tab = [word(ro, x) - a for x in span] if all(x in inro for x in span) else []
                 r.append((o - a, t, y, tab))
-        out[f] = d[sh[i][4] + a:sh[i][4] + a + size], r
+        code = bytearray(d[sh[i][4] + a:sh[i][4] + a + size])
+        # GCC 2.9 puts them behind the jump: entries relative to the function
+        for k, (o, t, y, tab) in enumerate(r):
+            if y == '.text' and t == 2:
+                x, = struct.unpack_from('<I', code, o)
+                if a <= x < a + size:
+                    struct.pack_into('<I', code, o, x - a)
+                    r[k] = o, t, HERE, tab
+        out[f] = bytes(code), r
     return out
 
 
 def link(code, relocs, base, addr):
     b, bad = bytearray(code), []
     for o, t, sym, _ in relocs:
-        if sym not in addr:
+        if sym != HERE and sym not in addr:
             bad.append(sym)
             continue
-        a = addr[sym]
+        a = base if sym == HERE else addr[sym]
         if t == 2:                                             # R_ARM_ABS32
             struct.pack_into('<I', b, o, (struct.unpack_from('<I', b, o)[0] + a) & 0xffffffff)
         elif t == 10:                                          # R_ARM_THM_CALL

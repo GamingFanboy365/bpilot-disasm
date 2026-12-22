@@ -71,9 +71,9 @@ void camera_follow_vblank(void)
 #define KEY_BIT_R 8
 #define KEY_BIT_L 9
 
-/* debug control of the camera, never called */
+/* Camera mode 3: free flight that records a path (L adds a point, SELECT plays it). Nothing selects this mode. */
 
-void cam_path_add_point(struct Object *camera)
+void camera_debug_fly(struct Object *camera)
 {
     struct Vec3 pos, angle;
 

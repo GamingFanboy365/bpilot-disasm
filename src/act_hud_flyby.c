@@ -5,8 +5,6 @@
 #include "gamesfx.h"
 #include "act_hud.h"
 
-#define FONT_BIG 3
-
 struct FlybyData {
     /* 00 */ s32 state;
     /* 04 */ u16 timer;

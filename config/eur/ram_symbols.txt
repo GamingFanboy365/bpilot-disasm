@@ -86,6 +86,7 @@
 0x02017410 gSpectateTimer               # usa 0x02017410
 0x02017414 gSpectateRacer               # usa 0x02017414
 0x02017418 gLevelCheckpoints            # as in usa
+0x0201741C gLevelCheckpointCount
 0x0201742C gHudPlaceWidth
 0x02017430 gHudClock
 0x02017440 gHudClockSprites             # usa 0x02017440

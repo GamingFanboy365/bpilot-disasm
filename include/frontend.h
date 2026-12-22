@@ -2,6 +2,7 @@
 #define FRONTEND_H
 
 #include "types.h"
+#include "ids.h"
 
 struct Racer {
     s8 character;
@@ -69,10 +70,10 @@ struct Save {
     u8 trophies[10];            /* 0x34 */
     u8 trophyPlaces[10];
 #ifdef VERSION_PROTO
-    u8 rosettePlaces[9];
+    u8 rosettePlaces[ROSETTES];
     u8 jiggies[33];
 #else
-    u8 rosettePlaces[10];
+    u8 rosettePlaces[ROSETTES];
     u8 jiggies[32];             /* 0x52: course * 2 + class, like the records */
 #endif
     u16 cheatoPages;            /* 0x72 */
@@ -121,6 +122,13 @@ struct FePos {
     s32 y;
 };
 
+/* The prototype has no PHOTO ALBUM */
+#ifdef VERSION_PROTO
+#define SHOP_ITEMS 20
+#else
+#define SHOP_ITEMS 21
+#endif
+
 struct ShopEntry {
     s32 item;
     s32 price;
@@ -130,6 +138,17 @@ struct ShopEntry {
 /* An object of the front end's own list (feobj_*.c), positions in 1/256 pixel */
 struct Counter;
 
+/* How far a page is; the numbers below are its own, 0 = to be set up */
+enum FeStep {
+#ifdef VERSION_PROTO
+    STEP_LEAVE = 10,            /* on to the next page */
+#else
+    STEP_LEAVE = 11,
+#endif
+    STEP_BACK,
+    STEP_ASK_RETURN             /* "return to the menu?" */
+};
+
 /* Offsets of the usa build; the prototype has less in it */
 struct Fe {
     u8 unk0[4];
@@ -138,8 +157,12 @@ struct Fe {
     s32 nextState;              /* 0xD8 */
     s32 unkDC;
     s32 phase;
-    u32 step;
+    enum FeStep step;
+#ifdef VERSION_PROTO
+    u8 unkE8[4];
+#else
     u8 unkE8[8];
+#endif
     s32 slideTimer;             /* 0xF0 */
     s32 slideX;
     s32 slideY;
@@ -147,11 +170,7 @@ struct Fe {
     s32 unk100;
     s32 unk104;
     s32 unk108;
-#ifdef VERSION_PROTO
-    u8 unk10C[4];
-#else
     u8 unk10C[8];
-#endif
     s32 action[4];              /* 0x114: 1 up, 2 down, 3 left, 4 right, 5 A, 6 START, 7 B, 8 SELECT */
     u8 unk124;
     u8 unk125[3];
@@ -179,7 +198,8 @@ struct Fe {
     u8 unk2A0[8];
     s32 unk2A8;
 #ifdef VERSION_PROTO
-    u8 unk2AC[0x33C - 0x2A8];
+    s32 wipeStarted;            /* set by wipe_start_full */
+    u8 unk2AC[0x33C - 0x2AC];
 #else
     u8 unk2AC[0x33C - 0x2AC];
 #endif
@@ -193,7 +213,8 @@ struct Fe {
     struct FeButton footer;     /* 0x394 */
     u8 unk3C4[4];
     struct FeButton options[5]; /* 0x3C8 */
-    u8 unk4B8[0x60C - 0x4B8];
+    struct FeButton languageName;       /* 0x4B8 */
+    u8 unk4E8[0x60C - 0x4E8];
     s32 unk60C;
     u8 unk610[0x898 - 0x610];
     struct FeItem charCursors[4];       /* 0x898 */
@@ -275,11 +296,7 @@ struct Fe {
     struct FeItem shopRows[4][3];       /* 0x2514 */
     struct FeItem shopPanel;    /* 0x2634 */
     u8 unk264C;
-#ifdef VERSION_PROTO
-    struct ShopEntry shopList[20];
-#else
-    struct ShopEntry shopList[21];      /* 0x2650 */
-#endif
+    struct ShopEntry shopList[SHOP_ITEMS];      /* 0x2650 */
     u8 shopCount;               /* 0x274C */
     s8 shopFirst;
     u16 pagesBefore;            /* 0x274E */
@@ -292,7 +309,8 @@ struct Fe {
 #endif
     s32 autosaveStep;           /* 0x27E0 */
     struct FeButton autosaveText;
-    u8 unk2814[0x28C4 - 0x2814];
+    struct FeItem autosavePanel2;       /* 0x2814: Europe, for the second line in French */
+    u8 unk282C[0x28C4 - 0x282C];
 };
 
 /* gFeStates */
@@ -305,15 +323,6 @@ struct BgSystem {
     u8 unk0[6];
     s16 page;
 };
-
-/* The flags from 0x98 on have the number one lower in the prototype */
-#ifdef VERSION_PROTO
-#define UNLOCK_ID(n) ((n) - 1)
-#define STEP_LEAVE 10          /* Fe.step: the page ends */
-#else
-#define UNLOCK_ID(n) (n)
-#define STEP_LEAVE 11
-#endif
 
 extern struct GameMode gGameMode;
 extern struct Save gSave;
@@ -336,7 +345,11 @@ extern s32 wrap_range(s32 value, s32 lo, s32 hi);
 extern void fe_page_load(s32 page);
 extern void fe_bg_scroll_reset(void);
 extern void fe_bg_blend_apply(void);
+#ifdef VERSION_PROTO
+extern void fe_bg_blend_init(s32 background, s32 next);
+#else
 extern void fe_bg_blend_init(void);
+#endif
 extern void fe_goto_state(s32 state);
 extern s32 fe_window_wipe(void);
 extern s32 fe_cube_wipe_update(void);

@@ -158,6 +158,14 @@ void stats_name_text(struct FeItem *item, s32 lap)
     mem_free(buf);
 }
 
+#ifdef VERSION_PROTO
+#define COURSE_TIME_X 150
+#define COURSE_NAME_X 200
+#else
+#define COURSE_TIME_X 160
+#define COURSE_NAME_X 210
+#endif
+
 void course_records_create(s32 noPanel)
 {
     struct FeItem *item;
@@ -175,7 +183,7 @@ void course_records_create(s32 noPanel)
     fe_time_sprite(&gFe->courseRecords[2], 0);
     item = &gFe->courseRecords[2];
     spr_set_layer(item->sprite, 25, 0);
-    item->x = 160 - (gTextWidth >> 1);
+    item->x = COURSE_TIME_X - (gTextWidth >> 1);
     item->y = 137;
     item->flags = 0;
     item->slideFrom = 1;
@@ -185,7 +193,7 @@ void course_records_create(s32 noPanel)
     stats_name_text(&gFe->courseRecords[4], 0);
     item = &gFe->courseRecords[4];
     spr_set_layer(item->sprite, 25, 0);
-    item->x = 210 - (gTextWidth >> 1);
+    item->x = COURSE_NAME_X - (gTextWidth >> 1);
     item->y = 137;
     item->flags = 0;
     item->slideFrom = 1;
@@ -204,7 +212,7 @@ void course_records_create(s32 noPanel)
     fe_time_sprite(&gFe->courseRecords[3], 1);
     item = &gFe->courseRecords[3];
     spr_set_layer(item->sprite, 25, 0);
-    item->x = 160 - (gTextWidth >> 1);
+    item->x = COURSE_TIME_X - (gTextWidth >> 1);
     item->y = 147;
     item->flags = 0;
     item->slideFrom = 1;
@@ -214,7 +222,7 @@ void course_records_create(s32 noPanel)
     stats_name_text(&gFe->courseRecords[5], 1);
     item = &gFe->courseRecords[5];
     spr_set_layer(item->sprite, 25, 0);
-    item->x = 210 - (gTextWidth >> 1);
+    item->x = COURSE_NAME_X - (gTextWidth >> 1);
     item->y = 147;
     item->flags = 0;
     item->slideFrom = 1;

@@ -310,7 +310,7 @@ ovl_a:0x03004134       race_draw_view_a                 # renderer A: from the c
 0x080100E8             camera_chase                     # like DKP 2003, 1.20
 0x08010384             camera_follow_vblank             # like DKP 2003, 1.34
 0x08010468             camera_flyby                     # like DKP 2003, 1.34
-0x08010568             cam_path_add_point               # like DKP 2003, 1.22
+0x08010568             camera_debug_fly                # like DKP 2003, 1.22
 0x080107CC             camera_spectate_update           # camera_chase on one racer, moving to the next one still in the battle every 300 frames
 0x08010884             camera_race_start                # like DKP 2003, 0.87
 0x08010AC4             init_camera                      # class table
@@ -1609,8 +1609,14 @@ ovl_a:0x03003F34       horizon_columns_update_a         # renderer A: the map co
 0x0810FAA8             gGroundBlocks
 0x0827E5A0 gCoinDigitsGfx               # sprite of the number of silver coins; init_hud_silvercoin
 0x08285C80 gCoinIconGfx                 # sprite of the coin next to it
+0x082873A0 gBossFaceGfx                 # sprite: the face for the boss
+0x082882D0 gLifeMeterGfx                # sprite of one of the six blocks
+0x0828DED0 gLifeMeterPalette            # u16[16]
+0x0828DEF0 gLifeMeterGlowPalette        # u16[16], the other end of the glow
+0x0828DF10 gLifeMeterPaletteLocal       # u16[16], for the player of this machine
 0x0828E030 gCoinDigitsPalette
 0x0828E090 gCoinIconPalette
+0x0828E0B0 gBossFacePalette             # u16[16]
 0x0828E0F0             gSpriteTable
 0x0828ED60             gObjClassTable
 0x0828F5BC             gLevelHeaders

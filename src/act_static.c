@@ -99,3 +99,116 @@ void hud_messages_show(void)
     if (obj && !(obj->flags & 1 << OBJ_DRAW))
         obj_add_draw(obj);
 }
+
+/* The marks of the racers on the map */
+const u16 *minimap_marker_palette(s32 character)
+{
+    const u16 *result;
+
+    switch (character) {
+    default:
+        result = NULL;
+        break;
+    case 0:
+    case 8:
+        result = gSpriteTable[157].palette;
+        break;
+    case 1:
+        result = gSpriteTable[155].palette;
+        break;
+    case 2:
+        result = gSpriteTable[156].palette;
+        break;
+    case 3:
+        result = gSpriteTable[162].palette;
+        break;
+    case 4:
+        result = gSpriteTable[161].palette;
+        break;
+    case 5:
+        result = gSpriteTable[154].palette;
+        break;
+    case 6:
+        result = gSpriteTable[160].palette;
+        break;
+    case 7:
+        result = gSpriteTable[158].palette;
+        break;
+    }
+    return result;
+}
+
+const void *minimap_marker_gfx(s32 character)
+{
+    const void *result;
+
+    switch (character) {
+    default:
+        result = NULL;
+        break;
+    case 0:
+    case 8:
+        result = gSpriteTable[157].gfx;
+        break;
+    case 1:
+        result = gSpriteTable[155].gfx;
+        break;
+    case 2:
+        result = gSpriteTable[156].gfx;
+        break;
+    case 3:
+        result = gSpriteTable[162].gfx;
+        break;
+    case 4:
+        result = gSpriteTable[161].gfx;
+        break;
+    case 5:
+        result = gSpriteTable[154].gfx;
+        break;
+    case 6:
+        result = gSpriteTable[160].gfx;
+        break;
+    case 7:
+        result = gSpriteTable[158].gfx;
+        break;
+    }
+    return result;
+}
+
+/* The same for computer racers */
+const void *minimap_marker_gfx_2(s32 character)
+{
+    const void *result;
+
+    switch (character) {
+    default:
+        result = NULL;
+        break;
+    case 0:
+    case 8:
+        result = gSpriteTable[167].gfx;
+        break;
+    case 1:
+        result = gSpriteTable[165].gfx;
+        break;
+    case 2:
+        result = gSpriteTable[166].gfx;
+        break;
+    case 3:
+        result = gSpriteTable[172].gfx;
+        break;
+    case 4:
+        result = gSpriteTable[171].gfx;
+        break;
+    case 5:
+        result = gSpriteTable[164].gfx;
+        break;
+    case 6:
+        result = gSpriteTable[170].gfx;
+        break;
+    case 7:
+        result = gSpriteTable[168].gfx;
+        break;
+    }
+    return result;
+}

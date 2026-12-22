@@ -1,0 +1,143 @@
+#ifndef VOXEL_CAMERA_H
+#define VOXEL_CAMERA_H
+
+#include "types.h"
+
+struct VoxelBgLayer {
+    u8 unk0[0x2A];
+    u16 flags;
+    u8 unk2C[4];
+    u16 scrollRate;             /* 0x100: moves with the camera */
+    s32 offsetX;
+    s32 offsetY;
+    s32 moveX;                  /* 24.8 */
+    s32 moveY;
+    s32 scrollX;
+    s32 scrollY;
+    s32 shownX;
+    s32 shownY;
+};
+
+struct VoxelBgSystem {
+    u8 unk0[0xC];
+    s32 width;                  /* pixels */
+    s32 height;
+    s8 mainLayer;               /* -1: none */
+    struct VoxelBgLayer layers[4];
+    s32 mainX;                  /* scroll of the main layer */
+    s32 mainY;
+};
+
+/* flags of a layer */
+#define BGL_REDRAW 0x20
+#define BGL_NONE 0x200
+
+struct CameraNode {
+    s16 x, y, z;
+    s16 targetX, targetY, targetZ;
+};
+
+struct CameraPos {
+    s32 x, y, z;
+};
+
+struct Object;
+
+struct Camera {
+    s32 mode;
+    u32 follow;                 /* CAM_ */
+    s32 init;                   /* 1: jump to the target, 2: move there */
+    struct Object *target;
+    s32 viewX;                  /* of the flat backgrounds */
+    s32 viewY;
+    s32 oldViewX;
+    s32 oldViewY;
+    s32 speedX;
+    s32 speedY;
+    s32 centreX;
+    s32 centreY;
+    s32 wantedX;
+    s32 wantedY;
+    s32 offsetX;
+    s32 offsetY;
+    u8 blocked[4];              /* corners of the screen */
+    struct CameraPos pos;
+    struct CameraPos targetPos;
+    u32 targetYaw;
+    s32 targetPitch;
+    s32 pitch;
+    s32 yaw;
+    s32 speed;
+    s32 yawOffset;
+    struct CameraPos oldPos;
+    s32 moveAngle;
+    s32 moveDist;
+    s16 pathCount;
+    struct CameraNode *path;
+    s32 node;
+    s32 nodeFrac;
+    u16 unk98;
+};
+
+#define CAM_BEHIND 1
+#define CAM_INSIDE 2
+#define CAM_LOOK_AT 3
+
+/* Records of a course; they stand at odd addresses */
+struct CoursePoint1 {           /* 14 bytes */
+    u16 type;
+    u16 unk2;
+    u16 unk4;
+    s16 id;
+    s16 sub;
+    u16 unkA;
+    u16 unkC;
+} __attribute__((packed));
+
+struct CoursePoint2 {           /* 12 bytes */
+    u16 type;
+    u16 unk2;
+    u16 unk4;
+    s16 id;
+    u16 unk8;
+    u16 unkA;
+} __attribute__((packed));
+
+struct CoursePoint3 {           /* a node of a camera path */
+    u16 type;
+    u16 x;
+    u16 z;
+    u16 last;                   /* 0 in the last node */
+    u16 y;
+    s16 next;                   /* -1 in a target */
+    s16 other;
+} __attribute__((packed));
+
+struct CoursePoints {
+    void *data;
+    struct CoursePoint1 *points1;
+    struct CoursePoint2 *points2;
+    struct CoursePoint3 *points3;
+    s16 id;
+    s16 count1;
+    s16 count2;
+    s16 count3;
+};
+
+extern struct Camera gCamera;
+extern struct CoursePoints *gCoursePoints;
+extern struct VoxelBgSystem *gBgSystem;
+
+extern void camera_update(void);
+extern u16 camera_angle_to(s32 dx, s32 dz);
+extern void camera_update_path(void);
+extern s32 camera_path_eval(u32 component);
+extern s32 camera_path_wrap(s32 node);
+extern s32 camera_path_catmull(s32 p0, s32 p1, s32 p2, s32 p3, s32 t);
+extern void camera2d_update(void);
+extern s32 camera2d_push_out_stub(s32 x, s32 y, s32 *dx, s32 *dy);
+extern void camera2d_push_out(s32 x, s32 y, s32 *wantedX, s32 *wantedY);
+extern struct CoursePoint3 *course_point3_get(s32 idx);
+extern void camera_set_init_flag(s32 init);
+
+#endif

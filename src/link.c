@@ -40,12 +40,46 @@ extern void int_to_string(u8 *dst, s32 n);
 void link_start(void)
 {
     void (*handler)(void);
+#ifdef VERSION_PROTO
+    u32 i;
+#endif
 
     CpuFill16(0, gLink->buffer, 16);
     REG_IME = 0;
     gLink->magic = LINK_MAGIC;
     gLink->playerCount = LINK_PLAYERS;
     gLink->locked = 0;
+#ifdef VERSION_PROTO
+    gLink->present = 0;
+    gLink->queued = 0;
+    gLink->sent = 0;
+    for (i = 0; i < LINK_PLAYERS; i++) {
+        gLink->received[i] = 0;
+        gLink->read[i] = 0;
+    }
+    gLink->lastTransfers = 0;
+    gLink->errors = 0;
+    gLink->transfers = 0;
+    gLink->done = 0;
+    gLink->unkF0 = 0;
+    gLink->status = 0;
+    for (i = 0; i < LINK_PLAYERS; i++)
+        gLink->unk54[i] = 0;
+    gLink->unk64 = 0;
+    gLink->isMaster = 0;
+    gLink->holdFrames = 0;
+    gLink->result = 0;
+    gLink->haveFrame = 0;
+    gLink->connected = 0;
+    gLink->myId = 0;
+    for (i = 0; i < LINK_PLAYERS; i++)
+        gLink->steady[i] = 0;
+    gLink->sendPacket = gLink->sendQueue;
+    for (i = 0; i < gLink->playerCount; i++)
+        gLink->recvPackets[i] = &gLink->recvQueue[i * LINK_QUEUE];
+    gLink->recvPos = 10;
+    gLink->sendPos = 10;
+#else
     gLink->transfers = 0;
     gLink->done = 0;
     gLink->present = 0;
@@ -60,6 +94,7 @@ void link_start(void)
     gLink->haveFrame = 0;
     gLink->connected = 0;
     gLink->myId = 0;
+#endif
     gLink->savedIntrVector = INTR_VECTOR;
     gLink->savedIE = REG_IE;
     handler = (void (*)(void))((u32)gLinkIntrCode | 1);
@@ -168,14 +203,14 @@ s32 link_player_check(s32 player)
             gLink->steady[player] = 0;
         }
     } else {
-        if (!(gLink->status & silent)) {
-            there = 1;
-        } else {
+        if (gLink->status & silent) {
             gLink->present &= ~present;
             gLink->steady[player] = 0;
 #ifndef VERSION_PROTO
             link_player_reset(player);
 #endif
+        } else {
+            there = 1;
         }
     }
     return there;
@@ -268,7 +303,7 @@ s32 link_vblank(void)
             } else {
                 for (i = 0; i < gLink->playerCount; i++) {
                     gLink->read[i] = read[i];
-                    gLink->in[i] = gLink->recvQueue[i * LINK_QUEUE + (read[i] & 15)];
+                    gLink->in[i] = gLink->recvQueue[i * LINK_QUEUE + (read[i] & (LINK_QUEUE - 1))];
                 }
             }
         }
@@ -279,7 +314,7 @@ s32 link_vblank(void)
                 gLink->out.flags &= ~8;
             if (!(gLink->status & 0x10))
                 gLink->queued++;
-            gLink->sendQueue[gLink->queued & 15] = gLink->out;
+            gLink->sendQueue[gLink->queued & (LINK_QUEUE - 1)] = gLink->out;
         }
     }
     REG_IME = 1;
@@ -291,7 +326,7 @@ s32 link_vblank(void)
             gLink->sent++;
         else if (gLink->done == 0)
             gLink->sendPacket->flags |= 8;
-        gLink->sendPacket = &gLink->sendQueue[gLink->sent & 15];
+        gLink->sendPacket = &gLink->sendQueue[gLink->sent & (LINK_QUEUE - 1)];
         REG_SIOMLT_SEND = 0xF001;
         REG_SIOCNT |= 0x80;
     }
@@ -430,13 +465,20 @@ s32 link_exchange_string(const u8 *str, s32 *mismatches)
 s32 link_sync_name(const u8 *name)
 {
     s32 failed = 0;
+#ifdef VERSION_PROTO
+    s32 i = 8;
+#else
     s32 i;
+#endif
 
     if (link_get_errors()) {
         failed = 1;
     } else {
         link_reset_sync();
-        for (i = 8; i != 0; i--) {
+#ifndef VERSION_PROTO
+        i = 8;
+#endif
+        for (; i != 0; i--) {
             if (LINK_SAME_STRING(name))
                 return failed;
             frame_wait();
@@ -538,8 +580,10 @@ s32 link_xfer_update(struct LinkXfer *xfer)
         return 0;
     }
     n = xfer->pos;
+#ifndef VERSION_PROTO                   /* there the number runs over the buffer from 10000 on */
     while (n > 999)
         n -= 1000;
+#endif
     int_to_string(&name[2], n);
     if (link_exchange_word(name, *(u32 *)(xfer->src + xfer->pos), words)) {
         for (i = 0; i < LINK_PLAYERS; i++) {

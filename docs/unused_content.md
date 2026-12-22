@@ -34,6 +34,21 @@ No level, table or code was found to use these, and none was read while each of 
 * The **TNT launcher** (class 41, `0x0801303C`) still has working code, but nothing found places or creates one. *Diddy Kong Pilot* has four in a battle level.
 * `winlevel` (class 47) is an empty stub.
 
+## Debug camera
+
+Camera mode 3 (`camera_debug_fly`, `0x08010568` in all three tile-based builds) detaches the camera from the plane and records a path for it. `camera_race_start` can select it, but no call passes 3. Tested in the USA release in an emulator: it still works. During a race, write 3 to the word at offset 4 of the camera's data (the pointer at `gCamera` + 0xA0; `0x02019450` in the race this was tested in, but look the pointer up).
+
+| Buttons | |
+|---|---|
+| Up, Down, Left, Right | fly forwards and back, turn |
+| A + direction | move up, down and sideways |
+| B + direction | tilt up and down, turn |
+| L | add the current position to the path |
+| SELECT | close the path into a loop and play it |
+| R | counts through the points and does nothing with them; *Diddy Kong Pilot* (2003) still has the messages of its version ("Added point", "Cannot add any more points") |
+
+The plane goes on flying and reacts to the same buttons.
+
 ## Text
 
 No table and no text call uses these (static scan):

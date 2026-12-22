@@ -2,6 +2,14 @@
 #include "racer.h"
 #include "gba.h"
 
+#ifdef VERSION_PROTO
+#define BLUE_VOLUME 0x7F
+#define BUMP_SFX 0x8D
+#else
+#define BLUE_VOLUME 0xC8
+#define BUMP_SFX 0x11A
+#endif
+
 s32 racer_item_level(struct Object *obj)
 {
     s32 level;
@@ -198,10 +206,10 @@ s32 player_hit_spin(struct Object *obj, s32 attacker, s32 weapon, s32 spin)
                 racer->unk78 = 0;
                 racer->boostState = 4;
             }
-            racer->unkE8 = 0;
-            racer->hitState = 4;
             racer->unk5C = 0;
+            racer->unkE8 = 0;
             racer->unk60 = 0;
+            racer->hitState = 4;
             racer->unk58 = -10;
             racer->unk68 = 0;
             time = sdiv(isqrt((racer->minY - obj->y) * racer->unk58 * 2) << 8, 10);
@@ -210,7 +218,9 @@ s32 player_hit_spin(struct Object *obj, s32 attacker, s32 weapon, s32 spin)
                 racer->unk6C = -racer->unk6C;
             racer->engineState = 7;
             RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags | RACER_HIT_SPIN) & 0xFFBFB3CF;
+#ifndef VERSION_PROTO
             racer->unkDC = 0;
+#endif
         } else {
             player_hit(obj, racer, 0);
         }
@@ -288,10 +298,16 @@ void player_touch_booster_blue(struct Object *obj, struct Object *booster)
     if (((struct BoosterInfo *)booster->data)->owner == -1)
         racer->unk78 = ((struct BoosterInfo *)booster->data)->unk14;
     if (RACER_INFO(obj)->index == gLocalPlayerIndex) {
-        if (((struct BoosterInfo *)booster->data)->owner == -1)
+        if (((struct BoosterInfo *)booster->data)->owner == -1) {
+#ifdef VERSION_PROTO
+            sound_set_music_volume(35);
+            gamesfx_play_endcb(music_volume_set_70, 0, 0xE5, 0x7F, 0x10000, 1, -1, 0);
+#else
             gamesfx_play(0xE5, 0xAA, 0x10000, 1, -1, 0);
+#endif
+        }
         else
-            gamesfx_play(0xE2, 0xC8, 0x12000 + (RACER_INFO(obj)->boostCount << 12), 1, -1, 0);
+            gamesfx_play(0xE2, BLUE_VOLUME, 0x12000 + (RACER_INFO(obj)->boostCount << 12), 1, -1, 0);
         gamesfx_play(0x8C, 0x7F, 0x10000, 1, 10, 0);
     }
     racer->boostState = 1;
@@ -387,7 +403,9 @@ void react_player(struct Object *obj, struct Object *other)
 
     switch (other->class) {
     case CLASS_PLAYER:
+#ifndef VERSION_PROTO
         racer->unkD8 = 0;
+#endif
         if (obj->unk50 < 0) {
             if (bit_get(RACER_INFO(obj)->flags, 12) && !bit_get(RACER_INFO(other)->flags, 12)) {
                 OBJ_TOUCHED(obj) = other;
@@ -397,9 +415,9 @@ void react_player(struct Object *obj, struct Object *other)
                 OBJ_TOUCHED(obj) = other;
                 RACER_INFO(obj)->flags &= ~RACER_ON_ROUTE;
                 if (RACER_INFO(obj)->index == gLocalPlayerIndex)
-                    gamesfx_play(0x11A, 0x7F, 0x10000, 1, 10, 0);
+                    gamesfx_play(BUMP_SFX, 0x7F, 0x10000, 1, 10, 0);
                 else
-                    gamesfx_play_at(obj->x, obj->y, obj->z, 0x11A, 0x7F, 0x10000, 2, 10, 0);
+                    gamesfx_play_at(obj->x, obj->y, obj->z, BUMP_SFX, 0x7F, 0x10000, 2, 10, 0);
             }
         } else {
             if (bit_get(RACER_INFO(other)->flags, 12)) {
@@ -418,7 +436,9 @@ void react_player(struct Object *obj, struct Object *other)
         }
         break;
     case CLASS_COMPUTER:
+#ifndef VERSION_PROTO
         racer->unkD8 = 0;
+#endif
         if (obj->unk50 < 0) {
             if (bit_get(RACER_INFO(obj)->flags, 12) && !bit_get(RACER_INFO(other)->flags, 12)) {
                 OBJ_TOUCHED(obj) = other;
@@ -428,7 +448,7 @@ void react_player(struct Object *obj, struct Object *other)
                 OBJ_TOUCHED(obj) = other;
                 RACER_INFO(obj)->flags &= ~RACER_ON_ROUTE;
                 if (RACER_INFO(obj)->index == gLocalPlayerIndex)
-                    gamesfx_play(0x11A, 0x7F, 0x10000, 1, 10, 0);
+                    gamesfx_play(BUMP_SFX, 0x7F, 0x10000, 1, 10, 0);
             }
         } else {
             if (bit_get(RACER_INFO(other)->flags, 12)) {

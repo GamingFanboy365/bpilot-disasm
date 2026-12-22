@@ -1,11 +1,14 @@
 # RAM variables: <address> <name>
 0x02001804 gRsprQueue
 0x02001B1C gPalSlots
+0x02001C0C gRaceParams
 0x02001C60 gRaceResults                 # state_63_link_error, as in usa
 0x02001DCC gPlayerPads                  # usa 0x02001DCC, 12 bytes per player: held, pressed, steering, pitch
 0x02001E2C gAreaMinX
+0x02001E30 gAreaMaxX
 0x02001E34 gAreaSizeX
 0x02001E38 gAreaMinZ
+0x02001E3C gAreaMaxZ
 0x02001E40 gAreaSizeZ
 0x02001E50 gRngA                        # usa 0x02001E4C
 0x02001E58 gRngB                        # usa 0x02001E54
@@ -81,6 +84,7 @@
 0x020173EC gCamPitch                    # usa 0x02017408
 0x020173F0 gCamDistance                 # as in usa
 0x020173F4 gLevelCheckpoints            # as in usa
+0x020173F8 gLevelCheckpointCount
 0x0201740C gHudClock
 0x0201741C gHudClockSprites             # usa 0x02017440
 0x02017420 gHudCoins
@@ -227,6 +231,8 @@
 0x0203B858 gLinkLobby                   # usa 0x0203B88C
 0x0203B934 gLinkGameUnk                 # s32, only cleared by link_start_wrapper
 0x0203B938 gNextMode                    # usa 0x0203C774
+0x0203B93C gCurrentMode                 # usa 0x0203C778; game_main_loop
+0x0203B940 gPreviousMode                # usa 0x0203C77C; game_main_loop
 0x0203B944 gFrameDelta                  # usa 0x0203C780
 0x0203B946 gVblanksSinceFrame           # usa 0x0203C782
 0x0203B948 gSave                        # usa 0x0203C784

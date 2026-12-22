@@ -277,7 +277,7 @@
 0x080100E8             camera_chase                     # usa, exact
 0x08010384             camera_follow_vblank             # usa, exact
 0x08010468             camera_flyby                     # usa, exact
-0x08010568             cam_path_add_point               # usa, exact
+0x08010568             camera_debug_fly                # usa, exact
 0x080107CC             camera_spectate_update           # usa, exact
 0x08010884             camera_race_start                # usa, exact
 0x08010AC4             init_camera                      # usa, exact

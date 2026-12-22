@@ -24,7 +24,7 @@ struct KongData {
 };
 
 struct HudKongData {
-    s32 state;
+    u32 state;
     s32 timer;
 };
 
@@ -190,4 +190,115 @@ void init_hits(struct Object *obj)
 {
     obj->flags = 1;
     obj->class = 25;
+}
+
+void act_hud_kong(struct Object *obj)
+{
+    struct Object *racer = gRacerObjects[gLocalPlayerIndex];
+    s32 i, sprite, n;
+
+    switch (((struct HudKongData *)obj->data)->state) {
+    case 0:
+        if (((struct RacerData *)racer->data)->letters & 1 << 4) {
+            ((struct RacerData *)racer->data)->letters &= ~(1 << 4);
+            ((struct HudKongData *)obj->data)->state = 1;
+            obj->x = 120 << 8;
+            obj->y = -(16 << 8);
+        }
+        break;
+    case 1:
+        if (obj->y < 16 << 8) {
+            obj->y += 0x700;
+            if (obj->y > 16 << 8)
+                obj->y = 16 << 8;
+            break;
+        }
+        ((struct HudKongData *)obj->data)->timer = 60;
+        ((struct HudKongData *)obj->data)->state = 2;
+        break;
+    case 2:
+        if (((struct RacerData *)racer->data)->letters & 1 << 4) {
+            ((struct RacerData *)racer->data)->letters &= ~(1 << 4);
+            ((struct HudKongData *)obj->data)->timer = 60;
+        }
+        if (bit_get(((struct RacerData *)racer->data)->letters, 5)) {
+            ((struct RacerData *)racer->data)->letters &= ~(1 << 5);
+            sprite = obj->sprite;
+            for (i = 0; i < 4; i++) {
+                if (((struct RacerData *)racer->data)->letters >> i & 1) {
+                    switch (i) {
+                    case 0:
+                        n = LETTER_SPRITE;
+                        break;
+                    case 1:
+                        n = LETTER_SPRITE + 1;
+                        break;
+                    case 2:
+                        n = LETTER_SPRITE + 2;
+                        break;
+                    default:
+                        n = LETTER_SPRITE + 3;
+                        break;
+                    }
+                    gSprites[sprite].gfx = gSpriteTable[n].gfx;
+                    gSprites[sprite].palette = gSpriteTable[n].palette;
+                } else {
+                    gSprites[sprite].gfx = NULL;
+                    gSprites[sprite].palette = NULL;
+                }
+                gSprites[sprite].scale = 128;
+                sprite = gSpriteNext[sprite];
+            }
+        }
+        if (((struct HudKongData *)obj->data)->timer > 0) {
+            ((struct HudKongData *)obj->data)->timer -= 2;
+        } else {
+            gGameSetup.letters = ((struct RacerData *)racer->data)->letters & 0xF;
+            if (((struct RacerData *)racer->data)->letters == 0xF)
+                ((struct HudKongData *)obj->data)->state = 4;
+            else
+                ((struct HudKongData *)obj->data)->state = 3;
+        }
+        break;
+    case 3:
+        if (obj->y > -(64 << 8)) {
+            obj->y -= 0x700;
+            if (obj->y < -(64 << 8))
+                obj->y = -(64 << 8);
+            break;
+        }
+        ((struct HudKongData *)obj->data)->state = 0;
+        break;
+    case 4:
+        if ((((struct RacerData *)racer->data)->letters & 0xF) == 0) {
+            ((struct HudKongData *)obj->data)->state = 0;
+        } else {
+            ((struct HudKongData *)obj->data)->timer = 25;
+            ((struct HudKongData *)obj->data)->state = 5;
+        }
+        break;
+    case 5:
+    {
+        s32 letters = ((struct RacerData *)racer->data)->letters & 0xF;
+
+        if (((struct HudKongData *)obj->data)->timer > 0) {
+            s32 last, bits = letters;
+
+            ((struct HudKongData *)obj->data)->timer--;
+            last = obj->sprite;
+            while (bits > 1) {
+                bits >>= 1;
+                last = gSpriteNext[last];
+            }
+            gSprites[last].x += 8;
+        } else {
+            ((struct RacerData *)racer->data)->letters = letters >> 1;
+            ((struct HudKongData *)obj->data)->state = 4;
+        }
+        break;
+    }
+    }
+    obj->x += obj->speedX;
+    obj->y += obj->speedY;
+    obj->z += obj->speedZ;
 }

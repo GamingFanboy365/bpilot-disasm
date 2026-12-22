@@ -160,11 +160,15 @@ void game_init(void)
 void race_vblank_common(void)
 {
     if (gLinkMode) {
+#ifdef VERSION_PROTO
+        gLinkVblankResult = link_vblank_wrapper();
+#else
         s32 failed = 0;
 
         if (link_vblank_wrapper())
             failed = 1;
         gLinkVblankResult = failed;
+#endif
     }
     gRaceVblankCount++;
     sound_vblank();

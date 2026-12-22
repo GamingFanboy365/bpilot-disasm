@@ -45,7 +45,9 @@ void speech_box_create(struct SpeechBox *box, s32 a1, s32 text, s32 a3)
 {
     box->unk8 = a1;
     box->dialog = dialog_create(text, 8, 232, 80, 152, 0, a3);
+#ifndef VERSION_PROTO
     box->unkC = 0;
     box->unk10 = -1;
+#endif
     speech_box_place(box);
 }

@@ -268,7 +268,7 @@
 0x080100E8             camera_chase                     # usa, exact
 0x08010384             camera_follow_vblank             # usa, exact
 0x08010468             camera_flyby                     # usa, exact
-0x08010568             cam_path_add_point               # usa, exact
+0x08010568             camera_debug_fly                # usa, exact
 0x080107CC             camera_race_start                # usa, near 0.82
 0x080109D8             init_camera                      # usa, near 0.96
 0x08010A9C             act_camera                       # usa, near 0.99
@@ -1382,7 +1382,7 @@ ovl_b:0x03003F8C       race_draw_view_b                 # usa, exact
 0x0805F9DC gWipeShape5                  # same bytes as in usa, other order
 0x08060324 gWipeShape8                  # same bytes as in usa, other order
 0x080622B8 gWipeShape10                 # same bytes as in usa, other order
-0x0806261C             gFeStates                        # own: [568] 71 x {handler, back state}, two states fewer than usa
+0x08062614             gFeStates                        # own: [576] 72 x {handler, back state}, one state fewer than usa
 0x086EF3A0             gLinkSyncRace                    # own: [12] "RARE_DKP": signature the linked players exchange in race_main; usa has RAREDKP1 and RAREDKP2
 0x086F066C             gCharBiasTable                   # own: 9 x 9 words, identical to DKP 2003; not in the release
 0x080302F8             fe_bg_request                    # own: same place as in usa, same kind of callers
@@ -1406,11 +1406,12 @@ ovl_b:0x03003F8C       race_draw_view_b                 # usa, exact
 0x0805843C             gObjShapeWidths                  # [12] usa 0x0805A5C8, same bytes
 0x08058448             gLinkUnlockIds                   # [328] usa 0x0805A5D4, other contents
 0x08058590             gHdmaRegs                        # [12] usa 0x0805A71C, same bytes
+0x08060FAC gWipeShapeHoldClose          # wipe shape 11 of the prototype, used by wipe_start_hold: closes, stays and opens; not in the release
+0x08061624 gWipeShapeHoldTo             # wipe shape 12 of the prototype, used by wipe_start_hold_to; not in the release
 0x08062574             gLinkPlayerSeenBits              # [16] usa 0x080646F0, same bytes
 0x08062584             gLinkPlayerLostBits              # [16] usa 0x08064700, same bytes
 0x080625A4             gPanelSpritesByWidthSmall        # [56] usa 0x0806471C, other contents
 0x080625DC             gPanelSpritesByWidth             # [56] usa 0x08064754, other contents
-0x08062614             gLinkSyncNewPage                 # [8] usa 0x087145A8, other contents
 0x08062854             gCubeWipeTable                   # [16] usa 0x080649D4, same bytes
 0x08062864             gCubeWipeColumnDelays            # [24] usa 0x080649E4, same bytes
 0x0806287C             gCubeWipeRowY                    # [16] usa 0x080649FC, same bytes

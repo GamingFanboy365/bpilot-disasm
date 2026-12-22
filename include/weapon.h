@@ -77,7 +77,7 @@ struct BossShot {
 
 /* Object.data of a red zinger */
 struct RedZinger {
-    /* 00 */ s32 state;         /* 1 has caught a computer racer, 2 a player, 3 explodes */
+    /* 00 */ s32 state;         /* 0 no target, 1 follows one, 2 has caught someone, 3 explodes */
     /* 04 */ s32 timer;
     /* 08 */ s32 owner;         /* racer who fired it */
     /* 0C */ s32 victim;
@@ -189,5 +189,13 @@ s32 bossweapon_sfx_vol_cb(struct Object *obj);
 void player_boss_start_invincible(struct Object *obj);
 void racer_start_invincible(struct Object *obj);
 void comp_start_invincible(struct Object *obj);
+
+/* gGameSetup.unk14 as one number: changes the speed of the zingers */
+struct WeaponSetup {
+    s16 mode;
+    s16 unk2[9];
+    s16 unk14;
+};
+#define RACE_KIND (((struct WeaponSetup *)&gGameSetup)->unk14)
 
 #endif

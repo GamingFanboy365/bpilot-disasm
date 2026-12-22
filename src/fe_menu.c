@@ -1,12 +1,21 @@
 /* Front end: parts of the option, mode, course and trophy screens */
 #include "frontend.h"
 
+extern s8 gLanguage;
 extern const s32 gOptionsTexts[5];
 extern const s32 gBattleMapNames[];
 extern const s32 gModeTextsMulti[];
 extern const s32 gModeTextsSingle[];
 extern const struct FePos gWinRacerPositions[3];
 extern const struct { s32 unk0; s32 speed; } gCharWinSprites[];
+
+#ifdef VERSION_PROTO
+#define AUTOSAVE_TEXT_LAYER 25
+#define AUTOSAVE_PANEL_LAYER 30
+#else
+#define AUTOSAVE_TEXT_LAYER 10
+#define AUTOSAVE_PANEL_LAYER 12
+#endif
 
 /* Saving: the first call shows the text, the second saves. 1 = done */
 s32 autosave_screen_update(void)
@@ -18,20 +27,34 @@ s32 autosave_screen_update(void)
         if (gFe->autosaveStep == 0) {
             gFe->autosaveStep = 1;
             item->text.sprite = text_sprite_create(gGameMode.state == 0x42 ? 134 : 133, 1);
-            spr_set_layer(item->text.sprite, 10, 0);
+            spr_set_layer(item->text.sprite, AUTOSAVE_TEXT_LAYER, 0);
             item->text.x = 120 - (gTextWidth >> 1);
             item->text.y = 72;
             item->text.flags = 0;
             item->text.slideFrom = 0;
             item->text.slideDelay = 0;
             item->panel.sprite = spr_create(panel_sprite_by_width_2(gTextWidth));
-            spr_set_layer(item->panel.sprite, 12, 0);
+            spr_set_layer(item->panel.sprite, AUTOSAVE_PANEL_LAYER, 0);
             item->panel.x = 120;
             item->panel.y = 80;
             item->panel.flags = 0;
             item->panel.slideFrom = 0;
             item->panel.slideDelay = 0;
             fe_item_draw2(&gFe->autosaveText);
+#ifdef VERSION_EUR
+            if (gLanguage == 2) {       /* a text of two lines */
+                struct FeItem *panel = &gFe->autosavePanel2;
+
+                panel->sprite = spr_create(panel_sprite_by_width_2(gTextWidth));
+                spr_set_layer(panel->sprite, 12, 0);
+                panel->x = 120;
+                panel->y = 91;
+                panel->flags = 0;
+                panel->slideFrom = 0;
+                panel->slideDelay = 0;
+                fe_item_draw(panel);
+            }
+#endif
             return 0;
         }
         REG16(0x04000040) = 0;
@@ -52,8 +75,13 @@ void tracksel_highlight_update(s32 track)
     if (!gLinkMode && gGameMode.gameType == 2) {
         fe_time_sprite(&gFe->courseRecords[2], 0);
         fe_time_sprite(&gFe->courseRecords[3], 1);
+#ifdef VERSION_PROTO                    /* the wrong way round */
+        stats_name_text(&gFe->courseRecords[4], 1);
+        stats_name_text(&gFe->courseRecords[5], 0);
+#else
         stats_name_text(&gFe->courseRecords[4], 0);
         stats_name_text(&gFe->courseRecords[5], 1);
+#endif
     }
 }
 
@@ -99,13 +127,13 @@ void volume_bar_update(struct FeItem *item, s32 volume)
     s32 sprite;
 
     if (volume <= 0x40)
-        sprite = 0x20;
+        sprite = SPRITE_ID(0x20);
     else if (volume <= 0x80)
-        sprite = 0x21;
+        sprite = SPRITE_ID(0x21);
     else if (volume <= 0xC0)
-        sprite = 0x22;
+        sprite = SPRITE_ID(0x22);
     else
-        sprite = 0x23;
+        sprite = SPRITE_ID(0x23);
     if (volume == 0)
         item->flags |= 0x40;
     else
@@ -119,26 +147,51 @@ void volume_bar_update(struct FeItem *item, s32 volume)
     item->x = (panel_sprite_width(sprite) >> 1) + 160;
 }
 
+/* The first row is the language, which the USA build leaves out */
+#ifdef VERSION_PROTO
+void options_items_create(s32 replace)
+#else
 void options_items_create(void)
+#endif
 {
     struct FeButton *item;
     s32 i, x;
 
     for (i = 0; i < 5; i++) {
+#ifdef VERSION_USA
         if (i == 0)
             i = 1;
+#endif
         item = &gFe->options[i];
+#ifdef VERSION_PROTO
+        if (replace) {
+            spr_free(item->text.sprite);
+            spr_free(item->panel.sprite);
+        }
+#endif
         item->text.sprite = text_sprite_create(gOptionsTexts[i], 1);
         spr_set_layer(item->text.sprite, 25, 1);
         item->panel.sprite = spr_create(panel_sprite_by_width_2(gTextWidth));
         spr_set_layer(item->panel.sprite, 30, 1);
+#ifndef VERSION_PROTO
         if (i == 4)
             x = 120;
         else
+#endif
             x = 150 - (panel_sprite_width(*(s16 *)((u8 *)spr_ptr(item->panel.sprite) + 0xC)) >> 1);
         item->panel.x = x;
         item->text.x = x - (gTextWidth >> 1);
     }
+#ifndef VERSION_USA
+    item = &gFe->languageName;
+#ifdef VERSION_PROTO
+    if (replace)
+        spr_free(item->text.sprite);
+#endif
+    item->text.sprite = text_sprite_create_line(29, gLanguage, 1);
+    spr_set_layer(item->text.sprite, 25, 1);
+    item->text.x = item->panel.x - (gTextWidth >> 1);
+#endif
 }
 
 void battlesel_highlight_update(s32 map)

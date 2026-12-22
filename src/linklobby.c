@@ -22,7 +22,9 @@ struct LinkLobby {
     /* 4A */ s16 playerCount;
     /* 4C */ s16 joined;        /* one bit per player */
     /* 4E */ s16 unk4E;
+#ifndef VERSION_PROTO
     /* 50 */ s16 unk50;
+#endif
     /* 54 */ struct TextObj *text;
     /* 58 */ struct WinFrame *window;
     /* 5C */ s32 timer;
@@ -139,7 +141,11 @@ void link_lobby_open(s32 unk8, s32 maxPlayers, const u8 *name, s32 unk0)
     gLinkLobby->unk70[1] = 0;
     gLinkLobby->unk70[2] = 0;
     gLinkLobby->unk70[3] = 0;
+#ifdef VERSION_PROTO
+    gLinkLobby->unk4E = 0;
+#else
     gLinkLobby->unk50 = 0;
+#endif
 }
 
 s32 link_lobby_player_count(void)

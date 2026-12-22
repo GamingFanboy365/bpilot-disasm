@@ -43,15 +43,24 @@ extern void hud_text_draw_wave(const char *str, u32 font, u32 sprite, s32 x, s32
 extern struct RaceSprite gSprites[256];
 extern u8 gSpriteNext[256];
 
+/* The prototype has no font 0; the others are one lower */
+#ifdef VERSION_PROTO
+#define HUD_FONT(n) ((n) - 1)
+#else
+#define HUD_FONT(n) (n)
+#endif
+
 static inline const struct HudFont *hud_font(u32 font)
 {
     switch (font) {
+#ifndef VERSION_PROTO
     case 0:
         return &gHudFont0;
-    case 1:
+#endif
+    case HUD_FONT(1):
         return &gHudFont1;
-    case 2:
-    case 3:
+    case HUD_FONT(2):
+    case HUD_FONT(3):
         return &gHudFont2;
     }
     return NULL;
@@ -91,14 +100,16 @@ s32 hud_char_width(u32 font, char c)
     const struct HudFont *f;
 
     switch (font) {
+#ifndef VERSION_PROTO
     case 0:
         f = &gHudFont0;
         break;
-    case 1:
+#endif
+    case HUD_FONT(1):
         f = &gHudFont1;
         break;
-    case 2:
-    case 3:
+    case HUD_FONT(2):
+    case HUD_FONT(3):
         f = &gHudFont2;
         break;
     default:
@@ -117,14 +128,16 @@ s32 hud_line_width(const char *str, u32 font)
         char c = *str;
 
         switch (font) {
+#ifndef VERSION_PROTO
         case 0:
             f = &gHudFont0;
             break;
-        case 1:
+#endif
+        case HUD_FONT(1):
             f = &gHudFont1;
             break;
-        case 2:
-        case 3:
+        case HUD_FONT(2):
+        case HUD_FONT(3):
             f = &gHudFont2;
             break;
         default:
@@ -143,14 +156,16 @@ void hud_text_measure(const char *str, u32 font)
     s32 width;
 
     switch (font) {
+#ifndef VERSION_PROTO
     case 0:
         f = &gHudFont0;
         break;
-    case 1:
+#endif
+    case HUD_FONT(1):
         f = &gHudFont1;
         break;
-    case 2:
-    case 3:
+    case HUD_FONT(2):
+    case HUD_FONT(3):
         f = &gHudFont2;
         break;
     default:

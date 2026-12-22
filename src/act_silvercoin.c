@@ -16,8 +16,8 @@ struct CoinData {
 };
 
 struct HudCoins {
-    s32 state;
-    s32 prevState;
+    u32 state;
+    u32 prevState;
     s32 timer;
 };
 
@@ -187,4 +187,72 @@ void init_tnt_launcher(struct Object *obj)
     data->racer = info->racer;
     data->yaw = info->yaw << 8;
     data->fired = 0;
+}
+
+void act_hud_silvercoin(struct Object *obj)
+{
+    s32 changed;
+
+    if (gGameSetup.coins & COINS_CHANGED) {
+        gGameSetup.coins &= ~COINS_CHANGED;
+        gSprites[obj->sprite].anim = gGameSetup.coins & 0xF;
+    }
+    changed = 0;
+    if (gHudCoins.state != gHudCoins.prevState) {
+        gHudCoins.prevState = gHudCoins.state;
+        changed = 1;
+    }
+    switch (gHudCoins.state) {
+    case 0:
+        if (gGameSetup.phase == 6)
+            gHudCoins.state = 1;
+        break;
+    case 1:
+        if (obj->x < 20 << 8) {
+            if (obj->x + 0x700 > 20 << 8)
+                obj->x = 20 << 8;
+            else
+                obj->x += 0x700;
+        } else {
+            gHudCoins.state = 2;
+        }
+        break;
+    case 2:
+        if (gGameSetup.phase == 8)
+            gHudCoins.state = 3;
+        else if (gGameSetup.coins == 6)
+            gHudCoins.state = 4;
+        break;
+    case 5:
+        if ((gHudCoins.timer & 0xF) > 10) {
+            if (obj->flags & 1 << OBJ_DRAW)
+                obj_remove_draw(obj);
+        } else {
+            if (!(obj->flags & 1 << OBJ_DRAW))
+                obj_add_draw(obj);
+        }
+        gHudCoins.timer--;
+        /* fall through */
+    case 3:
+        if (obj->x > -(16 << 8))
+            obj->x -= 0x100;
+        else
+            obj_free(obj);
+        break;
+    case 4:
+        if (changed)
+            gHudCoins.timer = 128;
+        if ((gHudCoins.timer & 0xF) > 10) {
+            if (obj->flags & 1 << OBJ_DRAW)
+                obj_remove_draw(obj);
+        } else {
+            if (!(obj->flags & 1 << OBJ_DRAW))
+                obj_add_draw(obj);
+        }
+        if (gHudCoins.timer == 0)
+            gHudCoins.state = 5;
+        else
+            gHudCoins.timer--;
+        break;
+    }
 }

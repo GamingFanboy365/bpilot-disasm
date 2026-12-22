@@ -109,3 +109,49 @@ struct Object *obj_find_next_class(s32 class, struct Object *obj)
     }
     return NULL;
 }
+
+extern s32 ghost_exists(void);
+
+void race_setup_import(void)
+{
+    s32 i;
+
+    switch (gRaceParams.mode) {
+    case 7:
+        gGameSetup.mode = 5;
+        break;
+    case 1:
+        gGameSetup.mode = 0;
+        break;
+    case 2:
+        gGameSetup.mode = 1;
+        break;
+    case 3:
+        gGameSetup.mode = 2;
+        break;
+    case 4:
+        gGameSetup.mode = 3;
+        break;
+    case 5:
+        gGameSetup.mode = 4;
+        break;
+    case 6:
+        gGameSetup.mode = 6;
+        break;
+    }
+    gGameSetup.racerCount = gRaceParams.racerCount;
+    gGameSetup.unk40[0] = 0;
+    for (i = 0; i < 8; i++) {
+        gGameSetup.character[i] = gRaceParams.character[i];
+        gGameSetup.startPlace[i] = gRaceParams.startPlace[i];
+        gGameSetup.place[i] = -1;
+    }
+    if (gGameSetup.mode == 1 && ghost_exists()) {
+        gGameSetup.racerCount = 2;
+        gGameSetup.startPlace[1] = 1;
+    }
+    gGameSetup.course = gRaceParams.course;
+    gGameSetup.level = gCourses[gGameSetup.course].level;
+    gGameSetup.sky = gCourses[gGameSetup.course].reverse;
+    gGameSetup.coins = 0;
+}

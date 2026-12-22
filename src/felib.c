@@ -8,6 +8,7 @@
 
 extern void fe_item_draw(struct FeItem *item);
 extern void hdma_vblank(void);
+extern void pal_bg_upload(void);
 extern void vblank_intr(void);
 extern void audio_set_fx_vol(s32 volume);
 extern s32 music_volume_calc(s32 volume);
@@ -29,13 +30,16 @@ void fe_item_draw3(struct FeResultRow *row)
 
 s32 panel_sprite_width(s32 res)
 {
-    if (res >= 0x20 && res <= 0x2D)
-        return res * 16 - 0x1E0;
+    if (res >= SPRITE_ID(0x20) && res <= SPRITE_ID(0x2D))
+        return (res - SPRITE_ID(0x1E)) * 16;
     return 0;
 }
 
 void fe_vblank_intr(void)
 {
+#ifdef VERSION_PROTO
+    pal_bg_upload();
+#endif
     hdma_vblank();
     vblank_intr();
 }

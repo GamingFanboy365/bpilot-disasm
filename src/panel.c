@@ -1,5 +1,6 @@
 /* Panel sprites of the front end by width in pixels */
 #include "types.h"
+#include "ids.h"
 
 extern const s32 gPanelSpritesByWidth[14];
 extern const s32 gPanelSpritesByWidthSmall[14];
@@ -15,7 +16,7 @@ s32 panel_sprite_by_width(s32 width)
 
     width >>= 4;
     if (width > 13)
-        res = 0x1F;
+        res = SPRITE_ID(0x1F);
     else
         res = gPanelSpritesByWidth[width];
     if (spr_res_is_compressed(res) && !spr_res_is_loaded(res))
@@ -32,7 +33,7 @@ s32 panel_sprite_by_width_2(s32 width)
     if (n > 0 && (width & 15) <= 6)
         n--;
     if (n > 13)
-        res = 0x2D;
+        res = SPRITE_ID(0x2D);
     else
         res = gPanelSpritesByWidthSmall[n];
     if (spr_res_is_compressed(res) && !spr_res_is_loaded(res))

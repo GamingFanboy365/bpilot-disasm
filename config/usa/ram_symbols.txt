@@ -157,6 +157,7 @@
 0x0201808C gBossShotNextId              # s32, number of the next shot, init_bossweapon
 0x02018090 gBossShotSfxOwner            # s32, shot whose flying sound is playing, -1 none
 0x02018094 gBossShotCount               # s32, shots in the air, 20 at most
+0x02018098 gLifeMeters                  # [2] of 0xE8, glow of the two life meters of a boss fight: angle, speed, 16 colours and their steps, palette
 0x02018438 gCurrentSong                 # what music_current returned in the last vcount interrupt
 0x0201843C gIntrHandlers                # table of 14 interrupt handlers (AgbMain)
 0x02018476 gSaveBusy                    # u16, 1 while the EEPROM is being used, save_irq_off

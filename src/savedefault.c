@@ -72,7 +72,7 @@ void save_defaults(void)
     }
     gSave.cheatoPages = 0;
     for (i = 0; i < 10; i++)
-        gSave.trophies[i] = 0x16;
+        gSave.trophies[i] = TROPHY_NONE;
     for (i = 0; i < 10; i++)
         gSave.trophyPlaces[i] = i;
     for (i = 0; i < 10; i++) {
@@ -81,7 +81,7 @@ void save_defaults(void)
         gSave.trophyPlaces[i] = gSave.trophyPlaces[j];
         gSave.trophyPlaces[j] = swap;
     }
-    for (i = 0; i < 10; i++)
+    for (i = 0; i < ROSETTES; i++)
         gSave.rosettePlaces[i] = i;
     for (i = 0; i < 9; i++) {
         j = rand(9);
@@ -90,7 +90,7 @@ void save_defaults(void)
         gSave.rosettePlaces[j] = swap;
     }
     gSave.highestCourse = 0;
-    for (i = 0; i <= 0xAC; i++)
+    for (i = 0; i <= LAST_UNLOCK_FLAG; i++)
         unlock_flag_clear(i);
     unlock_flag_set(0x64);
     unlock_flag_set(0x65);

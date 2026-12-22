@@ -25,14 +25,16 @@ void grand_prix_gold_check(void)
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (gSave.trophies[gGpCupPairs[i][0]] != 0x13 || gSave.trophies[gGpCupPairs[i][1]] != 0x13)
+        if (gSave.trophies[gGpCupPairs[i][0]] != TROPHY_GOLD || gSave.trophies[gGpCupPairs[i][1]] != TROPHY_GOLD)
             gold = 0;
-        if ((gSave.trophies[gGpCupPairs[i][0]] != 0x13 && gSave.trophies[gGpCupPairs[i][0]] != 0x14)
-            || (gSave.trophies[gGpCupPairs[i][1]] != 0x13 && gSave.trophies[gGpCupPairs[i][1]] != 0x14))
+        if ((gSave.trophies[gGpCupPairs[i][0]] != TROPHY_GOLD && gSave.trophies[gGpCupPairs[i][0]] != TROPHY_SILVER)
+            || (gSave.trophies[gGpCupPairs[i][1]] != TROPHY_GOLD && gSave.trophies[gGpCupPairs[i][1]] != TROPHY_SILVER))
             silver = 0;
     }
     if (gold && !is_unlocked(UNLOCK_ID(0xA3))) {
+#ifndef VERSION_PROTO
         gSave.noticeFlags |= 0x10;
+#endif
         unlock_flag_set(UNLOCK_ID(0xA3));
     }
     if (silver && !is_unlocked(UNLOCK_ID(0xA2))) {
@@ -132,15 +134,15 @@ void trophy_store(s32 trophy)
             break;
         }
         if (gGameMode.points[gGameMode.myLinkId] >= full)
-            metal = 0x13;
+            metal = TROPHY_GOLD;
         else
-            metal = 0x14;
+            metal = TROPHY_SILVER;
         break;
     case 1:
-        metal = 0x15;
+        metal = TROPHY_BRONZE;
         break;
     default:
-        metal = 0x16;
+        metal = TROPHY_NONE;
         break;
     }
     gGameMode.trophy = metal;
@@ -219,7 +221,7 @@ void results_draw(s32 showPoints)
             text_sprite_wave_on(row->name.sprite);
         }
         fe_item_draw3(row);
-        if (showPoints || (u32)(gFe->step - 4) <= 7) {
+        if (showPoints || (u32)(gFe->step - 4) <= STEP_LEAVE - 4) {
             struct FeButton *points = &gFe->resultPoints[i];
 
             if (mine)

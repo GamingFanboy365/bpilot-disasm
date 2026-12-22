@@ -4,7 +4,11 @@
 #include "types.h"
 
 #define LINK_PLAYERS 4
+#ifdef VERSION_PROTO
+#define LINK_QUEUE 8
+#else
 #define LINK_QUEUE 16
+#endif
 #define LINK_MAGIC 0xC0DEF00D
 
 struct LinkPacket {
