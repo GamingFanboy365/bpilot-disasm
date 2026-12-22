@@ -22,8 +22,8 @@ void init_powerup(struct Object *obj)
     if (!race_flag_get(RACE_FADING)
         && (gGameSetup.mode == 0 || gGameSetup.mode == 2 || gGameSetup.mode == 3
             || gGameSetup.mode == 4 || gGameSetup.mode == 5 || gGameSetup.mode == 6)
-        && ((gGameSetup.sky == 0 && ((const struct PowerupInfo *)obj->level->info)->present == 1)
-            || (gGameSetup.sky == 1 && ((const struct PowerupInfo *)obj->level->info)->present2 == 1))) {
+        && ((gGameSetup.variant == 0 && ((const struct PowerupInfo *)obj->level->info)->present == 1)
+            || (gGameSetup.variant == 1 && ((const struct PowerupInfo *)obj->level->info)->present2 == 1))) {
         obj->flags = 1;
         obj_setup_sprite(obj, 43, SETUP_SHADOW | SETUP_ANIM | SETUP_PALETTE);
         gSprites[obj->sprite].scale = 50;

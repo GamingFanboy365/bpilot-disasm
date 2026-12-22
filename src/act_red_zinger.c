@@ -113,14 +113,14 @@ s32 weapon_fire_red_zinger(struct Object *obj)
         if (gGameSetup.mode == 6) {
             FIND_TARGET();
         } else {
-            place = gGameSetup.unk30[index];
+            place = gGameSetup.currentPlace[index];
             if (place > 0) {
                 FIND_TARGET();
             }
         }
         fired = 1;
     } else if (CLASS_COMPUTER == obj->class) {
-        place = gGameSetup.unk30[index];
+        place = gGameSetup.currentPlace[index];
         if (place > 0) {
             FIND_TARGET();
             if (-1 != target)
@@ -155,7 +155,7 @@ s32 weapon_fire_red_zinger(struct Object *obj)
         }
         RED_ZINGER(zinger)->maxSpeed = 0x708;
         RED_ZINGER(zinger)->accel = 10;
-        if (RACE_KIND == 4) {
+        if (gGameSetup.raceKind == 4) {
             RED_ZINGER(zinger)->maxSpeed = 0x825;
             RED_ZINGER(zinger)->accel = 14;
         } else if (gGameSetup.mode == 3) {

@@ -1,12 +1,14 @@
 /* Draws the objects, ARM code in IWRAM.
    DRAFT, does not match, but does the same as the ROM's function on random states (test/objects.py draw).
-   The stack frame has the ROM's size and the code is the same instruction for instruction in most places.
+   Built: 7148 bytes with padding, ROM: 7124.
    What differs:
    - the ROM keeps sinPitch in r7, here it is on the stack, and with it the camera's matrix and the
      object's matrix are scheduled differently and the variables behind it are 4 bytes further on;
    - the ROM keeps count * 8 in a variable of its own through the loop over the world's objects
      (an induction variable of the compiler), here it is calculated each time;
-   - the order of the calculations for bodies seen from above, from below and from the side. */
+   - the order of the calculations for bodies seen from above, from below and from the side;
+   - in the block with body[][] the ROM starts upX before upY, here it is the other way round. That
+     moves the temporaries, r7 is taken there, and so sinPitch finds no register in the whole function. */
 #include "iwram.h"
 #include "object.h"
 #include "main.h"
@@ -322,19 +324,19 @@ void obj_draw_all(void)
 
                                         n = isqrt(n);
                                         a = (u32)gReciprocalTable[n] >> 4;
-                                        tiltY = a * dy >> 20;
                                         tiltX = a * dx >> 20;
+                                        tiltY = a * dy >> 20;
                                         angle = ram_atan2(n, 0x100);
                                         sinYaw = (s16)sin_fx(angle);
                                         cosYaw = (s16)cos_fx(angle);
                                         rot[0][2] = -tiltX * sinYaw >> 12;
                                         rot[2][2] = cosYaw >> 4;
-                                        rot[1][1] = (tiltY * tiltY * cosYaw + (tiltX * tiltX << 12)) >> 20;
+                                        rot[1][1] = ((tiltX * tiltX << 12) + tiltY * tiltY * cosYaw) >> 20;
                                         rot[1][2] = tiltY * sinYaw >> 12;
                                         rot[0][0] = ((tiltY * tiltY << 12) + tiltX * tiltX * cosYaw) >> 20;
                                         rot[2][0] = tiltX * sinYaw >> 12;
                                         rot[0][1] = tiltX * tiltY * (0x1000 - cosYaw) >> 20;
-                                        rot[2][1] = -(tiltY * sinYaw) >> 12;
+                                        rot[2][1] = -tiltY * sinYaw >> 12;
                                         rot[1][0] = tiltX * tiltY * (0x1000 - cosYaw) >> 20;
                                         turned[0][0] = (rot[0][0] * view[0][0] + rot[0][1] * view[1][0] + rot[0][2] * -view[2][0]) >> 8;
                                         turned[0][1] = (rot[0][1] * view[1][1] + rot[0][2] * -view[2][1]) >> 8;
@@ -385,7 +387,7 @@ void obj_draw_all(void)
 
                                             cosRoll = DOT(0, 0) >> 4;
                                             sinRoll = -(DOT(0, 1) >> 4);
-                                            a = (u32)gReciprocalTable[isqrt(cosRoll * cosRoll + sinRoll * sinRoll)] >> 4;
+                                            a = (u32)gReciprocalTable[isqrt(sinRoll * sinRoll + cosRoll * cosRoll)] >> 4;
                                             sinRoll = a * sinRoll >> 20;
                                             cosRoll = cosRoll * a >> 20;
                                             turnSin = -sinRoll;

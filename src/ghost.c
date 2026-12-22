@@ -51,7 +51,7 @@ void cam_path_clear(void)
     gCamPathCount = 0;
     cam_path_rewind();
 gCamPathLoop = 0;
-    if (gGameSetup.sky == 3 || gGameSetup.sky == 4)
+    if (gGameSetup.variant == 3 || gGameSetup.variant == 4)
         gCamPathLoop = 1;
 }
 
@@ -61,7 +61,7 @@ s32 cam_path_append(const struct Vec3 *pos, const struct Vec3 *angle)
         return 0;
     gCamPath[gCamPathCount].pos = *pos;
     gCamPath[gCamPathCount].angle = *angle;
-    if (gGameSetup.sky == 3 || gGameSetup.sky == 4)
+    if (gGameSetup.variant == 3 || gGameSetup.variant == 4)
         gCamPath[gCamPathCount].time = 128;
     else
         gCamPath[gCamPathCount].time = 16;

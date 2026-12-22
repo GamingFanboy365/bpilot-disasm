@@ -65,7 +65,6 @@ static inline void plane_start_loop(struct Object *obj, struct Racer *racer, str
 /* The turn rate runs to +-0xFFFF, with R to +-0x18000 and half as fast again. L keeps it as it is. */
 static inline void plane_turn(struct Object *obj, struct Racer *racer, struct Pad *pad)
 {
-    struct RacerInfo *info = RACER_INFO(obj);
     s32 wanted, diff, step, rate, turn;
 
     if (pad->steer) {
@@ -94,28 +93,27 @@ static inline void plane_turn(struct Object *obj, struct Racer *racer, struct Pa
     rate = curve_step(gTurnSteps, racer->turnRate);
     turn = (racer->unk1E4 * rate >> 8) * 2;
     if (racer->edgeTurn == 0) {
-        info->heading += turn;
+        RACER_INFO(obj)->heading += turn;
         racer->unkC = 0x100;
     } else if ((racer->edgeTurn ^ turn) >= 0) {
-        info->heading += turn;
+        RACER_INFO(obj)->heading += turn;
         racer->unkC = 0x100;
     } else {
         /* steering against the wall loses its effect in eight calls */
-        info->heading += turn * racer->unkC >> 8;
+        RACER_INFO(obj)->heading += turn * racer->unkC >> 8;
         racer->unkC -= 32;
         if (racer->unkC < 0)
             racer->unkC = 0;
     }
-    info->heading += racer->edgeTurn;
-    info->unk10 += angle_diff_iwram(rate << 5, info->unk10) >> 3;
-    info->unk10 += angle_diff_iwram(rate << 5, info->unk10) >> 3;
+    RACER_INFO(obj)->heading += racer->edgeTurn;
+    RACER_INFO(obj)->unk10 += angle_diff_iwram(rate << 5, RACER_INFO(obj)->unk10) >> 3;
+    RACER_INFO(obj)->unk10 += angle_diff_iwram(rate << 5, RACER_INFO(obj)->unk10) >> 3;
 }
 
 /* Banks to the angle that belongs to the turn rate and swings past it a few times */
 static inline void plane_bank(struct Object *obj, struct Racer *racer, struct Pad *pad)
 {
-    struct RacerInfo *info = RACER_INFO(obj);
-    s32 wanted, level, diff, accel, next, swing, damping;
+    s32 wanted, level, diff, accel, next, swing, damping, stop, rest;
 
     wanted = curve_step(gBankSteps, racer->turnRate);
     if (racer->edgeList) {
@@ -129,29 +127,22 @@ static inline void plane_bank(struct Object *obj, struct Racer *racer, struct Pa
         }
     }
     if (racer->bankWanted != wanted) {
-        switch (wanted) {
-        case 0x2800:
-        case -0x2800:
+        if (wanted == 0x2800 || wanted == -0x2800) {
             racer->bankScale = 64;
             racer->bankSwings = 3;
             swing = 256;
-            break;
-        case 0x1AA8:
-        case -0x1AA8:
+        } else if (wanted == 0x1AA8 || wanted == -0x1AA8) {
             racer->bankScale = 64;
             racer->bankSwings = 1;
             swing = 128;
-            break;
-        case 0:
+        } else if (wanted == 0) {
             racer->bankScale = 64;
             racer->bankSwings = 3;
             swing = 64;
-            break;
-        default:
+        } else {
             racer->bankScale = 256;
             racer->bankSwings = 0;
             swing = 0;
-            break;
         }
         if (racer->bankWanted < wanted)
             racer->bankOvershoot = swing << 4;
@@ -164,57 +155,91 @@ static inline void plane_bank(struct Object *obj, struct Racer *racer, struct Pa
     level = wanted == 0;
     wanted += racer->bankOvershoot;
     diff = wanted - racer->bank;
-    accel = 0;
-    if (diff) {
-        accel = pad->steer ? racer->unk1E8 : racer->unk1EC;
-        if ((diff > 0 && racer->bankSpeed < 0) || (diff < 0 && racer->bankSpeed > 0))
-            accel <<= 11;
+    /* twice as strong while the plane still swings the other way */
+    if (pad->steer) {
+        if (diff < 0 && racer->bankSpeed > 0)
+            accel = -(racer->unk1E8 << 11) >> 8;
+        else if (diff > 0 && racer->bankSpeed < 0)
+            accel = (racer->unk1E8 << 11) >> 8;
+        else if (diff > 0)
+            accel = (racer->unk1E8 << 10) >> 8;
+        else if (diff < 0)
+            accel = -(racer->unk1E8 << 10) >> 8;
         else
-            accel <<= 10;
-        if (diff < 0)
-            accel = -accel;
-        accel >>= 8;
+            accel = 0;
+    } else {
+        if (diff < 0 && racer->bankSpeed > 0)
+            accel = -(racer->unk1EC << 11) >> 8;
+        else if (diff > 0 && racer->bankSpeed < 0)
+            accel = (racer->unk1EC << 11) >> 8;
+        else if (diff > 0)
+            accel = (racer->unk1EC << 10) >> 8;
+        else if (diff < 0)
+            accel = -(racer->unk1EC << 10) >> 8;
+        else
+            accel = 0;
     }
     if (racer->bankSwings == 0)
         accel = accel * racer->bankScale >> 8;
-    next = racer->bank + racer->bankSpeed * 2 + accel * 2;
-    accel = brake_for(racer->bank, racer->bankSpeed, accel, wanted);
+    next = racer->bank + (racer->bankSpeed << 1) + (accel << 1);
+    if ((racer->bankSpeed > 0 && diff > 0) || (racer->bankSpeed < 0 && diff < 0)) {
+        stop = stop_distance(racer->bankSpeed, -accel);
+        rest = wanted - next;
+        if ((racer->bankSpeed > 0 && stop >= rest) || (racer->bankSpeed < 0 && stop <= rest))
+            accel = -accel;
+    }
     if (racer->bank != next && ((racer->bank <= wanted && wanted <= next) || (racer->bank >= wanted && wanted >= next))) {
-        if (racer->bankSwings == 0) {
-            racer->bankOvershoot = -racer->bankOvershoot;
-        } else {
-            damping = pad->held & PAD_R ? 160 : pad->steer ? 128 : 64;
+        if (racer->bankSwings) {
+            if (pad->held & PAD_R)
+                damping = racer->bankOvershoot * -160 >> 8;
+            else if (pad->steer)
+                damping = racer->bankOvershoot * -128 >> 8;
+            else
+                damping = racer->bankOvershoot * -64 >> 8;
             racer->bankSwings--;
-            racer->bankOvershoot = racer->bankOvershoot * -damping >> 8;
             if (racer->bankSwings == 0 && level)
                 racer->bankOvershoot = 0;
+            else
+                racer->bankOvershoot = damping;
+        } else {
+            racer->bankOvershoot = -racer->bankOvershoot;
         }
     }
     if (wanted == 0 && racer->bankSwings == 0) {
         racer->bankSpeed = 0;
         racer->bank = 0;
     } else {
-        racer->bankSpeed += accel * 2;
+        racer->bankSpeed += accel << 1;
         racer->bank = next;
     }
-    info->unk18 += angle_diff_iwram(info->unk10 * 3 >> 3, info->unk18) >> 4;
-    info->unk18 += angle_diff_iwram(info->unk10 * 3 >> 3, info->unk18) >> 4;
+    RACER_INFO(obj)->unk18 += angle_diff_iwram(RACER_INFO(obj)->unk10 * 3 >> 3, RACER_INFO(obj)->unk18) >> 4;
+    RACER_INFO(obj)->unk18 += angle_diff_iwram(RACER_INFO(obj)->unk10 * 3 >> 3, RACER_INFO(obj)->unk18) >> 4;
 }
 
 /* The nose goes to 0x1800 up or down, not when the plane is already at the end of its height */
 static inline void plane_pitch_input(struct Racer *racer, struct Pad *pad)
 {
-    s32 wanted = 0, diff, accel, nose, next;
+    s32 wanted = 0, diff, accel, next, stop, rest, old;
 
     if (pad->pitch && !(pad->pitch < 0 && racer->atBottom > 1) && !(pad->pitch > 0 && racer->atTop))
         wanted = -(pad->pitch * 3 << 11) >> 8;
-    nose = racer->nose;
-    diff = wanted - nose;
-    accel = diff > 0 ? 128 : diff < 0 ? -128 : 0;
-    next = nose + racer->noseSpeed * 2 + accel * 2;
-    accel = brake_for(nose, racer->noseSpeed, accel, wanted);
-    racer->noseSpeed += accel * 2;
-    if (wanted == 0 && ((nose <= 0 && next >= 0) || (nose >= 0 && next <= 0)))
+    diff = wanted - racer->nose;
+    if (diff > 0)
+        accel = 128;
+    else if (diff < 0)
+        accel = -128;
+    else
+        accel = 0;
+    old = racer->nose;
+    next = old + (racer->noseSpeed << 1) + (accel << 1);
+    if ((racer->noseSpeed > 0 && diff > 0) || (racer->noseSpeed < 0 && diff < 0)) {
+        stop = stop_distance(racer->noseSpeed, -accel);
+        rest = wanted - next;
+        if ((racer->noseSpeed > 0 && stop >= rest) || (racer->noseSpeed < 0 && stop <= rest))
+            accel = -accel;
+    }
+    racer->noseSpeed += accel << 1;
+    if (wanted == 0 && ((old <= 0 && next >= 0) || (old >= 0 && next <= 0)))
         next = 0;
     racer->nose = next;
     racer->unkA4[6] = next >> 2;
@@ -257,14 +282,16 @@ static inline void plane_roll(struct Object *obj, struct Racer *racer, struct Pa
         }
         racer->rollAngle = next;
         racer->slideSpeed = (racer->stuntSpeed << 13) >> 16;
-    } else if (racer->slideSpeed > 0) {
-        racer->slideSpeed -= 16;
-        if (racer->slideSpeed < 0)
-            racer->slideSpeed = 0;
-    } else if (racer->slideSpeed < 0) {
-        racer->slideSpeed += 16;
-        if (racer->slideSpeed > 0)
-            racer->slideSpeed = 0;
+    } else if (racer->slideSpeed) {
+        if (racer->slideSpeed > 0) {
+            racer->slideSpeed -= 16;
+            if (racer->slideSpeed < 0)
+                racer->slideSpeed = 0;
+        } else if (racer->slideSpeed < 0) {
+            racer->slideSpeed += 16;
+            if (racer->slideSpeed > 0)
+                racer->slideSpeed = 0;
+        }
     }
 }
 
@@ -336,7 +363,6 @@ static inline s32 boost_trail(struct Racer *racer)
 /* The four parts of a boost: 1 the plane is held back, 2 the power rises, 3 full power, 4 it fades */
 static inline void plane_boost_update(struct Object *obj, struct Racer *racer, struct Pad *pad)
 {
-    struct RacerInfo *info = RACER_INFO(obj);
     struct Object *trail;
     s32 newTrail = 0;
 
@@ -344,14 +370,14 @@ static inline void plane_boost_update(struct Object *obj, struct Racer *racer, s
         return;
     switch (racer->boostState) {
     case 1:
-        EASE_UP(info->unk2C, -0x9000, 3);
+        EASE_UP(RACER_INFO(obj)->unk2C, -0x9000, 3);
         if (racer->boostKind == 2) {
             /* let go of A, wait, press it again at the right time */
             if (!(pad->held & PAD_A) && racer->unk50 == 0)
                 racer->unk50 = 1;
             if (racer->unk50 == 1) {
-                if (info->unk5A < 0xFF)
-                    info->unk5A += 2;
+                if (RACER_INFO(obj)->unk5A < 0xFF)
+                    RACER_INFO(obj)->unk5A += 2;
                 if (pad->held & PAD_A)
                     racer->unk50 = 2;
             }
@@ -360,20 +386,20 @@ static inline void plane_boost_update(struct Object *obj, struct Racer *racer, s
         if (racer->boostTime <= 0) {
             racer->trailTimer = 0;
             racer->boostState = 2;
-            if ((u16)(info->unk5A - 6) <= 14) {
+            if ((u16)(RACER_INFO(obj)->unk5A - 6) <= 14) {
                 racer->boostKind = 3;
                 racer->unk40 = 2;
             }
         }
         if (racer->boostSteers) {
             EASE_ANGLE(racer->nose, 0, 3);
-            EASE_ANGLE(info->heading, racer->boostHeading, 3);
+            EASE_ANGLE(RACER_INFO(obj)->heading, racer->boostHeading, 3);
             pad->steer = 0;
             pad->pitch = 0;
         }
         break;
     case 2:
-        EASE_UP(info->unk2C, 0x10000, 4);
+        EASE_UP(RACER_INFO(obj)->unk2C, 0x10000, 4);
         racer->boostPower += 0x3332;
         if (racer->boostPower > 0xFFFF) {
             racer->boostPower = 0x10000;
@@ -389,11 +415,11 @@ static inline void plane_boost_update(struct Object *obj, struct Racer *racer, s
         newTrail = boost_trail(racer);
         break;
     case 3:
-        EASE_UP(info->unk2C, 0x10000, 4);
+        EASE_UP(RACER_INFO(obj)->unk2C, 0x10000, 4);
         racer->boostTime -= 2;
         if (racer->boostTime <= 0) {
             racer->boostState = 4;
-            info->flags &= ~0x1000000;
+            RACER_INFO(obj)->flags &= ~0x1000000;
         }
         newTrail = boost_trail(racer);
         break;
@@ -401,13 +427,13 @@ static inline void plane_boost_update(struct Object *obj, struct Racer *racer, s
         racer->boostPower -= 0x1000;
         if (racer->boostPower <= 0)
             racer->boostPower = 0;
-        EASE_UP(info->unk2C, 0, 4);
-        if (info->unk2C <= 0)
-            info->unk2C = 0;
-        if (racer->boostPower == 0 && info->unk2C == 0) {
+        EASE_UP(RACER_INFO(obj)->unk2C, 0, 4);
+        if (RACER_INFO(obj)->unk2C <= 0)
+            RACER_INFO(obj)->unk2C = 0;
+        if (racer->boostPower == 0 && RACER_INFO(obj)->unk2C == 0) {
             racer->boostState = 0;
             racer->trailTimer = 0;
-            info->flags &= ~RACER_BOOST;
+            RACER_INFO(obj)->flags &= ~RACER_BOOST;
             racer->boostKind = 0;
             return;
         }
@@ -423,23 +449,32 @@ static inline void plane_boost_update(struct Object *obj, struct Racer *racer, s
     }
 }
 
-/* {wanted, value, speed}: a value that swings to a random target, then to the next one */
-static inline void wobble_axis(s32 *axis)
-{
-    s32 old = axis[1];
-    s32 diff = axis[0] - old;
-    s32 accel = diff > 0 ? 64 : diff < 0 ? -64 : 0;
-    s32 next = old + axis[2] * 2 + accel * 2;
-
-    accel = brake_for(old, axis[2], accel, axis[0]);
-    axis[2] += accel * 2;
-    axis[1] = next;
-    if ((axis[0] >= old && axis[0] <= next) || (axis[0] <= old && axis[0] >= next))
-        axis[0] = (s16)rng_b_u16() >> 3;
-}
+/* A value that swings to a random target, then to the next one */
+#define WOBBLE_AXIS(target, value, speed)                                               \
+    old = value;                                                                        \
+    diff = target - old;                                                                \
+    if (diff > 0)                                                                       \
+        accel = 64;                                                                     \
+    else if (diff < 0)                                                                  \
+        accel = -64;                                                                    \
+    else                                                                                \
+        accel = 0;                                                                      \
+    next = value + (speed << 1) + (accel << 1);                                         \
+    if ((speed > 0 && diff > 0) || (speed < 0 && diff < 0)) {                           \
+        stop = stop_distance(speed, -accel);                                            \
+        rest = target - next;                                                           \
+        if ((speed > 0 && stop >= rest) || (speed < 0 && stop <= rest))                 \
+            accel = -accel;                                                             \
+    }                                                                                   \
+    speed += accel << 1;                                                                \
+    value = next;                                                                       \
+    if ((target >= old && target <= next) || (target <= old && target >= next))         \
+        target = (s16)rng_b_u16() >> 3
 
 static inline void plane_wobble(struct Object *obj, struct Racer *racer)
 {
+    s32 diff, accel, next, stop, rest, old, roll, yaw, pitch;
+
     if (bit_get(RACER_INFO(obj)->flags, 13) && !bit_get(RACER_INFO(obj)->flags, 8)) {
         if (!racer->unk124) {
             racer->unk124 = 1;
@@ -447,19 +482,30 @@ static inline void plane_wobble(struct Object *obj, struct Racer *racer)
             racer->unkEC[8] = (s16)rng_b_u16() >> 3;
             racer->unkEC[11] = (s16)rng_b_u16() >> 3;
         }
-        wobble_axis(&racer->unkEC[5]);
-        wobble_axis(&racer->unkEC[8]);
-        wobble_axis(&racer->unkEC[11]);
+        WOBBLE_AXIS(racer->unkEC[5], racer->unkEC[6], racer->unkEC[7]);
+        WOBBLE_AXIS(racer->unkEC[8], racer->unkEC[9], racer->unkEC[10]);
+        WOBBLE_AXIS(racer->unkEC[11], racer->unkEC[12], racer->unkEC[13]);
     } else {
-        EASE(racer->unkEC[9], 0, 3);
-        EASE(racer->unkEC[6], 0, 3);
-        EASE(racer->unkEC[12], 0, 3);
+        roll = racer->unkEC[6];
+        yaw = racer->unkEC[9];
+        pitch = racer->unkEC[12];
+        roll -= roll >> 3;
+        yaw -= yaw >> 3;
+        pitch -= pitch >> 3;
+        roll -= roll >> 3;
+        yaw -= yaw >> 3;
+        pitch -= pitch >> 3;
+        racer->unkEC[6] = roll;
+        racer->unkEC[9] = yaw;
+        racer->unkEC[12] = pitch;
     }
 }
 
 /* The plane stands askew while it flashes */
 static inline void plane_ease_offsets(struct Object *obj, struct Racer *racer)
 {
+    s32 roll, yaw, pitch;
+
     if (bit_get(RACER_INFO(obj)->flags, 21)) {
         if (!racer->unk140) {
             racer->unk140 = 1;
@@ -467,52 +513,81 @@ static inline void plane_ease_offsets(struct Object *obj, struct Racer *racer)
             racer->unk130 = (s16)rng_b_u16() >> 2;
             racer->unk138 = (s16)rng_b_u16() >> 2;
         }
-        EASE(racer->unk134, racer->unk130, 3);
-        EASE(racer->unk12C, racer->unk128, 3);
-        EASE(racer->unk13C, racer->unk138, 3);
+        roll = racer->unk12C;
+        yaw = racer->unk134;
+        pitch = racer->unk13C;
+        roll -= (roll - racer->unk128) >> 3;
+        yaw -= (yaw - racer->unk130) >> 3;
+        pitch -= (pitch - racer->unk138) >> 3;
+        roll -= (roll - racer->unk128) >> 3;
+        yaw -= (yaw - racer->unk130) >> 3;
+        pitch -= (pitch - racer->unk138) >> 3;
+        racer->unk12C = roll;
+        racer->unk134 = yaw;
+        racer->unk13C = pitch;
     } else {
-        EASE(racer->unk12C, 0, 3);
-        EASE(racer->unk134, 0, 3);
-        EASE(racer->unk13C, 0, 3);
+        roll = racer->unk12C;
+        yaw = racer->unk134;
+        pitch = racer->unk13C;
+        roll -= roll >> 3;
+        yaw -= yaw >> 3;
+        pitch -= pitch >> 3;
+        roll -= roll >> 3;
+        yaw -= yaw >> 3;
+        pitch -= pitch >> 3;
+        racer->unk12C = roll;
+        racer->unk134 = yaw;
+        racer->unk13C = pitch;
     }
 }
 
 /* Curve through p1 and p2, t 0-0x1000 */
 static inline s32 curve_value(s32 p0, s32 p1, s32 p2, s32 p3, s32 t)
 {
-    s32 cubic = ((p1 * 3 - p0 - p2 * 3 + p3) * t >> 12) * t >> 12;
-    s32 square = (t * (p0 * 2 - p1 * 5 + p2 * 4 - p3) >> 12) * t >> 12;
+    return (((((p1 * 3 - p0 - p2 * 3 + p3) * t >> 12) * t >> 12) * t >> 12)
+             + (((p0 * 2 - p1 * 5 + p2 * 4 - p3) * t >> 12) * t >> 12)
+             + ((p2 - p0) * t >> 12) + p1 * 2) >> 1;
+}
 
-    return ((t * cubic >> 12) + square + ((p2 - p0) * t >> 12) + p1 * 2) >> 1;
+/* Turns the plane to the way it flies along the curve, and banks it into the turn */
+static inline void autopilot_angles(struct Racer *racer)
+{
+    s32 old = racer->unk168;
+    s32 turn;
+
+    racer->unk168 -= angle_diff_iwram(racer->unk168, racer->unk15C) >> 2;
+    turn = racer->unk168 - old;
+    racer->unk164 -= angle_diff_iwram(racer->unk164, ram_atan2(-racer->unk16C[1],
+        isqrt(racer->unk16C[0] * racer->unk16C[0] + racer->unk16C[2] * racer->unk16C[2]))) >> 3;
+    racer->unk160 -= angle_diff_iwram(racer->unk160, turn << 4) >> 3;
 }
 
 /* Flies the plane along the points of the autopilot, then lets go of it */
 static inline void plane_autopilot(struct Object *obj, struct Racer *racer)
 {
-    struct RacerInfo *info = RACER_INFO(obj);
-    const struct Checkpoint *point;
-    s32 x, y, z, t, dx, dz, p0, p1, p2, p3, accel, step, limit, speedStep, old, turn, side, forward, friction, speed;
+    const struct Checkpoint *point, *last;
+    s32 x, y, z, t, dx, dz, first, accel, step, limit, speedStep, old, found, side, forward, friction, speed;
     s32 sinHeading, cosHeading, sinNose, cosNose, sinBank, cosBank;
 
-    p0 = racer->unk1D8;
-    p1 = (p0 + 1) % 4;
-    p2 = (p0 + 2) % 4;
-    p3 = (p0 + 3) % 4;
+    first = racer->unk1D8;
     t = racer->unk19C[1];
-    x = curve_value(racer->curveX[p0], racer->curveX[p1], racer->curveX[p2], racer->curveX[p3], t);
-    y = curve_value(racer->curveY[p0], racer->curveY[p1], racer->curveY[p2], racer->curveY[p3], t);
-    z = curve_value(racer->curveZ[p0], racer->curveZ[p1], racer->curveZ[p2], racer->curveZ[p3], t);
+    x = curve_value(racer->curveX[first], racer->curveX[(first + 1) % 4],
+                    racer->curveX[(first + 2) % 4], racer->curveX[(first + 3) % 4], t);
+    y = curve_value(racer->curveY[first], racer->curveY[(first + 1) % 4],
+                    racer->curveY[(first + 2) % 4], racer->curveY[(first + 3) % 4], t);
+    z = curve_value(racer->curveZ[first], racer->curveZ[(first + 1) % 4],
+                    racer->curveZ[(first + 2) % 4], racer->curveZ[(first + 3) % 4], t);
 
     if (racer->unk14C != 2) {
         /* the aim runs ahead of the plane: faster when it is near, slower when it is far */
         dx = (x - obj->x) >> 8;
         dz = (z - obj->z) >> 8;
-        accel = (dx * dx >> 8) + (dz * dz >> 8) <= 50 ? 32 : -32;
+        accel = (dx * dx >> 8) + (dz * dz >> 8) > 50 ? -32 : 32;
         racer->unk16C[0] = x - obj->x;
         racer->unk16C[1] = y - obj->y;
         racer->unk16C[2] = z - obj->z;
-        step = racer->unk19C[0] * 2 + accel * 2;
-        racer->unk19C[0] += accel * 2;
+        step = (racer->unk19C[0] << 1) + (accel << 1);
+        racer->unk19C[0] += accel << 1;
         if (racer->unk19C[0] < 0)
             racer->unk19C[0] = 0;
         if (step > 0)
@@ -522,14 +597,20 @@ static inline void plane_autopilot(struct Object *obj, struct Racer *racer)
             if (racer->unk14C == 0 && POINT_LEAVE(point)) {
                 racer->unk14C = 1;
                 racer->unk150[0] = 120;
-                info->invincibleTimer = 120;
-                if (info->index == gLocalPlayerIndex)
+                RACER_INFO(obj)->invincibleTimer = 120;
+                if (RACER_INFO(obj)->index == gLocalPlayerIndex)
                     music_jingle_set_timer(120);
-                while (POINT_NEXT(point) != -1)
-                    point = &gAutopilotPoints[POINT_NEXT(point)];
-                racer->unk16C[3] = (s16)ram_atan2((point->x - gAutopilotPoints[POINT_END(point)].x) << 8,
-                                                  (point->z - gAutopilotPoints[POINT_END(point)].z) << 8);
-                point = &gAutopilotPoints[racer->curvePoint];
+                last = point;
+                found = 0;
+                while (!found) {
+                    if (POINT_NEXT(last) == -1) {
+                        racer->unk16C[3] = (s16)ram_atan2((last->x - gAutopilotPoints[POINT_END(last)].x) << 8,
+                                                          (last->z - gAutopilotPoints[POINT_END(last)].z) << 8);
+                        found = 1;
+                    } else {
+                        last = &gAutopilotPoints[POINT_NEXT(last)];
+                    }
+                }
             }
             if (POINT_NEXT(point) == -1) {
                 racer->unk19C[1] = 0x1000;
@@ -547,87 +628,89 @@ static inline void plane_autopilot(struct Object *obj, struct Racer *racer)
     }
 
     racer->unk15C -= angle_diff_iwram(racer->unk15C, ram_atan2(racer->unk16C[0], racer->unk16C[2])) >> 2;
-    old = racer->unk168;
-    racer->unk168 -= angle_diff_iwram(racer->unk168, racer->unk15C) >> 2;
-    turn = racer->unk168 - old;
-    racer->unk164 -= angle_diff_iwram(racer->unk164, ram_atan2(-racer->unk16C[1],
-        isqrt(racer->unk16C[0] * racer->unk16C[0] + racer->unk16C[2] * racer->unk16C[2]))) >> 3;
-    racer->unk160 -= angle_diff_iwram(racer->unk160, turn << 4) >> 3;
 
     speedStep = 0;
     limit = 0;
     if (racer->unk14C == 0) {
-        info->invincibleTimer = 122;
-        if (info->index == gLocalPlayerIndex)
+        RACER_INFO(obj)->invincibleTimer = 122;
+        if (RACER_INFO(obj)->index == gLocalPlayerIndex)
             music_jingle_set_timer(4);
-        info->unk38 += 0x200;
-        if (info->unk34 < 3000) {
-            info->unk34 += 100;
-            if (info->unk34 > 3000)
-                info->unk34 = 3000;
+        RACER_INFO(obj)->unk38 += 0x200;
+        if (RACER_INFO(obj)->unk34 < 3000) {
+            RACER_INFO(obj)->unk34 += 100;
+            if (RACER_INFO(obj)->unk34 > 3000)
+                RACER_INFO(obj)->unk34 = 3000;
         }
+        autopilot_angles(racer);
         speedStep = 655;
         limit = racer->autopilotSpeed;
     } else if (racer->unk14C == 1) {
-        if (info->index == gLocalPlayerIndex)
+        if (RACER_INFO(obj)->index == gLocalPlayerIndex)
             music_jingle_set_timer(4);
-        if (info->unk34 > 0 && racer->unk150[0] < 60) {
-            info->unk34 -= 100;
-            if (info->unk34 < 0)
-                info->unk34 = 0;
+        if (RACER_INFO(obj)->unk34 > 0 && racer->unk150[0] < 60) {
+            RACER_INFO(obj)->unk34 -= 100;
+            if (RACER_INFO(obj)->unk34 < 0)
+                RACER_INFO(obj)->unk34 = 0;
         }
         if (racer->unk150[0] > 0) {
-            step = angle_diff_iwram(racer->unk16C[3], info->unk38);
+            step = angle_diff_iwram(racer->unk16C[3], RACER_INFO(obj)->unk38);
             if (step < 0)
                 step += 0x10000;
             racer->unk150[1] = sdiv(step, racer->unk150[0]);
-            info->unk38 += racer->unk150[1] * 2;
+            RACER_INFO(obj)->unk38 += racer->unk150[1] * 2;
         } else {
-            info->invincibleTimer = 4;
+            RACER_INFO(obj)->invincibleTimer = 4;
         }
+        autopilot_angles(racer);
         racer->unk150[0] -= 2;
         if (racer->unk150[0] <= 0)
             racer->unk150[0] = 0;
         speedStep = -655;
         limit = 0x10000;
     } else if (racer->unk14C == 2) {
-        if (info->index == gLocalPlayerIndex)
+        if (RACER_INFO(obj)->index == gLocalPlayerIndex)
             music_jingle_set_timer(4);
-        info->invincibleTimer = 4;
+        RACER_INFO(obj)->invincibleTimer = 4;
+        autopilot_angles(racer);
         /* the plane has crossed the line through the last point */
         sinHeading = (s16)sin_fx((s16)racer->unk168);
         cosHeading = (s16)cos_fx((s16)racer->unk168);
         step = (x - obj->prevX) * sinHeading + (z - obj->prevZ) * cosHeading;
         old = (x - obj->x) * sinHeading + (z - obj->z) * cosHeading;
         if ((step >= 0 && old <= 0) || (step <= 0 && old >= 0)) {
-            info->flags &= ~0x800000;
+            RACER_INFO(obj)->flags &= ~0x800000;
             racer->unk168 = racer->unk16C[3];
         }
     }
 
     friction = obj->unk48 > 0 ? -5 : obj->unk48 < 0 ? 5 : 0;
-    side = (racer->slideSpeed + friction + obj->unk48) * 2;
-    forward = ((racer->speed * 2 + speedStep * 2) * racer->topSpeed >> 16) + (racer->boostPower * 0x780 >> 16);
-    sinHeading = (s16)sin_fx(racer->unk15C);
-    cosHeading = (s16)cos_fx(racer->unk15C);
-    sinNose = (s16)sin_fx(racer->unk164);
-    cosNose = (s16)cos_fx(racer->unk164);
-    sinBank = (s16)sin_fx(racer->unk160);
+    forward = (((racer->speed << 1) + (speedStep << 1)) * racer->topSpeed >> 16) + (racer->boostPower * 0x780 >> 16);
+    side = (racer->slideSpeed + (friction + obj->unk48)) * 2;
     cosBank = (s16)cos_fx(racer->unk160);
-    obj->speedX = (((sinNose * (sinBank * sinHeading >> 12) >> 12) + (cosHeading * cosBank >> 12)) * side >> 12)
-        + ((cosNose * sinHeading >> 12) * forward >> 12);
-    obj->speedY = (side * (cosNose * sinBank >> 12) >> 12) - (forward * sinNose >> 12);
-    obj->speedZ = (side * ((sinNose * (sinBank * cosHeading >> 12) >> 12) - (cosBank * sinHeading >> 12)) >> 12)
-        + ((cosHeading * cosNose >> 12) * forward >> 12);
-    info->heading = racer->unk168;
+    sinBank = (s16)sin_fx(racer->unk160);
+    cosNose = (s16)cos_fx(racer->unk164);
+    sinNose = (s16)sin_fx(racer->unk164);
+    cosHeading = (s16)cos_fx(racer->unk15C);
+    sinHeading = (s16)sin_fx(racer->unk15C);
+    obj->speedX = (side * ((sinNose * (sinHeading * sinBank >> 12) >> 12) + (cosBank * cosHeading >> 12)) >> 12)
+        + (forward * (sinHeading * cosNose >> 12) >> 12);
+    obj->speedY = (side * (sinBank * cosNose >> 12) >> 12) - (sinNose * forward >> 12);
+    obj->speedZ = (side * ((sinNose * (cosHeading * sinBank >> 12) >> 12) - (sinHeading * cosBank >> 12)) >> 12)
+        + (forward * (cosNose * cosHeading >> 12) >> 12);
+    RACER_INFO(obj)->heading = racer->unk168;
     racer->nose = racer->unk164;
     racer->bank = racer->unk160;
-    speed = racer->speed + speedStep * 2;
-    if ((speedStep > 0 && speed > limit) || (speedStep < 0 && speed < limit))
-        speed = limit;
+    speed = racer->speed + (speedStep << 1);
+    if (speedStep > 0) {
+        if (speed > limit)
+            speed = limit;
+    } else if (speedStep < 0) {
+        if (speed < limit)
+            speed = limit;
+    }
     racer->speed = speed;
     obj->unk50 = forward >> 1;
-    info->unk48 = racer->speedScale * (forward >> 1) >> 12;
+    RACER_INFO(obj)->unk48 = (forward >> 1) * racer->speedScale >> 12;
 }
 
 /* Turns an angle that nothing holds any more back to 0 */
@@ -643,24 +726,23 @@ static inline void plane_autopilot(struct Object *obj, struct Racer *racer)
 /* The angles of the picture: what the flight model wants plus all the swinging, rolling and wobbling */
 static inline void plane_set_angles(struct Object *obj, struct Racer *racer)
 {
-    struct RacerInfo *info = RACER_INFO(obj);
 
-    info->unk20 += racer->speed >> 4;
-    info->unk24 += racer->speed >> 5;
-    obj->unk90[1] = (racer->speed >> 7) * (s16)sin_fx((s16)info->unk20) >> 12;
-    ((s16 *)obj->unk90)[3] = (racer->speed >> 7) * (s16)sin_fx((s16)info->unk24) >> 12;
+    RACER_INFO(obj)->unk20 += (racer->speed << 12) >> 16;
+    RACER_INFO(obj)->unk24 += (racer->speed << 11) >> 16;
+    ((s16 *)obj->unk90)[2] = (s16)sin_fx((s16)RACER_INFO(obj)->unk20) * ((racer->speed << 9) >> 16) >> 12;
+    ((s16 *)obj->unk90)[3] = (s16)sin_fx((s16)RACER_INFO(obj)->unk24) * ((racer->speed << 9) >> 16) >> 12;
     if (racer->hitState != 1)
         ANGLE_BACK(racer->rollAngle);
     if (racer->hitState != 5)
         ANGLE_BACK(racer->boostRollAngle);
     if (racer->hitState != 2)
-        ANGLE_BACK(info->unk14);
-    obj->yaw = racer->unk134 + racer->unkEC[9] + racer->nose + info->unk14 + HIT_YAW(racer);
-    obj->pitch = racer->unk13C + racer->unkEC[12] + info->unk18 + info->heading + SPIN_PITCH(racer);
-    obj->roll = racer->boostRollAngle + racer->unk12C + racer->unkEC[6] + racer->rollAngle + racer->bank + info->unk1C;
-    info->unk54 = racer->bank;
-    *(s16 *)((u8 *)info + 0x56) = racer->nose;
-    info->unk58 = info->heading;
+        ANGLE_BACK(RACER_INFO(obj)->unk14);
+    obj->yaw = racer->unk134 + racer->unkEC[9] + racer->nose + RACER_INFO(obj)->unk14 + HIT_YAW(racer);
+    obj->pitch = racer->unk13C + racer->unkEC[12] + RACER_INFO(obj)->unk18 + RACER_INFO(obj)->heading + SPIN_PITCH(racer);
+    obj->roll = racer->boostRollAngle + racer->unk12C + racer->unkEC[6] + racer->rollAngle + racer->bank + RACER_INFO(obj)->unk1C;
+    RACER_INFO(obj)->unk54 = racer->bank;
+    *(s16 *)((u8 *)RACER_INFO(obj) + 0x56) = racer->nose;
+    RACER_INFO(obj)->unk58 = RACER_INFO(obj)->heading;
 }
 
 void planeControl(struct Object *obj, struct Racer *racer, struct Pad *pad)

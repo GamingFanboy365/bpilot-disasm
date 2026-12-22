@@ -12,9 +12,9 @@ C for functions that do the same as the ROM but do not compile to the same bytes
 | `racer_pal_pulse_update.c` | a plane's pulsing colours, `racer_pal_pulse_update` | 344 / 344 |
 | `speech_update.c` | the speech boxes and Cheato's shop, `speech_update` | 4676 / 4676, with data |
 | `act_red_zinger.c` | the Fire Egg, `act_red_zinger`; only registers and a few positions differ | 2276 / 2276 |
-| `act_player_boss.c` | the player's plane in the champion fights, `act_player_boss` | 8416 / 8360 |
+| `act_player_boss.c` | the player's plane in the champion fights, `act_player_boss` | 8472 / 8360 |
 | `iwram_obj_check_hits.c` | collisions between objects, `obj_check_hits` | 4164 / 4152 |
-| `iwram_obj_draw_all.c` | draws the sprites of all objects and the particles, `obj_draw_all` | 7136 / 7124 |
+| `iwram_obj_draw_all.c` | draws the sprites of all objects and the particles, `obj_draw_all` | 7148 / 7124 |
 
 `test/` runs a draft and the function of the ROM on the same random states in the Unicorn emulator (`pip install unicorn`) and compares the calls they make and all of the memory afterwards. It needs the USA ROM and the compiler of `tools/setup_compiler.sh`:
 
@@ -35,20 +35,18 @@ No difference was found in 700 to 5000 states each of the drafts in the table ab
 
 ## Small functions (USA)
 
-Complete, and compared with the ROM's code by reading only, **not** by running them.
+Complete. Each behaved like the ROM in 3000 to 10,000 random states with `python3 nonmatching/test/small.py <function> <draft.c> 3000`; in `scroll_update` and `objtile_compact` a few blocks were never reached, and they look dead.
 
 | File | What differs | Bytes, C / ROM |
 |---|---|---|
-| `small/link_keys_exchange.c` | order of two instructions at the start | 116 / 116 |
-| `small/feobj_create.c` | order of the stores after the allocation | 232 / 232 |
 | `small/player_boss_advance.c` | registers | 96 / 96 |
 | `small/pal_rotate.c` | registers | 138 / 138 |
 | `small/text_icon_place.c` | one register copy too many | 116 / 112 |
 | `small/counter_count.c` | three registers; the file also holds matched neighbours | 116 / 116 |
 | `small/intro_scroll_update.c` | order of the operands of two additions | 352 / 352 |
 | `small/objtile_compact.c` | order of the blocks in its second loop; also holds matched neighbours | – / 448 |
-| `small/init_player_boss.c` | registers and stack slots; also holds matched neighbours | 852 / 852 |
-| `small/scroll_update.c` | registers, and when two values are loaded | 1324 / 1336 |
+| `small/init_player_boss.c` | registers and stack slots; also holds matched neighbours | 856 / 856 |
+| `small/scroll_update.c` | registers | 1340 / 1336 |
 
 ## Voxel prototype
 

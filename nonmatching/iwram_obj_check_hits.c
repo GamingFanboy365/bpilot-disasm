@@ -1,4 +1,10 @@
-/* Collisions: the paths of the objects during a frame are cut at the first hit, then go on */
+/* Collisions: the paths of the objects during a frame are cut at the first hit, then go on.
+   DRAFT, does not match: 4164 bytes built, 4152 in the ROM. Outside of the calls of box_misses and the code of
+   sweep_spheres mostly registers and the order of single instructions differ.
+   What blocks it is the last test of box_misses in the loop over b->vectorNext. The ROM keeps its result
+   and uses it as the 0 for t and hit, which this compiler does for "if (box_misses(...))"; but the ROM also
+   has the code behind it out of line, which happens only with "> 0" (the compiler then thinks a hit
+   unlikely). No wording found gives both. */
 #include "iwram.h"
 #include "object.h"
 #include "racer.h"

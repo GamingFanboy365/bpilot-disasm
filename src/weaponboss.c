@@ -171,7 +171,7 @@ void weaponboss_fire(struct Object *obj)
     *(struct Object **)&shot->unk90 = obj;
     BOSS_SHOT(shot)->racer = RACER_ITEMS(obj)->index;
     column = -1;
-    switch (RACE_KIND) {
+    switch (gGameSetup.raceKind) {
     case 0:
         column = 0;
         break;

@@ -55,11 +55,11 @@ void act_hud_timetrial_clock(struct Object *obj)
     switch (gHudClock.state) {
     case CLOCK_RECORDS:
         if ((gRaceTicks & 0x3F) > 0x1F) {
-            record = gGameSetup.unk198;
+            record = gGameSetup.raceRecord;
             text = 317;
         } else {
             text = 318;
-            record = gGameSetup.unk19A;
+            record = gGameSetup.lapRecord;
         }
         obj->x = 120 << 8;
         hud_clock_draw(obj->sprite, text, record);

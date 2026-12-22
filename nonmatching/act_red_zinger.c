@@ -1,7 +1,9 @@
 /* act_red_zinger (usa, 2276 bytes): NOT matching, only registers and the place of two loads differ.
    Tested with test/red_zinger.py: no difference from the ROM on random states.
    The scratch registers are one step out of turn from the second turn towards the victim on; reading
-   obj->z into a variable before "flew past" puts them right, but moves that load. */
+   obj->z into a variable before "flew past" puts them right, but moves that load.
+   The ROM uses exactly one more reload register between the test of length (0x24a) and the first
+   use of &obj->pitch (0x258), which leaves no trace in the code. */
 /* The red zinger follows the racer in front of the one who fired it */
 #include "racer.h"
 #ifndef WEAPON_H
@@ -17,9 +19,6 @@ extern s32 sin_fx(s32 angle) __attribute__((long_call, const));
 extern s32 cos_fx(s32 angle) __attribute__((long_call, const));
 
 extern s16 ram_atan2(s32 x, s32 y) __attribute__((long_call, const));
-
-/* GameSetup.unk14 as a s16: which kind of race it is, 4 makes the zingers faster */
-#define RACE_KIND gGameSetup.character[8]
 
 /* Position and speed of an object as a vector. With the plain fields the compiler sees that a store to
    another object cannot change them, and loads them earlier than the ROM does. */
@@ -332,14 +331,14 @@ s32 weapon_fire_red_zinger(struct Object *obj)
         if (gGameSetup.mode == 6) {
             FIND_TARGET();
         } else {
-            place = gGameSetup.unk30[index];
+            place = gGameSetup.currentPlace[index];
             if (place > 0) {
                 FIND_TARGET();
             }
         }
         fired = 1;
     } else if (CLASS_COMPUTER == obj->class) {
-        place = gGameSetup.unk30[index];
+        place = gGameSetup.currentPlace[index];
         if (place > 0) {
             FIND_TARGET();
             if (-1 != target)
@@ -374,7 +373,7 @@ s32 weapon_fire_red_zinger(struct Object *obj)
         }
         RED_ZINGER(zinger)->maxSpeed = 0x708;
         RED_ZINGER(zinger)->accel = 10;
-        if (RACE_KIND == 4) {
+        if (gGameSetup.raceKind == 4) {
             RED_ZINGER(zinger)->maxSpeed = 0x825;
             RED_ZINGER(zinger)->accel = 14;
         } else if (gGameSetup.mode == 3) {

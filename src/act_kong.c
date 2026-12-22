@@ -41,10 +41,10 @@ void init_kong(struct Object *obj)
 
     if (race_flag_get(RACE_FADING) || gGameSetup.mode != 0)
         goto unused;
-    if (gGameSetup.sky == 0) {
+    if (gGameSetup.variant == 0) {
         if (((const struct KongInfo *)obj->level->info)->present != 1)
             goto unused;
-    } else if (gGameSetup.sky == 1) {
+    } else if (gGameSetup.variant == 1) {
         if (((const struct KongInfo *)obj->level->info)->present2 != 1)
             goto unused;
     } else {

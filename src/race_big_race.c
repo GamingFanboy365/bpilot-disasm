@@ -108,7 +108,7 @@ void act_race_monitor(struct Object *obj)
                             gGameSetup.racer[info->racer].lapMarks[info->lap - 1] = MONITOR(obj)->clock;
                         info->unk7A_0 = 1;
                         info->lap++;
-                        gGameSetup.unk28[info->racer] = info->lap;
+                        gGameSetup.lap[info->racer] = info->lap;
                     }
                 }
                 info->trackNode = next;
@@ -174,7 +174,7 @@ void act_race_monitor(struct Object *obj)
             info = racer->data;
             if (info->racer == gLocalPlayerIndex && !info->unk7A_4) {
                 struct Object *other;
-                s32 place = gGameSetup.unk30[info->racer];
+                s32 place = gGameSetup.currentPlace[info->racer];
 
                 if (i < place) {
                     other = gRacerObjects[order[place]];
@@ -205,7 +205,7 @@ void act_race_monitor(struct Object *obj)
     for (i = 0; i < gGameSetup.racerCount; i++) {
         racer = gRacerObjects[order[i]];
         info = racer->data;
-        gGameSetup.unk30[info->racer] = i;
+        gGameSetup.currentPlace[info->racer] = i;
         if (info->unk7A_0 && !info->unk7A_4 && info->lap == 4) {
             gGameSetup.place[info->racer] = gGameSetup.ranking.finished;
             gGameSetup.ranking.finished++;
@@ -236,7 +236,7 @@ void act_race_monitor(struct Object *obj)
                 comp_finish(racer);
         }
         if (gGameSetup.mode == 0 && ((struct RacerData *)racer->data)->racer == gLocalPlayerIndex) {
-            if (!info->unk7A_4 && gGameSetup.unk30[info->racer] == 7)
+            if (!info->unk7A_4 && gGameSetup.currentPlace[info->racer] == 7)
                 info->lastTicks += 2;
             else
                 info->lastTicks = 0;
@@ -328,7 +328,7 @@ void act_race_monitor(struct Object *obj)
             gGameSetup.clock = 0;
             gGameSetup.phase = 7;
 #ifdef VERSION_PROTO
-            if (gGameSetup.sky == 2)
+            if (gGameSetup.variant == 2)
                 racer_ai_drive(gRacerObjects[gLocalPlayerIndex]);
 #endif
         }
@@ -413,7 +413,7 @@ void act_race_monitor(struct Object *obj)
                     }
                     time = MONITOR(obj)->clock + signed_div(-distance, 960);
                     info->unk7A_4 = 1;
-                    gGameSetup.place[info->racer] = gGameSetup.unk30[info->racer];
+                    gGameSetup.place[info->racer] = gGameSetup.currentPlace[info->racer];
                     gGameSetup.racer[info->racer].lapMarks[info->lap - 1] = time;
                 }
             }

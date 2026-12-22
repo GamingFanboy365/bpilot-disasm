@@ -65,7 +65,7 @@ s32 player_track_edges(struct Object *obj, struct Racer *racer)
 #endif
 
     /* list 1: the wall may be up to 517 on the negative side; not every level has the lists */
-    if (gGameSetup.sky == 1) {
+    if (gGameSetup.variant == 1) {
         s32 address = (s32)gLevelHeaders[gGameSetup.level].unk44[2];
 
         if (address == 0)
@@ -210,7 +210,7 @@ s32 player_track_edges(struct Object *obj, struct Racer *racer)
     }
 
     /* list 2: up to 506 on the positive side */
-    if (gGameSetup.sky == 1) {
+    if (gGameSetup.variant == 1) {
         s32 address = (s32)gLevelHeaders[gGameSetup.level].unk44[3];
 
         if (address == 0)

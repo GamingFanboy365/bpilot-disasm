@@ -148,9 +148,9 @@ void camera_race_start(s32 phase)
         CAMERA(gCamera)->mode = 0;
         break;
     case 1:
-        if (gGameSetup.sky == 1 || gGameSetup.sky == 4)
+        if (gGameSetup.variant == 1 || gGameSetup.variant == 4)
             path = gLevelHeaders[gGameSetup.level].unk44[5];
-        else if (gGameSetup.sky == 0 || gGameSetup.sky == 3)
+        else if (gGameSetup.variant == 0 || gGameSetup.variant == 3)
             path = gLevelHeaders[gGameSetup.level].unk44[4];
         else
             path = gLevelHeaders[gGameSetup.level].unk44[4];

@@ -53,11 +53,11 @@ void init_comp_player(struct Object *obj)
     case 4:
         row = -1;
         if (gRaceParams.mode == 1 || gRaceParams.mode == 5) {
-            class = *(s16 *)gGameSetup.unk14;
+            class = gGameSetup.raceKind;
             if ((u32)class <= 3)
                 row = class;
         } else if (gRaceParams.mode == 3) {
-            if (gGameSetup.sky == 1)
+            if (gGameSetup.variant == 1)
                 row = 5;
             else
                 row = 4;

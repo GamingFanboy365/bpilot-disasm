@@ -48,7 +48,7 @@ void ai_boss_init_1(void)
     const u16 *path;
     u16 zero;
 
-    if (gGameSetup.sky == 1)
+    if (gGameSetup.variant == 1)
         path = gLevelHeaders[gGameSetup.level].unk38[1];
     else
         path = gLevelHeaders[gGameSetup.level].unk38[0];

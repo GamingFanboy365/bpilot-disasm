@@ -131,9 +131,9 @@ struct Anim {
 
 struct GameSetup {
     /* 000 */ s16 mode;
-    /* 002 */ s16 sky;
+    /* 002 */ s16 variant;     /* of the course: 0 normal, 1 reversed, 2 demo-like, 3 and 4 too */
     /* 004 */ s16 character[8];
-    /* 014 */ u8 unk14[2];
+    /* 014 */ s16 raceKind;    /* 0-5, set by race_start: row of gCompSpeedByClass, 4 makes the zingers faster */
 #ifdef VERSION_PROTO
     u8 unk16[0x24];
     s8 startPlace[8];           /* 0x3A: racer of each starting place */
@@ -147,9 +147,9 @@ struct GameSetup {
     /* 020 */ s16 level;
     /* 022 */ s16 racerCount;
     /* 024 */ s32 phase;
-    /* 028 */ u8 unk28[8];
-    /* 030 */ u8 unk30[8];
-    /* 038 */ u8 place[8];
+    /* 028 */ u8 lap[8];       /* of each racer, from 1 */
+    /* 030 */ u8 currentPlace[8];   /* of each racer, 0 leads */
+    /* 038 */ u8 place[8];     /* at the end of the race */
     /* 040 */ struct {
         u8 finished : 8;        /* racers in the goal */
         u8 order[3];            /* who is first, second... now; goes on behind this array */
@@ -168,8 +168,8 @@ struct GameSetup {
 #ifdef VERSION_PROTO
     s32 unk200;
 #endif
-    /* 198 */ u16 unk198;       /* two times of the record */
-    /* 19A */ u16 unk19A;
+    /* 198 */ u16 raceRecord;  /* best times of the course */
+    /* 19A */ u16 lapRecord;
     /* 19C */ s32 unk19C;
     /* 1A0 */ u8 raceNumber;    /* "RACE n/m" */
     /* 1A1 */ u8 raceCount;

@@ -77,8 +77,8 @@ void game_process(void)
             race_flag_set(RACE_QUIT);
     }
 #ifdef VERSION_PROTO
-    if (gGameSetup.sky == 2 && gRaceKeysHeld & 0x30F) {
-        gGameSetup.sky = 0;
+    if (gGameSetup.variant == 2 && gRaceKeysHeld & 0x30F) {
+        gGameSetup.variant = 0;
         race_flag_set(RACE_QUIT);
     }
 #endif

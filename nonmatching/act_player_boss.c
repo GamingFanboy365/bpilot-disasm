@@ -1,14 +1,11 @@
 /* act_player_boss (usa 0x080180E8, 8360 bytes): complete draft, NOT matching.
    Tested with test/player_boss.py: no difference from the ROM on random states.
-   About 85% of the instructions are in blocks equal to the ROM's (register numbers included).
-   Still open:
-   - boss_climb (ROM 0x1356-0x1436 and its cold blocks): low in [sp,#0x3c], high in [sp,#0x40],
-     accel in [sp,#0x44]; kind 8 keeps climbBrake in r8.
-   - the end of boss_spin (ROM 0x16fe): hitNose, engineState, hit, hitSpeed and hitAccel are
-     written through gPlayerBossAi, the rest through the pointer; writing only this so
-     changes the registers of the first blocks.
-   - the start of the roll (ROM 0xa58, 0xb94) and the engine sound (ROM 0x602).
-   Which accesses use gPlayerBossAi and which the pointer decides the registers everywhere. */
+   Frame, stack slots from 0x34 on, boss_climb and boss_spin have the shape of the ROM.
+   Still open: six values that the compiler shares (gcse) get other slots (ROM: &obj->data 0x14,
+   pad->steer 0x18, sprite angles 0x1c, -accel of bank, nose and turn 0x20, 0x24, 0x28). It makes
+   them in the order of its hash table, whose size comes from the number of instructions at that
+   point (717 buckets now, the order of the ROM needs 683-693 or 737-745). Scratch registers and,
+   through merged tails, the order of the cold blocks follow from this. */
 /* The plane of a player who flies as the boss */
 #include "object.h"
 #include "racer.h"
@@ -330,7 +327,7 @@ static inline void boss_move_steer(struct Pb *boss, struct Pad *pad)
 /* The turn of the plane: speeds up towards its target and brakes before it */
 static inline void boss_move_turn(struct Pb *boss, struct Pad *pad)
 {
-    s32 i, target, diff, accel, next, brake, left, slower, pos;
+    s32 i, target, diff, accel, next, brake, left, pos;
 
     if (boss->atSide)
         target = 0;
@@ -348,11 +345,10 @@ static inline void boss_move_turn(struct Pb *boss, struct Pad *pad)
     pos = boss->turnPos;
     next = pos + (boss->turnSpeed << 1) + (accel << 1);
     if ((boss->turnSpeed > 0 && diff > 0) || (boss->turnSpeed < 0 && diff < 0)) {
-        slower = -accel;
-        brake = sdiv(-(boss->turnSpeed * boss->turnSpeed), slower * 2);
+        brake = sdiv(-(boss->turnSpeed * boss->turnSpeed), -accel << 1);
         left = target - next;
         if ((boss->turnSpeed > 0 && brake >= left) || (boss->turnSpeed < 0 && brake <= left))
-            accel = slower;
+            accel = -accel;
     }
     boss->turnSpeed += accel * 2;
     if (target == 0) {
@@ -393,7 +389,7 @@ static inline void boss_move_sideways(struct Object *obj, struct Pb *boss)
 /* The bank swings around its target a few times */
 static inline void boss_move_bank(struct Pb *boss, struct Pad *pad)
 {
-    s32 i, target, diff, accel, next, brake, left, slower, level, force, pos, speed;
+    s32 i, target, diff, accel, next, brake, left, level, force, pos, speed;
 
     if (boss->atSide)
         target = 0;
@@ -441,11 +437,10 @@ static inline void boss_move_bank(struct Pb *boss, struct Pad *pad)
     pos = boss->bankPos;
     next = pos + (speed << 1) + (accel << 1);
     if ((speed > 0 && diff > 0) || (speed < 0 && diff < 0)) {
-        slower = -accel;
-        brake = sdiv(-(speed * speed), slower << 1);
+        brake = sdiv(-(speed * speed), -accel << 1);
         left = target - next;
         if ((speed > 0 && brake >= left) || (speed < 0 && brake <= left))
-            accel = slower;
+            accel = -accel;
     }
     if (pos != next && ((pos <= target && target <= next) || (pos >= target && target >= next))) {
         if (boss->swings != 0) {
@@ -527,19 +522,19 @@ static inline s32 boss_spin(struct Object *obj, struct Pb *boss)
         s32 low = boss->minY + 500;
 
         y = obj->y + move;
-        if (y < low && accel != 0) {
-            boss->hitAccel = sdiv(-(speed * speed), (low - y) * 2);
-        } else {
+        if (y >= low || accel == 0) {
             boss->hitPhase = 0;
             boss->hitNose = 0;
             move = obj->y - low;     /* sic, not low - y */
             boss->engineState = 1;
             boss->hit = 0;
             boss->atTop = 0;
-            boss->hitSpeed = 0;
             boss->hitAccel = 0;
+            boss->hitSpeed = 0;
             boss->atBottom = 1;
             RACER_INFO(obj)->flags &= ~RACER_HIT;
+        } else {
+            boss->hitAccel = sdiv(-(speed * speed), (low - y) * 2);
         }
     }
     boss->hitSpeed += boss->hitAccel * 2;
@@ -551,21 +546,21 @@ static inline s32 boss_spin(struct Object *obj, struct Pb *boss)
 /* Up and down, between minY and maxY + 1000 */
 static inline s32 boss_climb(struct Object *obj, struct Pb *boss, struct Pad *pad)
 {
+    s32 kind = 0;
+    s32 accel = 0;
     s32 top = boss->maxY + 1000;
     s32 high = boss->maxY + 500;
     s32 bottom = boss->minY;
     s32 low = boss->minY + 500;
-    s32 accel = 0;
-    s32 kind = 0;
-    s32 target, speed, diff, next, move, left, slower;
+    s32 target, speed, diff, next, move, left;
 
     if (RACER_INFO(obj)->flags & RACER_ON_ROUTE && !(RACER_INFO(obj)->flags & 0x4000180))
         boss->climb = obj->unk4C;
     if (pad->pitch > 0) {
-        if (boss->atTop)
-            target = 0;
-        else
+        if (!boss->atTop)
             target = boss->climbTarget;
+        else
+            target = 0;
         boss->atBottom = 0;
     } else if (pad->pitch < 0) {
         if (!boss->atBottom)
@@ -601,9 +596,8 @@ static inline s32 boss_climb(struct Object *obj, struct Pb *boss, struct Pad *pa
         accel = boss->climbBrake;
         if (speed > 0) {
             left = low - boss->pathPosY;
-            slower = -accel;
-            if (sdiv(-(speed * speed), slower * 2) > left)
-                accel = slower;
+            if (sdiv(-(speed * speed), -accel << 1) > left)
+                accel = -accel;
         }
         kind = 5;
     }
@@ -630,9 +624,8 @@ static inline s32 boss_climb(struct Object *obj, struct Pb *boss, struct Pad *pa
         target = -boss->climbTarget;
         if (speed < 0) {
             left = high - boss->pathPosY;
-            slower = -accel;
-            if (sdiv(-(speed * speed), slower * 2) < left)
-                accel = slower;
+            if (sdiv(-(speed * speed), -accel << 1) < left)
+                accel = -accel;
         }
         kind = 8;
     } else if (kind == 0) {
@@ -655,9 +648,11 @@ static inline s32 boss_climb(struct Object *obj, struct Pb *boss, struct Pad *pa
         boss->atTop = 1;
     next = speed + accel * 2;
     if ((speed <= target && target <= next) || (speed >= target && target >= next))
-        next = target;
-    boss->climb = next;
-    obj->unk4C = next;
+        speed = target;
+    else
+        speed = next;
+    boss->climb = speed;
+    obj->unk4C = speed;
     return move * 0xC000 >> 16;
 }
 
@@ -665,7 +660,7 @@ static inline s32 boss_climb(struct Object *obj, struct Pb *boss, struct Pad *pa
 static inline void boss_move_nose(struct Pb *boss, struct Pad *pad)
 {
     s32 target = 0;
-    s32 diff, accel, pos, next, brake, left, slower;
+    s32 diff, accel, pos, next, brake, left;
 
     if (pad->pitch && !(pad->pitch < 0 && boss->atBottom) && !(pad->pitch > 0 && boss->atTop))
         target = pad->pitch * -0x1800 >> 8;
@@ -679,11 +674,10 @@ static inline void boss_move_nose(struct Pb *boss, struct Pad *pad)
     pos = boss->nosePos;
     next = pos + (boss->noseSpeed << 1) + (accel << 1);
     if ((boss->noseSpeed > 0 && diff > 0) || (boss->noseSpeed < 0 && diff < 0)) {
-        slower = -accel;
-        brake = sdiv(-(boss->noseSpeed * boss->noseSpeed), slower << 1);
+        brake = sdiv(-(boss->noseSpeed * boss->noseSpeed), -accel << 1);
         left = target - next;
         if ((boss->noseSpeed > 0 && brake >= left) || (boss->noseSpeed < 0 && brake <= left))
-            accel = slower;
+            accel = -accel;
     }
     boss->noseSpeed += accel * 2;
     if (target == 0) {

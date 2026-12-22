@@ -35,7 +35,7 @@ void init_camera(struct Object *obj)
     gCamPitch = 0x34C;
     gCamDistance = 0xD00;
     ((struct CameraData *)gCamera->data)->checkpoint = 0;
-    if (gGameSetup.sky == 1)
+    if (gGameSetup.variant == 1)
         checkpoints = gLevelHeaders[gGameSetup.level].checkpoints2;
     else
         checkpoints = gLevelHeaders[gGameSetup.level].checkpoints;

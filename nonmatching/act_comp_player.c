@@ -40,7 +40,7 @@
 #define HIT_YAW(ai) (*(s16 *)&(ai)->unkB4)
 #define SPIN_PITCH(ai) (*(s16 *)((u8 *)(ai) + 0x11A))
 
-#define PLACE(index) gGameSetup.unk30[index]            /* 0 leads */
+#define PLACE(index) gGameSetup.currentPlace[index]            /* 0 leads */
 #define RACER_AT(place) ((u8 *)&gGameSetup)[0x41 + (place)]
 #define ABS_BELOW(x, limit) ((u32)((x) + (limit) - 1) <= ((limit) - 1) * 2)
 
@@ -353,8 +353,8 @@ void act_comp_player(struct Object *obj)
                 CATCH_UP(RACER_INFO(other))
             } else if (other = gRacerObjects[0], PLACE(RACER_INFO(other)->index) <= 3) {
                 CATCH_UP(RACER_INFO(other))
-            } else if (*(s16 *)gGameSetup.unk14 == 4 || *(s16 *)gGameSetup.unk14 == 5 || *(s16 *)gGameSetup.unk14 == 1
-                || *(s16 *)gGameSetup.unk14 == 2 || *(s16 *)gGameSetup.unk14 == 3) {
+            } else if (gGameSetup.raceKind == 4 || gGameSetup.raceKind == 5 || gGameSetup.raceKind == 1
+                || gGameSetup.raceKind == 2 || gGameSetup.raceKind == 3) {
                 change = 0;
                 limit = 0;
             } else {

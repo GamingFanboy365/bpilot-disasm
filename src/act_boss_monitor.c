@@ -46,13 +46,13 @@ void act_boss_monitor(struct Object *obj)
     if (RACER_INFO(player)->state == 2 || RACER_INFO(player)->state == 3) {
         gGameSetup.ranking.order[0] = RACER_INFO(player)->index;
         gGameSetup.ranking.order[1] = RACER_INFO(boss)->index;
-        gGameSetup.unk30[RACER_INFO(player)->index] = 0;
-        gGameSetup.unk30[RACER_INFO(boss)->index] = 1;
+        gGameSetup.currentPlace[RACER_INFO(player)->index] = 0;
+        gGameSetup.currentPlace[RACER_INFO(boss)->index] = 1;
     } else if (RACER_INFO(player)->state == 1 || RACER_INFO(player)->state == 4) {
         gGameSetup.ranking.order[0] = RACER_INFO(boss)->index;
         gGameSetup.ranking.order[1] = RACER_INFO(player)->index;
-        gGameSetup.unk30[RACER_INFO(player)->index] = 1;
-        gGameSetup.unk30[RACER_INFO(boss)->index] = 0;
+        gGameSetup.currentPlace[RACER_INFO(player)->index] = 1;
+        gGameSetup.currentPlace[RACER_INFO(boss)->index] = 0;
     }
     if (gGameSetup.phase == 7 && (BOSS_HEALTH(player) <= 0 || BOSS_HEALTH(boss) <= 0)) {
         if (BOSS_HEALTH(player) >= BOSS_HEALTH(boss)) {

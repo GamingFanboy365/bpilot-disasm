@@ -1,3 +1,6 @@
+/* The scrolling of the menus and the layers that follow it. Only registers differ: the ROM has goalX, goalY and middle
+ * in r0, r4 and r5; here middle is given its register first and gets r0, and the other two and the scratch registers
+ * move by one. */
 #include "scroll.h"
 struct ParallaxLayer {
     u8 unk0[0x2A];
@@ -94,12 +97,17 @@ void scroll_update(void)
     case 3: {
         s32 maxX = 0x580;
         s32 maxY = 0x600;
+        s32 left, top, offX, offY;
         s32 dx, dy, vx, vy, nx, ny, ex, ey;
 
         if (gScroll.mode == 7)
             middle = 80;
-        goalX = (goalX - 120 + gScroll.offsetX) << 8;
-        goalY = (goalY - middle + gScroll.offsetY) << 8;
+        offX = gScroll.offsetX;
+        offY = gScroll.offsetY;
+        left = goalX - 120;
+        goalX = (left + offX) << 8;
+        top = goalY - middle;
+        goalY = (top + offY) << 8;
         if ((goalX >> 8) + 240 >= gBgSystem->width)
             goalX = (gBgSystem->width - 240) << 8;
         if ((goalY >> 8) + 160 >= gBgSystem->height)
@@ -134,13 +142,13 @@ void scroll_update(void)
         } else if (gScroll.moveMode == 2) {
             nx = gScroll.x + gScroll.speedX;
             ny = gScroll.y + gScroll.speedY;
-            ex = goalX - nx;
-            ey = (goalY - ny) >> 8;
-            if ((ex ^ dx) < 0)
+            ex = (goalX - nx) ^ dx;
+            ey = ((goalY - ny) >> 8) ^ dy;
+            if (ex < 0)
                 gScroll.x = goalX;
             else
                 gScroll.x = nx;
-            if ((ey ^ dy) < 0)
+            if (ey < 0)
                 gScroll.y = goalY;
             else
                 gScroll.y = ny;
@@ -151,6 +159,7 @@ void scroll_update(void)
         break;
     }
     case 4: {
+        s32 zero = 0;
         s32 dx, dy, vx, vy, ex, ey;
 
         goalX = (goalX - 120) << 8;
@@ -158,8 +167,8 @@ void scroll_update(void)
         if (gScroll.moveMode == 1) {
             gScroll.x = goalX;
             gScroll.y = goalY;
-            gScroll.speedX = 0;
-            gScroll.speedY = 0;
+            gScroll.speedX = zero;
+            gScroll.speedY = zero;
         }
         dx = (goalX - gScroll.x) >> 8;
         dy = (goalY - gScroll.y) >> 8;
@@ -173,11 +182,11 @@ void scroll_update(void)
         STOP(gScroll.speedY, gScroll.y, 160, gBgSystem->height)
         gScroll.x += gScroll.speedX;
         gScroll.y += gScroll.speedY;
-        ex = goalX - gScroll.x;
-        ey = (goalY - gScroll.y) >> 8;
-        if ((ex ^ dx) < 0)
+        ex = (goalX - gScroll.x) ^ dx;
+        ey = ((goalY - gScroll.y) >> 8) ^ dy;
+        if (ex < 0)
             gScroll.x = goalX;
-        if ((ey ^ dy) < 0)
+        if (ey < 0)
             gScroll.y = goalY;
         break;
     }

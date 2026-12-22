@@ -145,7 +145,7 @@ s32 weapon_fire_blue_zinger(struct Object *obj)
             BLUE_ZINGER(zinger)->victim = -1;
         BLUE_ZINGER(zinger)->maxSpeed = 0x898;
         BLUE_ZINGER(zinger)->accel = 10;
-        if (RACE_KIND == 4) {
+        if (gGameSetup.raceKind == 4) {
             BLUE_ZINGER(zinger)->maxSpeed = 0x684;
             BLUE_ZINGER(zinger)->accel = 14;
         }

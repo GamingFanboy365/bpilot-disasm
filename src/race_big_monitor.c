@@ -57,7 +57,7 @@ void init_race_monitor(struct Object *obj)
     gGameSetup.phase = 0;
     data->timer = 160;
     data->clock = 0;
-    if (gGameSetup.sky == 1)
+    if (gGameSetup.variant == 1)
         nodes = gLevelHeaders[gGameSetup.level].trackNodes2;
     else
         nodes = gLevelHeaders[gGameSetup.level].trackNodes;

@@ -15,7 +15,7 @@ s32 racer_item_level(struct Object *obj)
     s32 level;
 
     if (gGameSetup.mode == 5) {
-        level = gGameSetup.unk30[RACER_INFO(obj)->index];
+        level = gGameSetup.currentPlace[RACER_INFO(obj)->index];
         if (level) {
             level += (RACER_INFO(gRacerObjects[gGameSetup.ranking.order[0]])->score - RACER_INFO(obj)->score) >> 1;
             if (level > 7)
@@ -25,7 +25,7 @@ s32 racer_item_level(struct Object *obj)
     }
     if (gGameSetup.mode == 1)
         return 0;
-    return gGameSetup.unk30[RACER_INFO(obj)->index];
+    return gGameSetup.currentPlace[RACER_INFO(obj)->index];
 }
 
 void player_start_boost(struct Object *obj, s32 a, s32 b, s32 c, s32 d, s32 e)
@@ -119,7 +119,7 @@ void playerInit(void)
 
     zero = 0;
     CpuSet(&zero, gRacerData, CPU_FILL | sizeof(gRacerData) / 2);
-    if (gGameSetup.sky != 1) {
+    if (gGameSetup.variant != 1) {
         count1 = EDGE_LIST(0)->count;
         edge1 = EDGE_LIST(0)->edges;
         count2 = EDGE_LIST(1)->count;
@@ -238,7 +238,7 @@ void player_touch_booster_autopilot(struct Object *obj)
     if (gGameSetup.mode == 1 && !RACER_INFO(obj)->isGhost)
         ghost_event_add_autopilot();
     racer = &gRacerData[RACER_INFO(obj)->index];
-    if (gGameSetup.sky == 1)
+    if (gGameSetup.variant == 1)
         path = (const struct AutopilotPath *)gLevelHeaders[gGameSetup.level].unk6C[1];
     else
         path = (const struct AutopilotPath *)gLevelHeaders[gGameSetup.level].unk6C[0];

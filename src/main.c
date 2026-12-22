@@ -125,7 +125,7 @@ void game_init(void)
     race_flag_set(RACE_RUNNING);
     sound_enable();
     for (i = 0; i < gGameSetup.racerCount; i++)
-        gGameSetup.unk28[i] = 1;
+        gGameSetup.lap[i] = 1;
     hits_find_play_area();
 #ifdef VERSION_PROTO
     if (gGameSetup.mode == 6)

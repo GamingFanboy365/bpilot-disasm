@@ -152,6 +152,6 @@ void race_setup_import(void)
     }
     gGameSetup.course = gRaceParams.course;
     gGameSetup.level = gCourses[gGameSetup.course].level;
-    gGameSetup.sky = gCourses[gGameSetup.course].reverse;
+    gGameSetup.variant = gCourses[gGameSetup.course].reverse;
     gGameSetup.coins = 0;
 }

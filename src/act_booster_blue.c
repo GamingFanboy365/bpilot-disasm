@@ -45,7 +45,7 @@ void init_booster_blue(struct Object *obj)
 
     gBoosterBlueNext = -1;
     gBoosterBlueOwner = -1;
-    if (!((gGameSetup.sky == 0 && INFO(obj)->present == 1) || (gGameSetup.sky == 1 && INFO(obj)->present2 == 1))) {
+    if (!((gGameSetup.variant == 0 && INFO(obj)->present == 1) || (gGameSetup.variant == 1 && INFO(obj)->present2 == 1))) {
         obj_free(obj);
         return;
     }

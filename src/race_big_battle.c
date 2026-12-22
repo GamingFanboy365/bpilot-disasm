@@ -42,7 +42,7 @@ void act_battle_monitor(struct Object *obj)
         for (i = 0; i < gGameSetup.racerCount; i++)
             gGameSetup.ranking.order[i] = order[i];
         for (i = 0; i < gGameSetup.racerCount; i++)
-            gGameSetup.unk30[order[i]] = i;
+            gGameSetup.currentPlace[order[i]] = i;
         left = 0;
 #ifndef VERSION_PROTO
         out = 0;

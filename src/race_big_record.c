@@ -92,7 +92,7 @@ void init_hud_time_record(struct Object *obj)
     SPRITE_LOOK(179);
 #endif
     sprite = gSpriteNext[sprite];
-    TIME_TEXT(gGameSetup.unk19A);
+    TIME_TEXT(gGameSetup.lapRecord);
     x = 0;
 #ifdef VERSION_EUR
     if (gLanguage == 3)
@@ -104,7 +104,7 @@ void init_hud_time_record(struct Object *obj)
     i = 4;
     while (i--)
         sprite = gSpriteNext[sprite];
-    TIME_TEXT(gGameSetup.unk198);
+    TIME_TEXT(gGameSetup.raceRecord);
     hud_text_draw(clock, FONT_SMALL, sprite, x, 9);
     obj_add_draw(obj);
 }

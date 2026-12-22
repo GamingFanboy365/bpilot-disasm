@@ -48,8 +48,8 @@ void init_start_pos(struct Object *obj)
     s32 i, ghost;
 
     if (START_POS(obj)->place < gGameSetup.racerCount
-     && ((gGameSetup.sky == 0 && START_POS(obj)->reverse == 0)
-      || (gGameSetup.sky == 1 && START_POS(obj)->reverse == 1))) {
+     && ((gGameSetup.variant == 0 && START_POS(obj)->reverse == 0)
+      || (gGameSetup.variant == 1 && START_POS(obj)->reverse == 1))) {
         ghost = 0;
         i = racer_of_place(START_POS(obj)->place);
         racer = gRacerObjects[i];

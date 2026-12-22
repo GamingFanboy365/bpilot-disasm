@@ -86,8 +86,8 @@ void init_balloon(struct Object *obj)
             unlocked = 1;
         break;
     }
-    if (!unlocked || !((gGameSetup.sky == 0 && INFO(obj)->present == 1)
-                       || (gGameSetup.sky == 1 && INFO(obj)->present2 == 1))) {
+    if (!unlocked || !((gGameSetup.variant == 0 && INFO(obj)->present == 1)
+                       || (gGameSetup.variant == 1 && INFO(obj)->present2 == 1))) {
         obj_free(obj);
         return;
     }

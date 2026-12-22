@@ -608,9 +608,18 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
         case 0x120:
         case 0x141:
             if (gFe->speechBox->dialog == NULL) {
+                s32 text;
+
                 switch (shop_update()) {
+                case SHOP_NOTHING:
+                case SHOP_ASKING:
+                    break;
                 case SHOP_LEAVE:
-                    gFe->speech = speech_get(gSave.cheatoPages == gFe->pagesBefore ? 99 : 97);
+                    if (gSave.cheatoPages == gFe->pagesBefore)
+                        text = 99;
+                    else
+                        text = 97;
+                    gFe->speech = speech_get(text);
                     speech_box_create(gFe->speechBox, gFe->speech->speaker, gFe->speech->text, gFe->speechFrame);
                     break;
                 case SHOP_TOO_EXPENSIVE:
@@ -625,9 +634,11 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
                     speech_box_create(gFe->speechBox, gFe->speech->speaker, gFe->speech->text, gFe->speechFrame);
                     break;
                 }
-            } else if (speech_box_update(gFe->speechBox, 1, 0)) {
-                *(s32 *)gFe->unk148 = 1;
-                shop_list_build();
+            } else {
+                if (speech_box_update(gFe->speechBox, 1, 0)) {
+                    *(s32 *)gFe->unk148 = 1;
+                    shop_list_build();
+                }
             }
             break;
         /* "TRADE PAGES?" (speech 96): no fade in */

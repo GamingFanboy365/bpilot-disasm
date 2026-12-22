@@ -12,9 +12,6 @@ extern s32 cos_fx(s32 angle) __attribute__((long_call, const));
 
 extern s16 ram_atan2(s32 x, s32 y) __attribute__((long_call, const));
 
-/* GameSetup.unk14 as a s16: which kind of race it is, 4 makes the zingers faster */
-#define RACE_KIND gGameSetup.character[8]
-
 /* Position and speed of an object as a vector. With the plain fields the compiler sees that a store to
    another object cannot change them, and loads them earlier than the ROM does. */
 struct Vec {

@@ -161,7 +161,7 @@ void init_hud_position(struct Object *obj)
 void act_hud_position(struct Object *obj)
 {
     s32 x;
-    s32 place = gGameSetup.unk30[gLocalPlayerIndex];
+    s32 place = gGameSetup.currentPlace[gLocalPlayerIndex];
 
     switch (*(u8 *)obj->data) {
     case 0:
@@ -425,7 +425,7 @@ void init_hud_credits(struct Object *obj)
 
 void act_hud_lapcounter(struct Object *obj)
 {
-    u32 lap = gGameSetup.unk28[gLocalPlayerIndex];
+    u32 lap = gGameSetup.lap[gLocalPlayerIndex];
 #ifndef VERSION_PROTO
     s32 song;
 #endif

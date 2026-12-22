@@ -4,14 +4,14 @@
 
 struct GameSetup {
     u8 unk0[0x14];
-    s16 unk14;
+    s16 raceKind;
 #ifdef VERSION_PROTO
     u8 unk16[0x204 - 0x16];
 #else
     u8 unk16[0x198 - 0x16];
 #endif
-    u16 lapRecord;
     u16 raceRecord;
+    u16 lapRecord;
     s32 unk19C;
     u8 raceNumber;
     u8 raceCount;
@@ -73,14 +73,14 @@ s32 race_start(s32 next)
     case 8:
         gGameMode.mode = 0x100;
         gGameMode.gameType = GAME_TYPE_0;
-        gGameSetup.unk14 = 0;
+        gGameSetup.raceKind = 0;
         gGameMode.racerCount = 8;
         gCoursePage = gGameMode.cup * 4 + gGameMode.track + 0x1F;
         break;
     case 15:
         gGameMode.mode = 1;
         gGameMode.gameType = GAME_TYPE_1;
-        gGameSetup.unk14 = 0;
+        gGameSetup.raceKind = 0;
         gGameMode.racerCount = 8;
         gCoursePage = gGameMode.cup * 4 + gGameMode.track + 0x1F;
         break;
@@ -88,9 +88,9 @@ s32 race_start(s32 next)
         gGameMode.mode = 8;
         gGameMode.gameType = GAME_TYPE_3;
         if (fe_get_mode_class() == 1)
-            gGameSetup.unk14 = 5;
+            gGameSetup.raceKind = 5;
         else
-            gGameSetup.unk14 = 4;
+            gGameSetup.raceKind = 4;
         gGameMode.racerCount = 2;
         gCoursePage = gGameMode.cup * 4 + gGameMode.track + 0x1F;
         break;
@@ -98,23 +98,23 @@ s32 race_start(s32 next)
         gGameMode.mode = 4;
         gGameMode.gameType = GAME_TYPE_2;
         if (fe_get_mode_class() == 1)
-            gGameSetup.unk14 = 1;
+            gGameSetup.raceKind = 1;
         else
-            gGameSetup.unk14 = 0;
+            gGameSetup.raceKind = 0;
         gGameMode.racerCount = 1;
         gCoursePage = gGameMode.cup * 4 + gGameMode.track + 0x1F;
         break;
     case 29:
         gGameMode.mode = 1;
         gGameMode.gameType = GAME_TYPE_1;
-        gGameSetup.unk14 = SETUP_JINJO;
+        gGameSetup.raceKind = SETUP_JINJO;
         gGameMode.racerCount = 8;
         gCoursePage = gSave.courseOrder[gGameMode.track] + 0x1F;
         break;
     case 20:
         gGameMode.mode = 2;
         gGameMode.gameType = GAME_TYPE_1;
-        gGameSetup.unk14 = 0;
+        gGameSetup.raceKind = 0;
         gGameMode.racerCount = 2;
         unlock_flag_set(gCupChampionSeenFlags[gGameMode.cup][fe_get_mode_class()]);
         gCoursePage = gCupChampionPages[gGameMode.cup][fe_get_mode_class()];
@@ -122,7 +122,7 @@ s32 race_start(s32 next)
     case 0:
         gGameMode.mode = 0x80;
         gGameMode.gameType = GAME_TYPE_1;
-        gGameSetup.unk14 = 0;
+        gGameSetup.raceKind = 0;
         gGameMode.racerCount = 8;
         gCoursePage = 0x4B;
         gRaceFlags |= 1 << 16;
@@ -130,7 +130,7 @@ s32 race_start(s32 next)
     case 34:
         gGameMode.mode = 1;
         gGameMode.gameType = GAME_TYPE_1;
-        gGameSetup.unk14 = 2;
+        gGameSetup.raceKind = 2;
         gGameMode.racerCount = 8;
         gCoursePage = gSave.courseOrder[gGameMode.track] + 0x1F;
         break;
@@ -138,16 +138,16 @@ s32 race_start(s32 next)
         gGameMode.mode = 4;
         gGameMode.gameType = GAME_TYPE_2;
         if (fe_get_mode_class() == 1)
-            gGameSetup.unk14 = 1;
+            gGameSetup.raceKind = 1;
         else
-            gGameSetup.unk14 = 0;
+            gGameSetup.raceKind = 0;
         gGameMode.racerCount = gGameMode.playerCount;
         gCoursePage = gGameMode.cup * 4 + gGameMode.track + 0x1F;
         break;
     case 71:
         gGameMode.mode = 2;
         gGameMode.gameType = GAME_TYPE_3;
-        gGameSetup.unk14 = 0;
+        gGameSetup.raceKind = 0;
         gGameMode.racerCount = gGameMode.playerCount;
         gCoursePage = gFe->battleMapList.ids[gGameMode.track] + 0x47;
         break;
@@ -305,8 +305,8 @@ s32 race_start(s32 next)
         course = gCoursePage - 0x1F;
         if (fe_get_mode_class() == 1)
             course -= 16;
-        gGameSetup.raceRecord = gSave.lapRecords[course * 2 + fe_get_mode_class()];
-        gGameSetup.lapRecord = gSave.raceRecords[course * 2 + fe_get_mode_class()];
+        gGameSetup.lapRecord = gSave.lapRecords[course * 2 + fe_get_mode_class()];
+        gGameSetup.raceRecord = gSave.raceRecords[course * 2 + fe_get_mode_class()];
 #ifndef VERSION_PROTO
         if (!gLinkMode) {
 #endif

@@ -8,7 +8,7 @@ void comp_start_invincible(struct Object *obj)
     struct AiRacer *ai;
     s32 bonus = 0x10000 / 7;
 
-    bonus *= gGameSetup.unk30[index];
+    bonus *= gGameSetup.currentPlace[index];
     info->invincibleTimer = ((bonus * 300) >> 16) + 300;
     info->flags |= RACER_INVINCIBLE;
     ai = &gAiRacers[index];

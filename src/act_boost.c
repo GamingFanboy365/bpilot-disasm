@@ -25,8 +25,8 @@ void init_booster(struct Object *obj)
     s32 sprite;
 
     if (race_flag_get(RACE_FADING)
-        || !((gGameSetup.sky == 0 && ((const struct BoosterInfo *)obj->level->info)->present == 1)
-             || (gGameSetup.sky == 1 && ((const struct BoosterInfo *)obj->level->info)->present2 == 1))) {
+        || !((gGameSetup.variant == 0 && ((const struct BoosterInfo *)obj->level->info)->present == 1)
+             || (gGameSetup.variant == 1 && ((const struct BoosterInfo *)obj->level->info)->present2 == 1))) {
         obj_free(obj);
         return;
     }

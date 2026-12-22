@@ -1,4 +1,6 @@
 /* The boss plane flown by a player: path, hits and engine sound */
+/* NOT matching: the ROM keeps info in r9, as if it were used in more than one basic block (in
+   init_comp_boss it is, there are two loops); here it gets r4 and d goes to the stack. */
 #include "object.h"
 #include "act_player_boss.h"
 #include "boss.h"
