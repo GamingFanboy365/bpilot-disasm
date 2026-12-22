@@ -22,7 +22,7 @@ struct ShopItem {
     u16 price;
 };
 
-/* minutes, seconds and 1/100 of one time */
+/* time_to_frames */
 struct RecordTime {
     u8 unk0[8];
 };
@@ -33,7 +33,7 @@ struct RecordTime {
 #define SPEAKER_GRUNTY_2 3
 #define SPEAKER_JINJO 4
 
-/* What the shop wants from the speech */
+/* What happened in the shop */
 enum ShopResult {
     SHOP_NOTHING,
     SHOP_TOO_EXPENSIVE,
@@ -320,16 +320,12 @@ static inline void rare_times_set(void)
 static inline void shop_item_apply(s32 item)
 {
     switch (item) {
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-        gSave.noticeFlags |= 2;
-        break;
     case 13:
         rare_times_set();
         gSave.noticeFlags |= 4;
+        break;
+    case 14:
+        class_unlock(3);
         break;
     case 11:
         gSave.noticeFlags |= 4;
@@ -337,8 +333,12 @@ static inline void shop_item_apply(s32 item)
     case 12:
         gSave.noticeFlags |= 8;
         break;
-    case 14:
-        class_unlock(3);
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+        gSave.noticeFlags |= 2;
         break;
     }
 }
@@ -366,17 +366,18 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
     switch ((u32)gFe->step) {
     case 0:
         gFe->speech = speech_get(id);
-        switch (gFe->speech->speaker) {
+        switch ((u32)gFe->speech->speaker) {
         case SPEAKER_BOTTLES:
+            page = 5;
             music_play_track(29);
             gFe->speakerRes = 0x6C;
             gFe->talkSeqs = gBottlesTalkAnims;
             gFe->talkSeqCount = 6;
             gFe->speakerX = 120;
             gFe->speakerY = 80;
-            page = 5;
             break;
         case SPEAKER_CHEATO:
+            page = 6;
             music_play_track(24);
             gFe->speakerRes = 0x6B;
             gFe->talkSeqs = gCheatoTalkAnims;
@@ -384,34 +385,33 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
             gFe->speakerX = 120;
             gFe->speakerY = (sin_lerp(gFe->speakerSway) * 4 >> 8) + 40;
             gFe->speakerSway += 0x300;
-            page = 6;
             break;
         case SPEAKER_GRUNTY:
+            page = 7;
             music_play_track(30);
             gFe->speakerRes = 0x6D;
             gFe->talkSeqs = gGruntyTalkAnims;
             gFe->talkSeqCount = 6;
             gFe->speakerX = 135;
             gFe->speakerY = 120;
-            page = 7;
             break;
         case SPEAKER_GRUNTY_2:
+            page = 7;
             music_play_track(30);
             gFe->speakerRes = 0x6E;
             gFe->talkSeqs = gGruntyTalkAnims;
             gFe->talkSeqCount = 6;
             gFe->speakerX = 135;
             gFe->speakerY = 120;
-            page = 7;
             break;
         case SPEAKER_JINJO:
+            page = 8;
             music_play_track(25);
             gFe->speakerRes = 0x70;
             gFe->talkSeqs = gJinjoTalkAnims;
             gFe->talkSeqCount = 6;
             gFe->speakerX = 140;
             gFe->speakerY = 130;
-            page = 8;
             break;
         default:
             page = 0;
@@ -436,7 +436,7 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
         gFe->speaker->seqPos = 0;
         gFe->speakerSeq = gFe->talkSeqs;
         gFe->speakerSway = 0;
-        switch (gFe->speech->speaker) {
+        switch ((u32)gFe->speech->speaker) {
         case SPEAKER_GRUNTY:
         case SPEAKER_GRUNTY_2:
             if (spr_res_is_compressed(0x6F) && !spr_res_is_loaded(0x6F))
@@ -464,7 +464,7 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
         break;
     case 5:
         switch (gFe->speech->text) {
-        /* Bottles, before a cup: the story, then what the cup is like */
+        /* good enough for a trophy: then how to beat the champion of the cup */
         case 0x98:
         case 0x99:
         case 0x9A:
@@ -474,7 +474,7 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
                 speech_box_create(gFe->speechBox, gFe->speech->speaker, gFe->speech->text, gFe->speechFrame);
             }
             break;
-        /* the same from Grunty */
+        /* the same from Grunty, about her cups */
         case 0xB4:
         case 0xB5:
         case 0xB6:
@@ -484,7 +484,7 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
                 speech_box_create(gFe->speechBox, gFe->speech->speaker, gFe->speech->text, gFe->speechFrame);
             }
             break;
-        /* Endurance */
+        /* a trophy of the Endurance cup: then the hint to visit Cheato */
         case 0xCB:
         case 0xCC:
         case 0xCD:
@@ -498,7 +498,7 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
                 speech_box_create(gFe->speechBox, gFe->speech->speaker, gFe->speech->text, gFe->speechFrame);
             }
             break;
-        /* a boss is beaten */
+        /* a champion is beaten */
         case 0x9E:
         case 0xA2:
         case 0xA6:
@@ -513,17 +513,17 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
                 gFe->step = 10;
             }
             break;
-        /* the last boss of Bottles: Grunty's class opens */
+        /* the champion of the Feather Cup is beaten: Grunty's class opens the first time */
         case 0xAA:
             if (speech_box_update(gFe->speechBox, 1, 0)) {
-                if (is_unlocked(0x6E)) {
-                    grand_prix_gold_check();
-                    gSave.cheatoVisit = 0;
-                    gFe->step = 10;
-                } else {
+                if (!is_unlocked(0x6E)) {
                     class_unlock(1);
                     gFe->speech = speech_get(22);
                     speech_box_create(gFe->speechBox, gFe->speech->speaker, gFe->speech->text, gFe->speechFrame);
+                } else {
+                    grand_prix_gold_check();
+                    gSave.cheatoVisit = 0;
+                    gFe->step = 10;
                 }
             }
             break;
@@ -533,7 +533,7 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
                 gFe->step = 10;
             }
             break;
-        /* the Jinjos after a cup */
+        /* a trophy from the Jinjos */
         case 0xD3:
         case 0xD4:
         case 0xD5:
@@ -553,7 +553,7 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
             if (speech_box_update(gFe->speechBox, 1, 1))
                 gFe->step = 10;
             break;
-        /* after a jiggy race; with the last jiggy one speech more */
+        /* a jiggy race is won; one speech more when no course of the class is left */
         case 0xEF:
         case 0xFC:
             if (jiggies_complete()) {
@@ -610,10 +610,7 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
             if (gFe->speechBox->dialog == NULL) {
                 switch (shop_update()) {
                 case SHOP_LEAVE:
-                    if (gSave.cheatoPages == gFe->pagesBefore)
-                        gFe->speech = speech_get(99);
-                    else
-                        gFe->speech = speech_get(97);
+                    gFe->speech = speech_get(gSave.cheatoPages == gFe->pagesBefore ? 99 : 97);
                     speech_box_create(gFe->speechBox, gFe->speech->speaker, gFe->speech->text, gFe->speechFrame);
                     break;
                 case SHOP_TOO_EXPENSIVE:
@@ -633,7 +630,7 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
                 shop_list_build();
             }
             break;
-        /* "come back when you have more pages": the box is there at once */
+        /* "TRADE PAGES?" (speech 96): no fade in */
         case 0x107:
             if (speech_box_update(gFe->speechBox, 0, 1)) {
                 if (leaveKind == 3)
@@ -692,7 +689,7 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
         gFe->speaker->seqPos = 0;
     }
     piece_draw(gFe->speaker, gFe->speakerX, gFe->speakerY, 0);
-    switch (gFe->speech->speaker) {
+    switch ((u32)gFe->speech->speaker) {
     case SPEAKER_GRUNTY:
     case SPEAKER_GRUNTY_2:
         spr_anim_loop(gFe->cauldron, 0x30);

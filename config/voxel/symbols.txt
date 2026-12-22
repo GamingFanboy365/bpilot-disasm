@@ -1520,6 +1520,10 @@
 0x08DA7308             gTargetLapTimes                  # [256] {s32 minutes, s32 seconds}[16 courses][2 classes]: lap times to beat and default lap records (save_defaults, tt_lap_record_is_default)
 0x08DA7408             gRareRaceTimes                   # [256] {s32 minutes, s32 seconds}[16 courses][2 classes]: Rare's race times, used once flag 0x58 is set; speech_update puts them in the records (speech_update, tt_all_times_beaten)
 0x08DA7508             gRareLapTimes                    # [256] {s32 minutes, s32 seconds}[16 courses][2 classes]: Rare's lap times, the same way
+0x08DA766C gBottlesTalkSeqs             # struct PieceSeq[6]: talking animations of Bottles, one by chance after the other (speech_update)
+0x08DA76E0 gCheatoTalkSeqs              # the same for Cheato
+0x08DA7754 gGruntyTalkSeqs              # the same for Grunty
+0x08DA77C8 gJinjoTalkSeqs               # the same for the Jinjo
 0x08DA7854 gCreditsScript               # 20-byte entries {u16 kind, s32 args[4]}: 1 wait, 2 move BG2, 3 text (id, x, y, frames), 4 next course, 5 end (credits_update)
 0x08ED2F1C gFonts                       # fonts of the front end by number
 0x08ED2F30 gAiPlaneStats                # {min, max} pairs of the 24 values of struct PlaneStats [3 planes], 0x60 bytes each: the AI's plane gets a random value between them (player_init)

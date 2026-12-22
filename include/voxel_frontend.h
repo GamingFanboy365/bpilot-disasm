@@ -183,7 +183,7 @@ struct Fe {
     /* 0094 */ u32 bgFade;
     /* 0098 */ s32 background;
     /* 009C */ s32 nextBackground;
-    /* 00A0 */ s32 unkA0;
+    /* 00A0 */ u16 speakerSway;      /* Cheato goes up and down */
     /* 00A4 */ s32 soundCue;
     /* 00A8 */ s32 cueHandle;
     /* 00AC */ struct FeItem courseRecords[7];
@@ -207,8 +207,8 @@ struct Fe {
     /* 02A0 */ s32 titleShown;
     /* 02A4 */ u8 footerShown;
     /* 02A5 */ u8 unk2A5[3];
-    /* 02A8 */ s32 unk2A8;
-    /* 02AC */ s32 unk2AC;
+    /* 02A8 */ struct SpeechBox *speechBox;
+    /* 02AC */ struct WinFrame *speechFrame;
     /* 02B0 */ struct FeButton footer;
     /* 02E0 */ struct FeButton options[7];
     /* 0430 */ struct FeButton optionLanguage;
@@ -253,7 +253,15 @@ struct Fe {
     /* 0EE4 */ struct FeButton trackTitle;
     /* 0F14 */ struct FeButton tracks[4];
     /* 0FD4 */ struct FeButton trackJiggies[6];
-    /* 10F4 */ u8 unk10F4[0x1118 - 0x10F4];
+    /* 10F4 */ struct Piece *speakerPieces;
+    /* 10F8 */ const struct PieceSeq *speakerSeq;
+    /* 10FC */ s32 speakerSprite;       /* second one of Grunty */
+    /* 1100 */ const struct Speech *speech;
+    /* 1104 */ s32 speakerRes;
+    /* 1108 */ s32 speakerX;
+    /* 110C */ s32 speakerY;
+    /* 1110 */ const struct PieceSeq *speakerSeqs;
+    /* 1114 */ s32 speakerSeqCount;
     /* 1118 */ struct FeItem titleLogo;
     /* 1130 */ struct FeButton titleRows[3];
     /* 11C0 */ s32 titleRow;
@@ -318,6 +326,12 @@ struct Fe {
     /* 2110 */ u8 linkFlags[4][8];      /* of each player */
     /* 2130 */ s32 autosaveStep;
     /* 2134 */ struct FeButton autosaveText;
+};
+
+/* What someone says: gSpeeches, gShopItemSpeeches */
+struct Speech {
+    s32 speaker;                /* 0 Bottles, 1 Cheato, 2 Grunty, 3 Jinjo */
+    s32 text;
 };
 
 /* gMenuStates */

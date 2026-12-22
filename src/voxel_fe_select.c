@@ -4,11 +4,6 @@
 #include "voxel_frontend.h"
 #include "voxel_race.h"
 
-struct Speech {
-    s32 speaker;
-    s32 text;
-};
-
 extern const struct Speech gSpeeches[];
 extern const u8 gCupDuelOpponents[4][2];
 extern const s32 gCupCourseTexts[4][5];

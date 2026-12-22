@@ -15,6 +15,15 @@ extern s16 ram_atan2(s32 x, s32 y) __attribute__((long_call, const));
     out = (x * startX >> 8) + (startZ * z >> 8) + offset;                           \
 }
 
+#ifdef VERSION_PROTO
+/* the same with variables of its own */
+#define OWN_START_DISTANCE(out, e) {                                                \
+    s32 startZ, offset;                                                             \
+                                                                                    \
+    START_DISTANCE(out, e)                                                          \
+}
+#endif
+
 /* The vector (lineX, lineZ) of the edge from (x1, z1), made to length 1, gives the distance
    of (x, z) from it in 1/16 units. The two lists have it on different sides. */
 #define LINE_DISTANCE(out)                                                          \
@@ -45,11 +54,12 @@ s32 player_track_edges(struct Object *obj, struct Racer *racer)
     dx = x - dx;
     dz = z - dz;
     if (isqrt(dx * dx + dz * dz) <= 0)
-        goto out;
 #ifdef VERSION_PROTO
+        return 0;
     cellsX = obj->gridX;
     cellsZ = obj->gridZ;
 #else
+        goto out;
     cellsX = grid_span_mask_sorted(obj->minX, obj->maxX, gAreaMinX, gAreaSizeX);
     cellsZ = grid_span_mask_sorted(obj->minZ, obj->maxZ, gAreaMinZ, gAreaSizeZ);
 #endif
@@ -76,17 +86,22 @@ s32 player_track_edges(struct Object *obj, struct Racer *racer)
                 if ((gTrackEdgeCells[i].x & cellsX) && (gTrackEdgeCells[i].z & cellsZ)) {
                     s32 x1, z1, x2, z2, unitX, unitZ, square, side;
 
-                    x1 = edges[i].x1;
-                    z1 = edges[i].z1;
                     edge = &edges[i];
+                    x1 = edge->x1;
+                    z1 = edge->z1;
                     x2 = edge->x2 - x1;
                     z2 = edge->z2 - z1;
                     lineX = x2 >> 8;
                     lineZ = z2 >> 8;
                     LINE_DISTANCE(side);
                     if (side > -517) {
+#ifdef VERSION_PROTO
+                        OWN_START_DISTANCE(end, edges[edge->next])
+                        OWN_START_DISTANCE(start, *edge)
+#else
                         START_DISTANCE(end, edges[edge->next])
                         START_DISTANCE(start, *edge)
+#endif
                         if (end <= 0 && start >= 0) {
                             racer->edgeList = 1;
                             racer->edge[0] = i;
@@ -100,6 +115,26 @@ s32 player_track_edges(struct Object *obj, struct Racer *racer)
             s32 x1, z1, x2, z2, unitX, unitZ, square;
 
             edge = &edges[racer->edge[0]];
+#ifdef VERSION_PROTO
+            OWN_START_DISTANCE(start, *edge)
+            /* before its start: go back. It never goes on to the next one */
+            switch (start > 0) {
+            case 0: {
+                s32 end;
+
+                goto prev0;
+                do {
+                    racer->edge[0] = edge->prev;
+                prev0:
+                    edge = &edges[racer->edge[0]];
+                    OWN_START_DISTANCE(start, *edge)
+                    START_DISTANCE(end, edges[edge->prev])
+                } while (start > 0 || end < 0);
+                racer->edge[0] = edge->prev;
+                edge = &edges[racer->edge[0]];
+            }
+            }
+#else
             START_DISTANCE(start, *edge)
             START_DISTANCE(end, edges[edge->next])
             /* past its end: go on to the next one, or back */
@@ -139,6 +174,7 @@ s32 player_track_edges(struct Object *obj, struct Racer *racer)
                     edge = &edges[racer->edge[0]];
                 }
             }
+#endif
 
             x1 = edge->x1;
             z1 = edge->z1;
@@ -195,17 +231,22 @@ s32 player_track_edges(struct Object *obj, struct Racer *racer)
                 if ((gTrackEdgeCells2[i].x & cellsX) && (gTrackEdgeCells2[i].z & cellsZ)) {
                     s32 x1, z1, x2, z2, unitX, unitZ, square, side;
 
-                    x1 = edges[i].x1;
-                    z1 = edges[i].z1;
                     edge = &edges[i];
+                    x1 = edge->x1;
+                    z1 = edge->z1;
                     x2 = edge->x2 - x1;
                     z2 = edge->z2 - z1;
                     lineX = x2 >> 8;
                     lineZ = z2 >> 8;
                     LINE_DISTANCE(side);
                     if (side <= 506) {
+#ifdef VERSION_PROTO
+                        OWN_START_DISTANCE(end, edges[edge->next])
+                        OWN_START_DISTANCE(start, *edge)
+#else
                         START_DISTANCE(end, edges[edge->next])
                         START_DISTANCE(start, *edge)
+#endif
                         if (end <= 0 && start >= 0) {
                             racer->edgeList = 2;
                             racer->edge[1] = i;
@@ -219,6 +260,26 @@ s32 player_track_edges(struct Object *obj, struct Racer *racer)
             s32 x1, z1, x2, z2, unitX, unitZ, square;
 
             edge = &edges[racer->edge[1]];
+#ifdef VERSION_PROTO
+            OWN_START_DISTANCE(start, *edge)
+            /* before its start: go back. It never goes on to the next one */
+            switch (start > 0) {
+            case 0: {
+                s32 end;
+
+                goto prev1;
+                do {
+                    racer->edge[1] = edge->prev;
+                prev1:
+                    edge = &edges[racer->edge[1]];
+                    OWN_START_DISTANCE(start, *edge)
+                    START_DISTANCE(end, edges[edge->prev])
+                } while (start > 0 || end < 0);
+                racer->edge[1] = edge->prev;
+                edge = &edges[racer->edge[1]];
+            }
+            }
+#else
             START_DISTANCE(start, *edge)
             START_DISTANCE(end, edges[edge->next])
             /* past its end: go on to the next one, or back */
@@ -258,6 +319,7 @@ s32 player_track_edges(struct Object *obj, struct Racer *racer)
                     edge = &edges[racer->edge[1]];
                 }
             }
+#endif
 
             x1 = edge->x1;
             z1 = edge->z1;
@@ -291,6 +353,8 @@ s32 player_track_edges(struct Object *obj, struct Racer *racer)
             }
         }
     }
+#ifndef VERSION_PROTO
 out:
+#endif
     return 0;
 }

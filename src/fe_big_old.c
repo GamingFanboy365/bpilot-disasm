@@ -1,40 +1,7 @@
 /* The earlier race loop: nothing calls it. The rest of it is in scene.c */
 #include "frontend.h"
 #include "link.h"
-
-/* What the consoles send each other */
-struct ScenePacket {
-    u8 type;
-    u8 full;
-    u16 pressed;
-    u16 held;
-    u8 unk6[10];
-};
-
-/* As in scene.h, with the fields only this function uses */
-struct Scene {
-    u8 flags;
-    u8 unk1[3];
-    u16 brightness;
-    s16 unk6;
-    u8 unk8[0xC];
-    s32 exit;                   /* 0x14 */
-    u8 paused;                  /* 0x18 */
-    u8 player;
-    u8 pausePressed;
-    u8 previousState;
-    u8 state;                   /* 0x1C */
-    u8 blinkDone;
-    vu8 wipe;
-    u8 unk1F[9];
-    s32 timer;                  /* 0x28 */
-    u8 unk2C[0x1F4 - 0x2C];
-    s32 inputDelay;             /* 0x1F4 */
-    struct ScenePacket packet;  /* 0x1F8 */
-    u16 keysPressed[4][10];     /* 0x208: per player, last frames */
-    u16 keysHeld[4][10];
-    u8 inputCount[4];           /* 0x2A8 */
-};
+#include "scene.h"
 
 /* wipe_start */
 #ifdef VERSION_PROTO
@@ -43,7 +10,6 @@ struct Scene {
 #define WIPE_SHAPE 10
 #endif
 
-extern struct Scene *gScene;
 extern u8 gPauseAllowed;
 extern u8 gWorldPaused;
 #ifdef VERSION_PROTO
@@ -56,8 +22,6 @@ extern u32 gFrameCounter;
 extern const u8 gLinkSyncOldScene[];
 
 extern void scene_alloc(void);
-extern void scene_set_state(s32 state);
-extern void scene_change_state(s32 state);
 extern void scene_vblank(void);
 extern void scene_vblank_upload(void);
 extern s32 page_is_champion_stage(s32 page);

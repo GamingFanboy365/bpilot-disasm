@@ -126,6 +126,18 @@ Loading: status bits 0x5A (values 1, 3, 4, 6) -> save_defaults and a new save [c
 | 0xAA | set when all four race records of a cup are beaten (0x08034B18) |
 | 0xAB | the matching Jiggy Challenge flag [?] |
 
+### Speech boxes, `speech_update` [code, USA]
+
+Read from the draft `nonmatching/speech_update.c`, which behaves like the ROM in tests on random states.
+
+- The speaker decides the music, sprite, position and page. Grunty has two sprites; the Jinjo page has a scrolling background.
+- The first showing sets the "already heard" flag. If the text unlocks something in the shop, a notice slides in.
+- The text appears letter by letter, in pages. Until a page is complete a voice sample plays at random intervals and pitches; for speakers 0 to 3 the same sample never plays twice in a row.
+- START ends the whole speech, including pages not shown yet. In a link game only player 0's keys count.
+- Some speeches are followed by another in the same box: the hint for a cup's champion after enough points for the platinum cup, the hint to visit Cheato after an Endurance trophy, the opening of Grunty's class after the Feather Cup's champion, and one more after a jiggy race that completes all 16 courses of its class.
+- Cheato's shop list appears once his box is gone. Too few pages gives a refusal, an item already bought is explained again, and buying asks YES / NO first. He has two goodbyes, depending on whether the number of pages changed.
+- Speeches about results, and the goodbye after buying, lead to the autosave screen. Most others go straight to the closing wipe.
+
 ### Cheato's shop, 0x08064B44 [code; list and first prices in the emulator]
 | Item | Pages | Needs |
 |---|---|---|

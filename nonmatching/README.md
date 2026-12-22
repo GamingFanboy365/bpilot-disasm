@@ -10,6 +10,7 @@ C for functions that do the same as the ROM but do not compile to the same bytes
 | `camera_chase.c` | the camera behind the plane, `camera_chase` | 672 / 668 |
 | `init_start_pos.c` | the planes at the start line, `init_start_pos` | 600 / 588 |
 | `racer_pal_pulse_update.c` | a plane's pulsing colours, `racer_pal_pulse_update` | 344 / 344 |
+| `speech_update.c` | the speech boxes and Cheato's shop, `speech_update` | 4676 / 4676, with data |
 | `act_red_zinger.c` | the Fire Egg, `act_red_zinger`; only registers and a few positions differ | 2276 / 2276 |
 | `act_player_boss.c` | the player's plane in the champion fights, `act_player_boss` | 8416 / 8360 |
 | `iwram_obj_check_hits.c` | collisions between objects, `obj_check_hits` | 4164 / 4152 |
@@ -25,6 +26,7 @@ python3 nonmatching/test/track_edges.py src/plane_player_track_edges.c 300
 python3 nonmatching/test/player_boss.py nonmatching/act_player_boss.c 300 0
 python3 nonmatching/test/race_small.py camera_chase nonmatching/camera_chase.c 300 0        # also init_start_pos, racer_pal_pulse_update
 python3 nonmatching/test/red_zinger.py nonmatching/act_red_zinger.c 300 0
+python3 nonmatching/test/speech.py nonmatching/speech_update.c 300 0
 python3 nonmatching/test/objects.py draw nonmatching/iwram_obj_draw_all.c 300 0
 python3 nonmatching/test/objects.py hits nonmatching/iwram_obj_check_hits.c 300 0
 ```

@@ -132,8 +132,8 @@ void fe_init(void)
     gMenuState->wipeStarted = 0;
     gMenuState->titleRow = 0;
     gMenuState->cupOpponentShown = 1;
-    gMenuState->unk2A8 = 0;
-    gMenuState->unk2AC = 0;
+    gMenuState->speechBox = 0;
+    gMenuState->speechFrame = 0;
     gMenuState->autosaveStep = 0;
     gMenuState->returnState = -1;
     for (j = 0; j < 4; j++)

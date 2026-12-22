@@ -3,12 +3,22 @@
 
 #include "types.h"
 
+/* What the consoles send each other */
+struct ScenePacket {
+    u8 type;
+    u8 full;
+    u16 pressed;
+    u16 held;
+    u8 unk6[10];
+};
+
 /* Race loop of an earlier version (scene_main_old); the real race does not use it */
 struct Scene {
     u8 flags;
     u8 unk1[3];
     u16 brightness;
-    u8 unk6[0xE];
+    s16 unk6;                   /* -1 at the start */
+    u8 unk8[0xC];
     s32 exit;                   /* 0x14 */
     u8 paused;                  /* 0x18 */
     u8 player;
@@ -21,7 +31,7 @@ struct Scene {
     s32 timer;                  /* 0x28 */
     u8 unk2C[0x1F4 - 0x2C];
     s32 inputDelay;             /* 0x1F4 */
-    u8 unk1F8[0x208 - 0x1F8];
+    struct ScenePacket packet;  /* 0x1F8 */
     u16 keysPressed[4][10];     /* 0x208: per player, last frames */
     u16 keysHeld[4][10];
     u8 inputCount[4];           /* 0x2A8 */

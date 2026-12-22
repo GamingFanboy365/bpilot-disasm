@@ -107,6 +107,7 @@ Things that decide a match with GCC 3.4:
 * A call counts as unlikely and its block is moved away, except when GCC knows the function only reads: it finds that out itself for functions compiled earlier in the same file. `__attribute__((pure))` on the declaration has the same effect.
 * Loads and stores are moved out of loops by type: `*gOamNext++` only matches when `gOamNext` is declared `u32 *`, not through a cast (`spr_draw_all`).
 * The address of an object held in an integer avoids the guess that a pointer is set, and with it changes the order of the blocks (`player_track_edges`, `spr_draw_plain`).
+* The order of a jump table's blocks in memory does not show the order of the cases in the source. The voxel build's compiler keeps the source order, so its version of a function does (`speech_update`).
 * In ARM code, registers and stack slots follow the declaration order of the variables when nothing else decides.
 * A store that is kept although a later one overwrites it means `volatile`.
 * `width * row` and `row * width` give different operand orders.

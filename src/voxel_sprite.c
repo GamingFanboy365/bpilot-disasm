@@ -1924,11 +1924,150 @@ s32 shared_tiles_find(s32 res)
     return i;
 }
 
-/* Moves all OBJ tiles together; those drawn by the program (0x400) go through the heap */
-static inline void copy_words(void *src, void *dst, u32 size)
+/* The same from the top down */
+s32 objtile_alloc_high(s32 count)
 {
-    CpuFastSet(src, dst, size >> 2);
+    s32 tile = 0x3FF;
+    s32 last = -1;
+    s32 left = count;
+    s32 end = gObjTileBitmapMode ? 0x200 : 0;
+
+    while (tile >= end && left != 0) {
+        s32 used = gObjTileMap[tile >> 5];
+        s32 n;
+        u32 mask;
+
+        if (used == -1) {
+            left = count;
+            last = -1;
+            tile -= 32;
+            continue;
+        }
+        n = left;
+        if (left > 32) {
+            n = 32;
+            if (used & 1) {
+                left = count;
+                last = -1;
+                tile -= 32;
+                continue;
+            }
+        }
+        mask = -1;
+        mask >>= 32 - n;
+        mask <<= 32 - n;
+        if (last != -1) {
+            if (!(used & mask)) {
+                left -= n;
+                tile -= 32;
+            } else {
+                left = count;
+                last = -1;
+            }
+        } else {
+            s32 at = tile;
+
+            while (used & mask) {
+                n -= mask & 1;
+                mask >>= 1;
+                at--;
+            }
+            if (mask) {
+                left -= n;
+                last = at;
+            }
+            tile -= 32;
+        }
+    }
+    if (left > 0)
+        last = -1;
+    if (last != -1) {
+        s32 top = last + 1;
+
+        last = top - count;
+        objtile_mark(last, count, 1);
+    }
+    return last;
 }
-#define OBJTILE_COPY copy_words
+
+/* Moves all OBJ tiles together; those drawn by the program (0x400) go through the heap */
+void objtile_compact(void)
+{
+    s32 size;
+    u8 *buf = NULL;
+    u8 *end = NULL;
+    u8 *pos = NULL;
+    struct SharedTiles *shared;
+    struct Sprite *spr;
+    s32 i;
+    u8 *src;
+    u8 *dst;
+    s32 bytes;
+    u8 *next;
+
+    size = 0;
+    shared = gSharedTiles;
+    for (i = 9; i != -1; i--) {
+        if (shared->res != -1)
+            objtile_free(shared->tile, shared->count);
+        shared++;
+    }
+    spr = gSprites;
+    for (i = 0; i < gSpriteCount; i++, spr++) {
+        if (spr->res != -1 && !(spr->flags & SPRF_NO_TILES)) {
+            if (spr->flags & 0x400) {
+                void *from;
+                s32 count;
+                u8 *to;
+
+                if (buf == NULL) {
+                    buf = mem_alloc_largest(0, &size);
+                    end = buf + size;
+                    pos = buf;
+                }
+                from = (void *)(spr->tile * 32 + OBJ_VRAM);
+                count = spr->data->tileCount * 32;
+                to = pos + count;
+                if (to <= end) {
+                    CpuFastSet(from, pos, (u32)count >> 2);
+                    pos = to;
+                    objtile_free(spr->tile, spr->data->tileCount);
+                    spr->flags |= SPRF_REDRAW;
+                }
+            } else {
+                objtile_free(spr->tile, spr->data->tileCount);
+            }
+        }
+    }
+    shared = gSharedTiles;
+    for (i = 9; i != -1; i--) {
+        if (shared->res != -1)
+            shared_tiles_load(shared, shared->res);
+        shared++;
+    }
+    pos = buf;
+    spr = gSprites;
+    for (i = 0; i < gSpriteCount; i++, spr++) {
+        if (spr->res != -1 && !(spr->flags & SPRF_NO_TILES)) {
+            if (spr->flags & 0x400) {
+                src = pos;
+                dst = (u8 *)OBJ_VRAM + spr->tile * 32;
+                bytes = spr->data->tileCount * 32;
+                next = src + bytes;
+                if (next <= end) {
+                    spr->tile = objtile_alloc(spr->data->tileCount);
+                    pos = next;
+                    CpuFastSet(src, dst, bytes / 4 & 0x1FFFFF);
+                    spr->flags |= SPRF_REDRAW;
+                }
+            } else {
+                spr->tile = objtile_alloc(spr->data->tileCount);
+                spr->flags |= SPRF_REDRAW | SPRF_NEW_TILES;
+            }
+        }
+    }
+    if (buf)
+        heap_free(buf);
+}
 
 #endif
