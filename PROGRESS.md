@@ -2,18 +2,19 @@
 
 *Written by `make progress`; do not edit.*
 
-| Build | Rebuilt | Code decoded | Functions named | Data identified | **Understood overall** |
-|---|---|---|---|---|---|
-| **USA** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** |
-| **Europe** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** |
-| **Prototype, Sep 29, 2004** | 100% ✔ | 100.0% | 100.0% (1367 / 1367) | 99.9% | `███████████████████░` **99.9%** |
-| **Voxel prototype** | 100% ✔ | 99.9% | 100.0% (1223 / 1223) | 99.9% | `███████████████████░` **99.9%** |
+| Build | Rebuilt | Code decoded | Functions named | Data identified | **Understood overall** | **Written in C** |
+|---|---|---|---|---|---|---|
+| **USA** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **0.2%** (29) |
+| **Europe** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **0.2%** (29) |
+| **Prototype, Sep 29, 2004** | 100% ✔ | 100.0% | 100.0% (1367 / 1367) | 99.9% | `███████████████████░` **99.9%** | **0.2%** (28) |
+| **Voxel prototype** | 100% ✔ | 99.9% | 100.0% (1223 / 1223) | 99.9% | `███████████████████░` **99.9%** | **0.1%** (8) |
 
 - **Rebuilt**: `make compare` gives a byte-identical ROM. This says nothing about how much is understood.
 - **Code decoded**: bytes of the code areas that are real instructions, literal pools or jump tables, not raw data; alignment is left out.
 - **Functions named**: functions with a meaningful name. Some names are carried over from Diddy Kong Pilot (2003) by similarity; `config/<build>/symbols.txt` says where each comes from.
 - **Data identified**: bytes outside the code whose type and exact extent are known.
 - **Understood overall**: code in named functions plus identified data, out of everything except padding.
+- **Written in C**: bytes of the code that come from `src/` and compile to exactly the bytes of the ROM (number of functions in brackets). `make c` builds the ROM with them.
 
 ## USA
 

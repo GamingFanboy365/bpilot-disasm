@@ -2,7 +2,7 @@
 """
 Generate reassemblable GNU as sources from the analyzer database.
 
-Usage: gen_asm.py baserom_<v>.gba db.json config/<v>/rom.cfg generated/<v>
+Usage: gen_asm.py baserom_<v>.gba db.json config/<v>/rom.cfg generated/<v> [build/<v>/c/index.json]
 
 Writes:
   outdir/asm/*.s        code (Thumb/ARM), literal pools, jump tables
@@ -135,6 +135,7 @@ class Gen:
                     nx[1] == t + samples[t] - 1 and self.rom.u32(o + 4) == samples[t] - 1:
                 # <sample>_len is defined next to the sample (size - 1)
                 self.derived[o + 4] = '%s_len' % self.dlabel[t]
+        self.cfuncs = {}        # rom offset -> [size, name, path]: functions compiled from C
         self.class_names = {}
         self.file_of = None
         self.verified = None
@@ -579,6 +580,12 @@ class Gen:
                     if s in self.global_labels:
                         out.append('\t.global %s' % s)
                     out.append('%s:' % s)
+            if off in self.cfuncs and off in self.funcs:
+                size, _, path = self.cfuncs[off][:3]
+                out += ['\t.syntax divided', '\t.include "%s"' % path, '\t.syntax unified']
+                off += size
+                mode = None
+                continue
             if off in self.insns:
                 size, th = self.insns[off]
                 if mode != th:
@@ -881,7 +888,9 @@ def main():
     rom_path, db_path, cfg_path, outdir = sys.argv[1:5]
     g = make_gen(rom_path, db_path, cfg_path)
     g.romname = os.path.basename(rom_path)
-    g.version = os.path.basename(os.path.dirname(cfg_path))
+    g.version = os.path.basename(outdir)
+    if len(sys.argv) > 5:       # functions compiled from C, written by cbuild.py
+        g.cfuncs = {int(k): v for k, v in json.load(open(sys.argv[5])).items()}
     g.generate(outdir)
 
 

@@ -9,7 +9,9 @@ table between the progress markers in README.md.
   Data         bytes of the other areas whose type is known (config/<v>/data_map.txt)
   Understood   (bytes in named functions + identified data) / everything but padding
 
-Needs the ROMs and the output of `make all`.
+  Written in C bytes of the code areas that src/ reproduces
+
+Needs the ROMs and the output of `make all` and `make c`.
 """
 import sys, os, json, re, hashlib, bisect
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -82,6 +84,9 @@ def measure(v):
         if f in names and not re.search(r'class\d+$|^sub_|^unk', names[f]):
             named += 1
             named_bytes += sum(seen[f:end])
+    # functions written in C that compile to the same bytes (make c)
+    inc = json.load(open(rel('build', v, 'c', 'index.json')))
+    cbytes = sum(x[0] for x in inc.values())
     # data
     known = 0
     types = {}
@@ -101,7 +106,7 @@ def measure(v):
             c[1] += s
     ndata = len(data) - ncode - pad
     return dict(v=v, size=len(data), ok=ok, code=ncode, dec=dec, funcs=len(fs), named=named, named_bytes=named_bytes,
-                data=ndata, known=known, pad=pad, types=types,
+                cfuncs=len(inc), cbytes=cbytes, data=ndata, known=known, pad=pad, types=types,
                 understood=(named_bytes + known) / (ncode + ndata))
 
 
@@ -117,11 +122,12 @@ def pct(a, b=1):
 
 def main():
     res = [measure(v) for v, _ in BUILDS]
-    t = ['| Build | Rebuilt | Code decoded | Functions named | Data identified | **Understood overall** |', '|---|---|---|---|---|---|']
+    t = ['| Build | Rebuilt | Code decoded | Functions named | Data identified | **Understood overall** | **Written in C** |', '|---|---|---|---|---|---|---|']
     for r, (_, title) in zip(res, BUILDS):
-        t.append('| **%s** | %s | %s | %s (%d / %d) | %s | %s **%s** |' % (
+        t.append('| **%s** | %s | %s | %s (%d / %d) | %s | %s **%s** | **%s** (%d) |' % (
             title, '100% ✔' if r['ok'] else 'no match', pct(r['dec'], r['code']), pct(r['named'], r['funcs']), r['named'], r['funcs'],
-            pct(r['known'], r['data']), bar(r['understood']), pct(r['understood'])))
+            pct(r['known'], r['data']), bar(r['understood']), pct(r['understood']),
+            pct(r['cbytes'], r['code']), r['cfuncs']))
     table = '\n'.join(t)
     p = ['# Progress', '', '*Written by `make progress`; do not edit.*', '', table, '',
          '- **Rebuilt**: `make compare` gives a byte-identical ROM. This says nothing about how much is understood.',
@@ -129,7 +135,9 @@ def main():
          '- **Functions named**: functions with a meaningful name. Some names are carried over from Diddy Kong Pilot (2003) by '
          'similarity; `config/<build>/symbols.txt` says where each comes from.',
          '- **Data identified**: bytes outside the code whose type and exact extent are known.',
-         '- **Understood overall**: code in named functions plus identified data, out of everything except padding.', '']
+         '- **Understood overall**: code in named functions plus identified data, out of everything except padding.',
+         '- **Written in C**: bytes of the code that come from `src/` and compile to exactly the bytes of the ROM (number of functions '
+         'in brackets). `make c` builds the ROM with them.', '']
     for r, (_, title) in zip(res, BUILDS):
         p += ['## ' + title, '', '%d bytes: %d code, %d data, %d padding.' % (r['size'], r['code'], r['data'], r['pad']), '',
               '| Data type | Pieces | Bytes | Of the data |', '|---|--:|--:|--:|']

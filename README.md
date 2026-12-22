@@ -5,15 +5,15 @@ A matching disassembly of four builds of *Banjo-Pilot* (Rare, Game Boy Advance).
 ## Progress
 
 <!-- progress -->
-| Build | Rebuilt | Code decoded | Functions named | Data identified | **Understood overall** |
-|---|---|---|---|---|---|
-| **USA** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** |
-| **Europe** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** |
-| **Prototype, Sep 29, 2004** | 100% ✔ | 100.0% | 100.0% (1367 / 1367) | 99.9% | `███████████████████░` **99.9%** |
-| **Voxel prototype** | 100% ✔ | 99.9% | 100.0% (1223 / 1223) | 99.9% | `███████████████████░` **99.9%** |
+| Build | Rebuilt | Code decoded | Functions named | Data identified | **Understood overall** | **Written in C** |
+|---|---|---|---|---|---|---|
+| **USA** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **0.2%** (29) |
+| **Europe** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **0.2%** (29) |
+| **Prototype, Sep 29, 2004** | 100% ✔ | 100.0% | 100.0% (1367 / 1367) | 99.9% | `███████████████████░` **99.9%** | **0.2%** (28) |
+| **Voxel prototype** | 100% ✔ | 99.9% | 100.0% (1223 / 1223) | 99.9% | `███████████████████░` **99.9%** | **0.1%** (8) |
 <!-- /progress -->
 
-"Rebuilt" and "understood" are different things: every build is reproduced exactly. "Understood" means that functions have a name and data has a known type; it is not a rewrite in C, and names marked as similar or same place in `config/<build>/symbols.txt` are less certain. [PROGRESS.md](PROGRESS.md) has the details and what each column means.
+"Rebuilt" and "understood" are different things: every build is reproduced exactly. "Understood" means that functions have a name and data has a known type; it is not a rewrite in C, which has its own column and has only just begun. Names marked as similar or same place in `config/<build>/symbols.txt` are less certain. [PROGRESS.md](PROGRESS.md) has the details and what each column means.
 
 ## Building
 
@@ -31,6 +31,14 @@ make all                      # all four
 make VERSION=usa compare      # one of them
 ```
 
+To build the ROMs with the functions that are already written in C (see [Rewriting the game in C](docs/c_rewrite.md)):
+
+```
+sh tools/setup_compiler.sh    # once: builds the two compilers of the game, about a minute
+make c                        # all four
+make VERSION=usa C=1 compare  # one of them
+```
+
 The assembly is written to `generated/<build>/asm` from your ROM. ROMs, assembly and extracted assets are not part of this repository.
 
 ## Documentation
@@ -41,6 +49,7 @@ The assembly is written to `generated/<build>/asm` from your ROM. ROMs, assembly
 * [The voxel prototype](docs/voxel_prototype.md) and its debug menu
 * [Front end, save data and framework](docs/frontend.md)
 * [Data formats and memory map](docs/data_formats.md)
+* [Rewriting the game in C](docs/c_rewrite.md)
 * [Wiki articles](wiki/README.md)
 
 ## Layout
@@ -49,6 +58,8 @@ The assembly is written to `generated/<build>/asm` from your ROM. ROMs, assembly
 |---|---|
 | `config/<build>/` | symbols, RAM names, file splits, overlays, data map |
 | `config/dkp2003/` | the same for *Diddy Kong Pilot* (2003), for comparison only |
+| `src/`, `include/` | the functions written in C so far |
+| `tools/cbuild.py`, `setup_compiler.sh` | compile C with the game's compiler and compare it with the ROMs |
 | `tools/analyze.py`, `gen_asm.py` | find the code and write the assembly |
 | `tools/find_data.py`, `find_voxel.py` | find graphics, courses, text and samples; the second is for the voxel prototype and also draws its maps |
 | `tools/match.py`, `propagate.py`, `carry_hints.py`, `carry_tables.py` | pair functions between builds and carry names, boundaries and tables over |
