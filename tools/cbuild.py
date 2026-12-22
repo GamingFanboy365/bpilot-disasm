@@ -62,6 +62,11 @@ class Version:
                     self.off[p[1]] = o
                     a = a & ~1 | (self.is_thumb(o))
                 self.addr[p[1]] = a
+        if os.path.exists(rel('config', v, 'aliases.txt')):      # second names of an address, for labels in C
+            for line in open(rel('config', v, 'aliases.txt')):
+                p = line.split('#')[0].split()
+                if len(p) >= 2:
+                    self.addr[p[1]] = int(p[0], 16)
         for seg in self.rom.segs:            # the linker script's names for the overlays
             if seg.name != 'rom':
                 self.addr['__%s_lma' % seg.name] = 0x08000000 + seg.rom_start

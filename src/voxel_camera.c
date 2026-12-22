@@ -20,7 +20,6 @@ extern void camera_set_target(struct Object *obj);
 extern void camera_set_mode2(s32 mode);
 extern void camera_start(s32 mode);
 extern s32 (*gAtan2Func)(s32 y, s32 x);
-extern s32 gViewX;
 extern struct { s32 x, z, height, pitch, yaw; } gView;
 
 extern void camera_update_follow(void);

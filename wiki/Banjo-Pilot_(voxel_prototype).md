@@ -17,6 +17,14 @@ The level select includes ''Trev Test Zone'', a playable version of Spiral Mount
 
 The ''Reverse Controls'' option has no effect in single player: the game reads it and then replaces it with a fixed value.
 
+== Flight ==
+Planes handle differently from the released game:
+* A plane that hits a wall bounces off and loses speed by the angle of the hit. In the release it is turned along the wall.
+* The start boost rewards pressing A right after the green light. Holding A during the countdown gives nothing, while the release rewards it.
+* The only stunt is a barrel roll. There is no loop.
+* The nose can be pointed much further up and down.
+* The computer's planes follow the same rules as the player's, walls included.
+
 == Unused content ==
 * An earlier map of Spiral Mountain, with unfinished rivers and stray squares of water and rock
 * A flying saucer weapon that hunts the leading plane. It is finished, but nothing in the game launches it

@@ -85,6 +85,22 @@ Nine songs and 61 sound effects, in the release's format. Songs 0–6 have the s
 * The options menu writes the end byte of a default name one byte behind its four-byte block (`state_55_options`).
 * The interrupt handler of the link cable (`0x080151F0`) is ARM code that `link_init` copies to RAM.
 
+* **Records of Rare's times**: when Cheato's item puts in Rare's times (`speech_update`), the initials of the race records are written over the names of the lap records, and the other way round.
+* **Time behind** in the race results (`results_update`) is worked out from the wrong bits (`timeBehind & 15`), so the seconds are wrong.
+* **Flying back through a gate**: `player_update` works out the gate behind twice and drops the second result, so the next waypoint is still the one ahead. This affects the computer's planes, a plane that steers an egg, and finished planes.
+
+## How the planes fly
+
+From the matched C in `src/voxel_plane_update.c` and `src/voxel_ai.c`. Nothing here was measured in play. Speeds are per update; 0x100 is one unit.
+
+* **One function for everyone.** The computer's decisions are turned into keys, then `player_update` flies every plane, so walls, rolls, rings and the start boost apply to the computer too. In the release it has a function of its own, without walls or stunts ([flight model](flight_model.md)).
+* **Steering:** R with left or right turns tighter. The nose goes up or down to 0x3800 (about 79 degrees) for players; the release allows 0x1800. It levels out without a key.
+* **Stunts:** only a barrel roll, by R twice with a direction, which pushes the plane sideways. There is no loop.
+* **Start boost:** a test of reaction. The first A after the green light sets the speed to a value that starts at 0x800 and shrinks by 0x40 a frame; if that is above the plane's top speed it is held for 20 updates. A held during the countdown gives nothing. The release rewards holding A before the start instead.
+* **Walls:** the plane bounces. Its movement is mirrored at the wall, halved and fades away. The speed left depends on the angle: all of it along a wall, none straight into it. A wall also ends a turbo. The release turns the plane along the wall.
+* **Ceiling:** every course has a height limit, and a plane above it is mirrored back below. There are no zones of height that slow it down.
+* **Boost rings:** the plane is turned towards the ring's direction, then flies off fast. Holding A uses the boost up twice as fast.
+
 ## Unused in this build
 
 * **Map 8**, an earlier colour map of Spiral Mountain. 4.4% of the cells differ from the final one: rivers stop before the edge of the map, waterfalls are plain light blue, and there are a stray square of water on the track and four stray pieces of rock.

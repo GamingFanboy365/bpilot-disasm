@@ -38,7 +38,7 @@ typedef void (*HuffDecoder)(const void *src, void *dst, s32 root);
 
 extern const u32 huff_adaptive_decode8[];
 extern const u32 huff_decode8[];
-extern const u32 gHuffAdaptiveCodeEnd[];
+extern const u32 huff_adaptive_code_end[];
 extern const u32 gHuffCodeEnd[];
 
 extern u32 *gCodec1Func;
@@ -49,7 +49,7 @@ extern u32 *gHuffFunc;
 
 void codec1_open(void)
 {
-    s32 size = (u32)gHuffAdaptiveCodeEnd - (u32)huff_adaptive_decode8;
+    s32 size = (u32)huff_adaptive_code_end - (u32)huff_adaptive_decode8;
 
     gCodec1Func = heap_alloc(size, MEM_IWRAM);
     gHuffAdaptiveState = mem_alloc(sizeof(struct AdaptiveHuff), MEM_IWRAM);

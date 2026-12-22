@@ -28,7 +28,7 @@ extern u8 gLinkVblankResult;
 extern u16 gVblanksSinceFrame;
 extern u16 gTextWavePhase;
 extern s16 gTextHeight;
-extern s16 gViewX[10];
+extern struct { s32 x, z, height, pitch; s16 yaw[2]; } gView;
 extern const u8 gLinkNameRace[];
 extern const s32 gRaceEndWipeShapes[9];
 extern const struct CreditsEntry gCreditsScript[];
@@ -323,7 +323,7 @@ void race_vblank_intr(void)
         break;
     case 5: {
         /* the sun; three discs on the line through the middle of the screen */
-        s32 x = gViewX[9] + 0x78 & 0xFF;
+        s32 x = gView.yaw[1] + 0x78 & 0xFF;
         s32 dx = 0x78 - x;
         s32 y = 80;
 

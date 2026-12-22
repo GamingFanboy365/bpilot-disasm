@@ -108,6 +108,7 @@ Things that decide a match with GCC 3.4:
 * Loads and stores are moved out of loops by type: `*gOamNext++` only matches when `gOamNext` is declared `u32 *`, not through a cast (`spr_draw_all`).
 * The address of an object held in an integer avoids the guess that a pointer is set, and with it changes the order of the blocks (`player_track_edges`, `spr_draw_plain`).
 * The order of a jump table's blocks in memory does not show the order of the cases in the source. The voxel build's compiler keeps the source order, so its version of a function does (`speech_update`).
+* agbcc: a variable that is set, used up and set again (`d = a; d = sqrt_abs(d << 8);`) keeps its own register instead of sharing its input's. If everything matches but the numbers of the stack slots, a few instructions that vanish later are missing, for example an `s16` where the draft has `s32` (`player_update` of the voxel build).
 * In ARM code, registers and stack slots follow the declaration order of the variables when nothing else decides.
 * A store that is kept although a later one overwrites it means `volatile`.
 * `width * row` and `row * width` give different operand orders.

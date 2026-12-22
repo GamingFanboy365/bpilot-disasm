@@ -103,7 +103,7 @@
 0x03000838 gPalBgSource
 0x03000934 gVcountPhase                 # 0-3, vcount_intr_4phase
 0x03000938             gHud                             # pointer to the 0x744-byte HUD struct allocated by hud_init
-0x03000940             gViewX                           # camera x used by the renderer
+0x03000940             gView                            # {x, z, height, pitch, yaw, ...} of the camera, for the renderer
 0x03000944             gViewZ                           # camera second ground coordinate
 0x03000948             gViewHeight                      # camera height
 0x0300094C             gViewPitch                       # horizon: >> 8, - 0x50

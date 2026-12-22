@@ -1,0 +1,9 @@
+# Second names of addresses that already have one in symbols.txt: the ends and starts of
+# blocks of code that the game measures and copies to RAM.
+0x08013450 gHuffCodeEnd                 # end of the code of the Huffman decoders
+0x0801532C gLinkIntrCodeEnd             # end of the link interrupt handler
+0x08015380 gLinkTransferCode            # start of link_transfer_intr
+0x080278C0 gBspCodeStart                # start of the code that bsp_ram_init copies
+0x08027CC0 gObjSortCode                 # start of the code that obj_system_init copies
+0x08027CC0 gBspCodeEnd                  # end of the code that bsp_ram_init copies
+0x080151F0 link_intr                    # the link interrupt handler as a function
