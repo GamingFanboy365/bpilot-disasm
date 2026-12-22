@@ -151,7 +151,7 @@ void act_pause(struct Object *obj)
     } else if (PHASE_IN_RACE(gGameSetup.phase) && (~(gRaceFlags >> 6) & 1) && bit_get(gRaceKeysPressed, 3)) {
 #ifdef VERSION_PROTO
         for (i = 0; i < gRacePlayerCount; i++)
-            if (((struct RacerData *)gRacerObjects[i]->data)->unk7A_4)
+            if (((struct RacerData *)gRacerObjects[i]->data)->finished)
                 return;
         for (i = 0; i < gRacePlayerCount; i++)
             if (bit_get(gPlayerKeysPressed[i], 3)) {
@@ -167,7 +167,7 @@ void act_pause(struct Object *obj)
             }
         }
         racer = gRacerObjects[player];
-        if (((struct RacerData *)racer->data)->unk7A_4)
+        if (((struct RacerData *)racer->data)->finished)
             return;
         pause_player_set(player);
 #endif

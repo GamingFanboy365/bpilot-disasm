@@ -37,13 +37,13 @@ struct RacerData {
     /* 68 */ u8 unk68[4];
     /* 6C */ u16 letters;      /* KONG letters taken; bit 4: a letter is on its way, bit 5: it has arrived */
     /* 6E */ u16 boosterChain; /* blue boosters touched in a row */
-    /* 70 */ s32 unk70;
+    /* 70 */ s32 nodeDistance;  /* to the line of the next track node, negative before it */
     /* 74 */ s16 progress;      /* track nodes passed */
     /* 76 */ u16 trackNode;
     /* 78 */ u8 lapBack;          /* the lap before the plane went back over the start line, or 0 */
     /* 79 */ u8 wrongWay;
-    /* 7A */ u8 unk7A_0:4;
-             u8 unk7A_4:4;       /* not 0: finished */
+    /* 7A */ u8 newLap:4;
+             u8 finished:4;       /* not 0: finished */
     /* 7B */ s8 lap;
     /* 7C */ u8 ghost;
     /* 7D */ u8 unk7D[3];

@@ -48,8 +48,8 @@ struct RaceResults {
     /* 020 */ s32 lapMarks[8][10];
     /* 160 */ s32 ending;       /* 1 finished, 2 restarted, 3 quit, 4 link error */
     /* 164 */ s32 linkError;
-    /* 168 */ u8 unk168;
-    /* 169 */ u8 unk169;
+    /* 168 */ u8 coins;         /* silver coins and KONG letters in the race code; the menus use them as Jiggy pages and notes */
+    /* 169 */ u8 letters;
 };
 
 /* State of the front end, from gGameMode on */

@@ -139,8 +139,8 @@ void text_sprite_wave_on(s16 id)
     anim = (struct SprAnim *)(spr->data->anims[0] + (u32)spr->data);
     frame = anim->frames;
     n = (s16)(frame[1].pieces - frame[0].pieces) >> 2;
-    anim->unk1 += gFrameDelta * 16;
-    angle = anim->unk1;
+    anim->waveAngle += gFrameDelta * 16;
+    angle = anim->waveAngle;
     last = 0;
     piece = (struct SprPiece *)(frame->pieces + (u32)anim);
     while (n) {

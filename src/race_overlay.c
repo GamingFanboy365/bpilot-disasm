@@ -64,16 +64,16 @@ void race_setup_ovl_a(void)
     gRaceRegs.tileAnims = LEVEL.tileAnims;
     gRaceRegs.groundMap = LEVEL.groundMap;
     gRaceRegs.horizonMap = LEVEL.horizonMap;
-    gRaceRegs.unk14 = LEVEL.unk24;
+    gRaceRegs.skyMap = LEVEL.skyMap;
     gRaceRegs.horizonMap2 = LEVEL.horizonMap2;
-    gRaceRegs.unk28 = LEVEL.unk28;
-    gRaceRegs.unk24 = LEVEL.unk18;
-    gRaceRegs.unk2C = LEVEL.unk2C;
-    gRaceRegs.unk30 = LEVEL.unk30;
-    gRaceRegs.bg0cnt = 0x2000 | (gRaceRegs.unk24 == 0);
-    gRaceRegs.bg1cnt = gRaceRegs.unk24 == 2 ? 0x2001 : 0x2002;
-    gRaceRegs.bg2cnt = 0x6084 | gRaceRegs.unk24;
-    gRaceRegs.unk34 = gRaceRegs.unk38 = gRaceRegs.unk3C = gRaceRegs.unk40 = gRaceRegs.unk44 = gRaceRegs.unk48 = gRaceRegs.unk4C = 0;
+    gRaceRegs.scrollNear = LEVEL.scrollNear;
+    gRaceRegs.bg2Layer = LEVEL.bg2Layer;
+    gRaceRegs.scrollMiddle = LEVEL.scrollMiddle;
+    gRaceRegs.scrollFar = LEVEL.scrollFar;
+    gRaceRegs.bg0cnt = 0x2000 | (gRaceRegs.bg2Layer == 0);
+    gRaceRegs.bg1cnt = gRaceRegs.bg2Layer == 2 ? 0x2001 : 0x2002;
+    gRaceRegs.bg2cnt = 0x6084 | gRaceRegs.bg2Layer;
+    gRaceRegs.horizonColumn = gRaceRegs.skyColumn = gRaceRegs.horizonColumn2 = gRaceRegs.groundMinX = gRaceRegs.groundMinZ = gRaceRegs.groundMaxX = gRaceRegs.groundMaxZ = 0;
     if (gRaceRegs.tileAnims != NULL) {
         for (i = 0; i < gRaceRegs.tileAnims->count; i++) {
             gLevelTileAnims[i].frame = 0;
@@ -82,7 +82,7 @@ void race_setup_ovl_a(void)
     }
     for (x = 0; x < 32; x++)
         ((u16 *)0x06000640)[x] = 0;
-    DRAW_MAP(gRaceRegs.unk14, gGroundBlocks, 0x06000040, 16, 10, 2)
+    DRAW_MAP(gRaceRegs.skyMap, gGroundBlocks, 0x06000040, 16, 10, 2)
     DRAW_MAP(gRaceRegs.horizonMap, gHorizonBlocks, 0x06000180, 32, 10, 4)
     DRAW_MAP(gRaceRegs.horizonMap2, gHorizonBlocks, 0x06000400, 32, 10, 4)
     for (x = 0; x < VIEWS; x++) {
@@ -148,11 +148,11 @@ void race_setup_ovl_b(void)
     CpuSet(LEVEL.bgTiles->data, (void *)0x0600C000, LEVEL.bgTiles->count * 64 / 2 & COPY_SIZE);
     CpuSet(LEVEL.groundTiles->data, (void *)0x06008280, LEVEL.groundTiles->count * 64 / 2 & COPY_SIZE);
     gRaceRegsB.groundMap = LEVEL.groundMap;
-    gRaceRegsB.unkC = LEVEL.unk24;
+    gRaceRegsB.unkC = LEVEL.skyMap;
     gRaceRegsB.horizonMap = LEVEL.horizonMap;
     gRaceRegsB.horizonMap2 = LEVEL.horizonMap2;
-    gRaceRegsB.unk24 = 0;
-    gRaceRegsB.unk20 = 0;
+    gRaceRegsB.horizonColumn2 = 0;
+    gRaceRegsB.horizonColumn = 0;
     DRAW_MAP(gRaceRegsB.groundMap, gGroundBlocks, 0x06000000, 64, 128, 2)
     DRAW_MAP(gRaceRegsB.unkC, gGroundBlocks, 0x06004000, 64, 128, 2)
     DRAW_MAP(gRaceRegsB.horizonMap, gGroundBlocks, 0x06008000, 16, 10, 2)

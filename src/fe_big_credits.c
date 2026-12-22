@@ -21,10 +21,10 @@ void credits_script_update(void)
         credits_end();
         return;
     }
-    switch (gGameMode.unkF6) {
+    switch (gGameMode.creditsFade) {
     case 0:
-        if (gGameMode.unkF4)
-            gGameMode.unkF4--;
+        if (gGameMode.creditsTimer)
+            gGameMode.creditsTimer--;
         else
             next = 1;
         break;
@@ -32,52 +32,52 @@ void credits_script_update(void)
         gScene->brightness += 8;
         if ((s16)gScene->brightness > 0xFF) {
             gScene->brightness = 0x100;
-            gGameMode.unkF6 = 2;
+            gGameMode.creditsFade = 2;
         }
-        spr_set_pos(gGameMode.unkEE, gGameMode.unkF0, gGameMode.unkF2, 0);
+        spr_set_pos(gGameMode.creditsSprite, gGameMode.creditsX, gGameMode.creditsY, 0);
         break;
     case 2:
-        if (gGameMode.unkF4)
-            gGameMode.unkF4--;
+        if (gGameMode.creditsTimer)
+            gGameMode.creditsTimer--;
         else
-            gGameMode.unkF6 = 3;
-        spr_set_pos(gGameMode.unkEE, gGameMode.unkF0, gGameMode.unkF2, 0);
+            gGameMode.creditsFade = 3;
+        spr_set_pos(gGameMode.creditsSprite, gGameMode.creditsX, gGameMode.creditsY, 0);
         break;
     case 3:
         gScene->brightness -= 8;
         if ((s16)gScene->brightness <= 0) {
             gScene->brightness = 0;
-            gGameMode.unkF6 = 0;
+            gGameMode.creditsFade = 0;
         }
-        spr_set_pos(gGameMode.unkEE, gGameMode.unkF0, gGameMode.unkF2, 0);
+        spr_set_pos(gGameMode.creditsSprite, gGameMode.creditsX, gGameMode.creditsY, 0);
         break;
     }
     if (next) {
-        step = &gCreditsScript[gGameMode.unkF8];
+        step = &gCreditsScript[gGameMode.creditsStep];
         switch (step->command) {
         case 0:
             break;
         case 1:
-            gGameMode.unkF6 = 0;
-            gGameMode.unkF4 = step->args[0];
+            gGameMode.creditsFade = 0;
+            gGameMode.creditsTimer = step->args[0];
             break;
         case 5:
             credits_end();
             break;
         case 3:
             gScene->brightness = 0;
-            gGameMode.unkF6 = 1;
-            gGameMode.unkEE = text_sprite_create(step->args[0], 1);
-            spr_set_layer(gGameMode.unkEE, 0, 0);
-            spr_set_pos(gGameMode.unkEE, 0, 0, 0x40);
-            gGameMode.unkF0 = step->args[1] - gTextWidth / 2;
-            gGameMode.unkF2 = step->args[2] - gTextHeight / 2;
-            gGameMode.unkF4 = step->args[3];
+            gGameMode.creditsFade = 1;
+            gGameMode.creditsSprite = text_sprite_create(step->args[0], 1);
+            spr_set_layer(gGameMode.creditsSprite, 0, 0);
+            spr_set_pos(gGameMode.creditsSprite, 0, 0, 0x40);
+            gGameMode.creditsX = step->args[1] - gTextWidth / 2;
+            gGameMode.creditsY = step->args[2] - gTextHeight / 2;
+            gGameMode.creditsTimer = step->args[3];
             gScene->flags |= 0x10;
             break;
         case 2:
-            gGameMode.unkF6 = 0;
-            gGameMode.unkF4 = 0;
+            gGameMode.creditsFade = 0;
+            gGameMode.creditsTimer = 0;
             gGameMode.creditsShift ^= 1;
             break;
         case 4:
@@ -90,6 +90,6 @@ void credits_script_update(void)
             scene_set_state(5);
             break;
         }
-        gGameMode.unkF8++;
+        gGameMode.creditsStep++;
     }
 }

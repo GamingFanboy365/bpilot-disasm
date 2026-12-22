@@ -55,7 +55,7 @@ struct BossAi {
     /* 11C */ s32 shakePitchTarget;
     /* 120 */ s32 shakePitch;
     /* 124 */ s32 hitTimer;
-    /* 128 */ s32 unk128;       /* from the CharInfo */
+    /* 128 */ s32 rollSample;
     /* 12C */ s32 engineSample;
     /* 130 */ s32 enginePitch;
     /* 134 */ s32 engineVolume;

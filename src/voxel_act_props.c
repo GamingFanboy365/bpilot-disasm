@@ -294,7 +294,7 @@ void start_lights_init(struct Object *obj)
     obj->unk24 = 5;
     obj->flags |= 0x4000;
     obj->y = record->z << 8;
-    obj->yaw = record->unkA;
+    obj->yaw = record->yaw;
     lights->palette = 0x76;
     lights->state = 1;
 }
@@ -427,7 +427,7 @@ void start_lamp_init(struct Object *obj)
     obj->pieces->frame = 0;
     obj->flags |= 0x4000;
     obj->y = record->z << 8;
-    obj->yaw = record->unkA;
+    obj->yaw = record->yaw;
 }
 
 void start_lamp_update(struct Object *obj)

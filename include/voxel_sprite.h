@@ -22,7 +22,7 @@ struct SpriteFrame {
 
 struct SpriteAnim {
     u8 frameCount;
-    u8 unk1;
+    u8 waveAngle;               /* of a text that waves */
     u16 tileCount;
     struct SpriteFrame frames[1];
 };

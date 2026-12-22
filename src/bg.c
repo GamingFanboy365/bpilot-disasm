@@ -121,14 +121,14 @@ void bg_calc_scroll(struct BgLayer *layer)
     s32 tileY;
 
     if ((layer->flags & (BGF_SCROLL_X | BGF_SCROLL_Y)) == (BGF_SCROLL_X | BGF_SCROLL_Y)) {
-        layer->scrollX = layer->unk44;
-        layer->scrollY = layer->unk48;
+        layer->scrollX = layer->bgX;
+        layer->scrollY = layer->bgY;
     } else if ((layer->flags & (BGF_SCROLL_X | BGF_SCROLL_Y)) == BGF_SCROLL_X) {
-        layer->scrollX = layer->unk44;
+        layer->scrollX = layer->bgX;
         layer->scrollY = 0;
     } else if ((layer->flags & (BGF_SCROLL_X | BGF_SCROLL_Y)) == BGF_SCROLL_Y) {
         layer->scrollX = 0;
-        layer->scrollY = layer->unk48;
+        layer->scrollY = layer->bgY;
     } else {
         layer->scrollX = 0;
         layer->scrollY = 0;
@@ -187,7 +187,7 @@ void bg_free(void)
             gBgSystem->layers[i].blocks = NULL;
         }
     }
-    mem_free_checked(gBgSystem->unk0);
+    mem_free_checked(gBgSystem->tiles);
     mem_free(gBgSystem);
     gBgSystem = NULL;
 }

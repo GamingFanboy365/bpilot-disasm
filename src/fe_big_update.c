@@ -51,8 +51,8 @@ void fe_update(void)
     s32 done;
 
     fe_bg_crossfade_update();
-    if (gFe->unk124) {
-        gFe->unk124 = 0;
+    if (gFe->phaseNew) {
+        gFe->phaseNew = 0;
         switch (gFe->phase) {
         case 0:
             if (gLinkMode) {
@@ -72,11 +72,11 @@ void fe_update(void)
             }
             gFe->slideTimer = 30;
             *(s32 *)gFe->unk148 = 0;
-            gFe->unk10C[0] = 12;
+            gFe->actionRepeat = 12;
             gFe->titleShown = 0;
             gFe->footerShown = 0;
-            if (gFe->unk2A8)
-                gFe->unk2A8 = 0;
+            if (gFe->keepWindow)
+                gFe->keepWindow = 0;
             else
                 REG16(0x04000000) &= ~0x2000;
             gGameMode.state = gFe->nextState;
@@ -127,42 +127,42 @@ void fe_update(void)
         break;
 #ifdef VERSION_PROTO
     case 1:
-        gFe->unk170 = snd_play(0xF1, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0xF1, 0xC0, 0x10000);
         gFe->soundCue = 0;
         break;
     case 2:
     case 3:
-        gFe->unk170 = snd_play(0xFC, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0xFC, 0xC0, 0x10000);
         gFe->soundCue = 0;
         break;
     case 4:
-        gFe->unk170 = snd_play(0xB9, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0xB9, 0xC0, 0x10000);
         gFe->soundCue = 0;
         break;
     case 5:
-        gFe->unk170 = snd_play(0xBA, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0xBA, 0xC0, 0x10000);
         gFe->soundCue = 0;
         break;
     case 6:
-        gFe->unk170 = snd_play(0xF7, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0xF7, 0xC0, 0x10000);
         gFe->soundCue = 0;
         break;
     case 7:
-        gFe->unk170 = snd_play(0xF8, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0xF8, 0xC0, 0x10000);
         gFe->soundCue = 0;
         break;
     case 8:
-        gFe->unk170 = snd_play(gCharSelectVoices[gGameMode.chosenChars[gGameMode.myLinkId]][0], 0xC0, 0x10000);
+        gFe->cueSound = snd_play(gCharSelectVoices[gGameMode.chosenChars[gGameMode.myLinkId]][0], 0xC0, 0x10000);
         gFe->soundCue = 0;
         break;
     case 9:
-        gFe->unk170 = snd_play(gCharSelectVoices[gGameMode.chosenChars[gGameMode.myLinkId]][1], 0xC0, 0x10000);
+        gFe->cueSound = snd_play(gCharSelectVoices[gGameMode.chosenChars[gGameMode.myLinkId]][1], 0xC0, 0x10000);
         gFe->soundCue = 0;
         break;
     case 10: {
         s32 volume;
 
-        switch (gFe->unk1DE4) {
+        switch (gFe->flyerStep) {
         case 0:
             volume = 0x60;
             break;
@@ -173,37 +173,37 @@ void fe_update(void)
             volume = 0;
             break;
         }
-        gFe->unk170 = snd_play(gCharCheerVoices[gGameMode.chosenChars[gGameMode.myLinkId]][rand(2)], volume, 0x10000);
+        gFe->cueSound = snd_play(gCharCheerVoices[gGameMode.chosenChars[gGameMode.myLinkId]][rand(2)], volume, 0x10000);
         gFe->soundCue = 0;
         break;
     }
 #else
     case 1:
-        gFe->unk170 = snd_play(0xF1, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0xF1, 0xC0, 0x10000);
         break;
     case 2:
     case 3:
-        gFe->unk170 = snd_play(0xB9, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0xB9, 0xC0, 0x10000);
         break;
     case 4:
-        gFe->unk170 = snd_play(0xBA, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0xBA, 0xC0, 0x10000);
         break;
     case 5:
-        gFe->unk170 = snd_play(0xF7, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0xF7, 0xC0, 0x10000);
         break;
     case 6:
-        gFe->unk170 = snd_play(0xF8, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0xF8, 0xC0, 0x10000);
         break;
     case 7:
-        gFe->unk170 = snd_play(gCharSelectVoices[gGameMode.chosenChars[gGameMode.myLinkId]][0], 0xC0, 0x10000);
+        gFe->cueSound = snd_play(gCharSelectVoices[gGameMode.chosenChars[gGameMode.myLinkId]][0], 0xC0, 0x10000);
         break;
     case 8:
-        gFe->unk170 = snd_play(gCharSelectVoices[gGameMode.chosenChars[gGameMode.myLinkId]][1], 0xC0, 0x10000);
+        gFe->cueSound = snd_play(gCharSelectVoices[gGameMode.chosenChars[gGameMode.myLinkId]][1], 0xC0, 0x10000);
         break;
     case 9: {
         s32 volume;
 
-        switch (gFe->unk1DE4) {
+        switch (gFe->flyerStep) {
         case 0:
             volume = 0x60;
             break;
@@ -214,62 +214,62 @@ void fe_update(void)
             volume = 0;
             break;
         }
-        gFe->unk170 = snd_play(gCharCheerVoices[gGameMode.chosenChars[gGameMode.myLinkId]][rand(2)], volume, 0x10000);
+        gFe->cueSound = snd_play(gCharCheerVoices[gGameMode.chosenChars[gGameMode.myLinkId]][rand(2)], volume, 0x10000);
         break;
     }
     case 10:
-        gFe->unk170 = snd_play(0xEE, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0xEE, 0xC0, 0x10000);
         break;
     case 11:
-        gFe->unk170 = snd_play(0xEF, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0xEF, 0xC0, 0x10000);
         break;
     case 12:
-        gFe->unk170 = snd_play(0x131, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0x131, 0xC0, 0x10000);
         break;
     case 13:
-        gFe->unk170 = snd_play(0x130, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0x130, 0xC0, 0x10000);
         break;
     case 14:
-        gFe->unk170 = snd_play(0x6B, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0x6B, 0xC0, 0x10000);
         break;
     case 15:
-        gFe->unk170 = snd_play(0x6E, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0x6E, 0xC0, 0x10000);
         break;
     case 16:
-        gFe->unk170 = snd_play(0x6D, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0x6D, 0xC0, 0x10000);
         break;
     case 17:
-        gFe->unk170 = snd_play(0x74, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0x74, 0xC0, 0x10000);
         break;
     case 18:
-        gFe->unk170 = snd_play(0xAB, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0xAB, 0xC0, 0x10000);
         break;
     case 19:
-        gFe->unk170 = snd_play(0xF1, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0xF1, 0xC0, 0x10000);
         break;
     case 20:
-        gFe->unk170 = snd_play(0xAE, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0xAE, 0xC0, 0x10000);
         break;
     case 21:
-        gFe->unk170 = snd_play(0x51, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0x51, 0xC0, 0x10000);
         break;
     case 22:
-        gFe->unk170 = snd_play(0x6C, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0x6C, 0xC0, 0x10000);
         break;
     case 23:
-        gFe->unk170 = snd_play(0xA0, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0xA0, 0xC0, 0x10000);
         break;
     case 24:
-        gFe->unk170 = snd_play(0xF6, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0xF6, 0xC0, 0x10000);
         break;
     case 27:
-        gFe->unk170 = snd_play(0xAE, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0xAE, 0xC0, 0x10000);
         break;
     case 26:
-        gFe->unk170 = snd_play(0x132, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0x132, 0xC0, 0x10000);
         break;
     case 25:
-        gFe->unk170 = snd_play(0xE0, 0xC0, 0x10000);
+        gFe->cueSound = snd_play(0xE0, 0xC0, 0x10000);
         break;
 #endif
     }
@@ -277,7 +277,7 @@ void fe_update(void)
     gFe->soundCue = 0;
 #endif
     if (phase != gFe->phase)
-        gFe->unk124 = 1;
+        gFe->phaseNew = 1;
     if (gCubeWipe) {
         for (i = 0; i < 6; i++) {
             for (j = 0; j < 4; j++) {

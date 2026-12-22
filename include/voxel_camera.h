@@ -114,21 +114,21 @@ struct Camera {
 /* Records of a course; they stand at odd addresses */
 struct CoursePoint1 {           /* 14 bytes */
     u16 type;
-    u16 unk2;
-    u16 unk4;
+    u16 x;
+    u16 z;
     s16 id;
     s16 sub;
-    u16 unkA;
-    u16 unkC;                   /* bits 0-9 type, 10-15 branch */
+    u16 kind;
+    u16 height;                 /* bits 0-9 height, 10-15 kind of height */
 } __attribute__((packed));
 
 struct CoursePoint2 {           /* 12 bytes */
     u16 type;
-    u16 unk2;
-    u16 unk4;
+    u16 x;
+    u16 z;
     s16 id;
-    u16 unk8;
-    u16 unkA;
+    u16 next1;
+    u16 next2;
 } __attribute__((packed));
 
 struct CoursePoint3 {           /* a node of a camera path */

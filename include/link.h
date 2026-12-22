@@ -50,7 +50,7 @@ struct Link {
     /* E7 */ u8 myId;
     /* E8 */ u32 present;       /* 0x10 << player */
     /* EC */ u32 lastTransfers;
-    /* F0 */ u8 unkF0;
+    /* F0 */ u8 doneBefore;     /* .done of the last vblank */
     /* F1 */ u8 steady[LINK_PLAYERS];   /* transfers in a row that a new player answered */
     /* F5 */ u8 locked;         /* the number of players is final */
 };

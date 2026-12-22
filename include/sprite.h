@@ -21,7 +21,7 @@ struct SprFrame {
 
 struct SprAnim {
     u8 frameCount;
-    u8 unk1;
+    u8 waveAngle;               /* of a text that waves */
     u16 tileCount;
     struct SprFrame frames[1];
 };

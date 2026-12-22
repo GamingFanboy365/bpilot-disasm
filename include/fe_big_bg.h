@@ -30,13 +30,13 @@ struct BgLayer {
     u8 size;
     u8 priority;
     u8 screenBlock;
-    u16 unk30;
+    u16 parallax;
     s32 unk34;
     s32 unk38;
     s32 unk3C;
     s32 unk40;
-    s32 unk44;
-    s32 unk48;
+    s32 bgX;                    /* scroll registers */
+    s32 bgY;
     u8 unk4C[8];
 };
 
@@ -63,7 +63,7 @@ struct SetupLayer {
     u16 tiles;
     u16 flags;
     u8 priority;
-    u16 unkE;
+    u16 parallax;
     s32 unk10;
     s32 unk14;
 };

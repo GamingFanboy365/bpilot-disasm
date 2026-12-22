@@ -177,9 +177,9 @@ struct GameSetup {
 
 /* Object.data of the camera */
 struct CameraData {
-    s32 unk0;
+    s32 swing;                  /* angle beside the plane, camera_chase */
     s32 mode;
-    s32 unk8;
+    s32 flags;                  /* 1: camera_chase follows at once when the flight is over */
     s32 checkpoint;
 };
 

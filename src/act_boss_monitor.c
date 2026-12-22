@@ -126,7 +126,7 @@ void act_boss_monitor(struct Object *obj)
         if (MONITOR(obj)->timer > 0) {
             MONITOR(obj)->timer -= 2;
         } else {
-            music_request(gLevelHeaders[gGameSetup.level].unk6C[2], 0);
+            music_request(gLevelHeaders[gGameSetup.level].raceMusic, 0);
             gGameSetup.phase = 7;
         }
         break;

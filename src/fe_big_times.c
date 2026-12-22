@@ -88,14 +88,14 @@ s32 state_55_timetrial_timesheet(void)
 
         course_records_create(1);
         spr_res_load(SPRITE_ID(99));
-        gFe->unk280.sprite = spr_create(SPRITE_ID(99));
-        spr_set_layer(gFe->unk280.sprite, 40, 1);
-        spr_set_scale(gFe->unk280.sprite, 0x180, 0x180, 0);
-        gFe->unk280.x = gResultsBackdropPos.x;
-        gFe->unk280.y = gResultsBackdropPos.y;
-        gFe->unk280.flags = 0x80;
-        gFe->unk280.slideFrom = 1;
-        gFe->unk280.slideDelay = 20;
+        gFe->backdrop.sprite = spr_create(SPRITE_ID(99));
+        spr_set_layer(gFe->backdrop.sprite, 40, 1);
+        spr_set_scale(gFe->backdrop.sprite, 0x180, 0x180, 0);
+        gFe->backdrop.x = gResultsBackdropPos.x;
+        gFe->backdrop.y = gResultsBackdropPos.y;
+        gFe->backdrop.flags = 0x80;
+        gFe->backdrop.slideFrom = 1;
+        gFe->backdrop.slideDelay = 20;
         fe_slide_setup(40, 5, 4);
         gFe->step = 3;
         break;
@@ -154,8 +154,8 @@ s32 state_55_timetrial_timesheet(void)
         }
         return 0;
     }
-    spr_anim_loop(gFe->unk280.sprite, 0x40);
-    fe_item_draw(&gFe->unk280);
+    spr_anim_loop(gFe->backdrop.sprite, 0x40);
+    fe_item_draw(&gFe->backdrop);
     for (k = 0; k < gGameMode.lapCount; k++) {
         fe_item_draw(&gFe->lapNames[k]);
         fe_item_draw(&gFe->lapTimes[k]);

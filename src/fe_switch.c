@@ -189,7 +189,7 @@ s32 fe_bg_crossfade_update(void)
         gFe->scroll[0].x = gFe->nextBackground << 16;
         gFe->scroll[0].y = FE_BACKGROUND * 288 << 8;
         pal_bg_load(gFeBackgroundPalettes[FE_BACKGROUND]);
-        *(u16 *)gFe->unk6 = gFe->brightness - 1;
+        gFe->brightnessShown = gFe->brightness - 1;
         gFe->bgFade = 4;
         break;
     case 6:

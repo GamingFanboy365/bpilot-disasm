@@ -11,7 +11,7 @@ void arrow_sign_init(struct Object *obj)
 {
     obj->unk24 = 8;
     obj->flags |= 0x2000;
-    obj->y = (obj->record->unkA + 10) << 8;
+    obj->y = (obj->record->yaw + 10) << 8;
     obj->yaw = (obj->record->z + 0x8000) & 0xFFFF;
 }
 
@@ -49,7 +49,7 @@ void boost_ring_init(struct Object *obj)
 {
     obj->unk24 = 6;
     obj->flags |= 0x8000;
-    obj->yaw = (obj->record->unkA + 0x8000) & 0xFFFF;
+    obj->yaw = (obj->record->yaw + 0x8000) & 0xFFFF;
     obj->y = obj->record->z << 8;
 }
 

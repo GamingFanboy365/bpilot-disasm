@@ -49,12 +49,12 @@ void fe_init(void)
     gFe->nextState = gGameMode.state;
     gFe->unkDC = 0;
     gFe->phase = 0;
-    gFe->unk124 = 1;
+    gFe->phaseNew = 1;
     fe_slide_setup(30, 8, 8);
-    gFe->unkFC = 0;
-    gFe->unk100 = 0;
-    gFe->unk104 = 0;
-    gFe->unk108 = 0;
+    gFe->actionWait[0] = 0;
+    gFe->actionWait[1] = 0;
+    gFe->actionWait[2] = 0;
+    gFe->actionWait[3] = 0;
     *(s32 *)gFe->unk148 = 0;
     for (k = 0; k < 4; k++) {
         gFe->scroll[k].x = 0;
@@ -63,7 +63,7 @@ void fe_init(void)
     gFe->bgFade = 0;
     gFe->brightness = 0x100;
     gFe->soundCue = 0;
-    gFe->unk170 = -1;
+    gFe->cueSound = -1;
     gFe->wipeOpen = 0;
 #ifdef VERSION_PROTO
     gFe->wipeStarted = 0;
@@ -98,10 +98,10 @@ void fe_init(void)
     case 43:
     case 53:
     case 54:
-        gFe->unk2A8 = 1;
+        gFe->keepWindow = 1;
         break;
     default:
-        gFe->unk2A8 = gRaceResults.ending == 3;
+        gFe->keepWindow = gRaceResults.ending == 3;
         break;
     }
     if (fe_get_mode_class() == 1)
@@ -140,7 +140,7 @@ void fe_init(void)
         }
     }
     for (j = 0; j < gGameMode.racerCount; j++) {
-        gGameMode.racers[j].unk4 = gRaceResults.place[j];
+        gGameMode.racers[j].place = gRaceResults.place[j];
         gGameMode.racers[j].behind = gRaceResults.lapMarks[j][gGameMode.lapCount - 1] - best;
         gGameMode.racers[j].finished = 1;
     }
@@ -172,7 +172,7 @@ void fe_init(void)
             if (gRaceResults.ending == 3)
                 gGameMode.feReturn = 3;
             for (m = 0; m < gGameMode.playerCount; m++)
-                gGameMode.racers[m].unk4 = gGameSetup.place[m];
+                gGameMode.racers[m].place = gGameSetup.place[m];
         } else if (gRaceResults.ending == 3) {
             gGameMode.feReturn = 3;
         } else if (gGameSetup.place[gGameMode.myLinkId] == gGameMode.myLinkId) {

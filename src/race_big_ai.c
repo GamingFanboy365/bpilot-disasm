@@ -20,8 +20,8 @@ static inline s32 ai_reset_from_78(struct AiRacer *ai)
     ai->unk84 = 0;
     ai->unk88 = -1;
     ai->unk8C = -1;
-    ai->unk78 = 0;
-    ai->unk7C = -1;
+    ai->turboNow = 0;
+    ai->turboEnter = -1;
     return -1;
 }
 
@@ -44,8 +44,8 @@ void init_comp_player(struct Object *obj)
     obj->flags = 1;
     ai = &gAiRacers[RACER_INFO(obj)->index];
     character = racer_init_character(obj);
-    ai->unk150 = character->unk6C;
-    ai->unk154 = character->unk70;
+    ai->throttleCurve = character->throttleCurve;
+    ai->brakeCurve = character->brakeCurve;
     speed = NULL;
     switch (gGameSetup.mode) {
     case 0:
@@ -69,32 +69,32 @@ void init_comp_player(struct Object *obj)
     /* (one scratch register differs from the ROM) */
     ai->spread = gGameSetup.spread[gGameSetup.character[RACER_INFO(obj)->index]];
     if (ai->spread != 0) {
-        ai->spread += (rng_b_u16() * (speed->unk4[1] << 1) >> 16) - speed->unk4[1];
-        ai->spread = ai->spread * speed->unk4[2] >> 8;
+        ai->spread += (rng_b_u16() * (speed->spreadRandom << 1) >> 16) - speed->spreadRandom;
+        ai->spread = ai->spread * speed->spreadFactor >> 8;
         if (ai->spread < 0)
             ai->spread = 0;
         else if (ai->spread > 0x10000)
             ai->spread = 0x10000;
     }
-    high = (character->unk34 * speed->factor) >> 16;
-    low = (character->unk34 * speed->unk4[0]) >> 16;
-    ai->unk148 = top = high - ((high - low) * ai->spread >> 16);
+    high = (character->topSpeed * speed->factor) >> 16;
+    low = (character->topSpeed * speed->slowFactor) >> 16;
+    ai->topSpeed = top = high - ((high - low) * ai->spread >> 16);
 #else
     ai->spread = 0;
-    top = (character->unk34 * speed->factor) >> 16;
-    ai->unk148 = top;
+    top = (character->topSpeed * speed->factor) >> 16;
+    ai->topSpeed = top;
 #endif
-    ai->unk14C = sdiv(0x10000000, top);
-    ai->unk144 = character->unk38;
+    ai->speedScale = sdiv(0x10000000, top);
+    ai->cruiseSpeed = character->cruiseSpeed;
     ai->hitSpeed = character->hitSpeed;
     ai->speed = sdiv(0x2BC0000, top);
     ai->maxY = character->maxY;
     ai->minY = character->minY;
     ai->cruiseY = character->minY + ((character->maxY - character->minY) >> 1);
     heading = RACER_INFO(obj)->heading;
-    ai->unkC = heading;
-    ai->unk6 = heading;
-    ai->unk0 = 0;
+    ai->heading = heading;
+    ai->shownHeading = heading;
+    ai->state = 0;
     index = gAiPathHeader;
     node0 = &gAiPathNodes[index];
     f0 = ai_pick_gate_fraction(obj, ai, node0);
@@ -119,7 +119,7 @@ void init_comp_player(struct Object *obj)
     ai->gateZ[1] = GATE_Z(node1, f1);
     ai->gateZ[2] = GATE_Z(node2, f2);
     ai->gateZ[3] = GATE_Z(node3, f3);
-    ai->unk50 = 0;
+    ai->firstGate = 0;
     ai->node = index;
     obj->unk84 = obj->x;
     obj->unk88 = obj->y;
@@ -131,23 +131,23 @@ void init_comp_player(struct Object *obj)
     obj->speedY = 0;
     obj->speedZ = 0;
     obj->yaw = 0;
-    obj->pitch = ai->unkC;
+    obj->pitch = ai->heading;
     obj->roll = 0;
     ai->engineState = 0;
     ai->engineSample = character->unkC;
     ai->maxVolume = character->maxVolume;
     RACER_INFO(obj)->engineSfx = -1;
-    RACER_INFO(obj)->unk6A = 0;
-    ai->unk54 = 0;
-    ai->unk58 = 0;
-    ai->unk5C = -1;
-    ai->unk60 = -1;
-    ai->unk64 = 0;
-    ai->unk68 = 0;
-    ai->unk6C = -1;
-    ai->unk70 = -1;
-    ai->unk74 = 0;
-    ai->unk80 = ai_reset_from_78(ai);
+    RACER_INFO(obj)->item = 0;
+    ai->yellowAhead = 0;
+    ai->yellowNow = 0;
+    ai->yellowEnter = -1;
+    ai->yellowLeave = -1;
+    ai->redAhead = 0;
+    ai->redNow = 0;
+    ai->redEnter = -1;
+    ai->redLeave = -1;
+    ai->turboAhead = 0;
+    ai->turboLeave = ai_reset_from_78(ai);
 }
 
 void racer_ai_drive(struct Object *obj)
@@ -160,20 +160,20 @@ void racer_ai_drive(struct Object *obj)
     s16 heading;
 
     info = RACER_INFO(obj);
-    ai->unkC = heading = info->heading;
-    ai->unk6 = heading;
-    ai->unk0 = 2;
-    ai->unk2 = obj->roll;
-    ai->unk4 = obj->yaw;
+    ai->heading = heading = info->heading;
+    ai->shownHeading = heading;
+    ai->state = 2;
+    ai->bank = obj->roll;
+    ai->nose = obj->yaw;
     ai->speed = info->unk48;
-    ai->unkA0 = obj->unk48;
-    ai->unkA4 = obj->unk4C;
+    ai->sideSpeed = obj->unk48;
+    ai->verticalSpeed = obj->unk4C;
     obj->class = CLASS_COMPUTER;
-    ai->unk148 = character->unk34;
-    ai->unk14C = sdiv(0x10000000, character->unk34);
-    ai->unk150 = character->unk6C;
-    ai->unk154 = character->unk70;
-    ai->unk144 = character->unk38;
+    ai->topSpeed = character->topSpeed;
+    ai->speedScale = sdiv(0x10000000, character->topSpeed);
+    ai->throttleCurve = character->throttleCurve;
+    ai->brakeCurve = character->brakeCurve;
+    ai->cruiseSpeed = character->cruiseSpeed;
     info->flags |= 0x2000000;
     ai->spread = rng_b_u16();
     ai->maxY = character->maxY;
@@ -227,20 +227,20 @@ void racer_ai_drive(struct Object *obj)
     ai->gateZ[1] = GATE_Z(node1, f1);
     ai->gateZ[2] = GATE_Z(node2, f2);
     ai->gateZ[3] = GATE_Z(node3, f3);
-    ai->unk50 = 0;
+    ai->firstGate = 0;
     ai->node = index;
     RACER_INFO(obj)->flags &= ~0xC00;
     ai->engineState = 1;
     ai->engineSample = character->unkC;
     ai->maxVolume = character->maxVolume;
-    ai->unk54 = 0;
-    ai->unk58 = 0;
-    ai->unk5C = -1;
-    ai->unk60 = -1;
-    ai->unk64 = 0;
-    ai->unk68 = 0;
-    ai->unk6C = -1;
-    ai->unk70 = -1;
-    ai->unk74 = 0;
-    ai->unk80 = ai_reset_from_78(ai);
+    ai->yellowAhead = 0;
+    ai->yellowNow = 0;
+    ai->yellowEnter = -1;
+    ai->yellowLeave = -1;
+    ai->redAhead = 0;
+    ai->redNow = 0;
+    ai->redEnter = -1;
+    ai->redLeave = -1;
+    ai->turboAhead = 0;
+    ai->turboLeave = ai_reset_from_78(ai);
 }

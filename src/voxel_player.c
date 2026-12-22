@@ -93,7 +93,7 @@ void player_init(struct Object *obj)
     obj->pieces->frame = 0;
     obj->flags |= 0x200;
     obj->flags |= 0x10000;
-    player->yaw = record->unkA;
+    player->yaw = record->yaw;
     player->pitch = 0x4000;
     stats = &player->stats;
     if (player->ai) {
@@ -895,7 +895,7 @@ void player_check_hits(struct Object *obj)
         player->boost = 1;
         player->ringState = 1;
         player->ringY = record->id << 8;
-        player->ringYaw = record->unkA;
+        player->ringYaw = record->yaw;
     }
 }
 

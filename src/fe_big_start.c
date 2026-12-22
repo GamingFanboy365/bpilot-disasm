@@ -232,7 +232,7 @@ s32 race_start(s32 next)
                 rand_seed_restore();
         } else {
             for (i = 0; i < gGameMode.racerCount; i++)
-                gGameMode.racers[i].slot = gGameMode.racerCount - gGameMode.racers[i].unk4 - 1;
+                gGameMode.racers[i].slot = gGameMode.racerCount - gGameMode.racers[i].place - 1;
         }
         break;
     case 2:
@@ -310,7 +310,7 @@ s32 race_start(s32 next)
 #ifndef VERSION_PROTO
         if (!gLinkMode) {
 #endif
-            if (gRaceParams.course != gGameMode.unk24) {
+            if (gRaceParams.course != gGameMode.ghostCourse) {
                 ghost_init();
                 gGameMode.bestRaceTime = 999999;
             }
@@ -319,9 +319,9 @@ s32 race_start(s32 next)
                 ghost_load(ghost, ghostSize);
                 gRaceParams.character[1] = 8;
             } else {
-                gRaceParams.character[1] = gGameMode.unk28;
+                gRaceParams.character[1] = gGameMode.ghostCharacter;
             }
-            gGameMode.unk24 = gRaceParams.course;
+            gGameMode.ghostCourse = gRaceParams.course;
 #ifndef VERSION_PROTO
         }
 #endif

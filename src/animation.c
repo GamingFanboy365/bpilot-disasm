@@ -5,6 +5,8 @@
 #include "game.h"
 #include "animation.h"
 
+#define RACER_FLASH 0x100000        /* as in racer.h */
+
 struct Rle8 {
     u8 unk0[0x14];
 };
@@ -333,7 +335,7 @@ void racer_flash_palette(struct Object *obj)
 
     gSprites[obj->sprite].palette = palette;
     data->flashTimer = 10;
-    data->flags |= 0x100000;
+    data->flags |= RACER_FLASH;
 }
 
 void racer_flash_end(struct Object *obj)
@@ -343,7 +345,7 @@ void racer_flash_end(struct Object *obj)
     racer_restore_palette(obj);
     data = obj->data;
     data->flashTimer = 0;
-    data->flags &= ~0x100000;
+    data->flags &= ~RACER_FLASH;
 }
 
 void racer_flash_update(struct Object *obj)

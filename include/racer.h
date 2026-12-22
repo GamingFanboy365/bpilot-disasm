@@ -17,7 +17,8 @@
 #define RACER_AIMED_AT 0x20000
 #define RACER_OUT 0x40000       /* out of the battle */
 #define RACER_REMOVED 0x80000
-#define RACER_FLASH 0x200000
+#define RACER_FLASH 0x100000          /* the palette flashes */
+#define RACER_SHAKE 0x200000          /* the plane shakes after a light hit */
 
 /* Object.data of a plane */
 struct RacerInfo {
@@ -33,15 +34,15 @@ struct RacerInfo {
     /* 1C */ s32 unk1C;
     /* 20 */ s32 unk20;
     /* 24 */ s32 unk24;
-    /* 28 */ s32 unk28;
+    /* 28 */ s32 cameraShakeY;  /* added to the height of the camera */
     /* 2C */ s32 unk2C;
-    /* 30 */ s32 unk30;
+    /* 30 */ s32 cameraYaw;     /* wanted by the plane, camera_chase limits it to 2000 */
     /* 34 */ s32 unk34;
     /* 38 */ s16 unk38;
     /* 3A */ s16 unk3A;
-    /* 3C */ s32 unk3C;
-    /* 40 */ s32 unk40;
-    /* 44 */ s32 unk44;
+    /* 3C */ s32 followX;       /* boss race: where the camera is behind */
+    /* 40 */ s32 followY;
+    /* 44 */ s32 followZ;
     /* 48 */ s32 unk48;
     /* 4C */ s32 unk4C;
     /* 50 */ s32 unk50;
@@ -51,20 +52,23 @@ struct RacerInfo {
     /* 5C */ s16 unk5C;
     /* 5E */ s16 invincibleTimer;
     /* 60 */ s16 wobbleTimer;
-    /* 62 */ s16 unk62;
-    /* 64 */ s16 unk64[2];
-    /* 68 */ s16 unk68;
-    /* 6A */ s16 unk6A;
-    /* 6C */ s16 unk6C;
+    /* 62 */ s16 pellets;       /* left to fire, up to 6 */
+    /* 64 */ s16 pelletTimer;   /* until the next one comes back */
+    /* 66 */ s16 unk66;
+    /* 68 */ s16 hitShakeTimer; /* the plane shakes after a light hit, while RACER_SHAKE is set */
+    /* 6A */ s16 item;          /* ITEM_... in weapon.h */
+    /* 6C */ s16 letters;       /* KONG letters, see RacerData */
     /* 6E */ s16 boostCount;
-    /* 70 */ s16 unk70[2];
+    /* 70 */ s32 nodeDistance;  /* to the line of the next track node, negative before it */
     /* 74 */ s16 score;
-    /* 76 */ s16 unk76[2];      /* [0]: node of the track */
-    /* 7A */ s8 unk7A;          /* place at the end in the upper bits */
+    /* 76 */ u16 trackNode;
+    /* 78 */ u8 lapBack;        /* see RacerData */
+    /* 79 */ u8 wrongWay;
+    /* 7A */ s8 unk7A;          /* newLap and, in the upper bits, finished of RacerData */
     /* 7B */ s8 lap;            /* from 1 */
     /* 7C */ u8 isGhost;
     /* 7D */ u8 unk7D[7];
-    /* 84 */ s32 unk84;
+    /* 84 */ s32 energy;        /* battle and boss race, 0x10000 full */
     /* 88 */ s32 engineSfx;     /* handle */
     /* 8C */ s32 isAudible;     /* near enough to the local player for an engine sound */
     /* 90 */ s32 distance;      /* from the camera, 0x800: silent */
@@ -133,9 +137,9 @@ struct Racer {
     /* 168 */ s32 unk168;
     /* 16C */ s32 unk16C[4];
     /* 17C */ s32 autopilotSpeed;
-    /* 180 */ s32 unk180;
+    /* 180 */ s32 hitShake;     /* of the camera, fades */
     /* 184 */ s32 unk184;
-    /* 188 */ s32 unk188;
+    /* 188 */ s32 rollSample;   /* sound of engineState 3 to 6 */
     /* 18C */ s32 engineSample;
     /* 190 */ s32 enginePitch;
     /* 194 */ s32 engineVolume;
@@ -161,70 +165,80 @@ struct Racer {
 
 /* A computer racer, by RacerInfo.index */
 struct AiRacer {
-    /* 000 */ s16 unk0;
-    /* 002 */ s16 unk2;
-    /* 004 */ s16 unk4;
-    /* 006 */ s16 unk6;
-    /* 008 */ s32 unk8;
-    /* 00C */ s16 unkC;
+    /* 000 */ u16 state;        /* 0 to be set up, 1 before the start, 2 flying */
+    /* 002 */ s16 bank;
+    /* 004 */ s16 nose;         /* nose down is positive */
+    /* 006 */ s16 shownHeading;
+    /* 008 */ s32 turnSpeed;
+    /* 00C */ s16 heading;
     /* 010 */ s32 spread;       /* how far it strays from the ideal line */
-    /* 014 */ s32 unk14[2];
+    /* 014 */ s32 aimSpeed;
+    /* 018 */ s32 aimTime;      /* place of the aim between the middle two gates, 0-0x1000 */
     /* 01C */ s32 node;         /* the last of the four gates ahead */
     /* 020 */ s32 gateX[4];     /* where it wants to cross them */
     /* 030 */ s32 gateY[4];
     /* 040 */ s32 gateZ[4];
-    /* 050 */ s32 unk50;
-    /* 054 */ s32 unk54;
-    /* 058 */ s32 unk58;
-    /* 05C */ s32 unk5C;
-    /* 060 */ s32 unk60;
-    /* 064 */ s32 unk64;
-    /* 068 */ s32 unk68;
-    /* 06C */ s32 unk6C;
-    /* 070 */ s32 unk70;
-    /* 074 */ s32 unk74;
-    /* 078 */ s32 unk78;
-    /* 07C */ s32 unk7C;
-    /* 080 */ s32 unk80;
+    /* 050 */ s32 firstGate;    /* oldest of the four, they are a ring */
+    /* 054 */ s32 yellowAhead;  /* the gates ahead are in a yellowZone */
+    /* 058 */ s32 yellowNow;    /* the plane is in it */
+    /* 05C */ s32 yellowEnter;  /* node where it begins, -1 none */
+    /* 060 */ s32 yellowLeave;
+    /* 064 */ s32 redAhead;     /* the gates ahead are in a redZone */
+    /* 068 */ s32 redNow;       /* the plane is in it */
+    /* 06C */ s32 redEnter;     /* node where it begins, -1 none */
+    /* 070 */ s32 redLeave;
+    /* 074 */ s32 turboAhead;   /* the gates ahead are in a turboZone */
+    /* 078 */ s32 turboNow;     /* the plane is in it */
+    /* 07C */ s32 turboEnter;   /* node where it begins, -1 none */
+    /* 080 */ s32 turboLeave;
     /* 084 */ s32 unk84;
     /* 088 */ s32 unk88;
     /* 08C */ s32 unk8C;
     /* 090 */ s32 unk90[3];
     /* 09C */ s32 speed;
-    /* 0A0 */ s32 unkA0;
-    /* 0A4 */ s32 unkA4;
+    /* 0A0 */ s32 sideSpeed;
+    /* 0A4 */ s32 verticalSpeed;
     /* 0A8 */ s32 cruiseY;
     /* 0AC */ s32 maxY;
     /* 0B0 */ s32 minY;
-    /* 0B4 */ s32 unkB4;
-    /* 0B8 */ s32 unkB8;
-    /* 0BC */ s32 unkBC[12];
-    /* 0EC */ s32 unkEC;
-    /* 0F0 */ s32 unkF0;
-    /* 0F4 */ s32 unkF4;
-    /* 0F8 */ s32 unkF8;
-    /* 0FC */ s32 unkFC;
-    /* 100 */ s32 unk100;
+    /* 0B4 */ s16 hitYaw;
+    /* 0B8 */ s32 hitStage;     /* 0 falls, then counts the bounces */
+    /* 0BC */ s32 handicap;     /* +0x10000: factor of the speed */
+    /* 0C0 */ struct {
+        s32 wanted;
+        s32 value;
+        s32 speed;
+    } wobble[3];                /* bank, nose, heading; while RACER_WOBBLE is set */
+    /* 0E4 */ s32 wobbling;
+    /* 0E8 */ s32 shakeRollTarget;      /* the same after a light hit */
+    /* 0EC */ s32 shakeRoll;
+    /* 0F0 */ s32 shakeYawTarget;
+    /* 0F4 */ s32 shakeYaw;
+    /* 0F8 */ s32 shakePitchTarget;
+    /* 0FC */ s32 shakePitch;
+    /* 100 */ s32 shaking;
     /* 104 */ s32 engineSample;
     /* 108 */ s32 enginePitch;
     /* 10C */ s32 engineVolume;
     /* 110 */ s32 engineState;
-    /* 114 */ s32 unk114;
-    /* 118 */ s16 unk118;
+    /* 114 */ s32 spinBounces;
+    /* 118 */ s16 spinPitchSpeed;
+    /* 11A */ s16 spinPitch;
     /* 11C */ s32 boostState;
-    /* 120 */ s32 unk120[2];
-    /* 128 */ s32 unk128;
-    /* 12C */ s32 unk12C;
-    /* 130 */ s32 unk130;
-    /* 134 */ s32 unk134;
-    /* 138 */ s32 unk138;
+    /* 120 */ s32 boostPower;   /* 0-0x10000, adds up to 0x780 to the speed */
+    /* 124 */ s32 boostTime;
+    /* 128 */ s32 trailTimer;
+    /* 12C */ s32 boostBase;    /* time of the boost */
+    /* 130 */ s32 boostExtra;   /* more of it for the racers behind */
+    /* 134 */ s32 boostShort;   /* only 0.8 of that time */
+    /* 138 */ s32 trailKind;
     /* 13C */ s32 hitSpeed;
     /* 140 */ s32 maxVolume;
-    /* 144 */ s32 unk144;
-    /* 148 */ s32 unk148;       /* top speed */
-    /* 14C */ s32 unk14C;       /* 0x10000000 / unk148 */
-    /* 150 */ const void *unk150;
-    /* 154 */ const void *unk154;
+    /* 144 */ s32 cruiseSpeed;
+    /* 148 */ s32 topSpeed;     /* world speed of speed 0x10000 */
+    /* 14C */ s32 speedScale;   /* 0x10000000 / topSpeed */
+    /* 150 */ const s32 *throttleCurve;
+    /* 154 */ const s32 *brakeCurve;
 };
 
 /* gPlayerPads: the keys of one player */
@@ -242,7 +256,10 @@ struct AiPathNode {
     /* 04 */ s16 z;
     /* 06 */ u16 firstLink;
     /* 08 */ u16 linkCount;
-    /* 0A */ u16 unkA[4];
+    /* 0A */ u16 unkA;
+    /* 0C */ u16 turboZone;    /* here a computer racer may use this item */
+    /* 0E */ u16 redZone;      /* red zingers; in a boss race the pellets that the boss fires here */
+    /* 10 */ u16 yellowZone;   /* yellow zingers; in a boss race a boss shot */
     /* 12 */ u16 fixedHeight;
     /* 14 */ s16 gateX;          /* one end of the gate */
     /* 16 */ s16 gateZ;
@@ -323,8 +340,8 @@ struct CharInfo {
     /* 28 */ s32 unk28;
     /* 2C */ s32 unk2C;
     /* 30 */ s32 unk30;
-    /* 34 */ s32 unk34;
-    /* 38 */ s32 unk38;
+    /* 34 */ s32 topSpeed;      /* world speed of speed 0x10000 */
+    /* 38 */ s32 cruiseSpeed;   /* speed without the throttle */
     /* 3C */ s32 maxY;
     /* 40 */ s32 minY;
     /* 44 */ s32 unk44;
@@ -334,9 +351,11 @@ struct CharInfo {
     /* 54 */ s32 unk54;
     /* 58 */ s32 unk58;
     /* 5C */ s32 hitSpeed;
-    /* 60 */ s32 unk60[3];
-    /* 6C */ const void *unk6C;
-    /* 70 */ const void *unk70;
+    /* 60 */ s32 pelletUp;      /* where its pellets start */
+    /* 64 */ s32 pelletFront;
+    /* 68 */ s32 unk68;
+    /* 6C */ const s32 *throttleCurve;  /* acceleration by speed >> 11 */
+    /* 70 */ const s32 *brakeCurve;
 };
 
 struct Checkpoint {
@@ -387,7 +406,9 @@ extern s16 gAiPathCount;
 
 struct CompSpeed {
     s32 factor;                 /* 16.16 */
-    s32 unk4[3];
+    s32 slowFactor;             /* the same for a racer with full spread (prototype) */
+    s32 spreadRandom;
+    s32 spreadFactor;           /* 24.8 */
 };
 
 extern const struct CompSpeed gCompSpeedByClass[6];

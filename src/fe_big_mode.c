@@ -217,8 +217,8 @@ s32 state_01_mode_select(void)
         done = fe_slide_out(30, 1);
         break;
     }
-    gFe->unk348[0] += 18;
-    scale = (sin_get(gFe->unk348[0]) >> 3) + 0x100;
+    gFe->pulse += 18;
+    scale = (sin_get(gFe->pulse) >> 3) + 0x100;
     for (n = 0; n < gFe->modeCount; n++) {
         button = &gFe->modes[n];
         if (n == gGameMode.gameType)

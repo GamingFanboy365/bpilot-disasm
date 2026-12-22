@@ -4,7 +4,6 @@
 #include "link.h"
 
 #define KEY(keys, bit) ((keys) >> (bit) & 1)
-#define ACTION_WAIT(fe, player) ((&(fe)->unkFC)[player])
 
 extern void fe_item_draw(struct FeItem *item);
 extern void hdma_vblank(void);
@@ -49,7 +48,7 @@ void fe_slide_setup(s32 time, s32 x, s32 y)
     gFe->slideTimer = time;
     gFe->slideX = x;
     gFe->slideY = y;
-    gFe->unk348[0] = 0;
+    gFe->pulse = 0;
 }
 
 /* Class of the mode that is being chosen */
@@ -136,15 +135,15 @@ void fe_read_actions(s32 player, s32 linked)
         pressed = gKeysHeld.pressed;
         held = gKeysHeld.held;
     }
-    *(s32 *)&gFe->unk10C[4] = 0;
+    gFe->heldSide = 0;
     if (*(s32 *)gFe->unk148 == 0) {
         gFe->action[player] = 0;
         return;
     }
-    if (ACTION_WAIT(gFe, player))
-        ACTION_WAIT(gFe, player)--;
+    if (gFe->actionWait[player])
+        gFe->actionWait[player]--;
     if (!(held & 0x3FF))
-        gFe->unk10C[0] = 12;
+        gFe->actionRepeat = 12;
     if (KEY(pressed, 0)) {
         gFe->action[player] = 5;
     } else if (KEY(pressed, 3)) {
@@ -153,20 +152,20 @@ void fe_read_actions(s32 player, s32 linked)
         gFe->action[player] = 8;
     } else if (KEY(pressed, 1)) {
         gFe->action[player] = 7;
-    } else if (KEY(pressed, 6) || (ACTION_WAIT(gFe, player) == 0 && KEY(held, 6))) {
+    } else if (KEY(pressed, 6) || (gFe->actionWait[player] == 0 && KEY(held, 6))) {
         gFe->action[player] = 1;
-        ACTION_WAIT(gFe, player) = gFe->unk10C[0];
-    } else if (KEY(pressed, 7) || (ACTION_WAIT(gFe, player) == 0 && KEY(held, 7))) {
+        gFe->actionWait[player] = gFe->actionRepeat;
+    } else if (KEY(pressed, 7) || (gFe->actionWait[player] == 0 && KEY(held, 7))) {
         gFe->action[player] = 2;
-        ACTION_WAIT(gFe, player) = gFe->unk10C[0];
-    } else if (KEY(pressed, 5) || (ACTION_WAIT(gFe, player) == 0 && KEY(held, 5))) {
+        gFe->actionWait[player] = gFe->actionRepeat;
+    } else if (KEY(pressed, 5) || (gFe->actionWait[player] == 0 && KEY(held, 5))) {
         gFe->action[player] = 3;
-        ACTION_WAIT(gFe, player) = gFe->unk10C[0];
-        *(s32 *)&gFe->unk10C[4] = held & 0x20;
-    } else if (KEY(pressed, 4) || (ACTION_WAIT(gFe, player) == 0 && KEY(held, 4))) {
+        gFe->actionWait[player] = gFe->actionRepeat;
+        gFe->heldSide = held & 0x20;
+    } else if (KEY(pressed, 4) || (gFe->actionWait[player] == 0 && KEY(held, 4))) {
         gFe->action[player] = 4;
-        ACTION_WAIT(gFe, player) = gFe->unk10C[0];
-        *(s32 *)&gFe->unk10C[4] = held & 0x10;
+        gFe->actionWait[player] = gFe->actionRepeat;
+        gFe->heldSide = held & 0x10;
     } else {
         gFe->action[player] = 0;
     }

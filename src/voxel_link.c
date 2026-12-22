@@ -140,7 +140,7 @@ s32 link_vblank(void)
     s32 result, i;
     u32 mine, missing;
 
-    if (!gLink->unkF8)
+    if (!gLink->doneBefore)
         result = gLink->result;
     else
         result = 0;
@@ -220,7 +220,7 @@ s32 link_vblank(void)
     }
     if (gLink->holdFrames)
         gLink->haveFrame = 1;
-    gLink->unkF8 = gLink->done;
+    gLink->doneBefore = gLink->done;
     return gLink->result;
 }
 

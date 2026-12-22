@@ -583,13 +583,13 @@ void player_update(struct Object *obj)
             obj->flags &= ~0x40;
         } else {
             if (player->freezeTimer <= 24) {
-                if (player->unkDE >= 0)
-                    player->unkDE += 30;
+                if (player->iceShake >= 0)
+                    player->iceShake += 30;
                 else
-                    player->unkDE -= 30;
-                player->unkDE = -player->unkDE;
+                    player->iceShake -= 30;
+                player->iceShake = -player->iceShake;
             }
-            player->iceBlock->pieces->offsetX = player->unkDE >> 8;
+            player->iceBlock->pieces->offsetX = player->iceShake >> 8;
             player->iceBlock->x = obj->x;
             player->iceBlock->y = obj->y + 0x800;
             player->iceBlock->z = obj->z;

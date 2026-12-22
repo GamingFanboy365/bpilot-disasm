@@ -80,18 +80,18 @@ static inline void name_entry_wheel_draw(void)
             gFe->nameWheelTurn += speed;
     }
     for (i = 0; i < LETTERS; i++) {
-        s32 letter = wrap_range(i, gFe->unk11A8 - LETTERS / 2, gFe->unk11A8 + LETTERS / 2 - 1 + mod(2, LETTERS));
+        s32 letter = wrap_range(i, gFe->nameLetter - LETTERS / 2, gFe->nameLetter + LETTERS / 2 - 1 + mod(2, LETTERS));
 
-        angle = gFe->nameWheelTurn + (letter - gFe->unk11A8) * 0xC00;
+        angle = gFe->nameWheelTurn + (letter - gFe->nameLetter) * 0xC00;
         if (angle > -0x3000 && angle < 0x3000) {
             if (gFe->nameWheel[i] == -1) {
                 gFe->nameWheel[i] = text_sprite_create_char(gNameLetters[i][0], 2, 1);
                 spr_set_layer(gFe->nameWheel[i], 20, 1);
             }
             a = angle >> 8;
-            if (i == gFe->unk11A8) {
-                gFe->unk348[0] += 10;
-                s = gSinTable256[gFe->unk348[0] >> 1];
+            if (i == gFe->nameLetter) {
+                gFe->pulse += 10;
+                s = gSinTable256[gFe->pulse >> 1];
                 size = s + 0x100;
                 spr_set_scale(gFe->nameWheel[i], size, size, a);
             } else {
@@ -110,7 +110,7 @@ static inline void name_entry_letters_draw(void)
 {
     s32 i;
 
-    gFe->nameLetters[gFe->unk11AC] = gFe->unk11A8;
+    gFe->nameLetters[gFe->namePosition] = gFe->nameLetter;
     for (i = 0; i < 3; i++) {
         if (gFe->nameItems[i].sprite != -1)
             spr_free(gFe->nameItems[i].sprite);
@@ -123,7 +123,7 @@ static inline void name_entry_letters_draw(void)
         else
             gFe->nameItems[i].sprite = text_sprite_create_str(gNameLetters[gFe->nameLetters[i]], 2);
         spr_set_layer(gFe->nameItems[i].sprite, 22, 1);
-        if (gFe->unk11AC == i) {
+        if (gFe->namePosition == i) {
             gFe->nameCursor.x = gNameEntryLetterPos[i].x + 14;
             gFe->nameCursor.y = gNameEntryLetterPos[i].y + 22;
 #ifndef VERSION_PROTO
@@ -137,7 +137,7 @@ static inline void name_entry_letters_draw(void)
         fe_item_draw(&gFe->nameItems[i]);
     }
 #ifndef VERSION_PROTO
-    if (gFe->unk11AC == POS_LAST) {
+    if (gFe->namePosition == POS_LAST) {
         gFe->nameCursor.flags |= 0x40;
         fe_item_draw(&gFe->nameCursor);
     }
@@ -170,9 +170,9 @@ s32 name_entry_update(s32 nextState)
         fe_title_bar_create(1, 3, 4, 0);
         for (i = 0; i < 3; i++)
             gFe->nameLetters[i] = gSave.defaultName[i];
-        gFe->unk11AC = 0;
+        gFe->namePosition = 0;
         if (gFe->nameLetters[0] != -1)
-            gFe->unk11A8 = gFe->nameLetters[0];
+            gFe->nameLetter = gFe->nameLetters[0];
         gFe->nameWheelTurn = 0x4000;
         for (i = 0; i < LETTERS; i++)
             gFe->nameWheel[i] = -1;
@@ -216,65 +216,65 @@ s32 name_entry_update(s32 nextState)
             gFe->step = STEP_LEAVE;
             break;
         case 5:
-            if (gFe->unk11AC == POS_LAST) {
+            if (gFe->namePosition == POS_LAST) {
                 gFe->soundCue = CUE_DONE;
                 name_entry_default();
                 gFe->step = STEP_LEAVE;
             } else {
                 gFe->soundCue = CUE_LETTER;
 #ifndef VERSION_PROTO
-                if (gFe->unk11A8 == LETTER_END) {
-                    for (; gFe->unk11AC < 3; gFe->unk11AC++)
-                        gFe->nameLetters[gFe->unk11AC] = LETTER_SPACE;
+                if (gFe->nameLetter == LETTER_END) {
+                    for (; gFe->namePosition < 3; gFe->namePosition++)
+                        gFe->nameLetters[gFe->namePosition] = LETTER_SPACE;
                 } else
 #endif
                 {
-                    gFe->nameLetters[gFe->unk11AC] = gFe->unk11A8;
-                    gFe->unk11AC++;
-                    if (gFe->nameLetters[gFe->unk11AC] != -1)
-                        gFe->unk11A8 = gFe->nameLetters[gFe->unk11AC];
+                    gFe->nameLetters[gFe->namePosition] = gFe->nameLetter;
+                    gFe->namePosition++;
+                    if (gFe->nameLetters[gFe->namePosition] != -1)
+                        gFe->nameLetter = gFe->nameLetters[gFe->namePosition];
                 }
 #ifndef VERSION_PROTO
-                if (gFe->unk11AC == POS_LAST)
-                    gFe->unk11A8 = LETTER_END;
+                if (gFe->namePosition == POS_LAST)
+                    gFe->nameLetter = LETTER_END;
 #endif
             }
             break;
         case 7:
 #ifndef VERSION_PROTO
-            if (gFe->unk11A8 == LETTER_END) {
-                gFe->unk11A8 = LETTER_SPACE;
-                gFe->nameLetters[gFe->unk11AC] = LETTER_SPACE;
+            if (gFe->nameLetter == LETTER_END) {
+                gFe->nameLetter = LETTER_SPACE;
+                gFe->nameLetters[gFe->namePosition] = LETTER_SPACE;
             }
 #endif
-            if (gFe->unk11AC == 0) {
+            if (gFe->namePosition == 0) {
                 if (gGameMode.state != gFeStates[gGameMode.state].backState) {
                     gFe->soundCue = CUE_BACK;
                     gFe->step = STEP_BACK;
                 }
             } else {
                 gFe->soundCue = CUE_DELETE;
-                gFe->unk11AC--;
-                gFe->unk11A8 = gFe->nameLetters[gFe->unk11AC];
+                gFe->namePosition--;
+                gFe->nameLetter = gFe->nameLetters[gFe->namePosition];
             }
             break;
         default:
 #ifndef VERSION_PROTO
-            if (gFe->unk11AC < POS_LAST)
+            if (gFe->namePosition < POS_LAST)
 #endif
             {
                 if (gFe->action[gGameMode.myLinkId] == 3) {
                     gFe->soundCue = CUE_TURN;
-                    gFe->unk11A8 = wrap_range(gFe->unk11A8 - 1, 0, LETTER_LAST);
+                    gFe->nameLetter = wrap_range(gFe->nameLetter - 1, 0, LETTER_LAST);
                     gFe->nameWheelTurn -= 0xC00;
-                    if (gFe->unk10C[0] > 5)
-                        gFe->unk10C[0]--;
+                    if (gFe->actionRepeat > 5)
+                        gFe->actionRepeat--;
                 } else if (gFe->action[gGameMode.myLinkId] == 4) {
                     gFe->soundCue = CUE_TURN;
-                    gFe->unk11A8 = wrap_range(gFe->unk11A8 + 1, 0, LETTER_LAST);
+                    gFe->nameLetter = wrap_range(gFe->nameLetter + 1, 0, LETTER_LAST);
                     gFe->nameWheelTurn += 0xC00;
-                    if (gFe->unk10C[0] > 5)
-                        gFe->unk10C[0]--;
+                    if (gFe->actionRepeat > 5)
+                        gFe->actionRepeat--;
                 }
             }
             break;

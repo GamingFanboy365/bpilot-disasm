@@ -109,7 +109,7 @@ void player_resolve_edges(struct Object *obj, struct Racer *racer)
         ;
 }
 
-#define EDGE_LIST(n) ((const struct EdgeList *)gLevelHeaders[gGameSetup.level].unk44[n])
+#define EDGE_LIST(n) ((const struct EdgeList *)gLevelHeaders[gGameSetup.level].edgeLists[n])
 
 void playerInit(void)
 {
@@ -222,7 +222,7 @@ s32 player_hit_spin(struct Object *obj, s32 attacker, s32 weapon, s32 spin)
             player_hit(obj, racer, 0);
         }
         if (weapon)
-            racer->unk180 = weapon;
+            racer->hitShake = weapon;
         hit = 1;
     }
     return hit;
@@ -239,9 +239,9 @@ void player_touch_booster_autopilot(struct Object *obj)
         ghost_event_add_autopilot();
     racer = &gRacerData[RACER_INFO(obj)->index];
     if (gGameSetup.variant == 1)
-        path = (const struct AutopilotPath *)gLevelHeaders[gGameSetup.level].unk6C[1];
+        path = (const struct AutopilotPath *)gLevelHeaders[gGameSetup.level].autopilotPaths[1];
     else
-        path = (const struct AutopilotPath *)gLevelHeaders[gGameSetup.level].unk6C[0];
+        path = (const struct AutopilotPath *)gLevelHeaders[gGameSetup.level].autopilotPaths[0];
     gAutopilotPointCount = path->count;
     gAutopilotPoints = path->points;
     p0 = &path->points[0];
@@ -345,10 +345,10 @@ void init_player(struct Object *obj)
     obj->unk50 = 0;
     obj->unk48 = 0;
     RACER_INFO(obj)->engineSfx = -1;
-    RACER_INFO(obj)->unk28 = 0;
-    RACER_INFO(obj)->unk30 = 0;
+    RACER_INFO(obj)->cameraShakeY = 0;
+    RACER_INFO(obj)->cameraYaw = 0;
     racer->engineSample = character->unkC;
-    racer->unk188 = character->unk10;
+    racer->rollSample = character->unk10;
     racer->engineState = 0;
     racer->maxVolume = character->maxVolume;
     racer->maxVolume2 = character->maxVolume2;
@@ -357,16 +357,16 @@ void init_player(struct Object *obj)
     RACER_INFO(obj)->unk24 = 0;
     RACER_INFO(obj)->unk14 = 0;
     RACER_INFO(obj)->unk18 = 0;
-    RACER_INFO(obj)->unk6C = 0;
-    RACER_INFO(obj)->unk62 = 6;
+    RACER_INFO(obj)->letters = 0;
+    RACER_INFO(obj)->pellets = 6;
     RACER_INFO(obj)->unk38 = RACER_INFO(obj)->heading;
     RACER_INFO(obj)->unk1C = 0;
     RACER_INFO(obj)->state = -1;
-    RACER_INFO(obj)->unk84 = 0x10000;
+    RACER_INFO(obj)->energy = 0x10000;
     racer->unk4[0] = 0xEFFFFFFF;
     racer->unk4[1] = 0xEFFFFFFF;
-    racer->unk200 = character->unk6C;
-    racer->unk204 = character->unk70;
+    racer->unk200 = character->throttleCurve;
+    racer->unk204 = character->brakeCurve;
     zero = 0;
     CpuSet(&zero, &gPlayerPads[index], CPU_FILL | sizeof(struct Pad) / 2);
     for (sprite = obj->sprite; sprite != NO_SPRITE; sprite = gSpriteNext[sprite]) {
@@ -374,9 +374,9 @@ void init_player(struct Object *obj)
             gSprites[sprite].flags |= 0x400;
     }
     racer->hitSpeed = character->hitSpeed;
-    racer->unk1F4 = character->unk34;
-    racer->unk1FC = sdiv(0x10000000, character->unk34);
-    racer->unk1F8 = character->unk38;
+    racer->unk1F4 = character->topSpeed;
+    racer->unk1FC = sdiv(0x10000000, character->topSpeed);
+    racer->unk1F8 = character->cruiseSpeed;
     racer->unk1E4 = character->unk24;
     racer->unk1E8 = character->unk28;
     racer->unk1EC = character->unk2C;

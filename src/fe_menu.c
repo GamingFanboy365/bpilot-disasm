@@ -91,7 +91,7 @@ void mode_menu_name_update(void)
     s32 text;
     s32 i;
 
-    gFe->unk348[0] = 0;
+    gFe->pulse = 0;
     for (i = 0; i < gFe->modeCount; i++) {
         spr_set_scale(gFe->modes[i].text.sprite, 0x100, 0x100, 0);
         spr_set_scale(gFe->modes[i].panel.sprite, 0x100, 0x100, 0);

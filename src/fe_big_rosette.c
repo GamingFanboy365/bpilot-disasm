@@ -66,8 +66,8 @@ static inline void rosette_page_draw(void)
     } else {
         gFe->paletteWait--;
     }
-    gFe->unk348[0] += 6;
-    wave = gSinTable256[gFe->unk348[0] >> 1];
+    gFe->pulse += 6;
+    wave = gSinTable256[gFe->pulse >> 1];
     scale = wave + 0x80;
     item = &gFe->rosettePicture;
     if (gFe->rosetteShown) {
@@ -84,13 +84,13 @@ static inline void rosette_page_draw(void)
     spr_set_scale(item->sprite, scale, scale, 0);
     fe_item_draw(item);
     fe_item_draw2(&gFe->rosetteText);
-    step = gFe->unk1DE4;
+    step = gFe->flyerStep;
     switch (step) {
     case 0:
         gFe->flyer.x += 2;
         if (gFe->flyer.x > 260) {
             gFe->flyerWait = 60;
-            gFe->unk1DE4 = step + 1;
+            gFe->flyerStep = step + 1;
         } else if (++gFe->flyerWait == 60) {
             gFe->soundCue = CUE_FLY_BACK;
         }
@@ -110,7 +110,7 @@ static inline void rosette_page_draw(void)
             spr_set_scale(gFe->flyer.sprite, 0x100, 0x100, 0);
             spr_set_layer(gFe->flyer.sprite, 25, 0);
             gFe->flyer.y = 120;
-            gFe->unk1DE4++;
+            gFe->flyerStep++;
         } else {
             gFe->flyerWait--;
             if (gFe->flyerVolume > 0)
@@ -121,7 +121,7 @@ static inline void rosette_page_draw(void)
         gFe->flyer.x -= 3;
         if (gFe->flyer.x < -30) {
             gFe->flyerWait = 60;
-            gFe->unk1DE4 = 3;
+            gFe->flyerStep = 3;
         } else if (++gFe->flyerWait == 30) {
             gFe->soundCue = CUE_FLY_BACK;
         }
@@ -142,7 +142,7 @@ static inline void rosette_page_draw(void)
             spr_set_scale(gFe->flyer.sprite, 0x80, 0x80, 0);
             gFe->flyer.y = 50;
             spr_set_layer(gFe->flyer.sprite, 25, 1);
-            gFe->unk1DE4 = 0;
+            gFe->flyerStep = 0;
         } else {
             gFe->flyerWait--;
             if (gFe->flyerVolume > 0)
@@ -176,7 +176,7 @@ s32 rosette_page_update(s32 nextState, s32 rosette)
         pal_bg_restore(gFe->rosetteColours, 16, 16);
         fe_title_bar_create(0x90, 0, 0, 10);
         if (rosette == -1) {
-            switch (gSave.unk2F0) {
+            switch (gSave.gpClass) {
             case 0:
             case 1:
                 trophy_store(gGpCupPairs[gGameMode.cup][gGameMode.gpClass]);
@@ -309,7 +309,7 @@ s32 rosette_page_update(s32 nextState, s32 rosette)
             gFe->flyerSound = snd_play(sound, gFe->flyerVolume, gFe->flyerPitch);
         }
         }
-        gFe->unk1DE4 = 0;
+        gFe->flyerStep = 0;
         gFe->unk1DEC = 0;
         gFe->paletteWait = 0;
         gFe->step = 3;

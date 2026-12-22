@@ -46,22 +46,24 @@ struct LevelHeader {
     /* 0C */ const struct TileBlock *horizonTiles;
     /* 10 */ const struct TileBlock *groundTiles;
     /* 14 */ const struct BlockMap *groundMap;
-    /* 18 */ s32 unk18;
+    /* 18 */ s32 bg2Layer;      /* which layer of the horizon BG2 is: 0 near, 1 middle, 2 far */
     /* 1C */ const struct BlockMap *horizonMap;
     /* 20 */ const struct BlockMap *horizonMap2;
-    /* 24 */ const struct BlockMap *unk24;
-    /* 28 */ s32 unk28;
-    /* 2C */ s32 unk2C;
-    /* 30 */ s32 unk30;
+    /* 24 */ const struct BlockMap *skyMap;
+    /* 28 */ s32 scrollNear;    /* added to the scrolling of the three layers */
+    /* 2C */ s32 scrollMiddle;
+    /* 30 */ s32 scrollFar;
     /* 34 */ const struct LevelObject *objects;
-    /* 38 */ const void *unk38[2];
+    /* 38 */ const void *aiPaths[2];        /* struct AiPath, [1] for the reversed course */
     /* 40 */ const struct LevelArea *area;
-    /* 44 */ const void *unk44[6];
+    /* 44 */ const void *edgeLists[4];      /* struct EdgeList, [2] and [3] for the reversed course */
+    /* 54 */ const void *introCamPaths[2];  /* the flight before the start, [1] reversed */
     /* 5C */ const s32 *trackNodes;
     /* 60 */ const s32 *trackNodes2;    /* mode 1 */
     /* 64 */ const s32 *checkpoints;
     /* 68 */ const s32 *checkpoints2;   /* mode 1 */
-    /* 6C */ s32 unk6C[3];
+    /* 6C */ s32 autopilotPaths[2];         /* struct AutopilotPath, [1] reversed */
+    /* 74 */ s32 raceMusic;
     /* 78 */ s32 music;
     /* 7C */ s32 minimap;       /* index into gSpriteTable, 0 none */
     /* 80 */ s32 minimapX;
@@ -88,21 +90,21 @@ struct RaceRegs {
     /* 08 */ const struct BlockMap *groundMap;
     /* 0C */ const struct BlockMap *horizonMap;
     /* 10 */ const struct BlockMap *horizonMap2;
-    /* 14 */ const struct BlockMap *unk14;
+    /* 14 */ const struct BlockMap *skyMap;
     /* 18 */ s32 bg0cnt;
     /* 1C */ s32 bg1cnt;
     /* 20 */ s32 bg2cnt;
-    /* 24 */ s32 unk24;
-    /* 28 */ s32 unk28;
-    /* 2C */ s32 unk2C;
-    /* 30 */ s32 unk30;
-    /* 34 */ s32 unk34;
-    /* 38 */ s32 unk38;
-    /* 3C */ s32 unk3C;
-    /* 40 */ s32 unk40;
-    /* 44 */ s32 unk44;
-    /* 48 */ s32 unk48;
-    /* 4C */ s32 unk4C;
+    /* 24 */ s32 bg2Layer;      /* these four from the LevelHeader */
+    /* 28 */ s32 scrollNear;
+    /* 2C */ s32 scrollMiddle;
+    /* 30 */ s32 scrollFar;
+    /* 34 */ s32 horizonColumn; /* first column of each map in VRAM */
+    /* 38 */ s32 skyColumn;
+    /* 3C */ s32 horizonColumn2;
+    /* 40 */ s32 groundMinX;    /* blocks of the ground map in VRAM */
+    /* 44 */ s32 groundMinZ;
+    /* 48 */ s32 groundMaxX;
+    /* 4C */ s32 groundMaxZ;
     /* 50 */ const struct TileAnims *tileAnims;
 };
 
@@ -113,10 +115,10 @@ struct RaceRegsB {
     /* 0C */ const struct BlockMap *unkC;
     /* 10 */ const struct BlockMap *horizonMap;
     /* 14 */ const struct BlockMap *horizonMap2;
-    /* 18 */ s32 unk18;
-    /* 1C */ s32 unk1C;
-    /* 20 */ s32 unk20;
-    /* 24 */ s32 unk24;
+    /* 18 */ s32 scroll;        /* added to the scrolling of the horizon */
+    /* 1C */ s32 scroll2;
+    /* 20 */ s32 horizonColumn; /* first column of each map in VRAM */
+    /* 24 */ s32 horizonColumn2;
 };
 
 struct LevelTileAnim {

@@ -60,9 +60,9 @@ void ai_boss_init_2(void)
     u16 zero;
 
     if (gGameSetup.variant == 1)
-        path = gLevelHeaders[gGameSetup.level].unk38[1];
+        path = gLevelHeaders[gGameSetup.level].aiPaths[1];
     else
-        path = gLevelHeaders[gGameSetup.level].unk38[0];
+        path = gLevelHeaders[gGameSetup.level].aiPaths[0];
     gBossPathHeader = path->unk0;
     gBossPathCount = path->nodeCount;
     gBossPathNodes = path->nodes;

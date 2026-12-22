@@ -20,7 +20,7 @@ void player_engine_sound_local(struct Object *obj, struct Racer *racer)
         volume = (racer->speed * racer->maxVolume2) >> 16;
         if (racer->maxVolume2 < volume)
             volume = racer->maxVolume2;
-        RACER_INFO(obj)->engineSfx = gamesfx_play(racer->unk188, volume, 0x10000, 1, -1, 0);
+        RACER_INFO(obj)->engineSfx = gamesfx_play(racer->rollSample, volume, 0x10000, 1, -1, 0);
         if (RACER_INFO(obj)->engineSfx != -1)
             racer->engineState = 4;
     } else if (racer->engineState == 5) {
@@ -28,7 +28,7 @@ void player_engine_sound_local(struct Object *obj, struct Racer *racer)
         volume = (racer->speed * racer->maxVolume2) >> 16;
         if (racer->maxVolume2 < volume)
             volume = racer->maxVolume2;
-        RACER_INFO(obj)->engineSfx = gamesfx_play(racer->unk188, volume, 0x20000, 1, -1, 0);
+        RACER_INFO(obj)->engineSfx = gamesfx_play(racer->rollSample, volume, 0x20000, 1, -1, 0);
         if (RACER_INFO(obj)->engineSfx != -1)
             racer->engineState = 6;
     } else if (racer->engineState == 7) {
@@ -89,7 +89,7 @@ void player_engine_sound_remote(struct Object *obj, struct Racer *racer)
             gamesfx_stop(&RACER_INFO(obj)->engineSfx);
             volume = player_sfx_remote_vol_cb2(obj);
             pitch = player_sfx_remote_pitch_cb1(obj);
-            RACER_INFO(obj)->engineSfx = gamesfx_play_cb(player_sfx_remote_vol_cb2, player_sfx_remote_pitch_cb1, obj, racer->unk188,
+            RACER_INFO(obj)->engineSfx = gamesfx_play_cb(player_sfx_remote_vol_cb2, player_sfx_remote_pitch_cb1, obj, racer->rollSample,
                                                          volume, pitch, 2, 30, 0);
             if (RACER_INFO(obj)->engineSfx != -1)
                 racer->engineState = 4;
@@ -97,7 +97,7 @@ void player_engine_sound_remote(struct Object *obj, struct Racer *racer)
             gamesfx_stop(&RACER_INFO(obj)->engineSfx);
             volume = player_sfx_remote_vol_cb2(obj);
             pitch = player_sfx_remote_pitch_cb2(obj);
-            RACER_INFO(obj)->engineSfx = gamesfx_play_cb(player_sfx_remote_vol_cb2, player_sfx_remote_pitch_cb2, obj, racer->unk188,
+            RACER_INFO(obj)->engineSfx = gamesfx_play_cb(player_sfx_remote_vol_cb2, player_sfx_remote_pitch_cb2, obj, racer->rollSample,
                                                          volume, pitch, 2, 30, 0);
             if (RACER_INFO(obj)->engineSfx != -1)
                 racer->engineState = 6;

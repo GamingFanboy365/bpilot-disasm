@@ -192,7 +192,7 @@ s32 state_15_gp_rosette(void)
 s32 state_13_gp_boss_result_speech(void)
 {
     if (gMenuState->step == 0)
-        gGameMode.unk10 = -1;
+        gGameMode.lastGameType = -1;
     switch (gGameMode.gpClass) {
     case 0:
         switch ((u32)gGameMode.cup) {

@@ -90,7 +90,7 @@ void game_state_reset(s32 keepMode)
         gGameMode.state = 0;
         gGameMode.optionRow = 1;
     }
-    gGameMode.unk10 = -1;
+    gGameMode.lastGameType = -1;
     for (i = 0; i < 3; i++)
         gSaveData.defaultName[i] = gDefaultName[i];
     gSaveData.noticeFlags = 0;

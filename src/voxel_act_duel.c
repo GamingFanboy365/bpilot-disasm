@@ -202,7 +202,7 @@ void duel_hoop_set_colour(struct Object *obj)
 
 void duel_hoop_init(struct Object *obj)
 {
-    obj->yaw = (obj->record->unkA + 0x8000) & 0xFFFF;
+    obj->yaw = (obj->record->yaw + 0x8000) & 0xFFFF;
     obj->y = obj->record->z << 8;
     obj->u.hoop.number = obj->record->id;
     obj->unk24 = 4;

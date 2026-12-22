@@ -123,8 +123,8 @@ void game_process(void)
                 gNextMode = next;
             }
         }
-        results->unk168 = gGameSetup.coins & 0xF;
-        results->unk169 = gGameSetup.letters & 0xF;
+        results->coins = gGameSetup.coins & 0xF;
+        results->letters = gGameSetup.letters & 0xF;
     }
 }
 

@@ -255,8 +255,8 @@ s32 state_01_mode_select(void)
         fe_open_page(3);
         menu_set_background(3, 3);
         menu_draw_title(2, 2, 2, 10);
-        if (gGameMode.unk10 != -1)
-            gGameMode.unk10 = gGameMode.gameType;
+        if (gGameMode.lastGameType != -1)
+            gGameMode.lastGameType = gGameMode.gameType;
         if (gLinkActive) {
             gGameMode.gameType = 0;
             gMenuState->modeCount = 3;
@@ -409,7 +409,7 @@ s32 state_01_mode_select(void)
     mode_select_draw();
     fe_bg_scroll_update();
     if (done) {
-        if (gGameMode.gameType != gGameMode.unk10)
+        if (gGameMode.gameType != gGameMode.lastGameType)
             selection_reset();
         if (gGameMode.gameType == 0 && gSaveData.cheatoVisit && !gLinkActive)
             fe_goto_state(0x11);

@@ -73,7 +73,7 @@ s32 state_53_timetrial_check_records(void)
             gSave.noticeFlags |= 0x10;
             unlock_flag_set(UNLOCK_ID(0xAA));
         }
-        gFe->unk2A8 = 1;
+        gFe->keepWindow = 1;
         fe_goto_state(54);
     } else {
         fe_goto_state(55);
@@ -86,7 +86,7 @@ s32 state_53_timetrial_check_records(void)
     }
     if ((is_unlocked(UNLOCK_ID(0xA1)) && gFe->newRaceRecord) || (!is_unlocked(UNLOCK_ID(0xA1)) && better)) {
         if (ghost_keep())
-            gGameMode.unk28 = gRaceParams.unk8;
+            gGameMode.ghostCharacter = gRaceParams.unk8;
     } else {
         ghost_restart();
     }

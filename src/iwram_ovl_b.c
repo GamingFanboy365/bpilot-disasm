@@ -141,8 +141,8 @@ void race_draw_view_b(void)
     }
     scrollA = (u16)-heading >> 6;
     scrollB = scrollA * 3 >> 2;
-    scrollA += gRaceRegsB.unk18;
-    scrollB += gRaceRegsB.unk1C;
+    scrollA += gRaceRegsB.scroll;
+    scrollB += gRaceRegsB.scroll2;
     horizonB = horizonA = horizon;
     horizonB += sinP >> 7;
     if (horizon < -80)
@@ -284,13 +284,13 @@ void race_draw_view_b(void)
         oldB = gHdmaUnk1[0];
         gHdmaUnk0[0] = newA;
         gHdmaUnk1[0] = newB;
-        if (gRaceRegsB.unk20 != oldA) {
-            horizon_columns_update(gRaceRegsB.horizonMap, 0x4000, oldA, gRaceRegsB.unk20);
-            gRaceRegsB.unk20 = oldA;
+        if (gRaceRegsB.horizonColumn != oldA) {
+            horizon_columns_update(gRaceRegsB.horizonMap, 0x4000, oldA, gRaceRegsB.horizonColumn);
+            gRaceRegsB.horizonColumn = oldA;
         }
-        if (gRaceRegsB.unk24 != oldB) {
-            horizon_columns_update(gRaceRegsB.horizonMap2, 0x40A0, oldB, gRaceRegsB.unk24);
-            gRaceRegsB.unk24 = oldB;
+        if (gRaceRegsB.horizonColumn2 != oldB) {
+            horizon_columns_update(gRaceRegsB.horizonMap2, 0x40A0, oldB, gRaceRegsB.horizonColumn2);
+            gRaceRegsB.horizonColumn2 = oldB;
         }
     }
 

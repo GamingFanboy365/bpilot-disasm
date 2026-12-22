@@ -144,17 +144,17 @@ void save_pack(void)
     image->cheatoPages = gSave.cheatoPages;
     image->highestCourse = gSave.highestCourse;
     image->unk18F = gSave.cheatoVisit;
-    image->unk190 = gSave.unk2CC;
-    image->unk191 = gSave.unk2D0;
-    image->unk192 = gSave.unk2D4;
-    image->unk193 = gSave.unk2F0;
+    image->unk190 = gSave.gpCharacter;
+    image->unk191 = gSave.gpCup;
+    image->unk192 = gSave.gpTrack;
+    image->unk193 = gSave.gpClass;
     for (i = 0; i < 8; i++) {
         image->racers[i].character = gSave.racers[i].character << 4;
         image->racers[i].character |= gSave.racers[i].unk1 & 0xF;
         image->racers[i].slots = gSave.racers[i].slot << 4;
-        image->racers[i].slots |= gSave.racers[i].unk4 & 0xF;
+        image->racers[i].slots |= gSave.racers[i].place & 0xF;
         image->racers[i].unk2 = gSave.racers[i].unk3;
-        image->unk1C4[i] = gSave.unk2E8[i];
+        image->unk1C4[i] = gSave.gpPoints[i];
     }
     for (i = 0; i < 16; i++)
         image->unk1B4[i] = gSave.courseOrder[i];
@@ -197,17 +197,17 @@ void save_unpack(void)
     gSave.cheatoPages = image->cheatoPages;
     gSave.highestCourse = image->highestCourse;
     gSave.cheatoVisit = image->unk18F;
-    gSave.unk2CC = image->unk190;
-    gSave.unk2D0 = image->unk191;
-    gSave.unk2D4 = image->unk192;
-    gSave.unk2F0 = image->unk193;
+    gSave.gpCharacter = image->unk190;
+    gSave.gpCup = image->unk191;
+    gSave.gpTrack = image->unk192;
+    gSave.gpClass = image->unk193;
     for (i = 0; i < 8; i++) {
         gSave.racers[i].character = image->racers[i].character >> 4;
         gSave.racers[i].unk1 = image->racers[i].character & 0xF;
         gSave.racers[i].slot = image->racers[i].slots >> 4;
-        gSave.racers[i].unk4 = image->racers[i].slots & 0xF;
+        gSave.racers[i].place = image->racers[i].slots & 0xF;
         gSave.racers[i].unk3 = image->racers[i].unk2;
-        gSave.unk2E8[i] = image->unk1C4[i];
+        gSave.gpPoints[i] = image->unk1C4[i];
     }
     for (i = 0; i < 16; i++)
         gSave.courseOrder[i] = image->unk1B4[i];

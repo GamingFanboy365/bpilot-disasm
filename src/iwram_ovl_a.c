@@ -301,16 +301,16 @@ void race_draw_view_a(void)
 
         scrollMiddle = scrollNear * 3 >> 2;
         scrollFar = scrollNear >> 1;
-        scrollNear += gRaceRegs.unk28;
-        scrollMiddle += gRaceRegs.unk2C;
-        scrollFar += gRaceRegs.unk30;
+        scrollNear += gRaceRegs.scrollNear;
+        scrollMiddle += gRaceRegs.scrollMiddle;
+        scrollFar += gRaceRegs.scrollFar;
         middle = horizon + (sinP >> 7);
-        scroll0 = gRaceRegs.unk24 == 0 ? scrollMiddle : scrollNear;
-        horizon0 = gRaceRegs.unk24 == 0 ? middle : horizon;
+        scroll0 = gRaceRegs.bg2Layer == 0 ? scrollMiddle : scrollNear;
+        horizon0 = gRaceRegs.bg2Layer == 0 ? middle : horizon;
         far = horizon + (sinP >> 6);
-        scroll1 = gRaceRegs.unk24 == 2 ? scrollMiddle : scrollFar;
-        horizon1 = gRaceRegs.unk24 == 2 ? middle : far;
-        switch (gRaceRegs.unk24) {
+        scroll1 = gRaceRegs.bg2Layer == 2 ? scrollMiddle : scrollFar;
+        horizon1 = gRaceRegs.bg2Layer == 2 ? middle : far;
+        switch (gRaceRegs.bg2Layer) {
         case 0:
             scroll2 = scrollNear;
             horizon2 = horizon;
@@ -449,17 +449,17 @@ void race_draw_view_a(void)
         gHdmaUnk0[0] = new0;
         gHdmaUnk1[0] = new2;
         gHdmaUnk2[0] = new1;
-        if (gRaceRegs.unk34 != old0) {
-            horizon_columns_update_a(gRaceRegs.horizonMap, 0xC0, old0, gRaceRegs.unk34);
-            gRaceRegs.unk34 = old0;
+        if (gRaceRegs.horizonColumn != old0) {
+            horizon_columns_update_a(gRaceRegs.horizonMap, 0xC0, old0, gRaceRegs.horizonColumn);
+            gRaceRegs.horizonColumn = old0;
         }
-        if (gRaceRegs.unk3C != old1) {
-            horizon_columns_update_a(gRaceRegs.horizonMap2, 0x200, old1, gRaceRegs.unk3C);
-            gRaceRegs.unk3C = old1;
+        if (gRaceRegs.horizonColumn2 != old1) {
+            horizon_columns_update_a(gRaceRegs.horizonMap2, 0x200, old1, gRaceRegs.horizonColumn2);
+            gRaceRegs.horizonColumn2 = old1;
         }
-        if (gRaceRegs.unk38 != old2) {
-            sky_columns_update((const u16 *)gRaceRegs.unk14, 0x20, old2, gRaceRegs.unk38);
-            gRaceRegs.unk38 = old2;
+        if (gRaceRegs.skyColumn != old2) {
+            sky_columns_update((const u16 *)gRaceRegs.skyMap, 0x20, old2, gRaceRegs.skyColumn);
+            gRaceRegs.skyColumn = old2;
         }
     }
 
@@ -546,26 +546,26 @@ void race_draw_view_a(void)
         }
 
         /* blocks that were not on the screen in the last frame */
-        if (gRaceRegs.unk44 > minZ) {
-            z0 = gRaceRegs.unk44;
+        if (gRaceRegs.groundMinZ > minZ) {
+            z0 = gRaceRegs.groundMinZ;
             ground_map_draw_rect(minX, minZ, maxX, z0);
         } else {
             z0 = minZ;
         }
-        if (gRaceRegs.unk4C < maxZ) {
-            z1 = gRaceRegs.unk4C;
+        if (gRaceRegs.groundMaxZ < maxZ) {
+            z1 = gRaceRegs.groundMaxZ;
             ground_map_draw_rect(minX, z1, maxX, maxZ);
         } else {
             z1 = maxZ;
         }
-        if (gRaceRegs.unk40 > minX)
-            ground_map_draw_rect(minX, z0, gRaceRegs.unk40, z1);
-        if (gRaceRegs.unk48 < maxX)
-            ground_map_draw_rect(gRaceRegs.unk48, z0, maxX, z1);
-        gRaceRegs.unk40 = minX;
-        gRaceRegs.unk44 = minZ;
-        gRaceRegs.unk48 = maxX;
-        gRaceRegs.unk4C = maxZ;
+        if (gRaceRegs.groundMinX > minX)
+            ground_map_draw_rect(minX, z0, gRaceRegs.groundMinX, z1);
+        if (gRaceRegs.groundMaxX < maxX)
+            ground_map_draw_rect(gRaceRegs.groundMaxX, z0, maxX, z1);
+        gRaceRegs.groundMinX = minX;
+        gRaceRegs.groundMinZ = minZ;
+        gRaceRegs.groundMaxX = maxX;
+        gRaceRegs.groundMaxZ = maxZ;
     }
 
     if (gRaceFlags & (1 << RACE_FLYBY)) {

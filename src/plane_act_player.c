@@ -99,7 +99,7 @@ static inline void racer_level_out(struct Object *obj)
     if (shake) {                                                                        \
         random = rng_a_u16();                                                           \
         offset = shake * random >> 16;                                                  \
-        RACER_INFO(obj)->unk28 += offset;                                               \
+        RACER_INFO(obj)->cameraShakeY += offset;                                        \
         shake = (shake * 0xE666) >> 16;                                                 \
         shake = (shake * 0xE666) >> 16;                                                 \
     }
@@ -257,33 +257,33 @@ void act_player(struct Object *obj)
     obj_update_sweep_box(obj);
     RACER_INFO(obj)->flags &= ~(RACER_ON_ROUTE | RACER_AIMED_AT);
     OBJ_TOUCHED(obj) = NULL;
-    if (RACER_INFO(obj)->flags & RACER_FLASH) {
-        if ((s16)(RACER_INFO(obj)->unk68 - 2) <= 0) {
-            RACER_INFO(obj)->unk68 = 0;
-            RACER_INFO(obj)->flags &= ~RACER_FLASH;
+    if (RACER_INFO(obj)->flags & RACER_SHAKE) {
+        if ((s16)(RACER_INFO(obj)->hitShakeTimer - 2) <= 0) {
+            RACER_INFO(obj)->hitShakeTimer = 0;
+            RACER_INFO(obj)->flags &= ~RACER_SHAKE;
             racer->unk140 = 0;
         } else {
-            RACER_INFO(obj)->unk68 -= 2;
+            RACER_INFO(obj)->hitShakeTimer -= 2;
         }
     }
-    if (RACER_INFO(obj)->flags & 0x100000)
+    if (RACER_INFO(obj)->flags & RACER_FLASH)
         racer_flash_update(obj);
     if (RACER_INFO(obj)->state == 1) {
         if (!RACER_INFO(obj)->isGhost) {
-            if ((u16)RACER_INFO(obj)->unk6A == 0 && bit_get(pad->held, 1))
+            if ((u16)RACER_INFO(obj)->item == 0 && bit_get(pad->held, 1))
                 RACER_INFO(obj)->flags |= 2;
-            else if ((u16)RACER_INFO(obj)->unk6A != 0 && bit_get(pad->pressed, 1))
+            else if ((u16)RACER_INFO(obj)->item != 0 && bit_get(pad->pressed, 1))
                 RACER_INFO(obj)->flags |= 2;
         }
         weaponManager(obj);
-        if (RACER_INFO(obj)->unk62 <= 5) {
-            if (RACER_INFO(obj)->unk64[0] == 0) {
-                RACER_INFO(obj)->unk64[0] = 30;
+        if (RACER_INFO(obj)->pellets <= 5) {
+            if (RACER_INFO(obj)->pelletTimer == 0) {
+                RACER_INFO(obj)->pelletTimer = 30;
             } else {
-                RACER_INFO(obj)->unk64[0] -= 2;
-                if (RACER_INFO(obj)->unk64[0] <= 0) {
-                    RACER_INFO(obj)->unk64[0] = 0;
-                    RACER_INFO(obj)->unk62++;
+                RACER_INFO(obj)->pelletTimer -= 2;
+                if (RACER_INFO(obj)->pelletTimer <= 0) {
+                    RACER_INFO(obj)->pelletTimer = 0;
+                    RACER_INFO(obj)->pellets++;
                 }
             }
         }
@@ -291,10 +291,10 @@ void act_player(struct Object *obj)
             angle = ram_atan2(gCamera->y - obj->y, 9000);
         else
             angle = 0;
-        RACER_INFO(obj)->unk30 = racer->unkA4[6] + angle;
-        RACER_INFO(obj)->unk28 = 0;
+        RACER_INFO(obj)->cameraYaw = racer->unkA4[6] + angle;
+        RACER_INFO(obj)->cameraShakeY = 0;
         if (RACER_INFO(obj)->index == gLocalPlayerIndex) {
-            SHAKE(racer->unk180);
+            SHAKE(racer->hitShake);
             SHAKE(racer->unk184);
         }
     } else if (RACER_INFO(obj)->state == 7) {

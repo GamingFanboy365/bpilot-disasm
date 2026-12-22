@@ -43,8 +43,8 @@ void bg_update(void)
                 }
             }
             if (!(layer->flags & BGF_KEEP_SCROLL)) {
-                reg[1] = layer->unk48 & 0x1FF;
-                reg[0] = layer->unk44 & 0x1FF;
+                reg[1] = layer->bgY & 0x1FF;
+                reg[0] = layer->bgX & 0x1FF;
             }
             if (layer->flags & BGF_START)
                 layer->flags &= ~BGF_START;

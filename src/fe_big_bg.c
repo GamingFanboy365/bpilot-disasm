@@ -100,7 +100,7 @@ void bg_open(struct BgSetup *setup)
             if (layer->flags & (BGF_SCROLL_X | BGF_SCROLL_Y))
                 layer->flags |= BGF_START;
             layer->priority = setup->layers[i].priority;
-            layer->unk30 = setup->layers[i].unkE;
+            layer->parallax = setup->layers[i].parallax;
             layer->unk34 = setup->layers[i].unk10;
             layer->unk38 = setup->layers[i].unk14;
             if (layer->flags >> 4 & 1)

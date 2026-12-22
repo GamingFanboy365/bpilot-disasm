@@ -49,9 +49,9 @@ void ai_boss_init_1(void)
     u16 zero;
 
     if (gGameSetup.variant == 1)
-        path = gLevelHeaders[gGameSetup.level].unk38[1];
+        path = gLevelHeaders[gGameSetup.level].aiPaths[1];
     else
-        path = gLevelHeaders[gGameSetup.level].unk38[0];
+        path = gLevelHeaders[gGameSetup.level].aiPaths[0];
     gCompBossPathHeader = path[0];
     gCompBossPathCount = path[1];
     path += 2;
@@ -141,7 +141,7 @@ void boss_on_hit(struct Object *obj, struct Object *other)
     if (RACER_INFO(obj)->flags & 0x4002180)
         return;
     RACER_INFO(obj)->flags |= 0x200000;
-    RACER_INFO(obj)->unk68 = 20;
+    RACER_INFO(obj)->hitShakeTimer = 20;
     gBossAi.hitTimer = 0;
     i = 0;
     switch (gGameSetup.course - 0x20) {

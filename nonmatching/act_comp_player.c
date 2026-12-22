@@ -1,44 +1,9 @@
-/* Flies a computer racer's plane (draft, does not match: 8200 of 8260 bytes, frame 0x8C, ROM 0x94).
+/* Flies a computer racer's plane (draft, does not match: 8224 of 8260 bytes, frame 0x8C, ROM 0x94).
    Equivalent to the ROM in test/comp_player.py. What differs: which values are kept in registers over the whole function
    (cosH and one more value are on the stack in the ROM, sinB and sinN are swapped), and with it the order of
    the blocks. The "== 1" of some flag tests is a guess that brings that order closer; it changes nothing else. */
 #include "racer.h"
-#define STATE(ai) (*(u16 *)&(ai)->unk0)
 
-/* what the code proves about the unknown fields of struct AiRacer */
-#define state unk0
-#define bank unk2
-#define nose unk4                       /* nose down is positive */
-#define shownHeading unk6
-#define turnSpeed unk8
-#define heading unkC
-#define aimSpeed unk14[0]
-#define aimTime unk14[1]                /* place of the aim between the middle two gates, 0-0x1000 */
-#define firstGate unk50
-#define sideSpeed unkA0
-#define verticalSpeed unkA4
-#define hitStage unkB8
-#define handicap unkBC[0]               /* +0x10000: factor of the speed */
-#define wobbles(ai) (&(ai)->unkBC[1])   /* [3] {wanted, value, speed}: bank, nose, heading */
-#define wobbling(ai) ((ai)->unkBC[10])
-#define offsets(ai) (&(ai)->unkBC[11])  /* [3] {wanted, value} */
-#define offsetsOn unk100
-#define spinBounces unk114
-#define spinPitchSpeed unk118
-#define boostPower unk120[0]
-#define boostTime unk120[1]
-#define trailTimer unk128
-#define boostBase unk12C
-#define boostExtra unk130
-#define boostStart unk134
-#define trailKind unk138
-#define slowSpeed unk144
-#define topSpeed unk148                 /* world speed of speed 0x10000 */
-#define speedScale unk14C
-#define throttleCurve(ai) ((const s32 *)(ai)->unk150)
-#define brakeCurve(ai) ((const s32 *)(ai)->unk154)
-#define HIT_YAW(ai) (*(s16 *)&(ai)->unkB4)
-#define SPIN_PITCH(ai) (*(s16 *)((u8 *)(ai) + 0x11A))
 
 #define PLACE(index) gGameSetup.currentPlace[index]            /* 0 leads */
 #define RACER_AT(place) ((u8 *)&gGameSetup)[0x41 + (place)]
@@ -85,15 +50,15 @@ void comp_engine_sound(struct Object *obj, struct AiRacer *ai);
     }
 
 #define WOBBLE(axis) {                                                                  \
-    s32 old = (axis)[1];                                                                \
-    s32 change = (axis)[0] - old > 0 ? 32 : (axis)[0] - old < 0 ? -32 : 0;              \
-    s32 new = (axis)[1] + (axis)[2] * 2 + change * 2;                                   \
-    s32 speed = (axis)[2] + change * 2;                                                 \
+    s32 old = (axis)->value;                                                              \
+    s32 change = (axis)->wanted - old > 0 ? 32 : (axis)->wanted - old < 0 ? -32 : 0;      \
+    s32 new = (axis)->value + (axis)->speed * 2 + change * 2;                             \
+    s32 speed = (axis)->speed + change * 2;                                               \
                                                                                         \
-    (axis)[2] = speed > 512 ? 512 : speed < -512 ? -512 : speed;                        \
-    (axis)[1] = new;                                                                    \
-    if (((axis)[0] >= old && (axis)[0] <= new) || ((axis)[0] <= old && (axis)[0] >= new)) \
-        (axis)[0] = (s16)rng_b_u16() >> 3;                                              \
+    (axis)->speed = speed > 512 ? 512 : speed < -512 ? -512 : speed;                      \
+    (axis)->value = new;                                                                  \
+    if (((axis)->wanted >= old && (axis)->wanted <= new) || ((axis)->wanted <= old && (axis)->wanted >= new)) \
+        (axis)->wanted = (s16)rng_b_u16() >> 3;                                           \
 }
 
 #define EASE(value, wanted, shift)                                                      \
@@ -107,7 +72,7 @@ void comp_engine_sound(struct Object *obj, struct AiRacer *ai);
                                                                                         \
     if (lead > 0)                                                                       \
         limit = (0x10000 - half) * lead >> 4;                                           \
-    else if (lead == 0 && *(s32 *)RACER_INFO(obj)->unk70 <= *(s32 *)(other)->unk70)     \
+    else if (lead == 0 && RACER_INFO(obj)->nodeDistance <= (other)->nodeDistance)       \
         limit = (0x10000 - half) >> 4;                                                  \
     else                                                                                \
         limit = 0;                                                                      \
@@ -123,13 +88,13 @@ void act_comp_player(struct Object *obj)
     struct AiRacer *ai = &gAiRacers[RACER_INFO(obj)->index];
     s32 dx, dy, dz, x, y, z, x0, x1, x2, x3, t, accel, farX, farZ;
 
-    if (STATE(ai) == 0) {
-        STATE(ai) = 1;
+    if (ai->state == 0) {
+        ai->state = 1;
         racer_setup_sprite(obj);
         racer_restore_palette(obj);
     }
-    if (bit_get(gRaceFlags, 1) && STATE(ai) == 1) {
-        STATE(ai) = 2;
+    if (bit_get(gRaceFlags, 1) && ai->state == 1) {
+        ai->state = 2;
         ai->engineState = 1;
     }
 
@@ -171,29 +136,29 @@ void act_comp_player(struct Object *obj)
         ai->gateZ[ai->firstGate] = (node->gateZ << 8) + (node->gateDZ * fraction >> 8);
         ai->firstGate = (ai->firstGate + 1) % 4;
         ai->aimTime = 0;
-        if (ai->unk54 == 0 && node->unkA[3]) {
-            ai->unk5C = ai->node;
-            ai->unk54 = 1;
+        if (ai->yellowAhead == 0 && node->yellowZone) {
+            ai->yellowEnter = ai->node;
+            ai->yellowAhead = 1;
         }
-        if (ai->unk54 == 1 && !node->unkA[3]) {
-            ai->unk60 = ai->node;
-            ai->unk54 = 0;
+        if (ai->yellowAhead == 1 && !node->yellowZone) {
+            ai->yellowLeave = ai->node;
+            ai->yellowAhead = 0;
         }
-        if (ai->unk64 == 0 && node->unkA[2]) {
-            ai->unk6C = ai->node;
-            ai->unk64 = 1;
+        if (ai->redAhead == 0 && node->redZone) {
+            ai->redEnter = ai->node;
+            ai->redAhead = 1;
         }
-        if (ai->unk64 == 1 && !node->unkA[2]) {
-            ai->unk70 = ai->node;
-            ai->unk64 = 0;
+        if (ai->redAhead == 1 && !node->redZone) {
+            ai->redLeave = ai->node;
+            ai->redAhead = 0;
         }
-        if (ai->unk74 == 0 && node->unkA[1]) {
-            ai->unk7C = ai->node;
-            ai->unk74 = 1;
+        if (ai->turboAhead == 0 && node->turboZone) {
+            ai->turboEnter = ai->node;
+            ai->turboAhead = 1;
         }
-        if (ai->unk74 == 1 && !node->unkA[1]) {
-            ai->unk80 = ai->node;
-            ai->unk74 = 0;
+        if (ai->turboAhead == 1 && !node->turboZone) {
+            ai->turboLeave = ai->node;
+            ai->turboAhead = 0;
         }
         if (ai->unk88 == -1 && ai->unk8C == -1 && ((const u8 *)node)[18]) {
             ai->unk88 = ai->node;
@@ -249,15 +214,15 @@ void act_comp_player(struct Object *obj)
             else
                 speed = ai->speed;
             if (bit_get(RACER_INFO(obj)->flags, 8) || (bit_get(RACER_INFO(obj)->flags, 7) == 1 && ai->hitStage > 0)) {
-                limit = ai->slowSpeed;
+                limit = ai->cruiseSpeed;
                 if (speed < 0)
                     change = 655;
                 else if (speed >= 0 && speed <= limit)
-                    change = throttleCurve(ai)[speed >> 11];
+                    change = ai->throttleCurve[speed >> 11];
                 else if (speed > limit && speed <= 0x10000)
-                    change = brakeCurve(ai)[speed >> 11];
+                    change = ai->brakeCurve[speed >> 11];
                 else if (speed > 0x10000)
-                    change = brakeCurve(ai)[32];
+                    change = ai->brakeCurve[32];
             } else if (bit_get(RACER_INFO(obj)->flags, 12) == 1) {
                 limit = 0x13333;
                 if (speed < 0)
@@ -270,22 +235,22 @@ void act_comp_player(struct Object *obj)
                 limit = 0x8000;
                 if (speed < 0)
                     change = 655;
-                else if (speed >= 0 && speed <= ai->slowSpeed)
+                else if (speed >= 0 && speed <= ai->cruiseSpeed)
                     change = 655;
-                else if (speed > ai->slowSpeed && speed <= 0x8000)
-                    change = throttleCurve(ai)[speed >> 11];
+                else if (speed > ai->cruiseSpeed && speed <= 0x8000)
+                    change = ai->throttleCurve[speed >> 11];
                 else if (speed > 0x8000 && speed <= 0x10000)
-                    change = brakeCurve(ai)[speed >> 11];
+                    change = ai->brakeCurve[speed >> 11];
                 else if (speed > 0x10000)
-                    change = brakeCurve(ai)[32];
+                    change = ai->brakeCurve[32];
             } else {
                 limit = 0x10000;
                 if (speed < 0)
                     change = 655;
                 else if (speed >= 0 && speed <= 0x10000)
-                    change = throttleCurve(ai)[speed >> 11];
+                    change = ai->throttleCurve[speed >> 11];
                 else if (speed > 0x10000)
-                    change = brakeCurve(ai)[32];
+                    change = ai->brakeCurve[32];
             }
             thrust = ai->topSpeed * ((speed << 1) + (change << 1)) >> 16;
             speed += change * 2;
@@ -381,7 +346,7 @@ void act_comp_player(struct Object *obj)
                     ai->boostPower = 0x10000;
                     ai->boostState = 2;
                     time = ai->boostBase + (ai->boostExtra * (PLACE(RACER_INFO(obj)->index) * 0x2492) >> 16);
-                    if (ai->boostStart)
+                    if (ai->boostShort)
                         ai->boostTime = time * 0xCCCC >> 16;
                     else
                         ai->boostTime = time;
@@ -427,7 +392,7 @@ void act_comp_player(struct Object *obj)
                 obj->speedZ = SPEED_Z;
                 if (obj->y + obj->speedY < ai->minY) {
                     obj->speedY = ai->minY - obj->y;
-                    ai->speed = ai->slowSpeed;
+                    ai->speed = ai->cruiseSpeed;
                     ai->sideSpeed >>= 1;
                     ai->hitStage = 1;
                     ai->verticalSpeed = 0;
@@ -443,9 +408,9 @@ void act_comp_player(struct Object *obj)
                 obj->speedX = SPEED_X;
                 obj->speedY = 0;
                 obj->speedZ = SPEED_Z;
-                yaw = HIT_YAW(ai);
+                yaw = ai->hitYaw;
                 next = yaw + 0x1000;
-                HIT_YAW(ai) = next;
+                ai->hitYaw = next;
                 sin = (s16)sin_fx((s16)next >> 1);
                 obj->speedY = ((sin * sin >> 12) * 2000 >> 12) - obj->y;
                 if (yaw < 0 && next >= 0) {
@@ -458,7 +423,7 @@ void act_comp_player(struct Object *obj)
                         ai->hitStage = 0;
                         ai->nose = 0;
                         RACER_INFO(obj)->flags &= ~RACER_HIT;
-                        HIT_YAW(ai) = 0;
+                        ai->hitYaw = 0;
                         ai->engineState = 1;
                     }
                 }
@@ -484,14 +449,14 @@ void act_comp_player(struct Object *obj)
                 ai->spinPitchSpeed = ai->spinPitchSpeed > 0 ? 0xCCC : -0xCCC;
                 ai->spinBounces++;
             }
-            pitch = SPIN_PITCH(ai);
+            pitch = ai->spinPitch;
             next = pitch + ai->spinPitchSpeed * 2;
             if (ai->spinBounces == 2 && ((pitch <= 0 && next >= 0) || (pitch >= 0 && next <= 0))) {
                 next = 0;
                 ai->spinBounces = 0;
                 RACER_INFO(obj)->flags &= ~RACER_HIT_SPIN;
             }
-            SPIN_PITCH(ai) = next;
+            ai->spinPitch = next;
         } else {
             /* the nose points at the aim, that is how the plane climbs and dives; the bank follows from the turning */
             ai->bank -= angle_diff_iwram(ai->bank, ai->turnSpeed << 6) >> 5;
@@ -506,42 +471,42 @@ void act_comp_player(struct Object *obj)
                     SFX(70);
                 obj->speedY = ai->minY - obj->y;
                 ai->verticalSpeed = -(ai->verticalSpeed >> 1);
-                ai->speed = ai->slowSpeed;
+                ai->speed = ai->cruiseSpeed;
                 ai->sideSpeed >>= 1;
             }
         }
         obj->unk50 = forward >> 1;
 
         if (bit_get(RACER_INFO(obj)->flags, 13) && !bit_get(RACER_INFO(obj)->flags, 8)) {
-            if (!wobbling(ai)) {
-                wobbling(ai) = 1;
-                wobbles(ai)[0] = (s16)rng_b_u16() >> 3;
-                wobbles(ai)[3] = (s16)rng_b_u16() >> 3;
-                wobbles(ai)[6] = (s16)rng_b_u16() >> 3;
+            if (!ai->wobbling) {
+                ai->wobbling = 1;
+                ai->wobble[0].wanted = (s16)rng_b_u16() >> 3;
+                ai->wobble[1].wanted = (s16)rng_b_u16() >> 3;
+                ai->wobble[2].wanted = (s16)rng_b_u16() >> 3;
             }
-            WOBBLE(&wobbles(ai)[0])
-            WOBBLE(&wobbles(ai)[3])
-            WOBBLE(&wobbles(ai)[6])
+            WOBBLE(&ai->wobble[0])
+            WOBBLE(&ai->wobble[1])
+            WOBBLE(&ai->wobble[2])
         } else {
-            EASE(wobbles(ai)[1], 0, 3);
-            EASE(wobbles(ai)[4], 0, 3);
-            wobbles(ai)[7] -= wobbles(ai)[7] >> 3;
-            wobbles(ai)[7] -= wobbles(ai)[7] >> 30;     /* surely 3 was meant */
+            EASE(ai->wobble[0].value, 0, 3);
+            EASE(ai->wobble[1].value, 0, 3);
+            ai->wobble[2].value -= ai->wobble[2].value >> 3;
+            ai->wobble[2].value -= ai->wobble[2].value >> 30;     /* surely 3 was meant */
         }
         if (bit_get(RACER_INFO(obj)->flags, 21)) {
-            if (!ai->offsetsOn) {
-                ai->offsetsOn = 1;
-                offsets(ai)[0] = (s16)rng_b_u16() >> 2;
-                offsets(ai)[2] = (s16)rng_b_u16() >> 2;
-                offsets(ai)[4] = (s16)rng_b_u16() >> 2;
+            if (!ai->shaking) {
+                ai->shaking = 1;
+                ai->shakeRollTarget = (s16)rng_b_u16() >> 2;
+                ai->shakeYawTarget = (s16)rng_b_u16() >> 2;
+                ai->shakePitchTarget = (s16)rng_b_u16() >> 2;
             }
-            EASE(offsets(ai)[1], offsets(ai)[0], 3);
-            EASE(offsets(ai)[3], offsets(ai)[2], 3);
-            EASE(offsets(ai)[5], offsets(ai)[4], 3);
+            EASE(ai->shakeRoll, ai->shakeRollTarget, 3);
+            EASE(ai->shakeYaw, ai->shakeYawTarget, 3);
+            EASE(ai->shakePitch, ai->shakePitchTarget, 3);
         } else {
-            EASE(offsets(ai)[1], 0, 3);
-            EASE(offsets(ai)[3], 0, 3);
-            EASE(offsets(ai)[5], 0, 3);
+            EASE(ai->shakeRoll, 0, 3);
+            EASE(ai->shakeYaw, 0, 3);
+            EASE(ai->shakePitch, 0, 3);
         }
     } else {
         s32 forward = (ai->topSpeed * ai->speed >> 16) * 2;
@@ -554,7 +519,7 @@ void act_comp_player(struct Object *obj)
     }
 
     {
-        s32 yaw = (s16)(ai->nose * 8 + HIT_YAW(ai) + wobbles(ai)[4] + offsets(ai)[3]);
+        s32 yaw = (s16)(ai->nose * 8 + ai->hitYaw + ai->wobble[1].value + ai->shakeYaw);
 
         if (yaw > 0x3000)
             obj->yaw = 0x3000;
@@ -563,8 +528,8 @@ void act_comp_player(struct Object *obj)
         else
             obj->yaw = yaw;
     }
-    obj->pitch = ai->shownHeading + SPIN_PITCH(ai) + wobbles(ai)[7] + offsets(ai)[5];
-    obj->roll = ai->bank + wobbles(ai)[1] + offsets(ai)[1];
+    obj->pitch = ai->shownHeading + ai->spinPitch + ai->wobble[2].value + ai->shakePitch;
+    obj->roll = ai->bank + ai->wobble[0].value + ai->shakeRoll;
     ((struct Pos16 *)&RACER_INFO(obj)->unk54)->x = ai->bank;
     ((struct Pos16 *)&RACER_INFO(obj)->unk54)->y = ai->nose;
     ((struct Pos16 *)&RACER_INFO(obj)->unk54)->z = ai->heading;
@@ -584,49 +549,49 @@ void act_comp_player(struct Object *obj)
     if ((u32)gGameSetup.phase > 6) {
         const struct AiPathNode *node;
 
-        if (!ai->unk58) {
-            if (ai->unk5C != -1) {
-                node = &gAiPathNodes[ai->unk5C];
+        if (!ai->yellowNow) {
+            if (ai->yellowEnter != -1) {
+                node = &gAiPathNodes[ai->yellowEnter];
                 if (NODE_SIDE(node, obj->prevX, obj->prevZ) < 0 && NODE_SIDE(node, obj->x, obj->z) >= 0) {
-                    ai->unk58 = 1;
-                    ai->unk5C = -1;
+                    ai->yellowNow = 1;
+                    ai->yellowEnter = -1;
                 }
             }
-        } else if (ai->unk60 != -1) {
-            node = &gAiPathNodes[ai->unk60];
+        } else if (ai->yellowLeave != -1) {
+            node = &gAiPathNodes[ai->yellowLeave];
             if (NODE_SIDE(node, obj->prevX, obj->prevZ) < 0 && NODE_SIDE(node, obj->x, obj->z) >= 0) {
-                ai->unk58 = 0;
-                ai->unk60 = -1;
+                ai->yellowNow = 0;
+                ai->yellowLeave = -1;
             }
         }
-        if (!ai->unk68) {
-            if (ai->unk6C != -1) {
-                node = &gAiPathNodes[ai->unk6C];
+        if (!ai->redNow) {
+            if (ai->redEnter != -1) {
+                node = &gAiPathNodes[ai->redEnter];
                 if (NODE_SIDE(node, obj->prevX, obj->prevZ) < 0 && NODE_SIDE(node, obj->x, obj->z) >= 0) {
-                    ai->unk68 = 1;
-                    ai->unk6C = -1;
+                    ai->redNow = 1;
+                    ai->redEnter = -1;
                 }
             }
-        } else if (ai->unk70 != -1) {
-            node = &gAiPathNodes[ai->unk70];
+        } else if (ai->redLeave != -1) {
+            node = &gAiPathNodes[ai->redLeave];
             if (NODE_SIDE(node, obj->prevX, obj->prevZ) < 0 && NODE_SIDE(node, obj->x, obj->z) >= 0) {
-                ai->unk68 = 0;
-                ai->unk70 = -1;
+                ai->redNow = 0;
+                ai->redLeave = -1;
             }
         }
-        if (!ai->unk78) {
-            if (ai->unk7C != -1) {
-                node = &gAiPathNodes[ai->unk7C];
+        if (!ai->turboNow) {
+            if (ai->turboEnter != -1) {
+                node = &gAiPathNodes[ai->turboEnter];
                 if (NODE_SIDE(node, obj->prevX, obj->prevZ) < 0 && NODE_SIDE(node, obj->x, obj->z) >= 0) {
-                    ai->unk78 = 1;
-                    ai->unk7C = -1;
+                    ai->turboNow = 1;
+                    ai->turboEnter = -1;
                 }
             }
-        } else if (ai->unk80 != -1) {
-            node = &gAiPathNodes[ai->unk80];
+        } else if (ai->turboLeave != -1) {
+            node = &gAiPathNodes[ai->turboLeave];
             if (NODE_SIDE(node, obj->prevX, obj->prevZ) < 0 && NODE_SIDE(node, obj->x, obj->z) >= 0) {
-                ai->unk78 = 0;
-                ai->unk80 = -1;
+                ai->turboNow = 0;
+                ai->turboLeave = -1;
             }
         }
         if (!ai->unk84 && ai->unk88 != -1) {
@@ -644,7 +609,7 @@ void act_comp_player(struct Object *obj)
         }
 
         /* when to use the item */
-        if ((u16)RACER_INFO(obj)->unk6A == 1 || (u16)RACER_INFO(obj)->unk6A == 9 || (u16)RACER_INFO(obj)->unk6A == 2) {
+        if ((u16)RACER_INFO(obj)->item == 1 || (u16)RACER_INFO(obj)->item == 9 || (u16)RACER_INFO(obj)->item == 2) {
             if (RACER_INFO(obj)->flags & 0xC00) {
                 RACER_INFO(obj)->flags |= 2;
             } else {
@@ -663,22 +628,22 @@ void act_comp_player(struct Object *obj)
                         && ABS_BELOW(obj->pitch - other->pitch, 0x1000))
                         RACER_INFO(obj)->flags |= 2;
                 }
-                if (bit_get(RACER_INFO(obj)->flags, 1) != 1 && ai->unk58 && obj->y <= 6000 && (rng_b_u16() & 0xFFFF) < 1000)
+                if (bit_get(RACER_INFO(obj)->flags, 1) != 1 && ai->yellowNow && obj->y <= 6000 && (rng_b_u16() & 0xFFFF) < 1000)
                     RACER_INFO(obj)->flags |= 2;
             }
-        } else if ((u16)RACER_INFO(obj)->unk6A == 8) {
+        } else if ((u16)RACER_INFO(obj)->item == 8) {
             if (PLACE(RACER_INFO(obj)->index) || ai->unk84)
                 RACER_INFO(obj)->flags |= 2;
-        } else if ((u16)RACER_INFO(obj)->unk6A == 3 || (u16)RACER_INFO(obj)->unk6A == 10 || (u16)RACER_INFO(obj)->unk6A == 4) {
-            if (ai->unk68)
+        } else if ((u16)RACER_INFO(obj)->item == 3 || (u16)RACER_INFO(obj)->item == 10 || (u16)RACER_INFO(obj)->item == 4) {
+            if (ai->redNow)
                 RACER_INFO(obj)->flags |= 2;
-        } else if ((u16)RACER_INFO(obj)->unk6A == 5) {
-            if (ai->unk78 && !bit_get(RACER_INFO(obj)->flags, 6) && (rng_b_u16() & 0xFFFF) < 1000)
+        } else if ((u16)RACER_INFO(obj)->item == 5) {
+            if (ai->turboNow && !bit_get(RACER_INFO(obj)->flags, 6) && (rng_b_u16() & 0xFFFF) < 1000)
                 RACER_INFO(obj)->flags |= 2;
-        } else if ((u16)RACER_INFO(obj)->unk6A == 6) {
+        } else if ((u16)RACER_INFO(obj)->item == 6) {
             if (PLACE(RACER_INFO(obj)->index) || ai->unk84 || (RACER_INFO(obj)->flags & 0xC00))
                 RACER_INFO(obj)->flags |= 2;
-        } else if ((u16)RACER_INFO(obj)->unk6A == 7) {
+        } else if ((u16)RACER_INFO(obj)->item == 7) {
             RACER_INFO(obj)->flags |= 2;
         }
     }
@@ -700,17 +665,17 @@ void act_comp_player(struct Object *obj)
         } else {
             RACER_INFO(obj)->wobbleTimer = 0;
             RACER_INFO(obj)->flags &= ~RACER_WOBBLE;
-            wobbling(ai) = 0;
+            ai->wobbling = 0;
             ai->engineState = 1;
         }
     }
     if (bit_get(RACER_INFO(obj)->flags, 21) == 1) {
-        if ((s16)(RACER_INFO(obj)->unk68 - 2) > 0) {
-            RACER_INFO(obj)->unk68 -= 2;
+        if ((s16)(RACER_INFO(obj)->hitShakeTimer - 2) > 0) {
+            RACER_INFO(obj)->hitShakeTimer -= 2;
         } else {
-            RACER_INFO(obj)->unk68 = 0;
-            RACER_INFO(obj)->flags &= ~RACER_FLASH;
-            ai->offsetsOn = 0;
+            RACER_INFO(obj)->hitShakeTimer = 0;
+            RACER_INFO(obj)->flags &= ~RACER_SHAKE;
+            ai->shaking = 0;
         }
     }
     if (bit_get(RACER_INFO(obj)->flags, 20) == 1)

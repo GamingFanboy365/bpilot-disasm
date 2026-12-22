@@ -90,7 +90,7 @@ void bg_stream_rows_tiles(struct BgLayer *layer)
     if (!(layer->flags & BGF_SCROLL_Y))
         target = 0;
     else
-        target = layer->unk48;
+        target = layer->bgY;
     if ((layer->scrollY & ~7) == (target & ~7))
         return;
     gfx = gBgSystem->tiles;
@@ -314,7 +314,7 @@ void bg_stream_columns_tiles(struct BgLayer *layer)
     if (!(layer->flags & BGF_SCROLL_X))
         target = 0;
     else
-        target = layer->unk44;
+        target = layer->bgX;
     if ((layer->scrollX & ~7) == (target & ~7))
         return;
     gfx = gBgSystem->tiles;

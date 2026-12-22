@@ -47,7 +47,7 @@ void racer_slot_set(s32 slot, s32 character)
 {
     gGameMode.racers[slot].character = character;
     gGameMode.racers[slot].slot = slot;
-    gGameMode.racers[slot].unk4 = slot;
+    gGameMode.racers[slot].place = slot;
     gGameMode.racers[slot].unk1 = -1;
 }
 
@@ -110,8 +110,8 @@ void name_entry_default(void)
         gFe->nameLetters[0] = 1;
         gFe->nameLetters[1] = 0;
         gFe->nameLetters[2] = 13;
-        gFe->unk11AC = 2;
-        gFe->unk11A8 = 13;
+        gFe->namePosition = 2;
+        gFe->nameLetter = 13;
     }
 }
 
@@ -208,9 +208,9 @@ void results_draw(s32 showPoints)
 {
     s32 i;
 
-    if (gFe->unk17C4) {
-        spr_anim_loop(gFe->unk280.sprite, 0x40);
-        fe_item_draw(&gFe->unk280);
+    if (gFe->backdropShown) {
+        spr_anim_loop(gFe->backdrop.sprite, 0x40);
+        fe_item_draw(&gFe->backdrop);
     }
     for (i = 0; i < gGameMode.racerCount; i++) {
         struct FeResultRow *row = &gFe->resultRows[i];

@@ -42,7 +42,7 @@ void react_player_boss(struct Object *obj, struct Object *other)
             gPlayerBossAi.climb = 0;
             gPlayerBossAi.hitAccel = -5;
             RACER_INFO(obj)->flags |= 0x80;
-            RACER_INFO(obj)->unk84 -= BOSS_SHOT_DAMAGE;     /* BOSS_HEALTH */
+            RACER_INFO(obj)->energy -= BOSS_SHOT_DAMAGE;     /* BOSS_HEALTH */
         }
 #else
         items = RACER_ITEMS(obj);

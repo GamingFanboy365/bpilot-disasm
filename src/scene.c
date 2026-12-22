@@ -267,9 +267,9 @@ void credits_script_init(void)
     text_icon_create();
     pal_nofade_set_all();
     pal_nofade_clear(11);
-    gGameMode.unkEE = -1;
-    gGameMode.unkF6 = 0;
-    gGameMode.unkF4 = 0;
+    gGameMode.creditsSprite = -1;
+    gGameMode.creditsFade = 0;
+    gGameMode.creditsTimer = 0;
     if (gGameMode.creditsShiftChange) {
         gGameMode.creditsShift ^= 1;
         gGameMode.creditsShiftChange = 0;

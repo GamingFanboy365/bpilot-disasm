@@ -6,7 +6,7 @@ C for functions that do the same as the ROM but do not compile to the same bytes
 |---|---|---|
 | `planePlayer.c` | speed, height and movement of the player's plane, `planePlayer` | 4996 / 5028 |
 | `planeControl.c` | steering, stunts, boosts and autopilot, `planeControl` | 7672 / 8372 |
-| `act_comp_player.c` | the computer's planes, `act_comp_player` | 8200 / 8260 |
+| `act_comp_player.c` | the computer's planes, `act_comp_player` | 8224 / 8260 |
 | `camera_chase.c` | the camera behind the plane, `camera_chase` | 672 / 668 |
 | `init_start_pos.c` | the planes at the start line, `init_start_pos` | 600 / 588 |
 | `racer_pal_pulse_update.c` | a plane's pulsing colours, `racer_pal_pulse_update` | 344 / 344 |

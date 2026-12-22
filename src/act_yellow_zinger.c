@@ -101,9 +101,9 @@ void init_yellow_zinger(struct Object *obj)
     YELLOW_ZINGER(obj)->frequency[1] = rng_b_u16() >> 7;
     YELLOW_ZINGER(obj)->frequency[2] = rng_b_u16() >> 7;
     if (gGameSetup.mode != 3)
-        YELLOW_ZINGER(obj)->unk50 = 0;
+        YELLOW_ZINGER(obj)->lifetime = 0;
     else
-        YELLOW_ZINGER(obj)->unk50 = 60;
+        YELLOW_ZINGER(obj)->lifetime = 60;
     YELLOW_ZINGER(obj)->hits = 3;
 }
 
@@ -153,9 +153,9 @@ void act_yellow_zinger(struct Object *obj)
                 OBJ_TOUCHED(obj) = NULL;
             YELLOW_ZINGER(obj)->timer = timer;
         }
-        if (YELLOW_ZINGER(obj)->unk50) {
-            YELLOW_ZINGER(obj)->unk50 -= 2;
-            if (YELLOW_ZINGER(obj)->unk50 <= 0)
+        if (YELLOW_ZINGER(obj)->lifetime) {
+            YELLOW_ZINGER(obj)->lifetime -= 2;
+            if (YELLOW_ZINGER(obj)->lifetime <= 0)
                 destroy_yellow_zinger(obj, NULL);
         }
         break;

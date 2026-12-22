@@ -79,7 +79,7 @@ struct LayoutRecord {
     s16 x;
     s16 y;
     s16 z;
-    s16 unkA;
+    s16 yaw;                    /* the arrow sign: its height, and z is its yaw */
     s16 id;
 };
 

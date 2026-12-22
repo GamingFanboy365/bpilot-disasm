@@ -95,8 +95,8 @@ void act_race_monitor(struct Object *obj)
         d = line->distance;
         before = (racer->prevX * nx >> 8) + (racer->prevZ * nz >> 8) + d;
         now = (racer->x * nx >> 8) + (racer->z * nz >> 8) + d;
-        info->unk70 = now;
-        info->unk7A_0 = 0;
+        info->nodeDistance = now;
+        info->newLap = 0;
         if (now >= before) {
             if (before < 0 && now >= 0) {
                 if (next == 0) {
@@ -104,9 +104,9 @@ void act_race_monitor(struct Object *obj)
                         info->lap = info->lapBack;
                         info->lapBack = 0;
                     } else {
-                        if (!info->unk7A_4)
+                        if (!info->finished)
                             gGameSetup.racer[info->racer].lapMarks[info->lap - 1] = MONITOR(obj)->clock;
-                        info->unk7A_0 = 1;
+                        info->newLap = 1;
                         info->lap++;
                         gGameSetup.lap[info->racer] = info->lap;
                     }
@@ -118,7 +118,7 @@ void act_race_monitor(struct Object *obj)
                 nx = line->normalX;
                 nz = line->normalZ;
                 now = (racer->x * nx >> 8) + (racer->z * nz >> 8) + d;
-                info->unk70 = now;
+                info->nodeDistance = now;
             }
             info->wrongWay = 0;
         } else {
@@ -142,7 +142,7 @@ void act_race_monitor(struct Object *obj)
                 nz = line->normalZ;
                 d = line->distance;
                 now = (racer->x * nx >> 8) + (racer->z * nz >> 8) + d;
-                info->unk70 = now;
+                info->nodeDistance = now;
             }
             info->wrongWay = 1;
         }
@@ -152,7 +152,7 @@ void act_race_monitor(struct Object *obj)
         info = racer->data;
         scores[i] = info->lap << 8 | info->trackNode;
         order[i] = info->racer;
-        distances[i] = info->unk70;
+        distances[i] = info->nodeDistance;
         for (j = i; j > 0 && scores[j] >= scores[j - 1]; j--) {
             SWAP(scores, j);
             SWAP(order, j);
@@ -172,7 +172,7 @@ void act_race_monitor(struct Object *obj)
         for (i = 0; i < gGameSetup.racerCount; i++) {
             racer = gRacerObjects[order[i]];
             info = racer->data;
-            if (info->racer == gLocalPlayerIndex && !info->unk7A_4) {
+            if (info->racer == gLocalPlayerIndex && !info->finished) {
                 struct Object *other;
                 s32 place = gGameSetup.currentPlace[info->racer];
 
@@ -206,10 +206,10 @@ void act_race_monitor(struct Object *obj)
         racer = gRacerObjects[order[i]];
         info = racer->data;
         gGameSetup.currentPlace[info->racer] = i;
-        if (info->unk7A_0 && !info->unk7A_4 && info->lap == 4) {
+        if (info->newLap && !info->finished && info->lap == 4) {
             gGameSetup.place[info->racer] = gGameSetup.ranking.finished;
             gGameSetup.ranking.finished++;
-            info->unk7A_4 = 1;
+            info->finished = 1;
             if (info->racer == gLocalPlayerIndex) {
                 camera_race_start(4);
                 gGameSetup.phase = 8;
@@ -236,7 +236,7 @@ void act_race_monitor(struct Object *obj)
                 comp_finish(racer);
         }
         if (gGameSetup.mode == 0 && ((struct RacerData *)racer->data)->racer == gLocalPlayerIndex) {
-            if (!info->unk7A_4 && gGameSetup.currentPlace[info->racer] == 7)
+            if (!info->finished && gGameSetup.currentPlace[info->racer] == 7)
                 info->lastTicks += 2;
             else
                 info->lastTicks = 0;
@@ -282,10 +282,10 @@ void act_race_monitor(struct Object *obj)
     case 2:
         if (race_flag_get(RACE_FADE_DONE)) {
 #ifndef VERSION_PROTO
-            gRaceRegs.unk40 = 0;
-            gRaceRegs.unk44 = 0;
-            gRaceRegs.unk48 = 0;
-            gRaceRegs.unk4C = 0;
+            gRaceRegs.groundMinX = 0;
+            gRaceRegs.groundMinZ = 0;
+            gRaceRegs.groundMaxX = 0;
+            gRaceRegs.groundMaxZ = 0;
 #endif
             fade_to_normal();
             gFrameCount = (gFrameCount & ~4) | 1;
@@ -324,7 +324,7 @@ void act_race_monitor(struct Object *obj)
         if (data->timer > 0) {
             data->timer -= 2;
         } else {
-            music_request(gLevelHeaders[gGameSetup.level].unk6C[2], 0);
+            music_request(gLevelHeaders[gGameSetup.level].raceMusic, 0);
             gGameSetup.clock = 0;
             gGameSetup.phase = 7;
 #ifdef VERSION_PROTO
@@ -375,7 +375,7 @@ void act_race_monitor(struct Object *obj)
         ready = 0;
         for (player = 0; player < gRacePlayerCount; player++) {
 #ifdef VERSION_PROTO
-            if (((struct RacerData *)gRacerObjects[player]->data)->unk7A_4)
+            if (((struct RacerData *)gRacerObjects[player]->data)->finished)
                 ready++;
             if (gPlayerRacePhase[player] != 9) {
                 ready = 0;
@@ -395,7 +395,7 @@ void act_race_monitor(struct Object *obj)
             for (plane = 0; plane < gGameSetup.racerCount; plane++) {
                 struct RacerData *info = gRacerObjects[plane]->data;
 
-                if (!info->unk7A_4) {       /* still flying: guess the time */
+                if (!info->finished) {       /* still flying: guess the time */
                     const struct TrackNode *line, *next;
                     s32 laps, node, count, distance, time, m;
 
@@ -403,7 +403,7 @@ void act_race_monitor(struct Object *obj)
                     node = info->trackNode;
                     count = gTrackNodeCount - node - 1;
                     count += laps * gTrackNodeCount;
-                    distance = info->unk70;
+                    distance = info->nodeDistance;
                     line = &gTrackNodes[gTrackNodes[node].next];
                     next = &gTrackNodes[line->next];
                     for (m = 0; m < count; m++) {
@@ -412,7 +412,7 @@ void act_race_monitor(struct Object *obj)
                         next = &gTrackNodes[next->next];
                     }
                     time = MONITOR(obj)->clock + signed_div(-distance, 960);
-                    info->unk7A_4 = 1;
+                    info->finished = 1;
                     gGameSetup.place[info->racer] = gGameSetup.currentPlace[info->racer];
                     gGameSetup.racer[info->racer].lapMarks[info->lap - 1] = time;
                 }

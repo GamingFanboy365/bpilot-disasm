@@ -61,7 +61,7 @@ void link_start(void)
     gLink->errors = 0;
     gLink->transfers = 0;
     gLink->done = 0;
-    gLink->unkF0 = 0;
+    gLink->doneBefore = 0;
     gLink->status = 0;
     for (i = 0; i < LINK_PLAYERS; i++)
         gLink->unk54[i] = 0;
@@ -85,7 +85,7 @@ void link_start(void)
     gLink->present = 0;
     gLink->lastTransfers = 0;
     gLink->errors = 0;
-    gLink->unkF0 = 0;
+    gLink->doneBefore = 0;
     gLink->status = 0;
     gLink->unk64 = 0;
     gLink->isMaster = 0;
@@ -255,9 +255,9 @@ s32 link_vblank(void)
     s32 result, i;
     u32 mine, missing;
 
-    result = gLink->unkF0 ? 0 : gLink->result;
+    result = gLink->doneBefore ? 0 : gLink->result;
     gLink->done = 0;
-    if (!gLink->haveFrame || gLink->unkF0)
+    if (!gLink->haveFrame || gLink->doneBefore)
         gLink->result = 0;
     if (!gLink->connected) {
         if (gLink->transfers != 0) {
@@ -332,7 +332,7 @@ s32 link_vblank(void)
     }
     if (gLink->holdFrames)
         gLink->haveFrame = 1;
-    gLink->unkF0 = gLink->done;
+    gLink->doneBefore = gLink->done;
     return gLink->result;
 }
 

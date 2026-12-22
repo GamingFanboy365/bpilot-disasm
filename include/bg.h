@@ -20,14 +20,14 @@ struct BgLayer {
     u8 priority;
     u8 screenBlock;
     u8 unk2F[0x15];
-    s32 unk44;
-    s32 unk48;
+    s32 bgX;                    /* scroll registers */
+    s32 bgY;
     u8 unk4C[8];
 };
 
 /* Four background layers and the position of the screen in them */
 struct BgSystem {
-    void *unk0;
+    void *tiles;
     s8 mode;
     u8 unk5[0x13];
     struct BgLayer layers[4];

@@ -66,14 +66,14 @@ s32 player_track_edges(struct Object *obj, struct Racer *racer)
 
     /* list 1: the wall may be up to 517 on the negative side; not every level has the lists */
     if (gGameSetup.variant == 1) {
-        s32 address = (s32)gLevelHeaders[gGameSetup.level].unk44[2];
+        s32 address = (s32)gLevelHeaders[gGameSetup.level].edgeLists[2];
 
         if (address == 0)
             return 0;
         count = *(const s32 *)address;
         edges = (const struct Edge *)(address + 4);
     } else {
-        s32 address = (s32)gLevelHeaders[gGameSetup.level].unk44[0];
+        s32 address = (s32)gLevelHeaders[gGameSetup.level].edgeLists[0];
 
         if (address == 0)
             return 0;
@@ -211,14 +211,14 @@ s32 player_track_edges(struct Object *obj, struct Racer *racer)
 
     /* list 2: up to 506 on the positive side */
     if (gGameSetup.variant == 1) {
-        s32 address = (s32)gLevelHeaders[gGameSetup.level].unk44[3];
+        s32 address = (s32)gLevelHeaders[gGameSetup.level].edgeLists[3];
 
         if (address == 0)
             return 0;
         count = *(const s32 *)address;
         edges = (const struct Edge *)(address + 4);
     } else {
-        s32 address = (s32)gLevelHeaders[gGameSetup.level].unk44[1];
+        s32 address = (s32)gLevelHeaders[gGameSetup.level].edgeLists[1];
 
         if (address == 0)
             return 0;

@@ -27,8 +27,8 @@ s32 weapon_launch(struct Object *obj)
     s32 cosPitch = (s16)cos_fx(obj->pitch);
     s32 sinPitch = (s16)sin_fx(obj->pitch);
     const struct CharInfo *info = char_info(gGameSetup.character[RACER_INFO(obj)->index]);
-    s32 up = info->unk60[0];
-    s32 front = info->unk60[1];
+    s32 up = info->pelletUp;
+    s32 front = info->pelletFront;
     s32 px, py, pz, x, y, z, climb, elevation, turn, result, target;
     struct Object *racer, *pellet;
 

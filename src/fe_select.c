@@ -73,8 +73,8 @@ void selection_reset(void)
     gGameMode.jiggyClass = 0;
     gGameMode.cup = 0;
     gGameMode.track = 0;
-    gGameMode.unk24 = -1;
-    gGameMode.unk28 = 8;
+    gGameMode.ghostCourse = -1;
+    gGameMode.ghostCharacter = 8;
     for (i = 0; i < 4; i++)
         gGameMode.chosenChars[i] = i;
 }

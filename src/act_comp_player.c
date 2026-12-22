@@ -22,11 +22,11 @@ void comp_start_boost(struct Object *obj, s32 a, s32 b, s32 c)
 
     ai->boostState = 1;
     RACER_INFO(obj)->flags |= 0x1000040;
-    ai->unk128 = 0;
-    ai->unk12C = a;
-    ai->unk130 = b;
-    ai->unk134 = c;
-    ai->unk138 = 0;
+    ai->trailTimer = 0;
+    ai->boostBase = a;
+    ai->boostExtra = b;
+    ai->boostShort = c;
+    ai->trailKind = 0;
 }
 
 void comp_on_hit(struct Object *obj)
@@ -43,9 +43,9 @@ void comp_on_hit(struct Object *obj)
     racer_flash_palette(obj);
     if (!(RACER_INFO(obj)->flags & (0x4000000 | RACER_HIT | RACER_HIT_SPIN | RACER_WOBBLE))) {
         ai = &gAiRacers[RACER_INFO(obj)->index];
-        RACER_INFO(obj)->flags |= RACER_FLASH;
-        RACER_INFO(obj)->unk68 = 20;
-        ai->unk100 = 0;
+        RACER_INFO(obj)->flags |= RACER_SHAKE;
+        RACER_INFO(obj)->hitShakeTimer = 20;
+        ai->shaking = 0;
         if (ai->speed > ai->hitSpeed)
             ai->speed = ai->hitSpeed;
     }
@@ -72,15 +72,15 @@ s32 comp_hit(struct Object *obj, s32 attacker, s32 spin)
     if (!(RACER_INFO(obj)->flags & (RACER_HIT | RACER_HIT_SPIN | RACER_INVINCIBLE))) {
         if (!spin) {
             RACER_INFO(obj)->flags |= RACER_HIT;
-            ai->unkB8 = 0;
+            ai->hitStage = 0;
         } else {
             RACER_INFO(obj)->flags |= RACER_HIT_SPIN;
             gravity = -10;
             time = (ai->minY - obj->y) * gravity;
             time = sdiv(isqrt(time * 2) << 8, 10);
-            ai->unk118 = sdiv(0x1800000, time);
+            ai->spinPitchSpeed = sdiv(0x1800000, time);
             if (rng_b_u16() & 1)
-                ai->unk118 = -ai->unk118;
+                ai->spinPitchSpeed = -ai->spinPitchSpeed;
         }
         ai->engineState = 3;
         hit = 1;

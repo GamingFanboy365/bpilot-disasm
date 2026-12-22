@@ -51,7 +51,7 @@ void act_battle_monitor(struct Object *obj)
             racer = gRacerObjects[i];
             if (!bit_get(RACER_DATA(racer)->flags, 18 /* out */)) {
                 if (RACER_DATA(racer)->energy <= 0) {
-                    RACER_DATA(racer)->unk7A_4 = 1;
+                    RACER_DATA(racer)->finished = 1;
                     racer_battle_out(racer);
 #ifndef VERSION_PROTO
                     if (RACER_DATA(racer)->racer == gLocalPlayerIndex)
@@ -123,7 +123,7 @@ void act_battle_monitor(struct Object *obj)
         break;
     case 6:
         if (BATTLE(obj)->timer <= 0) {
-            music_request(gLevelHeaders[gGameSetup.level].unk6C[2], 0);
+            music_request(gLevelHeaders[gGameSetup.level].raceMusic, 0);
             gGameSetup.phase = 7;
         } else {
             BATTLE(obj)->timer -= 2;

@@ -89,12 +89,12 @@ static inline void boss_follow_path(struct Object *obj, struct BossAi *ai)
         ai->pathTime = 0;
         if (ai->passNode == -1 && ((const u8 *)next)[0x29])
             gBossAi.passNode = node;
-        if (next->unkA[3]) {
+        if (next->yellowZone) {
             ai->shotNodes[ai->shotWrite] = node;
             if (++ai->shotWrite > 9)
                 ai->shotWrite = 0;
         }
-        if (next->unkA[2]) {
+        if (next->redZone) {
             ai->aimNodes[ai->aimWrite] = node;
             if (++ai->aimWrite > 9)
                 ai->aimWrite = 0;
@@ -306,7 +306,7 @@ static inline void boss_move_up_down(struct Object *obj, struct BossAi *ai)
 /* A pellet has hit: the plane shakes until the flashing ends */
 static inline void boss_shake(struct Object *obj, struct BossAi *ai)
 {
-    if (RACER_INFO(obj)->flags & RACER_FLASH) {
+    if (RACER_INFO(obj)->flags & RACER_SHAKE) {
         if (ai->hitTimer == 0) {
             ai->hitTimer = 1;
             ai->shakeRollTarget = (s16)rng_b_u16() >> 2;
@@ -403,7 +403,7 @@ static inline void boss_orders(struct Object *obj, struct BossAi *ai)
         if (CROSSED(obj, node)) {
         if (RACER_INFO(obj)->state == 1) {
             ai->aiming = 1;
-            RACER_INFO(obj)->unk62 = node->unkA[2];
+            RACER_INFO(obj)->pellets = node->redZone;
         }
         ai->aimNodes[ai->aimRead] = -1;
         if (++ai->aimRead > 9)
@@ -411,7 +411,7 @@ static inline void boss_orders(struct Object *obj, struct BossAi *ai)
         }
     }
     if (ai->aiming) {
-        if (RACER_INFO(obj)->unk62 > 0) {
+        if (RACER_INFO(obj)->pellets > 0) {
             RACER_INFO(obj)->flags |= ITEMF_USE;
         } else {
             ai->aiming = 0;
@@ -440,12 +440,12 @@ static inline void boss_change_places(struct Object *obj, struct BossAi *ai)
             ai->dashTimer = 0;
             ai->riseTimer = 0x40;
             ai->riseMove = 0;
-            RACER_INFO(obj)->unk6A = ITEM_NONE;
+            RACER_INFO(obj)->item = ITEM_NONE;
         } else if (RACER_INFO(obj)->state == 1) {
             RACER_INFO(obj)->state = 2;
             ai->passTimer = 0;
             ai->passStep = 1;
-            RACER_INFO(obj)->unk6A = ITEM_BOSS_SHOT;
+            RACER_INFO(obj)->item = ITEM_BOSS_SHOT;
             ai->riseMove = 0;
             ai->riseTimer = 0x40;
             if (ai->aiming == 1) {
@@ -582,25 +582,25 @@ void act_comp_boss(struct Object *obj)
     ((struct Pos16 *)&RACER_INFO(obj)->unk54)->z = ai->heading;
     RACER_INFO(obj)->unk20 += ai->speed << 12 >> 16;
     RACER_INFO(obj)->unk24 += ai->speed << 11 >> 16;
-    if (RACER_INFO(obj)->flags & RACER_FLASH) {
-        if ((s16)(RACER_INFO(obj)->unk68 - 2) <= 0) {
-            RACER_INFO(obj)->unk68 = 0;
-            RACER_INFO(obj)->flags &= ~RACER_FLASH;
+    if (RACER_INFO(obj)->flags & RACER_SHAKE) {
+        if ((s16)(RACER_INFO(obj)->hitShakeTimer - 2) <= 0) {
+            RACER_INFO(obj)->hitShakeTimer = 0;
+            RACER_INFO(obj)->flags &= ~RACER_SHAKE;
             ai->hitTimer = 0;
         } else {
-            RACER_INFO(obj)->unk68 -= 2;
+            RACER_INFO(obj)->hitShakeTimer -= 2;
         }
     }
-    if (RACER_INFO(obj)->flags & 0x100000)
+    if (RACER_INFO(obj)->flags & RACER_FLASH)
         racer_flash_update(obj);
     boss_engine_sound(obj, ai);
     if ((u32)gGameSetup.phase > 6)
         boss_orders(obj, ai);
     if (weaponbossManager(obj)) {
         if (RACER_INFO(obj)->state == 3)
-            RACER_INFO(obj)->unk6A = ITEM_BOSS_SHOT;
+            RACER_INFO(obj)->item = ITEM_BOSS_SHOT;
         else
-            RACER_INFO(obj)->unk6A = ITEM_NONE;
+            RACER_INFO(obj)->item = ITEM_NONE;
     }
     RACER_INFO(obj)->isAudible = 0;
     boss_change_places(obj, ai);
@@ -717,11 +717,11 @@ void init_comp_boss(struct Object *obj)
     BOSS_HEALTH(obj) = 0x10000;
     data->engineSfx = -1;
     ai->engineSample = info->unkC;
-    ai->unk128 = info->unk10;
+    ai->rollSample = info->unk10;
     ai->engineState = 0;
     ai->maxVolume = info->maxVolume;
     ai->maxVolume2 = info->maxVolume2;
-    data->unk6A = ITEM_BOSS_SHOT;
+    data->item = ITEM_BOSS_SHOT;
     obj->pitch = data->heading;
     ((struct BossPlane *)data)->heading2 = data->heading;
     ((struct BossPlane *)data)->x = obj->x;

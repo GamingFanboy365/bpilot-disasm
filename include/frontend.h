@@ -9,7 +9,7 @@ struct Racer {
     s8 unk1;
     s8 slot;
     u8 unk3;
-    s8 unk4;
+    s8 place;                   /* in the last race, 0 first */
     u8 unk5[3];
     s32 finished;               /* 8 */
     s32 behind;                 /* 0xC: time behind the winner */
@@ -59,8 +59,8 @@ struct GameMode {
     enum PlaneClass jiggyClass;
     enum Cup cup;
     s32 track;                  /* 0x20 */
-    s32 unk24;
-    s32 unk28;
+    s32 ghostCourse;            /* course of the time trial ghost, -1 none */
+    s32 ghostCharacter;
     s8 chosenChars[4];
     struct Racer racers[8];     /* 0x30 */
     u8 points[8];               /* 0xB0 */
@@ -81,12 +81,12 @@ struct GameMode {
     s32 startPage;              /* 0xE0 */
     u8 linkUnlockFlags[9];
     u8 unkED;
-    s16 unkEE;
-    s16 unkF0;
-    s16 unkF2;
-    u16 unkF4;
-    u16 unkF6;
-    u16 unkF8;
+    s16 creditsSprite;          /* 0xEE: the text shown, -1 none */
+    s16 creditsX;
+    s16 creditsY;
+    u16 creditsTimer;
+    u16 creditsFade;            /* 0 wait, 1 in, 2 shown, 3 out */
+    u16 creditsStep;            /* of gCreditsScript */
     u8 creditsShift;
     u8 creditsShiftChange;
 };
@@ -122,13 +122,13 @@ struct Save {
     u8 cheatoVisit;             /* 0x248 */
     u8 unk249[3];
     struct Racer racers[8];     /* 0x24C */
-    u8 unk2CC;                  /* character of the saved GP */
+    u8 gpCharacter;             /* 0x2CC: the saved GP */
     u8 unk2CD[3];
-    enum Cup unk2D0;            /* cup and track of the saved GP */
-    s32 unk2D4;
+    enum Cup gpCup;             /* 0x2D0 */
+    s32 gpTrack;
     u8 courseOrder[16];         /* 0x2D8 */
-    u8 unk2E8[8];               /* points */
-    enum PlaneClass unk2F0;
+    u8 gpPoints[8];             /* 0x2E8 */
+    enum PlaneClass gpClass;
 };
 
 /* A sprite of a menu with its position */
@@ -206,7 +206,8 @@ struct CupRow {
 struct Fe {
     u8 unk0[4];
     u16 brightness;
-    u8 unk6[0x14 - 6];
+    u16 brightnessShown;        /* the last one that was set */
+    u8 unk8[0x14 - 8];
     s16 bgTint;                 /* 0x14: the last 16 colours of background 3, 0 first set, 0x100 second */
     u16 bgColors[16][3];
     u16 bgColors2[16][3];       /* 0x76 */
@@ -222,13 +223,11 @@ struct Fe {
     s32 slideTimer;             /* 0xF0 */
     s32 slideX;
     s32 slideY;
-    s32 unkFC;
-    s32 unk100;
-    s32 unk104;
-    s32 unk108;
-    u8 unk10C[8];
+    s32 actionWait[4];          /* 0xFC: frames until the held key of each player repeats */
+    u8 actionRepeat;            /* 0x10C: frames until a held direction counts again */
+    s32 heldSide;               /* 0x110: 0x10 right or 0x20 left is held */
     u32 action[4];              /* 0x114: 1 up, 2 down, 3 left, 4 right, 5 A, 6 START, 7 B, 8 SELECT */
-    u8 unk124;
+    u8 phaseNew;                /* 0x124: the phase has just begun */
     u8 unk125[3];
     struct FePos scroll[4];     /* 0x128 */
     u8 unk148[4];
@@ -242,27 +241,28 @@ struct Fe {
     u16 speakerSway;            /* 0x168: angle, for the height of Cheato */
     u8 unk16A[2];
     s32 soundCue;               /* 0x16C */
-    s32 unk170;
+    s32 cueSound;               /* handle of the sound played last for a soundCue */
     struct FeItem courseRecords[7];     /* 0x174 */
     struct FeItem cupRecords[4];        /* 0x21C */
     u8 newRaceRecord;           /* 0x27C */
     u8 newLapRecord;
     u8 newJiggies;
     u8 bestLap;
-    struct FeItem unk280;
+    struct FeItem backdrop;     /* 0x280: behind the results and the time sheet */
     s8 blinkTimer;              /* 0x298 */
     u8 unk299[3];
     struct Counter *counter;     /* 0x29C */
     struct ShopNotice *shopNotice;      /* 0x2A0 */
     u8 paletteWait;             /* 0x2A4 */
-    s32 unk2A8;
+    s32 keepWindow;             /* the next page does not switch window 0 off */
 #ifdef VERSION_PROTO
     s32 wipeStarted;            /* set by wipe_start_full */
 #endif
     struct FeItem modeNotices[6];       /* 0x2AC */
     s32 windowFlags;            /* 0x33C */
     void *windows[2];           /* 0x340 */
-    u8 unk348[4];               /* [0]: a scale that pulses */
+    u8 pulse;                   /* 0x348: of a scale that pulses */
+    u8 unk349[3];
     s32 titleCursors[2];        /* 0x34C: left and right of the chosen row */
     struct FeButton title;      /* 0x354 */
     s32 titleShown;
@@ -334,8 +334,8 @@ struct Fe {
     s32 nameLetters[4];         /* 0x1150: the last one is where the wheel stands on END */
 #endif
     struct FeItem nameItems[3]; /* 0x1160 */
-    s32 unk11A8;                /* letter on top of the wheel */
-    s32 unk11AC;                /* which of the 3 is being chosen, 3 END */
+    s32 nameLetter;             /* 0x11A8: letter on top of the wheel */
+    s32 namePosition;           /* which of the 3 is being chosen, 3 END */
     struct FeItem nameCursor;   /* 0x11B0 */
     s16 nameWheelTurn;          /* 0x11C8: 1/256 angle */
     u8 nameColourWait;
@@ -350,7 +350,7 @@ struct Fe {
     u8 unk1730[0x1760 - 0x1730];
     struct FeItem resultPlayers[4];     /* 0x1760 */
     s32 resultPart;             /* 0x17C0: 0 places, 1 points of this race, 2 all points, 3 the end */
-    s32 unk17C4;
+    s32 backdropShown;          /* 0x17C4: on the results page */
     u8 unk17C8[0x17E8 - 0x17C8];
     s32 cupFinished;            /* 0x17E8 */
 #ifndef VERSION_PROTO
@@ -371,7 +371,7 @@ struct Fe {
     u8 rosetteShown;            /* 0x1D98: the picture is a rosette, not a trophy */
     struct FeButton rosetteText;        /* 0x1D9C */
     struct FeItem flyer;        /* 0x1DCC: the character flies past */
-    s32 unk1DE4;                /* flyer: 0 to the right, 1 wait, 2 to the left, 3 wait */
+    s32 flyerStep;              /* 0x1DE4: 0 to the right, 1 wait, 2 to the left, 3 wait */
     s32 flyerWait;
     u8 unk1DEC;
     s32 flyerSound;             /* 0x1DF0 */

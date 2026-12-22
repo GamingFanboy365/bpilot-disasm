@@ -149,11 +149,11 @@ void camera_race_start(s32 phase)
         break;
     case 1:
         if (gGameSetup.variant == 1 || gGameSetup.variant == 4)
-            path = gLevelHeaders[gGameSetup.level].unk44[5];
+            path = gLevelHeaders[gGameSetup.level].introCamPaths[1];
         else if (gGameSetup.variant == 0 || gGameSetup.variant == 3)
-            path = gLevelHeaders[gGameSetup.level].unk44[4];
+            path = gLevelHeaders[gGameSetup.level].introCamPaths[0];
         else
-            path = gLevelHeaders[gGameSetup.level].unk44[4];
+            path = gLevelHeaders[gGameSetup.level].introCamPaths[0];
         cam_path_load(path);
         CAMERA(gCamera)->mode = 1;
         break;
@@ -162,11 +162,11 @@ void camera_race_start(s32 phase)
         camera->yaw = 0;
         camera->pitch = gRacerObjects[gLocalPlayerIndex]->pitch;
         camera->roll = 0;
-        CAMERA(camera)->unk0 = 0;
+        CAMERA(camera)->swing = 0;
         for (i = 0; i < 12; i++)
             camera_chase(camera, gRacerObjects[gLocalPlayerIndex]);
         CAMERA(camera)->mode = 1;
-        CAMERA(camera)->unk8 |= 1;
+        CAMERA(camera)->flags |= 1;
         cam_path_clear();
         for (i = 0; i < 9; i++)
             cam_path_append(&gRaceStartCamLook[i], &gRaceStartCamPos[i]);

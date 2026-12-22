@@ -10,7 +10,7 @@ static inline void track_nodes_start(void)
 
     if (gTrackNodeCount) {
         for (i = 0; i < gGameSetup.racerCount; i++)
-            RACER_INFO(gRacerObjects[i])->unk76[0] = gTrackNodes->prev;
+            RACER_INFO(gRacerObjects[i])->trackNode = gTrackNodes->prev;
     }
 }
 

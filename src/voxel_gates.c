@@ -245,17 +245,17 @@ void race_gates_init(void)
     n = 0;
     gate = gates;
     do {
-        q = course_point2_get((s16)p->unk8);
-        next = course_point2_get((s16)p->unkA);
+        q = course_point2_get((s16)p->next1);
+        next = course_point2_get((s16)p->next2);
         id = q->id;
         if (id != -1) {
             next = q;
-            q = course_point2_get((s16)p->unkA);
+            q = course_point2_get((s16)p->next2);
         }
-        x = (s16)p->unk2;
-        z = (s16)p->unk4;
-        dx = (s16)q->unk2 - x;
-        dz = (s16)q->unk4 - z;
+        x = (s16)p->x;
+        z = (s16)p->z;
+        dx = (s16)q->x - x;
+        dz = (s16)q->z - z;
         gate->x = x;
         gate->z = z;
         gate->dx = dx;
@@ -298,12 +298,12 @@ void gate_load_waypoints(s32 gate, s32 id)
     n = 0;
     for (i = 0; i < count; i++) {
         if (points[i].id == id) {
-            w[n].kind = (s16)points[i].unkA;
-            w[n].x = (s16)points[i].unk2;
-            w[n].z = (s16)points[i].unk4;
+            w[n].kind = (s16)points[i].kind;
+            w[n].x = (s16)points[i].x;
+            w[n].z = (s16)points[i].z;
             w[n].id = points[i].sub;
-            w[n].height = (u16)(points[i].unkC << 6) >> 6;
-            w[n].heightKind = (s16)points[i].unkC >> 10;
+            w[n].height = (u16)(points[i].height << 6) >> 6;
+            w[n].heightKind = (s16)points[i].height >> 10;
             n++;
         }
     }

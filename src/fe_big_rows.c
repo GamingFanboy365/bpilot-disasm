@@ -23,7 +23,7 @@ void results_rows_create(void)
     s32 i;
 
     for (i = 0; i < gGameMode.racerCount; i++) {
-        s32 place = gGameMode.racers[i].unk4;
+        s32 place = gGameMode.racers[i].place;
         struct FeResultRow *row = &gFe->resultRows[i];
         s32 character = gGameMode.racers[i].character;
         struct FeButton *points;

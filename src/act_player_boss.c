@@ -6,7 +6,7 @@
 struct BattlePlaneData {
     /* 00 */ u32 flags;
     /* 04 */ u8 unk4[0x64];
-    /* 68 */ s16 flashTimer;
+    /* 68 */ s16 shakeTimer;
     /* 6A */ u8 unk6A[0x1A];
     /* 84 */ s32 energy;
 };
@@ -58,8 +58,8 @@ void player_boss_on_hit(struct Object *obj)
     if (!bit_get(DATA(obj)->flags, 12)) {
         racer_flash_palette(obj);
         if (!(DATA(obj)->flags & 0x04002180)) {
-            DATA(obj)->flags |= RACER_FLASH;
-            DATA(obj)->flashTimer = 20;
+            DATA(obj)->flags |= RACER_SHAKE;
+            DATA(obj)->shakeTimer = 20;
             gPlayerBossAi.hitTimer = 0;
             DATA(obj)->energy -= 3276;
 #ifndef VERSION_PROTO

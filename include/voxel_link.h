@@ -48,7 +48,7 @@ struct Link {
     /* EC */ u8 *intrTransfer;
     /* F0 */ u32 present;       /* 0x10 << player */
     /* F4 */ u32 lastTransfers;
-    /* F8 */ u8 unkF8;
+    /* F8 */ u8 doneBefore;     /* .done of the last vblank */
     /* F9 */ u8 steady[LINK_PLAYERS];   /* transfers in a row that a new player answered */
     /* FD */ u8 locked;         /* the number of players is final */
 };

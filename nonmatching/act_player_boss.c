@@ -735,7 +735,7 @@ static inline void boss_roll(struct Object *obj, struct Pb *boss)
 
 static inline void boss_shake(struct Object *obj, struct Pb *boss)
 {
-    if (RACER_INFO(obj)->flags & RACER_FLASH) {
+    if (RACER_INFO(obj)->flags & RACER_SHAKE) {
         if (boss->hitTimer == 0) {
             boss->hitTimer = 1;
             boss->shakeRollTarget = (s16)rng_b_u16() >> 2;
@@ -1024,9 +1024,9 @@ void act_player_boss(struct Object *obj)
     ((s16 *)&RACER_INFO(obj)->unk54)[0] = 0;
     ((s16 *)&RACER_INFO(obj)->unk54)[1] = 0;
     RACER_INFO(obj)->unk58 = boss->heading;
-    RACER_INFO(obj)->unk3C = boss->x;
-    RACER_INFO(obj)->unk40 = boss->y;
-    RACER_INFO(obj)->unk44 = boss->z;
+    RACER_INFO(obj)->followX = boss->x;
+    RACER_INFO(obj)->followY = boss->y;
+    RACER_INFO(obj)->followZ = boss->z;
     if (boss->viewSpeed) {
         boss->view += boss->viewSpeed;
         if (boss->viewSpeed < 0 && boss->view <= 0) {
@@ -1055,13 +1055,13 @@ void act_player_boss(struct Object *obj)
             racer_pal_pulse_update(obj);
         }
     }
-    if (RACER_INFO(obj)->flags & RACER_FLASH) {
-        if ((s16)(RACER_INFO(obj)->unk68 - 2) <= 0) {
-            RACER_INFO(obj)->unk68 = 0;
-            RACER_INFO(obj)->flags &= ~RACER_FLASH;
+    if (RACER_INFO(obj)->flags & RACER_SHAKE) {
+        if ((s16)(RACER_INFO(obj)->hitShakeTimer - 2) <= 0) {
+            RACER_INFO(obj)->hitShakeTimer = 0;
+            RACER_INFO(obj)->flags &= ~RACER_SHAKE;
             boss->hitTimer = 0;
         } else {
-            RACER_INFO(obj)->unk68 -= 2;
+            RACER_INFO(obj)->hitShakeTimer -= 2;
         }
     }
     if (RACER_INFO(obj)->flags & 0x100000)
@@ -1120,21 +1120,21 @@ void act_player_boss(struct Object *obj)
     switch (RACER_INFO(obj)->state) {
     case 1:
     case 3:
-        if ((u16)RACER_INFO(obj)->unk6A == 0 && bit_get(pad->held, KEY_B))
+        if ((u16)RACER_INFO(obj)->item == 0 && bit_get(pad->held, KEY_B))
             RACER_INFO(obj)->flags |= 2;
-        else if ((u16)RACER_INFO(obj)->unk6A != 0 && bit_get(pad->pressed, KEY_B))
+        else if ((u16)RACER_INFO(obj)->item != 0 && bit_get(pad->pressed, KEY_B))
             RACER_INFO(obj)->flags |= 2;
         weaponbossManager(obj);
     case 2:
     case 4:
-        if (RACER_INFO(obj)->unk62 <= 5) {
-            if (RACER_INFO(obj)->unk64[0] == 0) {
-                RACER_INFO(obj)->unk64[0] = 30;
+        if (RACER_INFO(obj)->pellets <= 5) {
+            if (RACER_INFO(obj)->pelletTimer == 0) {
+                RACER_INFO(obj)->pelletTimer = 30;
             } else {
-                RACER_INFO(obj)->unk64[0] -= 2;
-                if (RACER_INFO(obj)->unk64[0] <= 0) {
-                    RACER_INFO(obj)->unk64[0] = 0;
-                    RACER_INFO(obj)->unk62++;
+                RACER_INFO(obj)->pelletTimer -= 2;
+                if (RACER_INFO(obj)->pelletTimer <= 0) {
+                    RACER_INFO(obj)->pelletTimer = 0;
+                    RACER_INFO(obj)->pellets++;
                 }
             }
         }

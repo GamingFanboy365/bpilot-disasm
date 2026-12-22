@@ -64,9 +64,9 @@ void aiPlayerInit(void)
     if (gGameSetup.mode == 6)
         return;
     if (gGameSetup.variant == 1)
-        path = gLevelHeaders[gGameSetup.level].unk38[1];
+        path = gLevelHeaders[gGameSetup.level].aiPaths[1];
     else
-        path = gLevelHeaders[gGameSetup.level].unk38[0];
+        path = gLevelHeaders[gGameSetup.level].aiPaths[0];
     gAiPathHeader = path[0];
     gAiPathCount = path[1];
     path += 2;

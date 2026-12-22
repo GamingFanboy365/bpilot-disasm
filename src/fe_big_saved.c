@@ -61,21 +61,21 @@ s32 state_24_save_found(void)
         button->panel.slideDelay = 0;
 
         button = &gFe->savedCup;
-        switch (gSave.unk2F0) {
+        switch (gSave.gpClass) {
         case 0:
-            title = gCupNameTextsBottles[gSave.unk2D0];
-            name = gCupTrackNameTexts[0][gSave.unk2D0][gSave.unk2D4];
+            title = gCupNameTextsBottles[gSave.gpCup];
+            name = gCupTrackNameTexts[0][gSave.gpCup][gSave.gpTrack];
             break;
         case 1:
-            title = gCupNameTextsGrunty[gSave.unk2D0];
-            name = gCupTrackNameTexts[1][gSave.unk2D0][gSave.unk2D4];
+            title = gCupNameTextsGrunty[gSave.gpCup];
+            name = gCupTrackNameTexts[1][gSave.gpCup][gSave.gpTrack];
             break;
         case 2:
             title = 57;
-            name = gCourseNameTexts[gSave.courseOrder[gSave.unk2D4]];
+            name = gCourseNameTexts[gSave.courseOrder[gSave.gpTrack]];
             break;
         case 3:
-            course = gSave.courseOrder[gSave.unk2D4];
+            course = gSave.courseOrder[gSave.gpTrack];
             if (course > 16)
                 course -= 16;
             title = 58;
@@ -132,9 +132,9 @@ s32 state_24_save_found(void)
         text = mem_alloc(0x100, 8);
         number = mem_alloc(0x100, 8);
         wide = text_copy(text, 88);
-        sprintf(number, gFmtRaceOf, gSave.unk2D4 + 1, class_race_count(gSave.unk2F0));
+        sprintf(number, gFmtRaceOf, gSave.gpTrack + 1, class_race_count(gSave.gpClass));
         strcat_w(text, wide, number, 0);
-        if (gSave.unk2F0 <= 1 && gSave.unk2D4 == 4)
+        if (gSave.gpClass <= 1 && gSave.gpTrack == 4)
             button->text.sprite = text_sprite_create(305, 1);
         else
             button->text.sprite = text_sprite_create_str(text, 1);
@@ -254,17 +254,17 @@ s32 state_24_save_found(void)
     fe_bg_scroll_update();
     if (done) {
         if (gFe->step == STEP_LEAVE && gFe->unk60C) {
-            gGameMode.cup = gSave.unk2D0;
-            gGameMode.track = gSave.unk2D4;
-            gGameMode.chosenChars[gGameMode.myLinkId] = gSave.unk2CC;
-            gGameMode.gpClass = gSave.unk2F0;
+            gGameMode.cup = gSave.gpCup;
+            gGameMode.track = gSave.gpTrack;
+            gGameMode.chosenChars[gGameMode.myLinkId] = gSave.gpCharacter;
+            gGameMode.gpClass = gSave.gpClass;
             for (i = 0; i < 8; i++) {
                 gGameMode.racers[i].character = gSave.racers[i].character;
                 gGameMode.racers[i].unk1 = gSave.racers[i].unk1;
                 gGameMode.racers[i].slot = gSave.racers[i].slot;
                 gGameMode.racers[i].unk3 = gSave.racers[i].unk3;
-                gGameMode.racers[i].unk4 = gSave.racers[i].unk4;
-                gGameMode.points[i] = gSave.unk2E8[i];
+                gGameMode.racers[i].place = gSave.racers[i].place;
+                gGameMode.points[i] = gSave.gpPoints[i];
             }
             switch (fe_get_mode_class()) {
             case 0:

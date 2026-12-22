@@ -118,12 +118,12 @@ struct BlueZinger {
     /* 10 */ s32 speed;
     /* 14 */ s32 maxSpeed;
     /* 18 */ s32 accel;
-    /* 1C */ s32 unk1C;
-    /* 20 */ s32 unk20;
+    /* 1C */ s32 victimDistance;
+    /* 20 */ s32 startNode;     /* track node of the racer who fired it */
     /* 24 */ s32 flySfx;
     /* 28 */ s32 sfx2;
     /* 2C */ s32 catchSfx;
-    /* 30 */ s32 unk30;
+    /* 30 */ s32 progress;      /* track nodes passed, as of a racer: to know when it is near the leader */
     /* 34 */ s32 buzzSfx;
     /* 38 */ s32 distance;
     /* 3C */ s32 id;
@@ -156,7 +156,7 @@ struct YellowZinger {
     /* 44 */ u32 gridX;
     /* 48 */ u32 gridZ;
     /* 4C */ s32 hits;          /* pellets it still takes */
-    /* 50 */ s32 unk50;
+    /* 50 */ s32 lifetime;      /* boss race: 60, else 0 for ever */
 };
 #define YELLOW_ZINGER(obj) ((struct YellowZinger *)(obj)->data)
 

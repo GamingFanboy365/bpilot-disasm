@@ -103,8 +103,8 @@ void player_on_hit(struct Object *obj)
     racer_flash_palette(obj);
     if (!(RACER_INFO(obj)->flags & (RACER_HIT | RACER_HIT_SPIN | RACER_WOBBLE))) {
         racer = &gRacerData[RACER_INFO(obj)->index];
-        RACER_INFO(obj)->flags |= RACER_FLASH;
-        RACER_INFO(obj)->unk68 = 20;
+        RACER_INFO(obj)->flags |= RACER_SHAKE;
+        RACER_INFO(obj)->hitShakeTimer = 20;
         racer->unk140 = 0;
         if (racer->speed > racer->hitSpeed)
             racer->speed = racer->hitSpeed;
@@ -133,7 +133,7 @@ void racer_finish(struct Object *obj)
 void racer_battle_out(struct Object *obj)
 {
     RACER_INFO(obj)->flags |= RACER_OUT;
-    RACER_INFO(obj)->unk6A = 0;
+    RACER_INFO(obj)->item = 0;
     RACER_INFO(obj)->state = 2;
 }
 
@@ -145,7 +145,7 @@ void racer_finish_alt(struct Object *obj)
     gamesfx_stop(&RACER_INFO(obj)->engineSfx);
     RACER_INFO(obj)->flags |= RACER_REMOVED;
     RACER_INFO(obj)->state = 3;
-    RACER_INFO(obj)->unk6A = 0;
+    RACER_INFO(obj)->item = 0;
     obj_remove_vector_hit(obj);
     obj_destroy_sprite(obj);
     if (RACER_INFO(obj)->index == gLocalPlayerIndex)

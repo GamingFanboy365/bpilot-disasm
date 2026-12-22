@@ -64,14 +64,14 @@ s32 results_update(void)
 #endif
         fe_title_bar_create(5, 2, 2, 10);
         if (gGameMode.gameType == GAME_TYPE_0)
-            pages_award(gRacePages[gGameMode.racers[gGameMode.myLinkId].unk4]);
+            pages_award(gRacePages[gGameMode.racers[gGameMode.myLinkId].place]);
         else
-            pages_award(gGpPages[gGameMode.racers[gGameMode.myLinkId].unk4][fe_get_mode_class()]);
+            pages_award(gGpPages[gGameMode.racers[gGameMode.myLinkId].place][fe_get_mode_class()]);
         wipe_start_full(WIPE_SHAPE, 1);
         for (i = 0; i < RACERS; i++) {
             s8 character;
 
-            place = gGameMode.racers[i].unk4;
+            place = gGameMode.racers[i].place;
             row = &gFe->resultRows[i];
             character = gGameMode.racers[i].character;
             if (i == gGameMode.myLinkId)
@@ -141,15 +141,15 @@ s32 results_update(void)
             }
         }
         spr_res_load(SPRITE_BACKDROP);
-        gFe->unk280.sprite = spr_create(SPRITE_BACKDROP);
-        spr_set_layer(gFe->unk280.sprite, 40, 1);
-        spr_set_scale(gFe->unk280.sprite, 0x180, 0x180, 0);
-        gFe->unk280.x = gResultsBackdropPos.x;
-        gFe->unk280.y = gResultsBackdropPos.y;
-        gFe->unk280.flags = 0x80;
-        gFe->unk280.slideFrom = 1;
-        gFe->unk280.slideDelay = 0;
-        gFe->unk17C4 = 1;
+        gFe->backdrop.sprite = spr_create(SPRITE_BACKDROP);
+        spr_set_layer(gFe->backdrop.sprite, 40, 1);
+        spr_set_scale(gFe->backdrop.sprite, 0x180, 0x180, 0);
+        gFe->backdrop.x = gResultsBackdropPos.x;
+        gFe->backdrop.y = gResultsBackdropPos.y;
+        gFe->backdrop.flags = 0x80;
+        gFe->backdrop.slideFrom = 1;
+        gFe->backdrop.slideDelay = 0;
+        gFe->backdropShown = 1;
         gFe->resultPart = 0;
         fe_slide_setup(20, 6, 4);
         gFe->step = 1;
@@ -163,7 +163,7 @@ s32 results_update(void)
         if (fe_slide_in()) {
             gFe->title.text.slideFrom = 0;
             gFe->title.panel.slideFrom = 0;
-            gFe->unk280.slideFrom = 0;
+            gFe->backdrop.slideFrom = 0;
             for (i = 0; i < RACERS; i++) {
                 row = &gFe->resultRows[i];
                 row->icon.slideFrom = 0;
@@ -173,7 +173,7 @@ s32 results_update(void)
                     gFe->resultPlayers[i].slideFrom = 0;
             }
             for (i = 0; i < RACERS; i++) {
-                place = gGameMode.racers[i].unk4;
+                place = gGameMode.racers[i].place;
                 points = &gFe->resultPoints[i];
 
                 if (spr_res_is_compressed(SPRITE_POINTS) && !spr_res_is_loaded(SPRITE_POINTS))
@@ -283,17 +283,17 @@ s32 results_update(void)
                     gGameMode.track++;
                     if (!gLinkMode) {
                         gSave.cheatoVisit = 1;
-                        gSave.unk2D0 = gGameMode.cup;
-                        gSave.unk2D4 = gGameMode.track;
-                        gSave.unk2CC = gGameMode.chosenChars[gGameMode.myLinkId];
-                        gSave.unk2F0 = gGameMode.gpClass;
+                        gSave.gpCup = gGameMode.cup;
+                        gSave.gpTrack = gGameMode.track;
+                        gSave.gpCharacter = gGameMode.chosenChars[gGameMode.myLinkId];
+                        gSave.gpClass = gGameMode.gpClass;
                         for (i = 0; i < RACERS; i++) {
                             gSave.racers[i].character = gGameMode.racers[i].character;
                             gSave.racers[i].unk1 = gGameMode.racers[i].unk1;
                             gSave.racers[i].slot = gGameMode.racers[i].slot;
                             gSave.racers[i].unk3 = gGameMode.racers[i].unk3;
-                            gSave.racers[i].unk4 = gGameMode.racers[i].unk4;
-                            gSave.unk2E8[i] = gGameMode.points[i];
+                            gSave.racers[i].place = gGameMode.racers[i].place;
+                            gSave.gpPoints[i] = gGameMode.points[i];
                         }
                     }
                 }
@@ -311,7 +311,7 @@ s32 results_update(void)
         break;
     case 7:
         for (i = 0; i < RACERS; i++) {
-            place = gGameMode.racers[i].unk4;
+            place = gGameMode.racers[i].place;
 
             if (gGameMode.racers[i].character == gGameMode.chosenChars[gGameMode.myLinkId])
                 wave = 0x1000;
@@ -396,9 +396,9 @@ s32 results_update(void)
     case STEP_LEAVE:
         if (wipe_update()) {
             done = 1;
-            spr_free(gFe->unk280.sprite);
+            spr_free(gFe->backdrop.sprite);
             spr_res_free(SPRITE_BACKDROP);
-            gFe->unk17C4 = 0;
+            gFe->backdropShown = 0;
         }
         break;
     }

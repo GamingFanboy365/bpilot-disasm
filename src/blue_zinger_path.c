@@ -20,7 +20,7 @@ void blue_zinger_set_velocity(struct Object *obj)
     dz >>= 12;
     x = obj->x + dx;
     z = obj->z + dz;
-    node = &gTrackNodes[BLUE_ZINGER(obj)->unk20];
+    node = &gTrackNodes[BLUE_ZINGER(obj)->startNode];
     index = node->next;
     next = &gTrackNodes[index];
     found = 0;
@@ -89,7 +89,7 @@ void blue_zinger_steer(struct Object *obj)
         BLUE_ZINGER(obj)->pathZ[BLUE_ZINGER(obj)->pathFirst] = node->z << 8;
         BLUE_ZINGER(obj)->pathFirst = (BLUE_ZINGER(obj)->pathFirst + 1) % 4;
         BLUE_ZINGER(obj)->pathTime = 0;
-        BLUE_ZINGER(obj)->unk30++;
+        BLUE_ZINGER(obj)->progress++;
     }
     BLUE_ZINGER(obj)->pathSpeed += accel * 2;
     if (BLUE_ZINGER(obj)->pathSpeed < 0)

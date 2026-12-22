@@ -19,7 +19,7 @@ struct GameMode {
     /* 04 */ s32 feReturn;
     /* 08 */ u32 state;
     /* 0C */ u32 gameType;
-    /* 10 */ s32 unk10;
+    /* 10 */ s32 lastGameType;  /* mode select: if another one is chosen, the selections start anew; -1 always */
     /* 14 */ u32 gpClass;
     /* 18 */ u32 timeTrialClass;
     /* 1C */ u32 jiggyClass;
@@ -165,7 +165,7 @@ struct Fe {
     /* 0018 */ s32 unk18;
     /* 001C */ u32 phase;       /* 0 slides in, 1 on, 2 slides out */
     /* 0020 */ enum FeStep step;
-    /* 0024 */ s32 unk24;
+    /* 0024 */ s32 stepNew;      /* the step has just begun */
     /* 0028 */ s32 slideTimer;
     /* 002C */ s32 slideX;
     /* 0030 */ s32 slideY;

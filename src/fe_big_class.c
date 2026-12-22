@@ -208,7 +208,7 @@ s32 classsel_update(enum PlaneClass *choice, s32 nextState, s32 leaveKind)
         break;
 #ifndef VERSION_PROTO
     case STEP_CHOSEN:
-        if (!snd_is_playing(gFe->unk170))
+        if (!snd_is_playing(gFe->cueSound))
             gFe->step = STEP_LEAVE;
         break;
 #endif

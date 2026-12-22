@@ -287,7 +287,7 @@ s32 state_59_multi_results(void)
     case 0:
         fe_open_page(11);
         wipe_start_full(WIPE_PLAIN, 1);
-        place = gGameMode.racers[gGameMode.myLinkId].unk4;
+        place = gGameMode.racers[gGameMode.myLinkId].place;
         gFe->mapPicture = spr_create(13);
         spr_set_layer(gFe->mapPicture, 25, 0);
         spr_set_frame(gFe->mapPicture, place << 8);
@@ -301,7 +301,7 @@ s32 state_59_multi_results(void)
         }
         break;
     case 7:
-        for (i = 0; gGameMode.racers[i].unk4 != gFe->resultPlace; i++)
+        for (i = 0; gGameMode.racers[i].place != gFe->resultPlace; i++)
             ;
         button = &gFe->placeName;
         button->text.sprite = text_sprite_create_line(21, gFe->resultPlace, 1);
@@ -403,7 +403,7 @@ s32 state_71_dogfight_results(void)
         }
         break;
     case 7:
-        for (i = 0; gGameMode.racers[i].unk4 != gFe->resultPlace; i++)
+        for (i = 0; gGameMode.racers[i].place != gFe->resultPlace; i++)
             ;
         button = &gFe->placeName;
         button->text.sprite = text_sprite_create_line(21, gFe->resultPlace, 1);

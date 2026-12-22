@@ -382,7 +382,7 @@ void init_hud_timetrial_clock(struct Object *obj)
 
 void act_hud_time_record(struct Object *obj)
 {
-    if (((struct RacerData *)gRacerObjects[gLocalPlayerIndex]->data)->unk7A_4)
+    if (((struct RacerData *)gRacerObjects[gLocalPlayerIndex]->data)->finished)
         obj_free(obj);
 }
 
@@ -458,7 +458,7 @@ void act_hud_lapcounter(struct Object *obj)
         break;
     case 2:
         racer = gRacerObjects[gLocalPlayerIndex]->data;
-        if (racer->unk7A_0 && racer->lap == 2) {
+        if (racer->newLap && racer->lap == 2) {
             gamesfx_play(261, 127, 0x10000, 1, -1, 0);
             obj_initialise(obj_new(28), 0);
             *(s32 *)obj->data = 3;
@@ -466,7 +466,7 @@ void act_hud_lapcounter(struct Object *obj)
         break;
     case 3:
         racer = gRacerObjects[gLocalPlayerIndex]->data;
-        if (racer->unk7A_0 && racer->lap == 3) {
+        if (racer->newLap && racer->lap == 3) {
             gamesfx_play(264, 127, 0x10000, 1, -1, 0);
 #ifdef VERSION_PROTO
             music_request(gLevelHeaders[gGameSetup.level].music, 0);

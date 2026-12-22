@@ -229,7 +229,7 @@ s32 confirm_update(s32 title, s32 question, s32 yesState, s32 noState)
         {
             fe_goto_state(noState);
             if (noState == 1)
-                gGameMode.unk10 = -1;
+                gGameMode.lastGameType = -1;
         }
         ret = 1;
     } else {

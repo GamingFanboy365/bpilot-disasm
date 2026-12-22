@@ -37,7 +37,7 @@ s32 blue_zinger_sfx_cb2(struct Object *obj)
 
 s32 blue_zinger_sfx_vol2_cb(struct Object *obj)
 {
-    s32 volume = (0x800 - BLUE_ZINGER(obj)->unk1C) * 80 >> 11;
+    s32 volume = (0x800 - BLUE_ZINGER(obj)->victimDistance) * 80 >> 11;
 
     if (volume < 0)
         volume = 0;
@@ -48,7 +48,7 @@ s32 blue_zinger_sfx_vol2_cb(struct Object *obj)
 
 s32 blue_zinger_sfx_pitch2_cb(struct Object *obj)
 {
-    s32 pitch = (0x800 - BLUE_ZINGER(obj)->unk1C) << 15 >> 11;
+    s32 pitch = (0x800 - BLUE_ZINGER(obj)->victimDistance) << 15 >> 11;
 
     if (pitch < 0)
         pitch = 0;
@@ -131,12 +131,12 @@ s32 weapon_fire_blue_zinger(struct Object *obj)
         zinger->y = obj->y;
         zinger->z = obj->z + SPEED(obj)->z * 2;
         zinger->pitch = obj->pitch;
-        BLUE_ZINGER(zinger)->unk20 = *(u16 *)RACER_INFO(obj)->unk76;
+        BLUE_ZINGER(zinger)->startNode = RACER_INFO(obj)->trackNode;
         obj_initialise(zinger, 0);
         BLUE_ZINGER(zinger)->owner = index;
         OBJ_TOUCHED(zinger) = obj;
         BLUE_ZINGER(zinger)->speed = obj->unk50;
-        BLUE_ZINGER(zinger)->unk30 = RACER_INFO(obj)->score;
+        BLUE_ZINGER(zinger)->progress = RACER_INFO(obj)->score;
         BLUE_ZINGER(zinger)->state = state;
         BLUE_ZINGER(zinger)->timer = 150;
         if (state == 2)
@@ -230,7 +230,7 @@ void act_blue_zinger(struct Object *obj)
         dy = (victim->y - obj->y) >> 4;
         dz = (victim->z - obj->z) >> 4;
         length = isqrt(dx * dx + dz * dz);
-        BLUE_ZINGER(obj)->unk1C = length;
+        BLUE_ZINGER(obj)->victimDistance = length;
         obj->pitch -= angle_diff_iwram(obj->pitch, ram_atan2(dx, dz)) >> 3;
         obj->pitch -= angle_diff_iwram(obj->pitch, ram_atan2(dx, dz)) >> 3;
 

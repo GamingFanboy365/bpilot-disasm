@@ -42,7 +42,7 @@ It lacks walls, stunts, slowing ground and the height zones. A boost has no hold
 **Catch-up:** the forward speed is multiplied by `0x10000` + a handicap that follows the race:
 
 * While the first player is in the first four, the handicap grows with the player's lead over that plane.
-* If the first player is fifth or lower, it goes to 0, or to `-0x8000` (**half speed**) once a value of the player (`RacerInfo` + `0x80`, meaning not known) is over `0x4AF`. This slowing down is left out when `gGameSetup.unk14` is 1 to 5.
+* If the first player is fifth or lower, it goes to 0, or to `-0x8000` (**half speed**) once a value of the player (`RacerInfo` + `0x80`, meaning not known) is over `0x4AF`. This slowing down is left out when `gGameSetup.raceKind` is 1 to 5.
 
 It changes gradually, by at most 128 a step.
 

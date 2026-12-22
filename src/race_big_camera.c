@@ -86,8 +86,8 @@ void camera_flyby(struct Object *camera, struct Object *racer)
 
     if (!cam_path_eval(&pos, &angle)) {
         CAMERA(camera)->mode = 0;
-        if (CAMERA(camera)->unk8 & 1) {
-            CAMERA(camera)->unk8 &= ~1;
+        if (CAMERA(camera)->flags & 1) {
+            CAMERA(camera)->flags &= ~1;
             camera_chase(camera, racer);
         }
         return;
@@ -125,10 +125,10 @@ void camera_spectate_update(struct Object *camera)
             while (gSpectateRacer >= gRacePlayerCount)
                 gSpectateRacer -= gRacePlayerCount;
             if (!bit_get(RACER_INFO(gRacerObjects[gSpectateRacer])->flags, 18)) {
-                gRaceRegs.unk40 = 0;
-                gRaceRegs.unk44 = 0;
-                gRaceRegs.unk48 = 0;
-                gRaceRegs.unk4C = 0;
+                gRaceRegs.groundMinX = 0;
+                gRaceRegs.groundMinZ = 0;
+                gRaceRegs.groundMaxX = 0;
+                gRaceRegs.groundMaxZ = 0;
                 break;
             }
         }

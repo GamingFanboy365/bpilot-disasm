@@ -116,14 +116,14 @@ s32 state_53_link_setup(void)
         gLinkSafeCopy = 1;
         link_lobby_open(2, 4, gLinkNamePlane, 0);
         gMenuState->step = 13;
-        gMenuState->unk24 = 1;
+        gMenuState->stepNew = 1;
         /* fall through */
     case 13:
         fe_bg_scroll_update();
         if (link_lobby_update()) {
             link_lobby_close();
             gMenuState->step = 14;
-            gMenuState->unk24 = 1;
+            gMenuState->stepNew = 1;
         } else if (gMenuState->action[gGameMode.myLinkId] == 7) {
             link_lobby_close();
             link_stop();
@@ -136,25 +136,25 @@ s32 state_53_link_setup(void)
         break;
     case 14:                    /* the unlock flags of all players together */
         fe_bg_scroll_update();
-        if (gMenuState->unk24) {
+        if (gMenuState->stepNew) {
             link_flags_pack();
             link_xfer_init(&gMenuState->linkXfer, 7, gGameMode.linkUnlockFlags, gMenuState->linkFlags[0],
                 gMenuState->linkFlags[1], gMenuState->linkFlags[2], gMenuState->linkFlags[3], gLinkNameFlags);
-            gMenuState->unk24 = 0;
+            gMenuState->stepNew = 0;
         }
         if (link_xfer_update(&gMenuState->linkXfer)) {
             for (i = 0; i < link_player_count(); i++)
                 link_flags_or(gMenuState->linkFlags[i]);
             gMenuState->step = 15;
-            gMenuState->unk24 = 1;
+            gMenuState->stepNew = 1;
         }
         break;
     case 15:                    /* and the option REVERSE CONTROLS of each */
         fe_bg_scroll_update();
-        if (gMenuState->unk24) {
+        if (gMenuState->stepNew) {
             link_xfer_init(&gMenuState->linkXfer, 4, (u8 *)&gSaveData.invertY, (u8 *)&gSaveData.invertYLink[0],
                 (u8 *)&gSaveData.invertYLink[1], (u8 *)&gSaveData.invertYLink[2], (u8 *)&gSaveData.invertYLink[3], gLinkNameInvertY);
-            gMenuState->unk24 = 0;
+            gMenuState->stepNew = 0;
         }
         if (link_xfer_update(&gMenuState->linkXfer)) {
             gMenuState->nextState = 1;

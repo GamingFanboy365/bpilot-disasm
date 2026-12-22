@@ -33,13 +33,13 @@ void game_state_reset(s32 keepMode)
     gGameMode.chosenChars[1] = 1;
     gGameMode.chosenChars[2] = 2;
     gGameMode.chosenChars[3] = 3;
-    gGameMode.unk24 = -1;
-    gSave.unk2D0 = 0;
-    gSave.unk2D4 = 0;
-    gSave.unk2CC = 0;
+    gGameMode.ghostCourse = -1;
+    gSave.gpCup = 0;
+    gSave.gpTrack = 0;
+    gSave.gpCharacter = 0;
     gGameMode.cup = 0;
     gGameMode.track = 0;
-    gSave.unk2F0 = 0;
+    gSave.gpClass = 0;
     race_points_clear();
     gSave.cheatoVisit = 0;
 }

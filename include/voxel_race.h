@@ -256,7 +256,7 @@ struct Player {
     /* 0D4 */ s16 fireTimer;
     /* 0D8 */ struct Object *iceBlock;
     /* 0DC */ s16 freezeTimer;
-    /* 0DE */ s16 unkDE;
+    /* 0DE */ s16 iceShake;      /* the ice block trembles before it breaks */
     /* 0E0 */ s16 turboTimer;
     /* 0E4 */ struct Object *targetCursor;
     /* 0E8 */ s16 bump;         /* 8.8: how much of the thrown velocity is left */
