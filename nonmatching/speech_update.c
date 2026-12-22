@@ -107,10 +107,11 @@ extern void piece_delete(struct Piece **list, struct Piece *piece);
 extern s32 piece_seq_once(struct Piece *piece, struct PieceSeq *seq, s32 speed);
 
 /* The list of the shop with its cursor, or the question YES / NO about one item */
-static inline s32 shop_update(void)
+static inline u32 shop_update(void)
 {
     struct FeButton *button;
-    s32 i, j, k, ret;
+    s32 i, j, k;
+    u32 ret;
 
     if (gFe->shopAsking) {
         ret = SHOP_ASKING;
@@ -220,7 +221,9 @@ static inline s32 shop_update(void)
 #endif
                 entry = &gFe->shopList[gFe->shopFirst + gFe->shopRow];
                 if (!entry->sold) {
-                    if (gSave.cheatoPages >= entry->price) {
+                    if (gSave.cheatoPages < entry->price) {
+                        ret = SHOP_TOO_EXPENSIVE;
+                    } else {
                         gFe->shopAsking = 1;
                         gFe->shopRows[gFe->shopRow][0].y = 82;
                         gFe->shopRows[gFe->shopRow][1].y = 82;
@@ -270,8 +273,6 @@ static inline s32 shop_update(void)
                             button->panel.flags = 0;
                         button->text.x = button->panel.x - (gTextWidth >> 1);
                         ret = SHOP_ASKING;
-                    } else {
-                        ret = SHOP_TOO_EXPENSIVE;
                     }
                 } else {
                     ret = SHOP_SOLD_OUT;
@@ -756,25 +757,25 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
             gFe->nextState = 44;
         else
             gFe->nextState = nextState;
-        return 1;
-    }
-
-    if (piece_seq_once(gFe->speaker, gFe->speakerSeq, 0x38)) {
-        gFe->speakerSeq = &gFe->talkSeqs[rand(gFe->talkSeqCount)];
-        gFe->speaker->seqPos = 0;
-    }
-    piece_draw(gFe->speaker, gFe->speakerX, gFe->speakerY, 0);
-    switch ((u32)gFe->speech->speaker) {
-    case SPEAKER_GRUNTY:
+        done = 1;
+    } else {
+        if (piece_seq_once(gFe->speaker, gFe->speakerSeq, 0x38)) {
+            gFe->speakerSeq = &gFe->talkSeqs[rand(gFe->talkSeqCount)];
+            gFe->speaker->seqPos = 0;
+        }
+        piece_draw(gFe->speaker, gFe->speakerX, gFe->speakerY, 0);
+        switch ((u32)gFe->speech->speaker) {
+        case SPEAKER_GRUNTY:
 #ifndef VERSION_PROTO
-    case SPEAKER_GRUNTY_2:
+        case SPEAKER_GRUNTY_2:
 #endif
-        spr_anim_loop(gFe->cauldron, 0x30);
-        spr_set_pos(gFe->cauldron, 48, 85, 0);
-        break;
-    case SPEAKER_JINJO:
-        fe_bg_scroll_update();
-        break;
+            spr_anim_loop(gFe->cauldron, 0x30);
+            spr_set_pos(gFe->cauldron, 48, 85, 0);
+            break;
+        case SPEAKER_JINJO:
+            fe_bg_scroll_update();
+            break;
+        }
     }
-    return 0;
+    return done;
 }
