@@ -73,13 +73,13 @@ struct RacerInfo {
 
 /* A racer flown by a player (or a ghost), by RacerInfo.index */
 struct Racer {
-    /* 000 */ s32 unk0;
+    /* 000 */ s16 edge[2];      /* the wall of each list it is next to */
     /* 004 */ s32 unk4[2];
 #ifndef VERSION_PROTO
     /* 00C */ s32 unkC;         /* every offset from here on is 4 less in the prototype */
 #endif
-    /* 010 */ s32 unk10;
-    /* 014 */ s32 unk14;
+    /* 010 */ s32 edgeList;     /* 0 none, 1 or 2: it touches a wall of that list */
+    /* 014 */ s32 edgeTurn;     /* turn away from the wall */
     /* 018 */ s32 unk18[3];
     /* 024 */ s32 boostState;   /* 1 on, 4 cut short */
     /* 028 */ s32 unk28;
@@ -264,14 +264,23 @@ struct AiPath {
     struct AiPathNode nodes[1];
 };
 
-/* A wall of the track, 0x34 bytes; the level has two lists */
+/* A wall of the track, 0x34 bytes; the level has two lists. The walls of a list are joined to
+   closed lines. All vectors here are of length 1 and 24.8. */
 struct Edge {
-    /* 00 */ s32 unk0[6];
+    /* 00 */ s32 normalX;       /* distance from the wall: x * normalX + z * normalZ + distance */
+    /* 04 */ s32 normalZ;
+    /* 08 */ s32 distance;
+    /* 0C */ s32 startX;        /* the same for the line across its first end */
+    /* 10 */ s32 startZ;
+    /* 14 */ s32 startDistance;
     /* 18 */ s32 x1;
     /* 1C */ s32 z1;
     /* 20 */ s32 x2;
     /* 24 */ s32 z2;
-    /* 28 */ s32 unk28[3];
+    /* 28 */ s32 dirX;          /* 16.16 */
+    /* 2C */ s32 dirZ;
+    /* 30 */ u16 prev;
+    /* 32 */ u16 next;
 };
 
 struct EdgeList {
@@ -391,7 +400,7 @@ extern s32 sin_fx(s32 angle) MATH_CODE;
 extern s32 cos_fx(s32 angle) MATH_CODE;
 extern u32 ram_divide(u32 num, u32 denom) MATH_CODE;
 extern s32 isqrt(s32 x) MATH_CODE;
-extern s16 ram_atan2(s32 x, s32 y) IWRAM_CODE;
+extern s16 ram_atan2(s32 x, s32 y) MATH_CODE;
 extern s16 angle_diff_iwram(u16 a, u16 b) MATH_CODE;
 
 static inline s32 absolute(s32 x)

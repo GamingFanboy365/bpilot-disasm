@@ -116,11 +116,6 @@ static inline s32 cup_flag(s32 cup)
     return cup + 0x71;
 }
 
-static inline s32 cup_flag2(s32 cup, s32 class)
-{
-    return class * 4 + (cup + 0x71);
-}
-
 void cup_unlock(s32 cup, s32 class)
 {
     s32 row = class * 4;

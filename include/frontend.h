@@ -377,9 +377,17 @@ struct Fe {
     struct FeItem placeIcon;
     struct FeButton placeNumber;        /* 0x2038 */
     u8 rosetteLoops[9];         /* 0x2068, 0x2044 here */
-    u8 unk204D[0x2128 - 0x204D];
+    struct FeItem rosettes[9];  /* 0x2050 here */
     u8 trophyLoops[10];
-    u8 unk2132[0x2483 - 0x2132];
+    struct FeItem trophies[10]; /* 0x2134 */
+    struct FeItem sparkles[10][2];
+    u8 sparkleBack[10][2];      /* 0x2404: plays backwards */
+    struct FeItem walker;       /* 0x2418: positions in 1/256 pixel */
+    struct FeResultRow bubble;  /* 0x2430 */
+    s32 walkerStep;             /* 0x2478 */
+    s32 walkerTarget;
+    u16 walkerWait;             /* 0x2480 */
+    u8 walks;                   /* until the walker comes to the middle and speaks */
     u8 unk2511;
 #else
     struct FeItem lapNames[3];  /* 0x1F24: the time sheet */
@@ -394,9 +402,21 @@ struct Fe {
     struct FeItem placeIcon;
     struct FeButton placeNumber;        /* 0x2038 */
     u8 rosetteLoops[10];        /* 0x2068 */
-    u8 unk2072[0x2164 - 0x2072];
+    struct FeItem rosettes[10]; /* 0x2074 */
     u8 trophyLoops[10];         /* 0x2164 */
-    u8 unk216E[0x2511 - 0x216E];
+    struct FeItem trophies[10]; /* 0x2170 */
+    struct FeItem sparkles[10][2];      /* 0x2260 */
+    u8 sparkleBack[10][2];      /* 0x2440: plays backwards */
+    struct FeItem walker;       /* 0x2454: positions in 1/256 pixel */
+    struct FeResultRow bubble;  /* 0x246C: a mark, the balloon and its text */
+    s32 walkerStep;             /* 0x24B4 */
+    s32 walkerTarget;
+    u16 walkerWait;             /* 0x24BC */
+    struct FeButton trophyText; /* 0x24C0 */
+    struct FeItem trophyCursor; /* 0x24F0: positions in 1/256 pixel */
+    s32 cursorSpeedX;           /* 0x2508 */
+    s32 cursorSpeedY;
+    u8 trophyEgg;               /* 0x2510: the cursor is on the last rosette */
     u8 unk2511;
     u8 unk2512;
 #endif

@@ -25,7 +25,10 @@ void act_battle_monitor(struct Object *obj)
     s32 order[8];
     s32 times[8];
     s32 places[8];
-    s32 i, j, left, out;
+    s32 i, j, left;
+#ifndef VERSION_PROTO
+    s32 out;
+#endif
     struct Object *racer;
 
     if ((u32)gGameSetup.phase > 6)
@@ -41,15 +44,19 @@ void act_battle_monitor(struct Object *obj)
         for (i = 0; i < gGameSetup.racerCount; i++)
             gGameSetup.unk30[order[i]] = i;
         left = 0;
+#ifndef VERSION_PROTO
         out = 0;
+#endif
         for (i = 0; i < gRacePlayerCount; i++) {
             racer = gRacerObjects[i];
             if (!bit_get(RACER_DATA(racer)->flags, 18 /* out */)) {
                 if (RACER_DATA(racer)->energy <= 0) {
                     RACER_DATA(racer)->unk7A_4 = 1;
                     racer_battle_out(racer);
+#ifndef VERSION_PROTO
                     if (RACER_DATA(racer)->racer == gLocalPlayerIndex)
                         out = 1;
+#endif
                 } else {
                     gGameSetup.racer[RACER_DATA(racer)->racer].unk0 = BATTLE(obj)->clock;
                     left++;
@@ -58,8 +65,10 @@ void act_battle_monitor(struct Object *obj)
         }
         if (left == 1)
             gGameSetup.phase = 8;
+#ifndef VERSION_PROTO
         if (out && gGameSetup.phase != 8)
             obj_initialise(obj_new(66), 0);
+#endif
     }
     fade_update();
     switch (gGameSetup.phase) {
@@ -92,7 +101,9 @@ void act_battle_monitor(struct Object *obj)
         if (BATTLE(obj)->timer <= 0) {
             gGameSetup.phase = 5;
             BATTLE(obj)->timer = 80;
+#ifndef VERSION_PROTO
             gamesfx_play(300, 127, 0x10000, 1, -1, 0);
+#endif
             obj_initialise(obj_new(30), 0);
         } else {
             BATTLE(obj)->timer -= 2;

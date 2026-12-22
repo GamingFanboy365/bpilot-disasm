@@ -87,6 +87,9 @@
 0x020173F0 gCamDistance                 # as in usa
 0x020173F4 gLevelCheckpoints            # as in usa
 0x020173F8 gLevelCheckpointCount
+0x020173FC gMinimapX
+0x02017400 gMinimapY
+0x02017404 gMinimapScale
 0x0201740C gHudClock
 0x0201741C gHudClockSprites             # usa 0x02017440
 0x02017420 gHudCoins

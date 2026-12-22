@@ -94,15 +94,19 @@ void act_hud_timetrial_clock(struct Object *obj)
     case CLOCK_LAP:
         if (changed)
             gHudClock.timer = 100;
-        if (gHudClock.timer != 0)
-            gHudClock.timer--;
-        else
+        if (gHudClock.timer == 0)
             gHudClock.state = CLOCK_RUNNING;
+        else
+            gHudClock.timer--;
+#ifndef VERSION_PROTO
         if ((((struct MonitorData *)monitor->data)->clock & 0xF) > 10)
             hud_clock_hide(obj->sprite);
         else
             hud_clock_draw(obj->sprite, -1, lap_time(RACER_INFO(racer)->index, RACER_INFO(racer)->lap - 1));
         break;
+#else
+        /* fall through */
+#endif
     case CLOCK_FINISHED:
         if ((((struct MonitorData *)monitor->data)->clock & 0xF) > 10)
             hud_clock_hide(obj->sprite);

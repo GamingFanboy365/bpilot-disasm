@@ -7,10 +7,10 @@ A matching disassembly of four builds of *Banjo-Pilot* (Rare, Game Boy Advance).
 <!-- progress -->
 | Build | Rebuilt | Code decoded | Functions named | Data identified | **Understood overall** | **Written in C** |
 |---|---|---|---|---|---|---|
-| **USA** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **58.3%** (1177) |
-| **Europe** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **57.1%** (1175) |
-| **Prototype, Sep 29, 2004** | 100% ✔ | 100.0% | 100.0% (1367 / 1367) | 99.9% | `███████████████████░` **99.9%** | **53.6%** (1110) |
-| **Voxel prototype** | 100% ✔ | 99.9% | 99.9% (1222 / 1223) | 99.9% | `███████████████████░` **99.9%** | **62.4%** (1004) |
+| **USA** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **65.1%** (1187) |
+| **Europe** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **65.2%** (1187) |
+| **Prototype, Sep 29, 2004** | 100% ✔ | 100.0% | 100.0% (1367 / 1367) | 99.9% | `███████████████████░` **99.9%** | **61.2%** (1125) |
+| **Voxel prototype** | 100% ✔ | 100.0% | 99.9% (1226 / 1227) | 99.9% | `███████████████████░` **99.9%** | **64.3%** (1013) |
 <!-- /progress -->
 
 "Rebuilt" and "understood" are different things: every build is reproduced exactly. "Understood" means that functions have a name and data has a known type; it is not a rewrite in C, which has its own column. Names marked as similar or same place in `config/<build>/symbols.txt` are less certain. [PROGRESS.md](PROGRESS.md) has the details and what each column means.
@@ -48,6 +48,7 @@ The assembly is written to `generated/<build>/asm` from your ROM. ROMs, assembly
 * [Unused content](docs/unused_content.md)
 * [The voxel prototype](docs/voxel_prototype.md) and its debug menu
 * [Front end, save data and framework](docs/frontend.md)
+* [How the planes fly](docs/flight_model.md)
 * [Data formats and memory map](docs/data_formats.md)
 * [Rewriting the game in C](docs/c_rewrite.md)
 * [Wiki articles](wiki/README.md)

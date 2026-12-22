@@ -154,3 +154,93 @@ void init_life_meter(struct Object *obj)
     gLifeMeters[player].speed = 0;
     gLifeMeters[player].angle = 0;
 }
+
+void act_life_meter(struct Object *obj)
+{
+    s32 player, target, sprite;
+    struct LifeMeterColor *color;
+    u16 *palette;
+    struct Sprite *portrait;
+    struct Object *racer;
+    s32 glow, health, n, k, r, g, b;
+
+    switch (LIFE_METER(obj)->state) {
+    case 0:
+        if (gGameSetup.phase == 5)
+            LIFE_METER(obj)->state = 1;
+        break;
+    case 1:
+        obj->y += LIFE_METER(obj)->speed;
+        if ((LIFE_METER(obj)->speed > 0 && obj->y >= LIFE_METER(obj)->y)
+                || (LIFE_METER(obj)->speed < 0 && obj->y <= LIFE_METER(obj)->y)) {
+            obj->y = LIFE_METER(obj)->y;
+            LIFE_METER(obj)->state = 2;
+        }
+        break;
+    case 2:
+        target = LIFE_METER(obj)->player;
+        racer = gRacerObjects[target];
+        if (LIFE_METER(obj)->health > 0 && BOSS_HEALTH(racer) != LIFE_METER(obj)->health) {
+            s32 health, blocks, part, i;
+
+            sprite = obj->sprite;
+            gSprites[sprite].palette = gPortraitFlashPalettes[gGameSetup.character[target]];
+            LIFE_METER(obj)->flashTimer = 10;
+            health = BOSS_HEALTH(racer);
+            blocks = health * 48 >> 19;
+            part = (health * 48 >> 16) - blocks * 8;
+            if (health != 0 && health * 48 >> 16 == 0)
+                part = 1;
+            for (i = 0; i < 6; i++) {
+                sprite = gSpriteNext[sprite];
+                if (i < blocks)
+                    gSprites[sprite].anim = 8;
+                else if (i == blocks)
+                    gSprites[sprite].anim = part;
+                else
+                    gSprites[sprite].anim = 0;
+            }
+            LIFE_METER(obj)->health = BOSS_HEALTH(racer);
+        }
+        if (LIFE_METER(obj)->flashTimer > 0) {
+            LIFE_METER(obj)->flashTimer -= 2;
+            if (LIFE_METER(obj)->flashTimer <= 0) {
+                s32 character;
+
+                LIFE_METER(obj)->flashTimer = 0;
+                sprite = obj->sprite;
+                portrait = &gSprites[sprite];
+                character = gGameSetup.character[LIFE_METER(obj)->player];
+                portrait->palette = gSpriteTable[gPortraitSprites[character]].palette;
+            }
+        }
+        player = LIFE_METER(obj)->player;
+        glow = (s16)sin_fx((u32)(gLifeMeters[player].angle << 6) >> 17);
+        glow = glow * glow >> 12;
+        color = gLifeMeters[player].colors;
+        palette = gLifeMeters[player].palette;
+        for (n = 0; n < 16; n++) {
+            r = color[n].r;
+            g = color[n].g;
+            b = color[n].b;
+            r += glow * color[n].dr >> 12;
+            g += glow * color[n].dg >> 12;
+            b += glow * color[n].db >> 12;
+            r >>= 10;
+            g >>= 10;
+            b >>= 10;
+            palette[n] = b << 10 | g << 5 | r;
+        }
+        health = LIFE_METER(obj)->health;
+        if (health < 0x8000)
+            gLifeMeters[player].speed = (0xB00 - ((health << 11) >> 15)) << 10;
+        r = gLifeMeters[player].speed;
+        gLifeMeters[player].angle = (gLifeMeters[player].angle + r * 2) & 0x3FFFFFF;
+        sprite = obj->sprite;
+        for (k = 0; k < 6; k++) {
+            sprite = gSpriteNext[sprite];
+            gSprites[sprite].palette = palette;
+        }
+        break;
+    }
+}

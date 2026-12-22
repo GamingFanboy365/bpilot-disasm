@@ -26,7 +26,8 @@ def target(version, function):
         s = open(os.path.join(d, f)).read()
         m = re.search(r'(?m)^%s:' % re.escape(function), s)
         if m:
-            end = re.search(r'(?m)^\t\.global ', s[m.end():])
+            # (up to the next function; the entries of jump tables are global too)
+            end = re.search(r'(?m)^\t\.global (\S+)\n(?:\t\.(?:thumb_func|arm|thumb)\n)*\t\.type \1, %function', s[m.end():])
             return s[m.start():m.end() + end.start() if end else len(s)]
     sys.exit('%s is not in generated/%s: run make first' % (function, version))
 

@@ -6,13 +6,15 @@
 #include "weapon.h"
 
 struct BossAi {
-    /* 000 */ s32 unk0;
-    /* 004 */ s32 unk4;
+    /* 000 */ s32 bank;
+    /* 004 */ s32 nose;         /* up and down */
     /* 008 */ s32 heading;
-    /* 00C */ s32 unkC;
+    /* 00C */ s32 turn;         /* added to the heading */
     /* 010 */ s32 speed;
     /* 014 */ s32 climb;
-    /* 018 */ s32 unk18[5];
+    /* 018 */ s32 unk18[3];
+    /* 024 */ s32 pathSpeed;
+    /* 028 */ s32 pathTime;     /* 0..0xFFF between two nodes */
     /* 02C */ s32 node;
     /* 030 */ s32 pathX[4];     /* the last four nodes, a ring */
     /* 040 */ s32 pathY[4];
@@ -24,36 +26,49 @@ struct BossAi {
     /* 070 */ s32 pathPosX;
     /* 074 */ s32 pathPosY;
     /* 078 */ s32 pathPosZ;
-    /* 07C */ s32 unk7C[3];
-    /* 088 */ s32 unk88;
-    /* 08C */ s32 unk8C;
-    /* 090 */ s32 unk90[11];
+    /* 07C */ s32 side;         /* distance from the path */
+    /* 080 */ s32 sideTimer;    /* 0..0x40 for one move to the side */
+    /* 084 */ s32 sideMove;
+    /* 088 */ s32 riseTimer;    /* the same up and down */
+    /* 08C */ s32 riseMove;
+    /* 090 */ s32 unk90[10];
+    /* 0B8 */ s32 noseTarget;
     /* 0BC */ s32 spin;
     /* 0C0 */ s32 spinSpeed;
     /* 0C4 */ s32 hitSpeed;     /* speed when it was hit */
     /* 0C8 */ s32 unkC8[5];
     /* 0DC */ s32 maxY;
     /* 0E0 */ s32 minY;
-    /* 0E4 */ s32 unkE4;
-    /* 0E8 */ s32 unkE8[8];
-    /* 108 */ s32 weave;        /* sideways speed */
-    /* 10C */ s32 unk10C;
-    /* 110 */ s32 unk110[2];    /* the first of each pair bends the pitch of the engine */
-    /* 118 */ s32 unk118[2];
-    /* 120 */ s32 unk120;
+    /* 0E4 */ s32 passNode;     /* node ahead where it changes places with the player, -1 none */
+    /* 0E8 */ s32 unkE8[2];
+    /* 0F0 */ s32 dashSpeed;
+    /* 0F4 */ s32 dashAccel;
+    /* 0F8 */ s32 dashTimer;
+    /* 0FC */ s32 unkFC;
+    /* 100 */ s32 passTimer;
+    /* 104 */ s32 passStep;
+    /* 108 */ s32 weave;        /* added to the forward speed, by the distance to the player */
+    /* 10C */ s32 shakeRollTarget;
+    /* 110 */ s32 shakeRoll;
+    /* 114 */ s32 shakeYawTarget;
+    /* 118 */ s32 shakeYaw;
+    /* 11C */ s32 shakePitchTarget;
+    /* 120 */ s32 shakePitch;
     /* 124 */ s32 hitTimer;
     /* 128 */ s32 unk128;       /* from the CharInfo */
-    /* 12C */ s32 unk12C;
+    /* 12C */ s32 engineSample;
     /* 130 */ s32 enginePitch;
     /* 134 */ s32 engineVolume;
-    /* 138 */ s32 state;        /* 7 hit or beaten */
+    /* 138 */ s32 engineState;  /* even: playing; 1 normal, 5 , 7 hit, 9 falling */
     /* 13C */ s32 unk13C[6];    /* from the CharInfo */
     /* 154 */ s32 unk154[2];
-    /* 15C */ s32 unk15C[2];
-    /* 164 */ s32 unk164[10];
-    /* 18C */ s32 unk18C;
-    /* 190 */ s32 unk190[2];
-    /* 198 */ s32 unk198[10];
+    /* 15C */ s32 shotWrite;    /* a ring of the nodes ahead where it fires a shot */
+    /* 160 */ s32 shotRead;
+    /* 164 */ s32 shotNodes[10];
+    /* 18C */ s32 aiming;       /* flies at the player and fires pellets */
+    /* 190 */ s32 aimWrite;     /* a ring of the nodes where that starts */
+    /* 194 */ s32 aimRead;
+    /* 198 */ s32 aimNodes[10];
     /* 1C0 */ s32 unk1C0[3];    /* from the CharInfo */
     /* 1CC */ s32 unk1CC[3];
     /* 1D8 */ s32 maxVolume;

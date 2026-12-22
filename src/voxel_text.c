@@ -899,4 +899,340 @@ void text_sprite_wave_on(s16 id)
         n--;
     }
 }
+
+/* Shows the text letter by letter; returns 1 when it is over (the object is freed then) */
+s32 textobj_update(struct TextObj *obj, u16 keys)
+{
+    struct Font *font = font_get(obj->font);
+    struct Sprite *spr;
+    u32 dst;
+
+    dst = (u32)obj->spr;
+    if (dst == 0) {
+        text_measure(obj->pos, obj->font);
+        obj->width = gTextWidth;
+        obj->height = gTextHeight;
+        obj->curX = text_align_x(obj->pos, obj->font, obj->width);
+        obj->curY = 0;
+        obj->size = text_find_sprite_size(obj->width, obj->height);
+        obj->sprite = sprite_create_sized(obj->size->res, font->palette);
+        spr = &gSprites[obj->sprite];
+        spr->flags |= 0x400;
+        obj->spr = &gSprites[obj->sprite];
+        sprite_set_layer(obj->sprite, 2, 0);
+        dst = sprite_get_tile_p(obj->spr);
+        dst <<= 5;
+        dst += (u32)OBJ_VRAM;
+        mem_fill32(0, (void *)dst, obj->size->bytes);
+    }
+    sprite_draw_at(obj->sprite, obj->x, obj->y, 0);
+    if (obj->pageDone) {
+        if ((keys & 1) && textobj_next_page(obj))
+            return 1;
+    } else if ((keys & 1) && !(obj->flags & 1)) {
+        if (gLinkActive) {
+            textobj_skip_page(obj, font);
+            if (textobj_next_page(obj))
+                return 1;
+        } else {
+            textobj_finish(obj, font);
+        }
+    } else if (obj->delay == 0) {
+        gTextTick++;
+        if (*obj->pos && *obj->pos != CH_PAGE) {
+            if (*obj->pos == CH_LINE) {
+                obj->curY += font->lineHeight;
+                obj->curX = text_align_x(obj->pos + 1, obj->font, obj->width);
+            } else if (*obj->pos < CH_FIRST) {
+                obj->curX += text_icon_place(*obj->pos, obj->curX, obj->curY, obj->spr, font);
+            } else {
+                obj->curX += text_draw_char(*obj->pos, obj->font, obj->curX, obj->curY, obj->spr, obj->size);
+            }
+            obj->pos++;
+        } else {
+            obj->pageDone = 1;
+            obj->unk4 = 60;
+        }
+        obj->delay = 1;
+    } else {
+        obj->delay--;
+    }
+    return 0;
+}
+
+/* A sprite with a whole text; returns its number */
+s16 text_create(const u8 *str, u32 flags)
+{
+    s16 id;
+    const u8 *p, *next;
+    struct Font *font;
+    const struct TextSpriteSize *size;
+    struct Sprite *spr;
+    s32 x;
+    u32 dst;
+    s32 y;
+
+    if (flags & TEXTF_OWN_TILES) {
+        id = text_create_per_char(str, flags);
+    } else {
+        y = 0;
+        font = font_get(flags);
+        text_measure(str, flags);
+        size = text_find_sprite_size(gTextWidth, gTextHeight);
+        id = sprite_create_sized(size->res, font->palette);
+        spr = &gSprites[id];
+        spr->flags |= 0x400;
+        sprite_set_layer(id, 2, 0);
+        p = (u8 *)sprite_get_tile_p(spr);
+        p = (u8 *)((u32)p << 5);
+        p += 0x06010000;
+        mem_fill32(0, (void *)p, size->bytes);
+        x = text_align_x(str, flags, gTextWidth);
+        for (p = str; *p && *p != CH_PAGE; p = next) {
+            if (*p == CH_LINE) {
+                y += font->lineHeight;
+                p++;
+                x = text_align_x(p, flags, gTextWidth);
+                next = p;
+            } else {
+                if (*p < CH_FIRST)
+                    x += text_icon_place(*p, x, y, spr, font);
+                else
+                    x += text_draw_char(*p, flags, x, y, spr, size);
+                next = p + 1;
+            }
+        }
+    }
+    return id;
+}
+
+/* One OBJ per letter, for texts that wave */
+s16 text_create_per_char(const u8 *str, u32 flags)
+{
+    struct Font *font = font_get(flags);
+    struct SpriteRes *res;
+    struct SpriteAnim *anim;
+    struct SpritePart *part;
+    struct Sprite *spr;
+    const u8 *next;
+    const u32 *gfx;
+    u8 *dst;
+    s32 lastX, lastY, y, x;
+    s16 id;
+    s16 tiles;
+
+    text_measure(str, flags);
+    y = 0;
+    x = 0;
+    lastX = 0;
+    lastY = 0;
+    res = sprite_res_build((s16)gTextChars, 8);
+    tiles = tiles_for_size(font->width, (font->lineHeight + 7) & ~7);
+    res->palette = font->palette;
+    res->tileCount = gTextChars * tiles;
+    anim = sprite_res_anim_ptr(res, 0);
+    part = sprite_frame_parts_ptr(anim, sprite_anim_frame_ptr(anim, 0));
+    id = sprite_create_custom(res);
+    spr = &gSprites[id];
+    spr->flags |= 0x400;
+    sprite_set_layer(id, 2, 0);
+    dst = (u8 *)OBJ_VRAM + spr->tile * 32;
+    mem_fill32(0, dst, res->tileCount * 32);
+    while (*str && *str != CH_PAGE) {
+        if (*str == CH_LINE) {
+            y += 32;
+            next = str + 1;
+            x = text_align_x(next, flags, gTextWidth);
+        } else {
+            if (*str == ' ') {
+                x += font->glyphs[0].width;
+            } else {
+                sprite_part_set(part, (s16)(x - lastX), (s16)(y - lastY), font->width, (font->lineHeight + 7) & ~7);
+                part++;
+                lastX = x;
+                lastY = y;
+                gfx = asset_get_ptr(4, font->res);
+                gfx = (u32 *)((u8 *)gfx + ((s16)GLYPH_CODE(&font->glyphs[*str - CH_FIRST]) * font->height * (font->width / 8) * 4 + 4));
+                CpuSet(gfx, dst + font->width * font->accentHeight / 8 * 4, (font->width * font->height / 8 & 0x1FFFFF) | 0x04000000);
+                dst += ((font->lineHeight + 7) & ~7) * (font->width / 8) * 4;
+                x += font->glyphs[*str - CH_FIRST].width;
+            }
+            next = str + 1;
+        }
+        str = next;
+    }
+    return id;
+}
+
+/* Adds h lines of 8 pixels to the tiles of the sprite, across the borders of tiles and OBJs */
+void glyph_blit(const u32 *src, s16 x, s16 y, s16 h, struct Sprite *spr, const struct TextSpriteSize *size)
+{
+    u32 *dst = (u32 *)(spr->tile * 32 + OBJ_VRAM);
+    s32 words = size->pieceWidth * size->pieceHeight >> 3;
+    s32 row = words * size->pieceTiles;
+    s32 shift;
+    s32 last, bit;
+
+    last = size->pieceWidth - 8;
+    while (x > last) {
+        dst += words;
+        x -= last;
+    }
+    dst += x & ~7;
+    while (y >= size->pieceHeight) {
+        dst += row;
+        y -= size->pieceHeight;
+    }
+    dst += (y >> 3) * size->pieceWidth;
+    bit = x & 7;
+    dst += y & 7;
+    h += y;
+    shift = bit * 4;
+    do {
+        dst[0] |= *src << shift;
+        dst[8] |= *src >> (32 - shift);
+        y++;
+        if ((y & 7) == 0) {
+            if (y >= size->pieceHeight) {
+                dst += row;
+                y -= size->pieceHeight;
+                h -= size->pieceHeight;
+            } else {
+                dst += size->pieceWidth - 8;
+            }
+        }
+        src++;
+        dst++;
+    } while (y < h);
+}
+
+/* Prepares the text layer: tiles of the frames in the first free colour of the palette */
+void win_open(void)
+{
+    s32 color;
+    s32 bank;
+    s32 layer;
+    s32 i;
+    s32 n;
+    s32 size;
+    u8 *p;
+    u16 *pal;
+    u16 *map;
+
+    gTextWindow = heap_alloc(sizeof(struct TextWindow), MEM_CLEAR);
+    layer = -1;
+    if (gBgSystem->layers[0].flags & BGL_CUSTOM)
+        layer = 0;
+    if (gBgSystem->layers[1].flags & BGL_CUSTOM)
+        layer = 1;
+    if (gBgSystem->layers[2].flags & BGL_CUSTOM)
+        layer = 2;
+    if (gBgSystem->layers[3].flags & BGL_CUSTOM)
+        layer = 3;
+    gTextWindow->layer = layer;
+    gTextWindow->tiles = (u8 *)VRAM;
+    gTextWindow->tiles += gBgSystem->layers[layer].charBlock * 0x4000;
+    gTextWindow->tiles += gBgSystem->layers[layer].baseTile * 32;
+    gTextWindow->map = (u16 *)VRAM;
+    gTextWindow->map += gBgSystem->layers[layer].screenBlock * 0x400;
+    bank = -1;
+    color = -1;
+    pal = gPalBgBuffer;
+    for (i = 0; i < 256; i++, pal++) {
+        if ((i & 15) != 0 && *pal == 0) {
+            bank = i >> 4;
+            color = i & 15;
+            break;
+        }
+    }
+    p = asset_load(4, 3, 0, (u32 *)&size);
+    for (i = 0; i < size; i++) {
+        if (*p & 0x0F)
+            *p = (*p & 0xF0) | color;
+        if (*p & 0xF0)
+            *p = (*p & 0x0F) | (color << 4);
+        p++;
+    }
+    CpuFastSet(p - size, gTextWindow->tiles, (size / 4) & 0x1FFFFF);
+    heap_free(p - size);
+    map = gTextWindow->map;
+    for (n = 0; n < 0x400; n++)
+        *map++ = gBgSystem->layers[gTextWindow->layer].baseTile | (bank << 12);
+    win_bg_enable(layer);
+    gTextWindow->palette = bank;
+}
+
+/* Draws a box, in pixels; returns its place for win_erase */
+struct WinFrame *win_draw_frame(s32 left, s32 top, s32 right, s32 bottom)
+{
+    struct WinFrame *frame = heap_alloc(sizeof(struct WinFrame), MEM_CLEAR);
+
+    left >>= 3;
+    right >>= 3;
+    top >>= 3;
+    bottom >>= 3;
+    bottom--;
+    right--;
+    frame->left = left;
+    frame->right = right;
+    frame->top = top;
+    frame->bottom = bottom;
+    if (bottom - top <= 3) {
+        u16 *map = gTextWindow->map;
+        s32 x;
+        s32 y;
+
+        map[top * 32 + left] = WIN_TILE(5);
+        for (x = left + 1; x <= right - 1; x++)
+            map[top * 32 + x] = WIN_TILE(4);
+        map[top * 32 + right] = WIN_TILE(5) | TILE_HFLIP;
+
+        for (y = top + 1; y <= bottom - 1; y++) {
+            for (x = left; x <= right; x++)
+                map[y * 32 + x] = WIN_TILE(4);
+        }
+
+        map[bottom * 32 + left] = WIN_TILE(5) | TILE_VFLIP;
+        for (x = left + 1; x <= right - 1; x++)
+            map[bottom * 32 + x] = WIN_TILE(4);
+        map[bottom * 32 + right] = WIN_TILE(5) | TILE_HFLIP | TILE_VFLIP;
+    } else {
+        u16 *map = gTextWindow->map;
+        s32 x;
+        s32 y;
+
+        map[top * 32 + left] = WIN_TILE(1);
+        map[top * 32 + left + 1] = WIN_TILE(2);
+        for (x = left + 2; x <= right - 2; x++)
+            map[top * 32 + x] = WIN_TILE(4);
+        map[top * 32 + right - 1] = WIN_TILE(2) | TILE_HFLIP;
+        map[top * 32 + right] = WIN_TILE(1) | TILE_HFLIP;
+
+        y = top + 1;
+        map[y * 32 + left] = WIN_TILE(3);
+        for (x = left + 1; x <= right - 1; x++)
+            map[y * 32 + x] = WIN_TILE(4);
+        map[y * 32 + right] = WIN_TILE(3) | TILE_HFLIP;
+
+        for (y = top + 2; y <= bottom - 2; y++) {
+            for (x = left; x <= right; x++)
+                map[y * 32 + x] = WIN_TILE(4);
+        }
+
+        y = bottom - 1;
+        map[y * 32 + left] = WIN_TILE(3) | TILE_VFLIP;
+        for (x = left + 1; x <= right - 1; x++)
+            map[y * 32 + x] = WIN_TILE(4);
+        map[y * 32 + right] = WIN_TILE(3) | TILE_HFLIP | TILE_VFLIP;
+
+        y++;
+        map[y * 32 + left] = WIN_TILE(1) | TILE_VFLIP;
+        map[y * 32 + left + 1] = WIN_TILE(2) | TILE_VFLIP;
+        for (x = left + 2; x <= right - 2; x++)
+            map[y * 32 + x] = WIN_TILE(4);
+        map[y * 32 + right - 1] = WIN_TILE(2) | TILE_HFLIP | TILE_VFLIP;
+        map[y * 32 + right] = WIN_TILE(1) | TILE_HFLIP | TILE_VFLIP;
+    }
+    return frame;
+}
 #endif

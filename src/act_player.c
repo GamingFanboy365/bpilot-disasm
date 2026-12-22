@@ -104,7 +104,7 @@ nx = dirX * scale >> 8; nz = dirZ * scale >> 8;
 
 void player_resolve_edges(struct Object *obj, struct Racer *racer)
 {
-    racer->unk14 = 0;
+    racer->edgeTurn = 0;
     while (player_track_edges(obj, racer))
         ;
 }

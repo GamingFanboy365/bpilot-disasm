@@ -201,4 +201,147 @@ void track_bsp_free(void)
     bsp_free(gTrackBsp);
     gTrackBsp = NULL;
 }
+
+static inline s32 words(s32 bytes)
+{
+    return bytes / 4;
+}
+
+struct Bsp *bsp_load(s32 type, s32 index)
+{
+    struct Bsp *bsp = heap_alloc(sizeof(struct Bsp), 4);
+    u8 *stream, *file;
+    struct BspNode *nodes, *node;
+    struct BspPoly *poly;
+    struct BspVertex *vertices;
+    struct BspVertex **refs, **ref;
+    s32 nodeCount, polyCount, refCount, shortCount, longCount;
+    s32 i, j, k, total;
+
+    file = asset_load_or_ptr(type, index, 0, NULL);
+    stream = file;
+    nodeCount = stream_read_u16(&stream);
+    polyCount = stream_read_u16(&stream);
+    refCount = stream_read_u16(&stream);
+    shortCount = stream_read_u16(&stream);
+    longCount = stream_read_u16(&stream);
+    mem_free_checked(file);
+    bsp->data = heap_alloc(nodeCount * sizeof(struct BspNode) + polyCount * sizeof(struct BspPoly) + refCount * 4 + (longCount + shortCount) * sizeof(struct BspVertex), 0);
+
+    file = asset_load_or_ptr(type, index, 0, NULL);
+    stream = file;
+    nodeCount = stream_read_u16(&stream);
+    polyCount = stream_read_u16(&stream);
+    stream_read_u16(&stream);
+    shortCount = stream_read_u16(&stream);
+    longCount = stream_read_u16(&stream);
+    nodes = bsp->data;
+    poly = (struct BspPoly *)(nodes + nodeCount);
+    vertices = (struct BspVertex *)(poly + polyCount);
+    refs = (struct BspVertex **)(vertices + (longCount + shortCount));
+    bsp->root = NULL;
+    for (i = 0; i < nodeCount; i++) {
+        u8 count = stream_read_u8(&stream);
+        u16 front = stream_read_u16(&stream);
+        s32 n = front;
+        u16 back = stream_read_u16(&stream);
+
+        node = &nodes[i];
+        node->polys = NULL;
+        if (bsp->root == NULL)
+            bsp->root = node;
+        if (front == 0xFFFF)
+            node->front = NULL;
+        else
+            node->front = &nodes[front];
+        if (back == 0xFFFF)
+            node->back = NULL;
+        else
+            node->back = &nodes[back];
+        for (j = 0; j < count; j++) {
+            struct BspPoly *p = poly;
+            struct BspPoly *next;
+            s32 flags;
+            s32 a, b;
+
+            p->vertices = NULL;
+            if (node->polys == NULL)
+                node->polys = p;
+            flags = stream_read_u8(&stream);
+            p->axes = flags & 3;
+            if (flags & 0x20)
+                p->vertexCount = 3;
+            else
+                p->vertexCount = stream_read_u8(&stream);
+            p->normal[0] = stream_read_s16(&stream);
+            p->normal[1] = stream_read_s16(&stream);
+            p->normal[2] = stream_read_s16(&stream);
+            p->normal[0] = fixed_change_shift(p->normal[0], 14, 14);
+            p->normal[1] = fixed_change_shift(p->normal[1], 14, 14);
+            p->normal[2] = fixed_change_shift(p->normal[2], 14, 14);
+            p->distance = stream_read_s32(&stream);
+            p->distance = fixed_change_shift(p->distance, 8, 8);
+            switch (p->axes) {
+            case 0:
+                a = 4;
+                b = 8;
+                break;
+            case 1:
+                a = 0;
+                b = 8;
+                break;
+            case 2:
+                a = 0;
+                b = 4;
+                break;
+            default:
+                a = 0;
+                b = 0;
+                break;
+            }
+            p->axes = a << 4 | b;
+            ref = refs;
+            refs += p->vertexCount;
+            p->vertices = ref;
+            for (k = 0, next = poly + 1; k < p->vertexCount; k++) {
+                u16 n;
+
+                if (flags & 0x40)
+                    n = stream_read_u8(&stream);
+                else
+                    n = stream_read_u16(&stream);
+                *ref++ = &vertices[n];
+            }
+            poly = next;
+            p->next = 0;
+            if (j != count - 1)
+            {
+                s32 size = (u8 *)next - (u8 *)p;
+
+                size /= 4;
+                p->next = size;
+            }
+        }
+    }
+    for (i = 0; i < shortCount + longCount; i++) {
+        if (i < shortCount) {
+            for (k = 0; k < 2; k++) {
+                ((s32 *)vertices)[k] = stream_read_u16(&stream) << 8;
+                ((s32 *)vertices)[k] = fixed_change_shift(((s32 *)vertices)[k], 8, 8);
+            }
+            vertices++;
+        } else {
+            for (k = 0; k < 2; k++) {
+                ((s32 *)vertices)[k] = stream_read_u24(&stream);
+                ((s32 *)vertices)[k] = fixed_change_shift(((s32 *)vertices)[k], 8, 8);
+            }
+            vertices++;
+        }
+    }
+    mem_free_checked(file);
+    stub_0800189C();
+    stub_08002D20();
+    return bsp;
+}
+
 #endif

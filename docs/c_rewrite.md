@@ -22,6 +22,10 @@ The assembler of the time filled alignment inside a file with zeros. A `mov r8, 
 
 Most of the code that is copied to IWRAM is C as well, from the same GCC 3.4 with `-O2 -marm -mthumb-interwork`. Files named `src/iwram_*.c` are compiled that way. They define `IWRAM_CODE` and `MATH_CODE` as empty before the headers, because their calls to each other are near.
 
+### Complete drafts
+
+Functions whose C is complete and behaves like the ROM, but does not match yet, are in [`nonmatching/`](../nonmatching/README.md) with the test that compares them. They are not counted.
+
 ### Searching for the last registers
 
 `tools/permute.py` prepares a function for [decomp-permuter](https://github.com/simonlindholm/decomp-permuter), which tries small random changes and keeps those closer to the ROM. That program has its own licence (MIT) and is not part of this repository; the head of `permute.py` says where to put it. Take its results as a hint and write them as sensible C: a match that nobody would have written like that is worth little.
@@ -83,6 +87,8 @@ Things that decide a match with GCC 3.4:
 * Two tests of neighbouring bytes become one halfword compare.
 * A local pointer to a global structure changes the choice of registers (`react_player_boss`).
 * `S * 2 + a * 2`, `S + S + a * 2` and `step = S * 2; step += a * 2` all compile differently, as do `x = a; x -= b + c` and `x = a - (b + c)`.
+* A macro used twice that shares a local of the function gives other registers and stack slots than an inline function called twice (`act_player`).
+* An empty `case 7: break;` drops out of the jump table; a case that calls an empty static inline keeps its entry.
 * In ARM code, registers and stack slots follow the declaration order of the variables when nothing else decides.
 * A store that is kept although a later one overwrites it means `volatile`.
 * `width * row` and `row * width` give different operand orders.
@@ -113,3 +119,4 @@ Seen while reading the code; none of them was looked for on the screen.
 * `obj_draw_all` skips a part of an enlarged sprite that lies above the screen without going on to the next part, so the rest of that sprite is lost too.
 * `obj_check_hits` collects contacts in an array of ten without checking its end.
 * In a boss fight `act_tnt_barrel` tests the barrel's own state for the flags that protect a racer, where the other modes test the racer's.
+* `act_comp_player` (`0x0800ED56`) fades one of the wobble offsets with `>> 30` where the others use `>> 3`, so that one hardly fades.

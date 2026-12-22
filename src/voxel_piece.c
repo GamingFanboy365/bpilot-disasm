@@ -360,6 +360,7 @@ void piece_anim_loop(struct Piece *piece, s32 speed)
 
     PIECE_COUNT_UPDATE(piece);
     frames = piece->frameCount;
+    count = frames;
     piece->frame += speed;
     if (speed >= 0) {
         count = frames;
@@ -367,7 +368,7 @@ void piece_anim_loop(struct Piece *piece, s32 speed)
             piece->frame -= count << 8;
     } else {
         while (piece->frame < 0)
-            piece->frame += frames << 8;
+            piece->frame += count << 8;
     }
 }
 #endif

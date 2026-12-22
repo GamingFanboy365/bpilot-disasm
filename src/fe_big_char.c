@@ -127,8 +127,7 @@ s32 charsel_update(s32 nextState, s32 leaveKind)
         button->panel.slideFrom = 4;
         button->panel.slideDelay = 0;
         for (player = 0; player < gGameMode.playerCount; player++) {
-
-
+            struct FeItem *item;
             gFe->charStates[player] = 0;
             item = &gFe->charCursors[player];
             if (gLinkMode) {
@@ -138,13 +137,11 @@ s32 charsel_update(s32 nextState, s32 leaveKind)
                     sprite = 85;
                     break;
                 case 1:
+                case 3:
                     sprite = 88;
                     break;
                 case 2:
                     sprite = 86;
-                    break;
-                case 3:
-                    sprite = 88;
                     break;
                 case 4:
                     sprite = 87;

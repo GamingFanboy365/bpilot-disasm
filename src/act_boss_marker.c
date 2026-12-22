@@ -113,7 +113,7 @@ s32 boss_node_height(struct Object *obj, struct BossAi *ai, const struct AiPathN
     return node->y << 8;
 }
 
-/* Move sideways */
+/* Forward along its heading; weave keeps the distance to the player */
 void boss_weave(struct Object *obj, struct BossAi *ai)
 {
     s32 d = (ai->speed * 0x5C8 >> 16) * 2 + ai->weave;
@@ -178,7 +178,7 @@ void boss_on_hit(struct Object *obj, struct Object *other)
         gBossAi.hitSpeed = 0;
         gBossAi.spin = 0;
         gBossAi.climb = 0;
-        gBossAi.state = 7;
+        gBossAi.engineState = 7;
     }
 }
 
@@ -198,8 +198,8 @@ s32 boss_engine_pitch2_cb(struct Object *obj)
     s32 speed = ai->speed >> 4;
     s32 power = ((speed * speed >> 12) * speed >> 12) * speed >> 8;
     s32 drag = ai->climb << 8;
-    s32 turn = absolute(ai->unk0);
-    s32 bend = ai->unk120 + ai->unk118[0] + ai->unk110[0];
+    s32 turn = absolute(ai->bank);
+    s32 bend = ai->shakePitch + ai->shakeYaw + ai->shakeRoll;
     s32 pitch = power - drag - turn + 0xA000;
     struct Object *listener;
 

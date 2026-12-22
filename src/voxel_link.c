@@ -530,4 +530,10 @@ s32 link_xfer_update(struct LinkXfer *xfer)
         return 0;
     return 1;
 }
+
+s32 link_is_my_id(s32 *id)
+{
+    return *id == link_my_id();
+}
+
 #endif

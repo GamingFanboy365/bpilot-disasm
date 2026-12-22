@@ -48,6 +48,7 @@ struct OamEntry {
 };
 
 #define SPRF_BLINK_MASK 0x38
+#define SPRF_HIDDEN 0x40
 #define SPRF_BG_RELATIVE 0x80   /* position in the background instead of on the screen */
 #define SPRF_BACKWARDS 0x100   /* sprite_anim_pingpong */
 #define SPRF_OWN_DATA 0x200     /* the resource is freed with the sprite */
@@ -115,9 +116,9 @@ extern struct SpriteGfx *gSpriteGfxList;
 extern s32 gSpriteGfxCount;
 extern struct SharedTiles *gSharedTiles;
 extern s32 gSharedTilesCount;
-extern struct OamEntry *gOamShadow;
-extern struct OamEntry *gOamWritePtr;
-extern struct OamEntry *gOamShadowEnd;
+extern u32 *gOamShadow;
+extern u32 *gOamWritePtr;
+extern u32 *gOamShadowEnd;
 extern struct TileDma *gTileDmaList;
 extern s32 gTileDmaCount;
 extern u32 gObjTileMap[32];

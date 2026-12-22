@@ -540,14 +540,18 @@ void bg_update(void)
 /* Frees everything; layers may share a map or blocks */
 void bg_free(void)
 {
-    s32 i;
-    s32 j;
+    s32 i, j;
+    struct BgLayer *layer;
+    void **map;
 
     if (gBgSystem == NULL)
         return;
     for (i = 0; i < 4; i++) {
-        if (gBgSystem->layers[i].map) {
-            mem_free_checked(gBgSystem->layers[i].map);
+        layer = &gBgSystem->layers[i];
+        map = (void **)&gBgSystem->layers[0].map;        /* the same field of layer i */
+        map += i * (sizeof(struct BgLayer) / 4);
+        if (*map) {
+            mem_free_checked(*map);
             for (j = 0; j < 4; j++) {
                 if (i != j && gBgSystem->layers[i].map == gBgSystem->layers[j].map)
                     gBgSystem->layers[j].map = NULL;

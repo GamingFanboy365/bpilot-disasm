@@ -32,6 +32,9 @@ void init_comp_player(struct Object *obj)
     const struct CompSpeed *speed;
     const struct AiPathNode *node0, *node1, *node2, *node3;
     s32 f0, f1, f2, f3, index, row, top, class;
+#ifdef VERSION_PROTO
+    s32 high, low;
+#endif
     s16 heading;
 
     if (gAiPathCount == 0) {
@@ -62,8 +65,24 @@ void init_comp_player(struct Object *obj)
         speed = &gCompSpeedByClass[row];
         break;
     }
+#ifdef VERSION_PROTO
+    /* (compiles to the right size, but to other registers than the ROM) */
+    ai->spread = gGameSetup.spread[gGameSetup.character[RACER_INFO(obj)->index]];
+    if (ai->spread != 0) {
+        ai->spread += (rng_b_u16() * (speed->unk4[1] << 1) >> 16) - speed->unk4[1];
+        ai->spread = ai->spread * speed->unk4[2] >> 8;
+        if (ai->spread < 0)
+            ai->spread = 0;
+        else if (ai->spread > 0x10000)
+            ai->spread = 0x10000;
+    }
+    high = (character->unk34 * speed->factor) >> 16;
+    low = (character->unk34 * speed->unk4[0]) >> 16;
+    top = high - ((high - low) * ai->spread >> 16);
+#else
     ai->spread = 0;
     top = (character->unk34 * speed->factor) >> 16;
+#endif
     ai->unk148 = top;
     ai->unk14C = sdiv(0x10000000, top);
     ai->unk144 = character->unk38;
