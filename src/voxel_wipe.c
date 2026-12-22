@@ -530,11 +530,11 @@ void wipe_draw_at(struct Wipe *w, s32 x, s32 y, s32 scale, s32 window, s32 clear
     }
 }
 
-/* The shape scaled around the middle of the screen */
 /* One line of the HDMA table (two window registers) up or down */
 #define LINE_PREV(p) do { (p) -= 2; } while (0)
 #define LINE_NEXT(p) do { (p) += 2; } while (0)
 
+/* The shape scaled around the middle of the screen */
 void wipe_draw(struct Wipe *w)
 {
     s32 scale, step, first, rows;

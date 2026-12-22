@@ -17,7 +17,6 @@ extern void bg_set_cnt(s32 layer);
 
 
 /* Loads the layers and gives each its place in VRAM */
-
 void bg_open(struct BgSetup *setup)
 {
     struct BgLayer *layer;

@@ -4,10 +4,10 @@
 
 | Build | Rebuilt | Code decoded | Functions named | Data identified | **Understood overall** | **Written in C** |
 |---|---|---|---|---|---|---|
-| **USA** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **73.6%** (1206) |
-| **Europe** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **73.7%** (1206) |
-| **Prototype, Sep 29, 2004** | 100% ✔ | 100.0% | 100.0% (1366 / 1366) | 99.9% | `███████████████████░` **99.9%** | **70.4%** (1152) |
-| **Voxel prototype** | 100% ✔ | 100.0% | 100.0% (1226 / 1226) | 99.9% | `███████████████████░` **99.9%** | **77.4%** (1045) |
+| **USA** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **77.1%** (1218) |
+| **Europe** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **77.2%** (1218) |
+| **Prototype, Sep 29, 2004** | 100% ✔ | 100.0% | 100.0% (1366 / 1366) | 99.9% | `███████████████████░` **99.9%** | **74.7%** (1178) |
+| **Voxel prototype** | 100% ✔ | 100.0% | 100.0% (1226 / 1226) | 99.9% | `███████████████████░` **99.9%** | **81.6%** (1049) |
 
 - **Rebuilt**: `make compare` gives a byte-identical ROM. This says nothing about how much is understood.
 - **Code decoded**: bytes of the code areas that are real instructions, literal pools or jump tables, not raw data; alignment is left out.
@@ -112,7 +112,7 @@
 
 ## Prototype, Sep 29, 2004
 
-33423360 bytes: 281886 code, 12857253 data, 20284221 padding.
+33423360 bytes: 281884 code, 12857253 data, 20284223 padding.
 
 | Data type | Pieces | Bytes | Of the data |
 |---|--:|--:|--:|

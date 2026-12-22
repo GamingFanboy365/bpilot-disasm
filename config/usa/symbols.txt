@@ -1207,7 +1207,7 @@ ovl_a:0x03004134       race_draw_view_a                 # renderer A: from the c
 0x08036614             battlesel_highlight_update       # from its code and position in the caller
 0x080366B0             dogfight_results_leave_on_button # same code as 0x08034E38; state 71
 0x080366D4             state_72_gallery                 # "%.1d/%.1d" of 11 pictures, from the trophy page
-0x08036C0C             counter_anim_step                # from its code and position in the caller
+0x08036C0C             cube_wipe_step                # from its code and position in the caller
 0x08036D1C             counter_anim_update              # from its code and position in the caller
 0x08036D4C             name_entry_update                # (next state): initials wheel; states 54, 67
 0x0803751C             state_67_default_name            # screen forced in the emulator

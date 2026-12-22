@@ -73,7 +73,7 @@ static inline void trophy_page_create(void)
 #endif
 
     for (i = 0; i < ROSETTES; i++) {
-        if (gFe->rosetteLoops[i]) {
+        if (gFe->rosettesShown[i]) {
             item = &gFe->rosettes[i];
             LOAD_SPRITE(gRosetteItems[i].sprite);
             item->sprite = spr_create(gRosetteItems[i].sprite);
@@ -89,7 +89,7 @@ static inline void trophy_page_create(void)
         }
     }
     for (i = 0; i < TROPHIES; i++) {
-        if (gFe->trophyLoops[i]) {
+        if (gFe->trophiesShown[i]) {
             item = &gFe->trophies[i];
             LOAD_SPRITE(gTrophyItems[i].sprite);
             item->sprite = spr_create(gTrophyItems[i].sprite);
@@ -387,7 +387,7 @@ static inline void trophy_page_draw(void)
     struct FeItem *item;
 
     for (i = 0; i < ROSETTES; i++) {
-        if (gFe->rosetteLoops[i]) {
+        if (gFe->rosettesShown[i]) {
             item = &gFe->rosettes[i];
 #ifndef VERSION_PROTO
             if (gRosetteItems[i].pingpong != -1)
@@ -402,7 +402,7 @@ static inline void trophy_page_draw(void)
         }
     }
     for (i = 0; i < TROPHIES; i++) {
-        if (gFe->trophyLoops[i]) {
+        if (gFe->trophiesShown[i]) {
             item = &gFe->trophies[i];
             if (gTrophyItems[i].pingpong)
                 spr_anim_pingpong(item->sprite, gTrophyItems[i].speed);

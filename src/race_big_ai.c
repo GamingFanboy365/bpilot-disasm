@@ -66,7 +66,7 @@ void init_comp_player(struct Object *obj)
         break;
     }
 #ifdef VERSION_PROTO
-    /* (compiles to the right size, but to other registers than the ROM) */
+    /* (one scratch register differs from the ROM) */
     ai->spread = gGameSetup.spread[gGameSetup.character[RACER_INFO(obj)->index]];
     if (ai->spread != 0) {
         ai->spread += (rng_b_u16() * (speed->unk4[1] << 1) >> 16) - speed->unk4[1];
@@ -78,12 +78,12 @@ void init_comp_player(struct Object *obj)
     }
     high = (character->unk34 * speed->factor) >> 16;
     low = (character->unk34 * speed->unk4[0]) >> 16;
-    top = high - ((high - low) * ai->spread >> 16);
+    ai->unk148 = top = high - ((high - low) * ai->spread >> 16);
 #else
     ai->spread = 0;
     top = (character->unk34 * speed->factor) >> 16;
-#endif
     ai->unk148 = top;
+#endif
     ai->unk14C = sdiv(0x10000000, top);
     ai->unk144 = character->unk38;
     ai->hitSpeed = character->hitSpeed;

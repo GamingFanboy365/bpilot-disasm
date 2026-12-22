@@ -90,6 +90,7 @@
 0x020173FC gMinimapX
 0x02017400 gMinimapY
 0x02017404 gMinimapScale
+0x02017408 gHudPlaceWidth               # width of the place text at the end of the race
 0x0201740C gHudClock
 0x0201741C gHudClockSprites             # usa 0x02017440
 0x02017420 gHudCoins
@@ -264,6 +265,7 @@
 0x0203BD50 gPauseDelay
 0x0203BD54 gPauseStoppedFx
 0x0203BD58 gPauseMenuOpen
+0x0203BD5C gIntroScrollNone             # struct IntroScroll (16 bytes, never written): the scroll the intro starts with
 0x0203BD6C gIntro                       # usa 0x0203CBA8
 0x0203BD80 gAudioSong                   # usa 0x0203CBBC
 0x0203BD84 gAudioPendingSong            # usa 0x0203CBC0

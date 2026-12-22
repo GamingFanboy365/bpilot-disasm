@@ -269,6 +269,7 @@
 0x0203CB8C gPauseDelay
 0x0203CB90 gPauseStoppedFx
 0x0203CB94 gPauseMenuOpen
+0x0203CB98 gIntroScrollNone             # struct IntroScroll (16 bytes, never written): the scroll the intro starts with
 0x0203CBA8 gIntro                       # usa 0x0203CBA8
 0x0203CBBC gAudioSong                   # usa 0x0203CBBC
 0x0203CBC0 gAudioPendingSong            # usa 0x0203CBC0

@@ -1,0 +1,88 @@
+/* A place of the starting grid: puts the racer there that starts from it. Does the same as the ROM, which loads the
+ * address of gGameSetup again where this keeps it in a register. USA and Europe only: the prototype has a table of
+ * racers by place and does not search. */
+#include "racer.h"
+
+/* LevelObject.info */
+struct StartPosInfo {
+    /* 00 */ u8 class;
+    /* 01 */ u8 place;
+    /* 02 */ u8 angle;
+    /* 04 */ s32 reverse;       /* for the course flown backwards */
+};
+
+#define START_POS(obj) ((const struct StartPosInfo *)(obj)->level->info)
+
+s32 ghost_exists(void);
+
+static inline void place_racer(struct Object *racer, struct Object *obj)
+{
+    s32 angle;
+
+    RACER_INFO(racer)->unkC = 0;
+    angle = 128 - START_POS(obj)->angle;
+    RACER_INFO(racer)->heading = angle << 8;
+    RACER_INFO(racer)->unk10 = 0;
+    racer->y = obj->y;
+    if (gGameSetup.mode == 3) {
+        racer->x = obj->x - ((s16)sin_fx((s16)(angle << 8)) * 0x56B80 >> 12);
+        racer->z = obj->z - ((s16)cos_fx((s16)(angle << 8)) * 0x56B80 >> 12);
+    } else {
+        racer->x = obj->x - ((s16)sin_fx((s16)(angle << 8)) * 0x2FDA0 >> 12);
+        racer->z = obj->z - ((s16)cos_fx((s16)(angle << 8)) * 0x2FDA0 >> 12);
+    }
+}
+
+static inline s32 racer_of_place(s32 place)
+{
+    s32 i;
+
+    for (i = 0; gGameSetup.startPlace[i] != place; i++)
+        ;
+    return i;
+}
+
+void init_start_pos(struct Object *obj)
+{
+    struct Object *racer;
+    s32 i, ghost;
+
+    if (START_POS(obj)->place < gGameSetup.racerCount
+     && ((gGameSetup.sky == 0 && START_POS(obj)->reverse == 0)
+      || (gGameSetup.sky == 1 && START_POS(obj)->reverse == 1))) {
+        ghost = 0;
+        i = racer_of_place(START_POS(obj)->place);
+        racer = gRacerObjects[i];
+        if (gGameSetup.mode == 3) {
+            if (i < gRacePlayerCount)
+                racer->class = CLASS_BATTLE_PLAYER;
+            else
+                racer->class = CLASS_BATTLE_COMPUTER;
+        } else if (gGameSetup.mode == 1) {
+            if (i != 0)
+                goto end;
+            racer->class = CLASS_PLAYER;
+            if (ghost_exists())
+                ghost = 1;
+        } else {
+            if (i < gRacePlayerCount)
+                racer->class = CLASS_PLAYER;
+            else
+                racer->class = CLASS_COMPUTER;
+        }
+        RACER_INFO(racer)->index = i;
+        RACER_INFO(racer)->isGhost = 0;
+        place_racer(racer, obj);
+        obj_initialise(racer, 2);
+        if (ghost) {
+            racer = gRacerObjects[i + 1];
+            racer->class = CLASS_PLAYER;
+            RACER_INFO(racer)->index = i + 1;
+            RACER_INFO(racer)->isGhost = 1;
+            place_racer(racer, obj);
+            obj_initialise(racer, 2);
+        }
+    }
+end:
+    obj_free(obj);
+}

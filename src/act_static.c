@@ -77,9 +77,11 @@ void hud_messages_hide(void)
     obj = obj_find_class(28);
     if (obj && obj->flags & 1 << OBJ_DRAW)
         obj_remove_draw(obj);
+#ifndef VERSION_PROTO
     obj = obj_find_class(66);
     if (obj && obj->flags & 1 << OBJ_DRAW)
         obj_remove_draw(obj);
+#endif
 }
 
 void hud_messages_show(void)

@@ -1174,7 +1174,7 @@
 0x08036894             battlesel_highlight_update       # usa, exact
 0x08036930             dogfight_results_leave_on_button # usa, order
 0x08036954             state_72_gallery                 # usa, exact
-0x08036E8C             counter_anim_step                # usa, exact
+0x08036E8C             cube_wipe_step                # usa, exact
 0x08036F9C             counter_anim_update              # usa, exact
 0x08036FCC             name_entry_update                # usa, exact
 0x0803779C             state_67_default_name            # usa, exact

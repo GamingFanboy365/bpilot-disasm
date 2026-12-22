@@ -117,9 +117,6 @@ void race_setup_import(void)
     s32 i;
 
     switch (gRaceParams.mode) {
-    case 7:
-        gGameSetup.mode = 5;
-        break;
     case 1:
         gGameSetup.mode = 0;
         break;
@@ -137,6 +134,9 @@ void race_setup_import(void)
         break;
     case 6:
         gGameSetup.mode = 6;
+        break;
+    case 7:
+        gGameSetup.mode = 5;
         break;
     }
     gGameSetup.racerCount = gRaceParams.racerCount;

@@ -109,6 +109,12 @@ void act_silvercoin(struct Object *obj)
     }
 }
 
+#ifdef VERSION_PROTO
+#define COIN_VOLUME 127
+#else
+#define COIN_VOLUME 200
+#endif
+
 void react_silvercoin(struct Object *obj, struct Object *other)
 {
     struct CoinData *data;
@@ -136,9 +142,9 @@ void react_silvercoin(struct Object *obj, struct Object *other)
     data->racer = other;
     spr_hide_shadow(sprite);
     if (gGameSetup.coins == 6)
-        gamesfx_play(233, 200, 0x10000, 1, 10, 0);
+        gamesfx_play(233, COIN_VOLUME, 0x10000, 1, 10, 0);
     else
-        gamesfx_play(239, 200, 0x10000, 1, 10, 0);
+        gamesfx_play(239, COIN_VOLUME, 0x10000, 1, 10, 0);
 }
 
 void init_hud_silvercoin(struct Object *obj)

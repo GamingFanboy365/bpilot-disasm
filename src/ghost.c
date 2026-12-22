@@ -220,7 +220,16 @@ void cam_path_set(const s32 *data)
 
 u32 grid_span_mask_sorted(s32 a, s32 b, s32 areaMin, s32 areaSize)
 {
+#ifdef VERSION_PROTO
+    if (a > b) {
+        s32 t = a;
+
+        a = b;
+        b = t;
+    }
+#else
     if (a > b)
         return grid_span_mask(b, a, areaMin, areaSize);
+#endif
     return grid_span_mask(a, b, areaMin, areaSize);
 }

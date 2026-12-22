@@ -75,6 +75,66 @@ void objtile_free(s32 first, s32 count)
     objtile_mark(first, count, 0);
 }
 
+/* Queues the tiles of all frames of a resource; compressed ones (type 4) have a header each */
+void shared_tiles_load(struct SharedTiles *shared, s32 id)
+{
+    u8 *p = (u8 *)res_get(1, id);
+    u32 type = *p >> 4;
+    struct SprData *res;
+    struct SprAnim *anim;
+    s32 i, j, n, size, count, tile;
+    u32 src;
+
+    if (type == 1 || type == 2 || type == 3 || type == 5 || type == 6)
+    {
+        struct SprRes *gfx = gSprResLoaded;
+
+        for (;; gfx++) {
+            if (gfx->id == id)
+                break;
+        }
+        res = gfx->data;
+    }
+    else
+        res = (struct SprData *)(p + 4);
+    count = 0;
+    for (i = 0; i < res->animCount; i++) {
+        anim = SPR_ANIM(res, i);
+        count += anim->tileCount;
+    }
+    shared->count = count;
+    shared->tile = objtile_alloc(shared->count);
+    if (shared->tile == -1)
+        return;
+    if (type == 4) {
+        tile = shared->tile;
+        for (i = 0; i < res->animCount; i++) {
+            anim = SPR_ANIM(res, i);
+            for (j = 0; j < anim->frameCount; j++) {
+                s32 comp;
+
+                src = anim->frames[j].tiles;
+                src += (u32)anim;
+                size = *(u32 *)src >> 8;
+                comp = (*(u32 *)src & 0xFF) >> 4;
+                tile_dma_queue((void *)src, tile, size * 32, comp);
+                tile += size / 32;
+            }
+        }
+    } else {
+        s32 tile = shared->tile;
+
+        for (i = 0; i < res->animCount; i++) {
+            anim = SPR_ANIM(res, i);
+            n = anim->tileCount;
+            src = anim->frames[0].tiles;
+            src += (u32)anim;
+            tile_dma_queue((void *)src, tile, n * 32, 0);
+            tile += n;
+        }
+    }
+}
+
 void shared_tiles_unref(s32 res)
 {
     struct SharedTiles *p = &gSharedTiles[shared_tiles_find(res)];
@@ -85,6 +145,134 @@ void shared_tiles_unref(s32 res)
         p->res = -1;
         gSharedTilesCount--;
     }
+}
+
+/* The first run of free tiles; a run may cross the words of the map */
+s32 objtile_alloc_low(s32 count)
+{
+    s32 left, first, tile = 0;
+
+    if (gObjTileBitmapMode)
+        tile = 0x200;
+    first = -1;
+    left = count;
+    while (tile < 0x400 && left != 0) {
+        s32 used = gObjTileMap[tile >> 5];
+        s32 n;
+        u32 mask;
+
+        if (used == -1) {
+            left = count;
+            first = -1;
+            tile += 32;
+            continue;
+        }
+        n = left;
+        if (left > 32) {
+            n = 32;
+            if (used < 0) {
+                left = count;
+                first = -1;
+                tile += 32;
+                continue;
+            }
+        }
+        mask = (1 << n) - 1;
+        if (first != -1) {
+            if (!(used & mask)) {
+                left -= n;
+                tile += 32;
+            } else {
+                left = count;
+                first = -1;
+            }
+        } else {
+            s32 at = tile;
+
+            while (used & mask) {
+                if (mask & 0x80000000)
+                    n--;
+                mask <<= 1;
+                at++;
+            }
+            if (mask) {
+                left -= n;
+                first = at;
+            }
+            tile += 32;
+        }
+    }
+    if (left > 0)
+        first = -1;
+    if (first != -1)
+        objtile_mark(first, count, 1);
+    return first;
+}
+
+/* The last run of free tiles */
+s32 objtile_alloc_high(s32 count)
+{
+    s32 tile = 0x3FF;
+    s32 last = -1;
+    s32 left = count;
+    s32 end = 0;
+
+    if (gObjTileBitmapMode)
+        end = 0x200;
+    while (tile >= end && left != 0) {
+        s32 used = gObjTileMap[tile >> 5];
+        s32 n;
+        u32 mask;
+
+        if (used == -1) {
+            left = count;
+            last = -1;
+            tile -= 32;
+            continue;
+        }
+        n = left;
+        if (left > 32) {
+            n = 32;
+            if (used & 1) {
+                left = count;
+                last = -1;
+                tile -= 32;
+                continue;
+            }
+        }
+        mask = -1;
+        mask >>= 32 - n;
+        mask <<= 32 - n;
+        if (last != -1) {
+            if (!(used & mask)) {
+                left -= n;
+                tile -= 32;
+            } else {
+                left = count;
+                last = -1;
+            }
+        } else {
+            s32 at = tile;
+
+            while (used & mask) {
+                n -= mask & 1;
+                mask >>= 1;
+                at--;
+            }
+            if (mask) {
+                left -= n;
+                last = at;
+            }
+            tile -= 32;
+        }
+    }
+    if (left > 0)
+        last = -1;
+    if (last != -1) {
+        last = last - count + 1;
+        objtile_mark(last, count, 1);
+    }
+    return last;
 }
 
 /* Large blocks go to the end, so that small ones do not split it */

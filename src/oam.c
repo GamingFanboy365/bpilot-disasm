@@ -30,7 +30,7 @@ void oam_flush(void)
     gOamNext = gOamShadow;
 }
 
-s32 oam_affine_add(u16 pa, u16 pb, u16 pc, u16 pd)
+s32 oam_affine_add(s16 pa, s16 pb, s16 pc, s16 pd)
 {
     u16 *p;
 

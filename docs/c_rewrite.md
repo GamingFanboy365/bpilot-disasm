@@ -103,6 +103,7 @@ Things that decide a match with GCC 3.4:
 * Two `case` labels with the same body written out twice change the order of the blocks, though the compiler merges them (`react_comp_player`).
 * A pointer parameter compared with 0 is guessed to be set, an `s32` is not (`anim_get`).
 * Reading a table entry each time instead of through a local pointer changes the registers (`playerInit`).
+* `a->field = expression` works out the address of the field first, a variable in between does not (`init_comp_player`).
 * In ARM code, registers and stack slots follow the declaration order of the variables when nothing else decides.
 * A store that is kept although a later one overwrites it means `volatile`.
 * `width * row` and `row * width` give different operand orders.
@@ -136,3 +137,6 @@ Seen while reading the code; none of them was looked for on the screen.
 * `act_comp_player` (`0x0800ED56`) fades one of the wobble offsets with `>> 30` where the others use `>> 3`, so that one hardly fades.
 * `act_player_boss`: at the end of the fall after a hit the plane is moved by `obj->y - low`, away from the lower limit instead of back to it. This looks like a swapped sign.
 * `feobj_cull_list` jumps to its callback through a register that has been overwritten with a value of the object. It would crash; the pointer to the routine is dropped after it is copied to RAM, so it is probably never called.
+* `charsel_update` tests the address of an array where one of its entries was meant, so the test is always true.
+* `bg_open` works out the extra screen block of a wide layer but never stores it, and the fast path of `bg_stream_rows` writes 31 of 32 columns.
+* European release: the players' labels in the results of a link race (`results_rows_create`) are always the English ones, though the race start (`fe_big_race.c`) picks them by language.

@@ -50,9 +50,11 @@ extern void camera_debug_fly(struct Object *obj);
 void act_camera(struct Object *obj)
 {
     switch (((struct CameraData *)obj->data)->mode) {
+#ifndef VERSION_PROTO
     case 7:
         camera_spectate_update(obj);
         break;
+#endif
     case 0:
         camera_chase(obj, gRacerObjects[gLocalPlayerIndex]);
         break;

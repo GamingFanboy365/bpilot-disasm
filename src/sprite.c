@@ -147,6 +147,39 @@ void spr_list_remove(struct Sprite *spr)
     spr->next = NULL;
 }
 
+/* Moves a sprite to its place in the draw list after a change of its layer */
+void spr_list_sort(struct Sprite *spr, u16 oldLayer)
+{
+    struct Sprite *prev, *next;
+
+    if (gSprDrawList == NULL) {
+        spr->prev = NULL;
+        spr->next = NULL;
+        gSprDrawList = spr;
+    } else {
+    if (!spr->prev && !spr->next) {
+        if (spr != gSprDrawList) {
+        if (spr->layer >= gSprDrawList->layer)
+            spr_list_insert_after(spr, gSprDrawList);
+        else
+            spr_list_insert_before(spr, gSprDrawList);
+        }
+    } else if (spr->layer < oldLayer) {
+        prev = spr->prev;
+        if (prev && prev->layer > spr->layer) {
+            spr_list_remove(spr);
+            spr_list_insert_before(spr, prev);
+        }
+    } else {
+        next = spr->next;
+        if (next && next->layer < spr->layer) {
+            spr_list_remove(spr);
+            spr_list_insert_after(spr, next);
+        }
+    }
+    }
+}
+
 void spr_set_scale_p(struct Sprite *spr, s32 sx, s32 sy, s32 angle)
 {
     if (spr->scaleX != sx || spr->scaleY != sy || spr->angle != angle) {
@@ -297,6 +330,107 @@ s32 spr_create_custom(struct SprData *data)
     if (spr)
         return spr_index(spr);
     return -1;
+}
+
+/* The tiles that all sprites of a resource share; loads them for the first one */
+static inline s32 shared_tiles_ref(s32 res)
+{
+    struct SharedTiles *p;
+    s32 i = shared_tiles_find(res);
+
+    if (i != -1) {
+        p = &gSharedTiles[i];
+        p->refs++;
+        return i;
+    }
+    i = shared_tiles_find(-1);
+    p = &gSharedTiles[i];
+    shared_tiles_load(p, res);
+    if (p->tile == -1)
+        return -1;
+    p->refs = 1;
+    p->res = res;
+    gSharedTilesCount++;
+    return i;
+}
+
+static inline struct SprAnim *sprite_anim(struct SprData *d, s32 n)
+{
+    return SPR_ANIM(d, n);
+}
+
+/* palette -1: the one of the resource. Moves the tiles together when none are free. */
+struct Sprite *spr_create_p(s16 res, s32 palette)
+{
+    struct SprData *data = spr_res_get(res);
+    struct Sprite *spr = spr_pool_pop();
+    s32 shared;
+
+    if (spr == NULL)
+        return NULL;
+    spr->res = -1;
+    spr->tile = -1;
+    spr->flags = 0;
+    shared = -1;
+    if (gSprResShared[res] & 1)
+        shared = shared_tiles_ref(res);
+    if (shared != -1) {
+        spr->flags |= SPRF_NO_TILES | SPRF_SHARED;
+        if (data->animCount > 1)
+            spr->flags |= SPRF_MULTI;
+        else if (sprite_anim(data, 0)->frameCount > 1)
+            spr->flags |= SPRF_MULTI;
+        spr->sharedIndex = shared;
+        if (palette == -1)
+            palette = data->palette;
+        spr->palSlot = pal_obj_ref(palette);
+        if (spr->palSlot == -1) {
+            spr_pool_push(spr);
+            return NULL;
+        }
+    } else {
+        s32 tile = objtile_alloc(data->tileCount);
+
+        if (tile == -1) {
+            objtile_compact();
+            tile = objtile_alloc(data->tileCount);
+            if (tile == -1) {
+                spr_pool_push(spr);
+                return NULL;
+            }
+        }
+        spr->tile = tile;
+        spr->sharedIndex = -1;
+        if (palette == -1)
+            palette = data->palette;
+        spr->palSlot = pal_obj_ref(palette);
+        if (spr->palSlot == -1) {
+            objtile_free(spr->tile, data->tileCount);
+            spr_pool_push(spr);
+            return NULL;
+        }
+    }
+    if (*(u8 *)res_get(1, res) >> 4 == 4)
+        spr->flags |= SPRF_TILES_RAW;
+    spr->res = res;
+    spr->data = data;
+    spr->x = 80;
+    spr->y = 80;
+    spr->newPalette = -1;
+    spr->anim = 0;
+    spr->frame = 0;
+    spr->flags |= SPRF_REDRAW;
+    spr->flags |= SPRF_NEW_TILES;
+    spr->angle = 0;
+    spr->scaleX = 0x100;
+    spr->scaleY = 0x100;
+    spr->layer = -1;
+    spr->priority = gSprDefaultPriority;
+    spr->oam = NULL;
+    spr->prev = NULL;
+    spr->next = NULL;
+    gSprUsedCount++;
+    return spr;
 }
 
 s32 spr_create_pal(s16 res, s32 palette)

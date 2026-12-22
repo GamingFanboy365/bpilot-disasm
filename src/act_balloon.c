@@ -1,8 +1,20 @@
 /* Balloons of the time trial laps: popping one switches on a booster */
+#ifdef VERSION_PROTO
+#define gamesfx_play_at_endcb gamesfx_play_endcb
+#endif
 #include "object.h"
 #include "main.h"
 #include "animation.h"
 #include "gamesfx.h"
+
+/* Numbers of unlocks and of the balloons' sprites: one lower in the prototype */
+#ifdef VERSION_PROTO
+#define BALLOON_UNLOCK(n) ((n) - 1)
+#define SPRITE_BALLOON_POP 0x75
+#else
+#define BALLOON_UNLOCK(n) (n)
+#define SPRITE_BALLOON_POP 0x76
+#endif
 
 struct BalloonInfo {
     /* 00 */ u8 class;
@@ -61,16 +73,16 @@ void init_balloon(struct Object *obj)
     switch (gRaceParams.mode) {
     case 1:
     case 5:
-        if ((is_unlocked(155) && INFO(obj)->kind == 1) || (is_unlocked(156) && INFO(obj)->kind == 0))
+        if ((is_unlocked(BALLOON_UNLOCK(155)) && INFO(obj)->kind == 1) || (is_unlocked(BALLOON_UNLOCK(156)) && INFO(obj)->kind == 0))
             unlocked = 1;
         break;
     case 2:
     case 7:
-        if ((is_unlocked(157) && INFO(obj)->kind == 1) || (is_unlocked(158) && INFO(obj)->kind == 0))
+        if ((is_unlocked(BALLOON_UNLOCK(157)) && INFO(obj)->kind == 1) || (is_unlocked(BALLOON_UNLOCK(158)) && INFO(obj)->kind == 0))
             unlocked = 1;
         break;
     case 3:
-        if ((is_unlocked(159) && INFO(obj)->kind == 1) || (is_unlocked(160) && INFO(obj)->kind == 0))
+        if ((is_unlocked(BALLOON_UNLOCK(159)) && INFO(obj)->kind == 1) || (is_unlocked(BALLOON_UNLOCK(160)) && INFO(obj)->kind == 0))
             unlocked = 1;
         break;
     }
@@ -108,9 +120,9 @@ void react_balloon(struct Object *obj, struct Object *other)
 
         obj_destroy_sprite(obj);
         if (DATA(obj)->kind == 0)
-            sprite = 0x76;
+            sprite = SPRITE_BALLOON_POP;
         else if (DATA(obj)->kind == 1)
-            sprite = 0x78;
+            sprite = SPRITE_BALLOON_POP + 2;
         else
             sprite = -1;
         obj_setup_sprite(obj, sprite, SETUP_OWN_ANIM | SETUP_ANIM | SETUP_PALETTE);
@@ -121,7 +133,14 @@ void react_balloon(struct Object *obj, struct Object *other)
         case 0:
             racer = gRacerObjects[((struct ShotData *)other->data)->racer];
             booster_blue_set(DATA(obj)->booster, ((struct RacerData *)racer->data)->racer);
+#ifdef VERSION_PROTO
+            if (((struct RacerData *)racer->data)->racer == gLocalPlayerIndex)
+                gamesfx_play_at_endcb(balloon_pop_sfx, obj, 0xF9, 127, 0x10000, 1, -1, 0);
+            else
+                gamesfx_play_at(obj->x, obj->y, obj->z, 0xF9, 127, 0x10000, 1, -1, 0);
+#else
             gamesfx_play(0xF9, 127, 0x10000, 1, -1, 0);
+#endif
             break;
         case 1:
             racer = gRacerObjects[((struct ShotData *)other->data)->racer];

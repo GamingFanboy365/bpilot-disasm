@@ -30,11 +30,11 @@ extern const s32 gCubeWipeColumnX[6];
 extern const s32 gCubeWipeRowY[4];
 
 #ifdef VERSION_PROTO
-extern s32 counter_anim_step(void);
-#define CUBE_STEP(sound) counter_anim_step()    /* silent */
+extern s32 cube_wipe_step(void);
+#define CUBE_STEP(sound) cube_wipe_step()    /* silent */
 #else
-extern s32 counter_anim_step(s32 sound);
-#define CUBE_STEP(sound) counter_anim_step(sound)
+extern s32 cube_wipe_step(s32 sound);
+#define CUBE_STEP(sound) cube_wipe_step(sound)
 #endif
 
 /* The cubes fall out of the screen; 1 = done */

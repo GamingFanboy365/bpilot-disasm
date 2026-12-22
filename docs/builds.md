@@ -37,6 +37,8 @@ USA and Europe are the same program with small changes. One difference is known:
 * **Credits**: started by hand, the credits show a corrupted, dead screen. The release shows them properly. Reaching them by finishing the Grunty GP was not tested.
 * **Ostriches**: two on Terrydactyland that the release removed.
 * **Starting grid**: the computer's racers are sorted by a bias against each character, lowest first, with the human players behind them (`race_grid_setup`). The three functions that could set the bias, one of them from *Diddy Kong Pilot*'s table of rivalries, have no caller.
+* **Race display** (read from the code): "Wrong way" plays its sound once, when the text appears; the release repeats it while the text is up, and louder. The final lap keeps the course's music; the release plays a jingle first on courses with song 32. At the finish the place slides to the middle as it was last drawn; the release draws it again with the final place.
+* **No spectator camera**: the release has a camera mode (7, `camera_spectate_update`) that the prototype lacks.
 * **Demo mode**: when the halfword at `gGameSetup` + 2 (0 normal, 1 reversed course) is 2, A, B, SELECT, START, L or R ends the race and opens the results (`game_process`; tested in an emulator). It looks like the way out of a self-playing demo. The release has no such check, and it was not established whether the prototype ever sets 2.
 * **Records**: moving through the courses in Time Trial shows the names of the race and lap record holders the wrong way round (`tracksel_highlight_update`; read from the code). The release fixed it.
 * **Options**: there is a language row, as in the European release. The USA release skips it (`options_items_create`).

@@ -54,6 +54,7 @@ struct OamEntry {
 };
 
 #define SPRF_BLINK_MASK 0x38
+#define SPRF_HIDDEN 0x40
 #define SPRF_BG_RELATIVE 0x80   /* position in the background instead of on the screen */
 #define SPRF_BACKWARDS 0x100   /* spr_anim_pingpong */
 #define SPRF_OWN_DATA 0x200     /* the resource is freed with the sprite */
@@ -66,6 +67,7 @@ struct OamEntry {
 #define SPRF_MULTI 0x200000     /* shared tiles of more than one frame */
 #define SPRF_AFFINE 0x80000
 #define SPRF_DOUBLE_SIZE 0x100000
+#define SPRF_NO_TILES 0x400000  /* the tiles are not its own */
 
 struct Sprite {
     struct SprData *data;
@@ -120,9 +122,13 @@ extern struct SprRes *gSprResLoaded;
 extern s32 gSprResCount;
 extern struct SharedTiles *gSharedTiles;
 extern s32 gSharedTilesCount;
+#ifdef OAM_AS_WORDS            /* spr_draw_all.c handles the entries as pairs of words */
+extern u32 *gOamShadow, *gOamNext, *gOamEnd;
+#else
 extern struct OamEntry *gOamShadow;
 extern struct OamEntry *gOamNext;
 extern struct OamEntry *gOamEnd;
+#endif
 extern struct TileDma *gTileDmaList;
 extern s32 gTileDmaCount;
 extern u32 gObjTileMap[32];
@@ -147,7 +153,7 @@ extern void pal_nofade_clear_all(void);
 
 /* oam.c */
 void oam_flush(void);
-s32 oam_affine_add(u16 pa, u16 pb, u16 pc, u16 pd);
+s32 oam_affine_add(s16 pa, s16 pb, s16 pc, s16 pd);
 void tile_dma_queue(const void *src, s32 tile, s32 size, s32 flags);
 void spr_queue_tiles(struct Sprite *spr, struct SprAnim *anim, struct SprFrame *frame);
 void spr_draw_plain(struct Sprite *spr, struct SprAnim *anim, struct SprFrame *frame, u16 attr0, u16 attr2);

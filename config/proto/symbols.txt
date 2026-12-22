@@ -1360,7 +1360,7 @@ ovl_b:0x03003F8C       race_draw_view_b                 # usa, exact
 0x08034EE4             state_62_link_setup              # own: link_start and link_stop, similar to usa (0.70)
 0x08035238             options_items_create             # own: same place as in usa
 0x08035328             state_64_options                 # own: similar to usa (0.67)
-0x08035A28             counter_anim_step                # own: similar to usa (0.68)
+0x08035A28             cube_wipe_step                # own: similar to usa (0.68)
 0x08036B80             state_61_trophy_page             # own: calls trophy_page_scatter_item, as in usa
 0x08037558             speech_update                    # own: similar to usa (0.60)
 0x0803DA34             speech_box_create                # own: same place as in usa

@@ -165,8 +165,8 @@ void camera_race_start(s32 phase)
         CAMERA(camera)->unk0 = 0;
         for (i = 0; i < 12; i++)
             camera_chase(camera, gRacerObjects[gLocalPlayerIndex]);
-        CAMERA(camera)->unk8 |= 1;
         CAMERA(camera)->mode = 1;
+        CAMERA(camera)->unk8 |= 1;
         cam_path_clear();
         for (i = 0; i < 9; i++)
             cam_path_append(&gRaceStartCamLook[i], &gRaceStartCamPos[i]);
@@ -195,10 +195,12 @@ void camera_race_start(s32 phase)
     case 6:
         CAMERA(gCamera)->mode = 6;
         break;
+#ifndef VERSION_PROTO
     case 7:
         CAMERA(gCamera)->mode = 7;
         gSpectateRacer = gLocalPlayerIndex;
         gSpectateTimer = 240;
         break;
+#endif
     }
 }

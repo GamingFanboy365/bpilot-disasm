@@ -120,9 +120,9 @@ void fe_init(void)
     for (i = 0; i < 4; i++)
         gFe->action[i] = 0;
     for (i = 0; i < ROSETTE_LOOPS; i++)
-        gFe->rosetteLoops[i] = 1;
+        gFe->rosettesShown[i] = 1;
     for (i = 0; i < 10; i++)
-        gFe->trophyLoops[i] = 1;
+        gFe->trophiesShown[i] = 1;
     gFe->windows[1] = NULL;
     gFe->windows[0] = NULL;
     if (spr_res_is_compressed(SPRITE_ID(84)) && !spr_res_is_loaded(SPRITE_ID(84)))

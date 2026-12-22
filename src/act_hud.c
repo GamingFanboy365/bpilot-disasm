@@ -7,6 +7,13 @@
 #include "act_race_monitor.h"
 #include "act_hud.h"
 
+/* Where the lap counter waits outside of the screen */
+#ifdef VERSION_PROTO
+#define HUD_LAP_HIDDEN (-(64 << 8))
+#else
+#define HUD_LAP_HIDDEN (-(96 << 8))
+#endif
+
 struct WrongWayData {
     /* 00 */ u16 timer;
     /* 02 */ u16 state;
@@ -73,14 +80,21 @@ void act_hud_wrongway(struct Object *obj)
             if (data->timer >= 90) {
                 hud_text_draw_id(17, FONT_BIG, obj->sprite, 0, 0);
                 ((struct WrongWayData *)obj->data)->state = 2;
+#ifndef VERSION_PROTO
                 ((struct WrongWayData *)obj->data)->timer = 0;
+#endif
                 obj_add_draw(obj);
+#ifdef VERSION_PROTO
+                gamesfx_play(204, 0x7F, 0x10000, 1, -1, 0);
+#endif
             }
         }
     } else if (data->state == 2) {
+#ifndef VERSION_PROTO
         if ((data->timer & 0x3F) == 0)
             gamesfx_play(204, 0xFF, 0x10000, 1, -1, 0);
         ((struct WrongWayData *)obj->data)->timer += 2;
+#endif
         if (!((struct RacerData *)racer->data)->wrongWay) {
             ((struct WrongWayData *)obj->data)->state = 0;
             ((struct WrongWayData *)obj->data)->timer = 0;
@@ -120,11 +134,7 @@ void hud_lap_text_draw(s32 sprite, s32 lap)
 void init_hud_lapcounter(struct Object *obj)
 {
     obj->y = 4 << 8;
-#ifdef VERSION_PROTO
-    obj->x = -(64 << 8);
-#else
-    obj->x = -(96 << 8);
-#endif
+    obj->x = HUD_LAP_HIDDEN;
     obj->flags = HUD_FLAGS;
     *(s32 *)obj->data = 0;
     obj->sprite = spr_get_info(text_length(23));
@@ -172,6 +182,14 @@ void act_hud_position(struct Object *obj)
         break;
     case 2:
         if (gGameSetup.phase == 8) {
+#ifdef VERSION_PROTO
+            *(u8 *)obj->data = 3;
+        } else {
+            hud_text_draw_line(21, place, FONT_BIG, obj->sprite, 0, 0);
+            obj->x = (232 - gTextWidth) << 8;
+            gHudPlaceWidth = gTextWidth;
+        }
+#else
             hud_text_draw_line(21, gGameSetup.place[gLocalPlayerIndex], FONT_BIG, obj->sprite, 0, 0);
             *(u8 *)obj->data = 3;
         } else {
@@ -179,6 +197,7 @@ void act_hud_position(struct Object *obj)
         }
         obj->x = (232 - gTextWidth) << 8;
         gHudPlaceWidth = gTextWidth;
+#endif
         break;
     case 3:
         x = (120 - gHudPlaceWidth / 2) << 8;
@@ -407,7 +426,9 @@ void init_hud_credits(struct Object *obj)
 void act_hud_lapcounter(struct Object *obj)
 {
     u32 lap = gGameSetup.unk28[gLocalPlayerIndex];
+#ifndef VERSION_PROTO
     s32 song;
+#endif
     struct RacerData *racer;
 
     if (lap > 3)
@@ -426,7 +447,7 @@ void act_hud_lapcounter(struct Object *obj)
         }
         break;
     case 5:
-        if (obj->x > -(96 << 8))
+        if (obj->x > HUD_LAP_HIDDEN)
             obj->x -= 0x700;
         else
             obj_free(obj);
@@ -447,12 +468,16 @@ void act_hud_lapcounter(struct Object *obj)
         racer = gRacerObjects[gLocalPlayerIndex]->data;
         if (racer->unk7A_0 && racer->lap == 3) {
             gamesfx_play(264, 127, 0x10000, 1, -1, 0);
+#ifdef VERSION_PROTO
+            music_request(gLevelHeaders[gGameSetup.level].music, 0);
+#else
             song = gLevelHeaders[gGameSetup.level].music;
             music_request(song, 0);
             if (song == 32) {
                 music_play_jingle(31, 110);
                 music_set_resume_song(32);
             }
+#endif
             obj_initialise(obj_new(29), 0);
             *(s32 *)obj->data = 4;
         }

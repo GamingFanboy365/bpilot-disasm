@@ -376,9 +376,9 @@ struct Fe {
     struct FeButton placeName;  /* 0x1FF0 */
     struct FeItem placeIcon;
     struct FeButton placeNumber;        /* 0x2038 */
-    u8 rosetteLoops[9];         /* 0x2068, 0x2044 here */
+    u8 rosettesShown[9];         /* 0x2068, 0x2044 here */
     struct FeItem rosettes[9];  /* 0x2050 here */
-    u8 trophyLoops[10];
+    u8 trophiesShown[10];
     struct FeItem trophies[10]; /* 0x2134 */
     struct FeItem sparkles[10][2];
     u8 sparkleBack[10][2];      /* 0x2404: plays backwards */
@@ -401,9 +401,9 @@ struct Fe {
     struct FeButton placeName;  /* 0x1FF0 */
     struct FeItem placeIcon;
     struct FeButton placeNumber;        /* 0x2038 */
-    u8 rosetteLoops[10];        /* 0x2068 */
+    u8 rosettesShown[10];        /* 0x2068 */
     struct FeItem rosettes[10]; /* 0x2074 */
-    u8 trophyLoops[10];         /* 0x2164 */
+    u8 trophiesShown[10];         /* 0x2164 */
     struct FeItem trophies[10]; /* 0x2170 */
     struct FeItem sparkles[10][2];      /* 0x2260 */
     u8 sparkleBack[10][2];      /* 0x2440: plays backwards */

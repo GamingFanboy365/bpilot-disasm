@@ -134,11 +134,14 @@ struct GameSetup {
     /* 002 */ s16 sky;
     /* 004 */ s16 character[8];
     /* 014 */ u8 unk14[2];
-    /* 016 */ s8 startPlace[8];
 #ifdef VERSION_PROTO
-    u8 unk1E[0x26];
+    u8 unk16[0x24];
+    s8 startPlace[8];           /* 0x3A: racer of each starting place */
+    u8 unk42[2];
     s32 spread[8];              /* of a computer racer, by character */
     u8 unk64[0x1C];
+#else
+    /* 016 */ s8 startPlace[8]; /* starting place of each racer */
 #endif
     /* 01E */ u16 course;       /* from here on 0x64 more in the prototype */
     /* 020 */ s16 level;

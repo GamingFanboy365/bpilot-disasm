@@ -14,8 +14,8 @@ void sort_scores_order(s32 *scores, s32 *order)
         order[i] = i;
     count = gGameSetup.racerCount;
     do {
-        last = count - 1;
         sorted = 1;
+        last = count - 1;
         for (i = 0; last > i; i++) {
             if (scores[i] < scores[i + 1]) {
                 s32 t = scores[i];

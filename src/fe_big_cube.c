@@ -27,9 +27,9 @@ extern struct CubeWipe *gCubeWipe;
 
 /* 1 = all cubes are at their places */
 #ifdef VERSION_PROTO
-s32 counter_anim_step(void)
+s32 cube_wipe_step(void)
 #else
-s32 counter_anim_step(s32 sound)
+s32 cube_wipe_step(s32 sound)
 #endif
 {
     s32 done, i, j;

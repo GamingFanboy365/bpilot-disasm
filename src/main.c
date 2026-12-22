@@ -76,6 +76,7 @@ extern void sound_enable(void);
 extern void hits_find_play_area(void);
 extern void aiPlayerInit(void);
 extern void playerInit(void);
+extern void race_grid_setup(void);
 extern void weaponInit(void);
 extern void ai_boss_init_1(void);
 extern void ai_boss_init_2(void);
@@ -126,6 +127,10 @@ void game_init(void)
     for (i = 0; i < gGameSetup.racerCount; i++)
         gGameSetup.unk28[i] = 1;
     hits_find_play_area();
+#ifdef VERSION_PROTO
+    if (gGameSetup.mode == 6)
+        race_grid_setup();
+#endif
     if (gGameSetup.mode != 3) {
         aiPlayerInit();
         playerInit();
@@ -189,9 +194,11 @@ void race_vblank(void)
             if (((struct CameraData *)gCamera->data)->mode == 4)
                 camera_follow_vblank();
             rspr_upload_frames();
+#ifndef VERSION_PROTO
             if (race_flag_get(RACE_FADING))
                 pal_commit();
             else
+#endif
                 pal_flush();
         }
     }
