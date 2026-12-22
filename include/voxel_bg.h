@@ -81,9 +81,9 @@ struct PageRecord {
     s16 number;
     const u8 *name;
     u16 palette;
-    u16 unkA;
-    u16 unkC;
-    u16 unkE;
+    u16 collision;
+    u16 objectList;
+    u16 waypoints;
     u8 mode;
     u8 unk11;
     struct PageLayer layers[4];

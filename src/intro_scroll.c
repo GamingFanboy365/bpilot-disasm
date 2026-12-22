@@ -1,5 +1,5 @@
 /* Intro: speed of the moving background. The other builds have a longer version, a draft in nonmatching/small */
-#include "types.h"
+#include "bg.h"
 
 #ifdef VERSION_PROTO
 
@@ -19,22 +19,7 @@ struct Intro {
     const struct IntroScroll *scroll;   /* 0x78 */
 };
 
-struct BgLayer {
-    u8 unk0[0x30];
-    u16 speed;                  /* 0x30 */
-    u8 unk32[0x12];
-    s32 x;                      /* 0x44 */
-    s32 y;
-    u8 unk4C[8];
-};
-
-struct BgSystem {
-    u8 unk0[0x18];
-    struct BgLayer layers[4];
-};
-
 extern struct Intro *gIntro;
-extern struct BgSystem *gBgSystem;
 
 /* Brings the speeds to those of the current script and moves the layers. 1 = speeds reached */
 s32 intro_scroll_update(void)
@@ -70,8 +55,8 @@ s32 intro_scroll_update(void)
     gIntro->y += gIntro->speedY;
     layer = gBgSystem->layers;
     for (i = 0; i < 4; i++) {
-        layer->x = gIntro->x * layer->speed >> 16;
-        layer->y = gIntro->y >> 8;
+        layer->bgX = gIntro->x * layer->parallax >> 16;
+        layer->bgY = gIntro->y >> 8;
         layer++;
     }
     done = 0;

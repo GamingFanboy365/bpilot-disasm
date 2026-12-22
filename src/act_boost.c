@@ -8,15 +8,15 @@ struct BoosterInfo {
     /* 00 */ u8 class;
     /* 01 */ u8 yaw;
     /* 02 */ u8 radius;
-    /* 04 */ u16 unk4;
-    /* 06 */ u16 unk6;
+    /* 04 */ u16 id;
+    /* 06 */ u16 next;          /* id of the next one in the chain */
     /* 08 */ s32 present;       /* in sky 0 */
     /* 0C */ s32 present2;      /* in sky 1 */
 };
 
 struct BoosterData {
-    s32 unk0;
-    s32 unk4;
+    s32 id;
+    s32 next;
 };
 
 void init_booster(struct Object *obj)
@@ -39,8 +39,8 @@ void init_booster(struct Object *obj)
     obj->pitch = (0x80 - info->yaw) << 8;
     obj_set_hitbox(obj, info->radius << 8, 0, 0, 1 << OBJ_HIT_SPHERE);
     obj_add_static_hit(obj);
-    ((struct BoosterData *)obj->data)->unk0 = ((const struct BoosterInfo *)obj->level->info)->unk4;
-    ((struct BoosterData *)obj->data)->unk4 = ((const struct BoosterInfo *)obj->level->info)->unk6;
+    ((struct BoosterData *)obj->data)->id = ((const struct BoosterInfo *)obj->level->info)->id;
+    ((struct BoosterData *)obj->data)->next = ((const struct BoosterInfo *)obj->level->info)->next;
 }
 
 void act_booster(struct Object *obj)

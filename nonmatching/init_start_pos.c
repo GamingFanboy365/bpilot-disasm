@@ -19,7 +19,7 @@ static inline void place_racer(struct Object *racer, struct Object *obj)
 {
     s32 angle;
 
-    RACER_INFO(racer)->unkC = 0;
+    RACER_INFO(racer)->pitch = 0;
     angle = 128 - START_POS(obj)->angle;
     RACER_INFO(racer)->heading = angle << 8;
     RACER_INFO(racer)->lean = 0;

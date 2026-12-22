@@ -33,7 +33,7 @@ s32 red_zinger_sfx_cb2(struct Object *obj)
 
 s32 red_zinger_sfx_vol2_cb(struct Object *obj)
 {
-    s32 volume = (0x800 - RED_ZINGER(obj)->unk1C) * 80 >> 11;
+    s32 volume = (0x800 - RED_ZINGER(obj)->victimDistance) * 80 >> 11;
 
     if (volume < 0)
         volume = 0;
@@ -44,7 +44,7 @@ s32 red_zinger_sfx_vol2_cb(struct Object *obj)
 
 s32 red_zinger_sfx_pitch2_cb(struct Object *obj)
 {
-    s32 pitch = (0x800 - RED_ZINGER(obj)->unk1C) << 15 >> 11;
+    s32 pitch = (0x800 - RED_ZINGER(obj)->victimDistance) << 15 >> 11;
 
     if (pitch < 0)
         pitch = 0;

@@ -28,8 +28,8 @@ struct PalSlots {
     /* 00 */ s32 count;
     /* 04 */ s32 unk4;
     /* 08 */ const u16 *palettes[16];
-    /* 48 */ s32 unk48;
-    /* 4C */ s32 unk4C;
+    /* 48 */ s32 last;
+    /* 4C */ s32 lastSlot;
 };
 
 struct PulseColor {
@@ -39,7 +39,7 @@ struct PulseColor {
 
 /* A palette going back and forth between two sets of colours, 6.10 fixed point */
 struct RacerPulse {
-    /* 00 */ s32 unk0;
+    /* 00 */ s32 accel;
     /* 04 */ s32 phase;
     /* 08 */ s32 speed;
     /* 0C */ struct PulseColor colors[16];
@@ -115,7 +115,7 @@ void pal_slots_reset(void)
     struct PalSlots *slots = &gPalSlots[gDrawBuffer];
 
     slots->count = 0;
-    slots->unk48 = 0;
+    slots->last = 0;
 }
 
 void pal_load(const u16 *pal)
@@ -269,8 +269,8 @@ const struct CharInfo *racer_init_character(struct Object *obj)
     struct PulseColor *color;
     s32 i, r, g, b, r2, g2, b2;
 
-    data->unk4C = info->unk1C;
-    data->unk50 = 0x10000 / info->unk1C;
+    data->mass = info->mass;
+    data->inverseMass = 0x10000 / info->mass;
     obj_set_hitbox(obj, info->radius << 8, 0, 0, 1 << OBJ_HIT_SPHERE);
     obj_add_vector_hit(obj);
     from = racer_get_palette(((struct RacerData *)obj->data)->racer);
@@ -293,7 +293,7 @@ const struct CharInfo *racer_init_character(struct Object *obj)
     }
     gRacerPulse[racer].speed = 0;
     gRacerPulse[racer].phase = 0;
-    gRacerPulse[racer].unk0 = 0;
+    gRacerPulse[racer].accel = 0;
     return info;
 }
 
@@ -319,7 +319,7 @@ void racer_pal_pulse_reset(struct Object *obj)
 
     pulse->speed = 0x100000;
     pulse->phase = 0;
-    pulse->unk0 = 0;
+    pulse->accel = 0;
 }
 
 void racer_pal_pulse_end(struct Object *obj)

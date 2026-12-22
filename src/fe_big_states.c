@@ -3,7 +3,7 @@
 
 struct RaceParams {
     s32 unk0[2];
-    s32 unk8;
+    s32 character;
 };
 
 extern struct RaceParams gRaceParams;
@@ -86,7 +86,7 @@ s32 state_53_timetrial_check_records(void)
     }
     if ((is_unlocked(UNLOCK_ID(0xA1)) && gFe->newRaceRecord) || (!is_unlocked(UNLOCK_ID(0xA1)) && better)) {
         if (ghost_keep())
-            gGameMode.ghostCharacter = gRaceParams.unk8;
+            gGameMode.ghostCharacter = gRaceParams.character;
     } else {
         ghost_restart();
     }

@@ -1,29 +1,7 @@
 #ifndef FE_OBJECT_H
 #define FE_OBJECT_H
 
-#include "types.h"
-
-/* A sprite of an object, in a list */
-struct Piece {
-    u8 visible;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-    u16 unk4;
-    u8 unk6[6];
-    s16 x;                      /* 0xC */
-    s16 y;
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
-    s16 unk16;
-    s16 unk18;
-    u8 unk1A[6];
-    s32 unk20;
-    u8 unk24[8];
-    struct Sprite *sprite;      /* 0x2C */
-    struct Piece *next;
-};
+#include "piece.h"
 
 /* The head all objects of the front end share; positions in 1/256 pixel */
 #define FE_OBJECT_HEAD \

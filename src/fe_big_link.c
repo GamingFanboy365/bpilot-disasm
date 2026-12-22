@@ -34,7 +34,7 @@ extern const u8 gLinkXferCoursesName[];
 extern const u8 gLinkXferSeedName[];
 
 extern s32 link_lobby_update(void);
-extern void link_lobby_open(s32 unk8, s32 maxPlayers, const u8 *name, s32 unk0);
+extern void link_lobby_open(s32 minPlayers, s32 maxPlayers, const u8 *name, s32 unk0);
 extern void link_lobby_close(void);
 extern void LINK_READY(void);
 extern void link_start_wrapper(void);

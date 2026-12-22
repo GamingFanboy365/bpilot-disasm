@@ -16,7 +16,7 @@ struct RaceResults {
 
 struct RaceParams {
     s32 unk0[2];
-    s32 unk8;
+    s32 character;
 };
 
 extern struct CubeWipe *gCubeWipe;

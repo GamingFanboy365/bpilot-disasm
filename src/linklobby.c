@@ -1,51 +1,9 @@
 /* "Waiting for players" box and link error box */
-#include "types.h"
-#include "link.h"
-#include "textbox.h"
-
-struct LinkLobby {
-    /* 00 */ s32 unk0;
-    /* 04 */ s32 maxPlayers;
-    /* 08 */ s32 unk8;
-    /* 0C */ s32 unkC;
-    /* 10 */ s32 unk10;
-    /* 14 */ s16 icons[4];      /* sprites */
-    /* 1C */ s16 numbers[4];    /* sprites */
-    /* 24 */ s16 iconX[4];
-    /* 2C */ s16 iconY[4];
-    /* 34 */ s16 unk34[4];
-    /* 3C */ s16 dotsX;
-    /* 3E */ s16 dots[3];       /* sprites */
-    /* 44 */ s16 unk44;
-    /* 46 */ s16 unk46;
-    /* 48 */ s16 unk48;
-    /* 4A */ s16 playerCount;
-    /* 4C */ s16 joined;        /* one bit per player */
-    /* 4E */ s16 unk4E;
-#ifndef VERSION_PROTO
-    /* 50 */ s16 unk50;
-#endif
-    /* 54 */ struct TextObj *text;
-    /* 58 */ struct WinFrame *window;
-    /* 5C */ s32 timer;
-    /* 60 */ s32 left;
-    /* 64 */ s32 right;
-    /* 68 */ s32 top;
-    /* 6C */ s32 bottom;
-    /* 70 */ s32 unk70[4];
-    /* 80 */ s16 sprite;
-#ifdef VERSION_PROTO
-    u8 name[0x46];
-#else
-    /* 82 */ u8 name[0x5A];
-#endif
-};
+#include "linklobby.h"
 
 #define KEY_A 1
 #define KEY_B 2
 #define KEY_START 8
-
-extern struct LinkLobby *gLinkLobby;
 
 extern void pal_nofade_set(s32 palette);
 extern void spr_set_frame(s32 sprite, s32 frame);
@@ -55,11 +13,11 @@ extern void spr_res_set_shared(s32 res);
 extern void win_open(void);
 extern void win_close(void);
 
-void link_lobby_open(s32 unk8, s32 maxPlayers, const u8 *name, s32 unk0)
+void link_lobby_open(s32 minPlayers, s32 maxPlayers, const u8 *name, s32 unk0)
 {
     gLinkLobby = mem_alloc(sizeof(struct LinkLobby), 8);
     gLinkLobby->unk0 = unk0;
-    gLinkLobby->unk8 = unk8;
+    gLinkLobby->minPlayers = minPlayers;
     gLinkLobby->maxPlayers = maxPlayers;
     gLinkLobby->unkC = 1;
     gLinkLobby->unk46 = -1;
@@ -98,10 +56,10 @@ void link_lobby_open(s32 unk8, s32 maxPlayers, const u8 *name, s32 unk0)
     spr_set_layer(gLinkLobby->numbers[1], 1, 1);
     spr_set_layer(gLinkLobby->numbers[2], 1, 1);
     spr_set_layer(gLinkLobby->numbers[3], 1, 1);
-    gLinkLobby->unk34[0] = 0x10;
-    gLinkLobby->unk34[1] = 0x10;
-    gLinkLobby->unk34[2] = 0x10;
-    gLinkLobby->unk34[3] = 0x10;
+    gLinkLobby->scale[0] = 0x10;
+    gLinkLobby->scale[1] = 0x10;
+    gLinkLobby->scale[2] = 0x10;
+    gLinkLobby->scale[3] = 0x10;
     spr_set_pos(gLinkLobby->icons[0], 120, 80, 0x40);
     spr_set_pos(gLinkLobby->icons[1], 120, 80, 0x40);
     spr_set_pos(gLinkLobby->icons[2], 120, 80, 0x40);
@@ -141,15 +99,11 @@ void link_lobby_open(s32 unk8, s32 maxPlayers, const u8 *name, s32 unk0)
     gLinkLobby->bottom = 152;
     gLinkLobby->window = win_draw_frame(gLinkLobby->left, gLinkLobby->top, gLinkLobby->right, gLinkLobby->bottom);
     gLinkLobby->timer = 0;
-    gLinkLobby->unk70[0] = 0;
-    gLinkLobby->unk70[1] = 0;
-    gLinkLobby->unk70[2] = 0;
-    gLinkLobby->unk70[3] = 0;
-#ifdef VERSION_PROTO
-    gLinkLobby->unk4E = 0;
-#else
-    gLinkLobby->unk50 = 0;
-#endif
+    gLinkLobby->badVersionTime = 0;
+    gLinkLobby->badVersion = 0;
+    gLinkLobby->badGameTime = 0;
+    gLinkLobby->badGame = 0;
+    gLinkLobby->started = 0;
 }
 
 s32 link_lobby_player_count(void)

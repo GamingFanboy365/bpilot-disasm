@@ -2,9 +2,9 @@
 #include "frontend.h"
 
 struct SaveRacer {
-    u8 character;               /* two nibbles: character, unk1 */
+    u8 character;               /* two nibbles: character, plane */
     u8 slots;                   /* two nibbles: slot, unk4 */
-    u8 unk2;
+    u8 input;
     u8 unk3;
 };
 
@@ -27,14 +27,14 @@ struct SaveImage {
     u16 lapRecords[16][2];      /* 0xEE */
     u8 lapRecordNames[16][2][3];
     u8 highestCourse;           /* 0x18E */
-    u8 unk18F;
-    u8 unk190;
-    u8 unk191;
-    u8 unk192;
-    u8 unk193;
+    u8 cheatoVisit;
+    u8 character;
+    u8 cup;
+    u8 track;
+    u8 gpClass;
     struct SaveRacer racers[8]; /* 0x194 */
-    u8 unk1B4[16];              /* 0x1B4: course order */
-    u8 unk1C4[8];
+    u8 courseOrder[16];              /* 0x1B4: course order */
+    u8 points[8];
     u8 unk1CC[8];
 };
 
@@ -143,21 +143,21 @@ void save_pack(void)
     }
     image->cheatoPages = gSave.cheatoPages;
     image->highestCourse = gSave.highestCourse;
-    image->unk18F = gSave.cheatoVisit;
-    image->unk190 = gSave.gpCharacter;
-    image->unk191 = gSave.gpCup;
-    image->unk192 = gSave.gpTrack;
-    image->unk193 = gSave.gpClass;
+    image->cheatoVisit = gSave.cheatoVisit;
+    image->character = gSave.gpCharacter;
+    image->cup = gSave.gpCup;
+    image->track = gSave.gpTrack;
+    image->gpClass = gSave.gpClass;
     for (i = 0; i < 8; i++) {
         image->racers[i].character = gSave.racers[i].character << 4;
-        image->racers[i].character |= gSave.racers[i].unk1 & 0xF;
+        image->racers[i].character |= gSave.racers[i].plane & 0xF;
         image->racers[i].slots = gSave.racers[i].slot << 4;
         image->racers[i].slots |= gSave.racers[i].place & 0xF;
-        image->racers[i].unk2 = gSave.racers[i].unk3;
-        image->unk1C4[i] = gSave.gpPoints[i];
+        image->racers[i].input = gSave.racers[i].input;
+        image->points[i] = gSave.gpPoints[i];
     }
     for (i = 0; i < 16; i++)
-        image->unk1B4[i] = gSave.courseOrder[i];
+        image->courseOrder[i] = gSave.courseOrder[i];
 }
 
 void save_unpack(void)
@@ -196,19 +196,19 @@ void save_unpack(void)
     }
     gSave.cheatoPages = image->cheatoPages;
     gSave.highestCourse = image->highestCourse;
-    gSave.cheatoVisit = image->unk18F;
-    gSave.gpCharacter = image->unk190;
-    gSave.gpCup = image->unk191;
-    gSave.gpTrack = image->unk192;
-    gSave.gpClass = image->unk193;
+    gSave.cheatoVisit = image->cheatoVisit;
+    gSave.gpCharacter = image->character;
+    gSave.gpCup = image->cup;
+    gSave.gpTrack = image->track;
+    gSave.gpClass = image->gpClass;
     for (i = 0; i < 8; i++) {
         gSave.racers[i].character = image->racers[i].character >> 4;
-        gSave.racers[i].unk1 = image->racers[i].character & 0xF;
+        gSave.racers[i].plane = image->racers[i].character & 0xF;
         gSave.racers[i].slot = image->racers[i].slots >> 4;
         gSave.racers[i].place = image->racers[i].slots & 0xF;
-        gSave.racers[i].unk3 = image->racers[i].unk2;
-        gSave.gpPoints[i] = image->unk1C4[i];
+        gSave.racers[i].input = image->racers[i].input;
+        gSave.gpPoints[i] = image->points[i];
     }
     for (i = 0; i < 16; i++)
-        gSave.courseOrder[i] = image->unk1B4[i];
+        gSave.courseOrder[i] = image->courseOrder[i];
 }

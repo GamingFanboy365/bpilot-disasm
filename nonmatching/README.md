@@ -35,17 +35,20 @@ No difference was found in 700 to 5000 states each of the drafts in the table ab
 
 ## In the running game
 
-`python3 tools/nonmatching_rom.py [-v usa|eur|proto]` builds a ROM for testing that runs the Thumb drafts in place of the originals. The originals are overwritten, so nothing can use them unnoticed. (The two ARM drafts run from IWRAM, where they do not fit.) It runs 17 functions in each build. In the prototype `charsel_update` takes the place of `intro_scroll_update`, which matches there.
+`python3 tools/nonmatching_rom.py [-v usa|eur|proto]` builds a ROM for testing that runs the Thumb drafts in place of the originals. The originals are overwritten, so nothing can use them unnoticed. (The two ARM drafts run from IWRAM, where they do not fit. Named on the command line, `nonmatching_rom.py obj_draw_all obj_check_hits`, they are put in the ROM, too slow to play but good for the comparison of single calls below.) It runs 17 functions in each build. In the prototype `charsel_update` takes the place of `intro_scroll_update`, which matches there.
 
 **Same buttons in both ROMs**, comparing pictures and the data of the racers and the race setup:
 
 | | Courses (about 35 s each) | Result |
 |---|---|---|
-| USA | all 44 | same, except the pitch of one engine sound for a moment, and some specks of sand on one course |
+| USA | all 44 (of the battle maps only the start) | same, except the pitch of one engine sound for a moment, and some specks of sand on one course |
 | Europe | 13 | the same as USA |
-| Prototype | all 44 | 26 are the same, with all 8 champion fights and 4 battle maps; the other 18 races drift apart at some point |
+| USA and prototype | the 4 battle maps, two planes | the same |
+| Prototype | all 44 | 26 are the same, with all 8 champion fights (and the start of the 4 battle maps); the other 18 races drift apart at some point |
 
 In the prototype the speeches, the shop and character select were also played: no difference. In USA also the intro, menus, 18 runs of speech pages and 18 visits to Cheato's shop, some with purchases: no difference.
+
+**Battles** are only for linked players, and over as soon as one plane is left. Started with one player, as the runs of all 44 courses did, a battle map shows its start and goes to the results: those runs say nothing about battles. The separate row is from runs in which `gRacePlayerCount` was set to 2 before the planes were made (`race` in `test/ingame.py` does that), so there is a real battle, though nobody steers the second plane.
 
 **Timing.** The drafts take a few cycles more or less, and the game depends on that. The original does exactly what the draft does when its own function is delayed a little: seen for the sand (USA) and for `camera_chase` in the prototype. That is shown for these two cases, not for every race. So for races that drift apart:
 
@@ -58,11 +61,15 @@ python3 nonmatching/test/ingame.py proto act_comp_player build/bpilot_proto-nonm
 | Function | Calls, USA | Calls, prototype |
 |---|---|---|
 | `act_comp_player` | 120 | 360 |
-| `planeControl` | 120 | 350 |
-| `planePlayer` | 60 | 230 |
+| `planeControl` | 168 | 398 |
+| `planePlayer` | 108 | 278 |
 | `act_player_boss` | 60 | 160 |
-| `camera_chase` | 57 | 47 |
+| `camera_chase` | 99 | 89 |
 | `racer_pal_pulse_update` | | 18 |
+| `obj_check_hits` | 143 | 93 |
+| `obj_draw_all` | 168 | 108 |
+
+`objtile_compact` was never called in what was played: it only runs when the menus are out of sprite memory. It was called by hand on the memory of 37 moments in the menus (19 USA, 18 prototype) instead, and it moved tiles in all of them.
 
 None of them differs. These tests, and random states on the prototype, found mistakes that the tests of the USA drafts could not show, all fixed:
 

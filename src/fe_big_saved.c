@@ -260,9 +260,9 @@ s32 state_24_save_found(void)
             gGameMode.gpClass = gSave.gpClass;
             for (i = 0; i < 8; i++) {
                 gGameMode.racers[i].character = gSave.racers[i].character;
-                gGameMode.racers[i].unk1 = gSave.racers[i].unk1;
+                gGameMode.racers[i].plane = gSave.racers[i].plane;
                 gGameMode.racers[i].slot = gSave.racers[i].slot;
-                gGameMode.racers[i].unk3 = gSave.racers[i].unk3;
+                gGameMode.racers[i].input = gSave.racers[i].input;
                 gGameMode.racers[i].place = gSave.racers[i].place;
                 gGameMode.points[i] = gSave.gpPoints[i];
             }

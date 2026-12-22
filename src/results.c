@@ -48,7 +48,7 @@ void racer_slot_set(s32 slot, s32 character)
     gGameMode.racers[slot].character = character;
     gGameMode.racers[slot].slot = slot;
     gGameMode.racers[slot].place = slot;
-    gGameMode.racers[slot].unk1 = -1;
+    gGameMode.racers[slot].plane = -1;
 }
 
 void pages_award(s32 pages)

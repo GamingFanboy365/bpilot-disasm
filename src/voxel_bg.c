@@ -239,9 +239,9 @@ void page_open(s32 number)
     page.number = record->number;
     page.name = record->name;
     page.palette = record->palette;
-    page.unkA = record->unkA;
-    page.unkC = record->unkC;
-    page.unkE = record->unkE;
+    page.unkA = record->collision;
+    page.unkC = record->objectList;
+    page.unkE = record->waypoints;
     page.mode = record->mode;
     page.unk11 = record->unk11;
     for (i = 0; i < 4; i++) {

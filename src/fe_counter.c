@@ -32,15 +32,15 @@ struct Counter *counter_pay(s32 type, s32 amount, s32 stay)
     obj->target = amount;
     obj->stay = stay;
     if (amount < 10) {
-        obj->pieces->next->next->x = 12;
+        obj->pieces->next->next->offsetX = 12;
     } else if (amount < 100) {
-        obj->pieces->next->next->x = 20;
+        obj->pieces->next->next->offsetX = 20;
     } else if (amount < 1000) {
-        obj->pieces->next->next->x = 28;
+        obj->pieces->next->next->offsetX = 28;
         if (obj->value < 100)
             obj->stopX -= 0x800;
     } else {
-        obj->pieces->next->next->x = 36;
+        obj->pieces->next->next->offsetX = 36;
         if (obj->value < 1000)
             obj->stopX -= 0x800;
     }
@@ -105,25 +105,25 @@ void shop_notice_obj_init(struct ShopNotice *obj)
     if (spr_res_is_compressed(SPRITE_ID(0x2D)) && !spr_res_is_loaded(SPRITE_ID(0x2D)))
         spr_res_load(SPRITE_ID(0x2D));
     spr_res_set_shared(SPRITE_ID(0x2D));
-    obj->pieces->visible = 1;
-    obj->pieces->unk18 = 4;
+    obj->pieces->priority = 1;
+    obj->pieces->layer = 4;
     if (obj->type == 3)
         obj->text = shop_item_text_get();
     feobj_add_piece(&obj->pieces, 0, 0);
     obj->pieces->next->sprite = spr_ptr(text_sprite_create(obj->text, 1));
     piece = obj->pieces->next;
-    piece->unk10 = -40;
-    piece->unk14 = -40;
-    piece->unk16 = 40;
-    piece->unk12 = 40;
-    piece->unk2 = 0;
-    obj->pieces->next->unk4 = 0;
-    obj->pieces->next->visible = obj->pieces->visible;
+    piece->clipTop = -40;
+    piece->clipLeft = -40;
+    piece->clipRight = 40;
+    piece->clipBottom = 40;
+    piece->anim = 0;
+    obj->pieces->next->frame = 0;
+    obj->pieces->next->priority = obj->pieces->priority;
     piece = obj->pieces->next;
-    piece->unk18 = 2;
-    piece->unk20 = 0;
-    piece->x = -(gTextWidth >> 1);
-    piece->y = -8;
+    piece->layer = 2;
+    piece->seqPos = 0;
+    piece->offsetX = -(gTextWidth >> 1);
+    piece->offsetY = -8;
     obj->update = shop_notice_delay;
 }
 
@@ -232,9 +232,9 @@ void counter_obj_init(struct Counter *obj)
     if (spr_res_is_compressed(SPRITE_ID(34)) && !spr_res_is_loaded(SPRITE_ID(34)))
         spr_res_load(SPRITE_ID(34));
     spr_res_set_shared(SPRITE_ID(34));
-    obj->pieces->visible = 1;
-    obj->pieces->unk18 = 4;
-    obj->pieces->x = 24;
+    obj->pieces->priority = 1;
+    obj->pieces->layer = 4;
+    obj->pieces->offsetX = 24;
     switch (obj->type) {
     case 1:
         class = fe_get_mode_class();
@@ -252,30 +252,30 @@ void counter_obj_init(struct Counter *obj)
     feobj_add_piece(&obj->pieces, 0, 0);
     sprintf(obj->text, gFmtDecimal, obj->value);
     obj->pieces->next->sprite = spr_ptr(text_sprite_create_str(obj->text, 1));
-    obj->pieces->next->unk10 = -40;
-    obj->pieces->next->unk14 = -40;
-    obj->pieces->next->unk16 = 40;
-    obj->pieces->next->unk12 = 40;
-    obj->pieces->next->unk2 = 0;
-    obj->pieces->next->unk4 = 0;
-    obj->pieces->next->visible = obj->pieces->visible;
-    obj->pieces->next->unk18 = 2;
-    obj->pieces->next->unk20 = 0;
-    obj->pieces->next->x = 0;
-    obj->pieces->next->y = -8;
+    obj->pieces->next->clipTop = -40;
+    obj->pieces->next->clipLeft = -40;
+    obj->pieces->next->clipRight = 40;
+    obj->pieces->next->clipBottom = 40;
+    obj->pieces->next->anim = 0;
+    obj->pieces->next->frame = 0;
+    obj->pieces->next->priority = obj->pieces->priority;
+    obj->pieces->next->layer = 2;
+    obj->pieces->next->seqPos = 0;
+    obj->pieces->next->offsetX = 0;
+    obj->pieces->next->offsetY = -8;
     if (spr_res_is_compressed(icon) && !spr_res_is_loaded(icon))
         spr_res_load(icon);
     feobj_add_piece(&obj->pieces, icon, 0);
-    obj->pieces->next->next->unk10 = -40;
-    obj->pieces->next->next->unk14 = -40;
-    obj->pieces->next->next->unk16 = 40;
-    obj->pieces->next->next->unk12 = 40;
-    obj->pieces->next->next->unk2 = 0;
-    obj->pieces->next->next->unk4 = 0;
-    obj->pieces->next->next->visible = obj->pieces->visible;
-    obj->pieces->next->next->unk18 = 2;
-    obj->pieces->next->next->unk20 = 0;
-    obj->pieces->next->next->y = 0;
+    obj->pieces->next->next->clipTop = -40;
+    obj->pieces->next->next->clipLeft = -40;
+    obj->pieces->next->next->clipRight = 40;
+    obj->pieces->next->next->clipBottom = 40;
+    obj->pieces->next->next->anim = 0;
+    obj->pieces->next->next->frame = 0;
+    obj->pieces->next->next->priority = obj->pieces->priority;
+    obj->pieces->next->next->layer = 2;
+    obj->pieces->next->next->seqPos = 0;
+    obj->pieces->next->next->offsetY = 0;
     obj->stopX = (226 - gTextWidth) << 8;
     obj->update = counter_slide_in;
 }

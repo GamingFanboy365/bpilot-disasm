@@ -6,9 +6,9 @@
 
 struct Racer {
     s8 character;
-    s8 unk1;
+    s8 plane;                   /* only the voxel prototype has planes to choose; -1 */
     s8 slot;
-    u8 unk3;
+    u8 input;                   /* 1 this console, 2 and up linked, 6 none (voxel prototype) */
     s8 place;                   /* in the last race, 0 first */
     u8 unk5[3];
     s32 finished;               /* 8 */

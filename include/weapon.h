@@ -97,7 +97,7 @@ struct RedZinger {
     /* 10 */ s32 speed;
     /* 14 */ s32 maxSpeed;
     /* 18 */ s32 accel;
-    /* 1C */ s32 unk1C;         /* 0x800: silent */
+    /* 1C */ s32 victimDistance;         /* 0x800: silent */
     /* 20 */ s32 flySfx;        /* handles */
     /* 24 */ s32 sfx2;
     /* 28 */ s32 catchSfx;

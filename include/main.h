@@ -39,7 +39,7 @@ static inline s32 frame_flag_get(s32 bit)
 
 struct Rng {
     u32 state;
-    u32 unk4;
+    u32 bit32;                  /* the generator shifts 33 bits: the highest one */
 };
 
 /* What the race leaves behind for the front end */

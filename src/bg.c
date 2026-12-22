@@ -9,13 +9,12 @@ extern s32 div(s32 denom, s32 num);
 extern s32 mod(s32 denom, s32 num);
 
 /* Loads the map of a layer */
-void bg_load_tiles(struct BgDef *defs, s32 n)
+void bg_load_tiles(struct BgSetup *setup, s32 n)
 {
-    struct BgDef *def = &defs[n];
     u32 size;
 
-    if (!(def->flags & BGF_POINTERS) && (u32)def->map <= 0x26)
-        def->map = (s32)res_load(3, def->map, 0, &size);
+    if (!(setup->layers[n].flags & BGF_POINTERS) && (u32)setup->layers[n].map <= 0x26)
+        setup->layers[n].map = (s32)res_load(3, setup->layers[n].map, 0, &size);
 }
 
 void bg_set_cnt(s32 n)
@@ -200,36 +199,36 @@ void bg_realloc(void)
 
 /* Loads tiles, blocks and map of a layer or takes them from an earlier layer with the same ones;
  * returns the next free tile */
-s32 bg_load_layer(struct BgDef *defs, s32 n, s32 tile)
+s32 bg_load_layer(struct BgSetup *setup, s32 n, s32 tile)
 {
     u32 size;
     s32 used = 0;
     s32 i;
 
-    if (!(defs[n].flags & BGF_EMPTY)) {
+    if (!(setup->layers[n].flags & BGF_EMPTY)) {
         for (i = 0; i < n; i++) {
-            if (defs[i].blocks != -1 && defs[i].blocks == defs[n].blocks && defs[i].tiles == defs[n].tiles)
+            if (setup->layers[i].blocks != -1 && setup->layers[i].blocks == setup->layers[n].blocks && setup->layers[i].tiles == setup->layers[n].tiles)
                 break;
         }
         if (i == n) {
-            if (!(defs[n].flags & BGF_POINTERS)) {
-                if ((u32)defs[n].blocks > 0x25) {
-                    gBgSystem->layers[n].blocks = (u16 *)defs[n].blocks;
+            if (!(setup->layers[n].flags & BGF_POINTERS)) {
+                if ((u32)setup->layers[n].blocks > 0x25) {
+                    gBgSystem->layers[n].blocks = (u16 *)setup->layers[n].blocks;
                 } else {
-                    u16 *blocks = res_load(2, defs[n].blocks, 0, &size);
+                    u16 *blocks = res_load(2, setup->layers[n].blocks, 0, &size);
 
                     gBgSystem->layers[n].blocks = blocks;
                 }
             }
             gBgSystem->layers[n].baseTile = tile;
-            if (defs[n].tiles)
-                res_load_to((u8 *)VRAM + ((gBgSystem->layers[n].charBlock << 9) + tile) * 32, 4, defs[n].tiles, (u32 *)&used);
+            if (setup->layers[n].tiles)
+                res_load_to((u8 *)VRAM + ((gBgSystem->layers[n].charBlock << 9) + tile) * 32, 4, setup->layers[n].tiles, (u32 *)&used);
         } else {
             gBgSystem->layers[n].blocks = gBgSystem->layers[i].blocks;
             gBgSystem->layers[n].charBlock = gBgSystem->layers[i].charBlock;
             gBgSystem->layers[n].baseTile = gBgSystem->layers[i].baseTile;
         }
-        bg_load_tiles(defs, n);
+        bg_load_tiles(setup, n);
     }
     tile += used / 32;
     return tile;

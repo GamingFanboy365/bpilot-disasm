@@ -48,29 +48,7 @@ struct Intro {
     u8 unk1C0[0x1D4 - 0x1C0];
 };
 
-struct BgMap {
-    u16 width;                  /* in blocks of 32 pixels */
-    u16 height;
-};
-
-struct BgLayer {
-    u8 unk0[4];
-    const struct BgMap *map;
-    u8 unk8[0x28];
-    u16 speed;                  /* 0x30 */
-    u8 unk32[0x12];
-    s32 x;                      /* 0x44 */
-    s32 y;
-    u8 unk4C[8];
-};
-
-struct BgSystem {
-    u8 unk0[0x18];
-    struct BgLayer layers[4];
-};
-
 extern struct Intro *gIntro;
-extern struct BgSystem *gBgSystem;
 
 extern s32 sin_lerp(u16 angle);
 extern s32 spr_index(struct Sprite *sprite);

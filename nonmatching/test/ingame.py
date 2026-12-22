@@ -25,10 +25,12 @@ def race(ver, rom, c):
         s += ['poke %d %d' % (g + 0x80, level << 16 | c)] + (['poke %d 2' % (g + 0x84)] if mode else [])
     else:
         s += ['poke %d %d' % (g + 0x1C, c << 16 | 0x706), 'poke %d %d' % (g + 0x20, (8 if mode == 0 else 2) << 16 | level)]
+    if mode == 6:                                       # a battle is for linked players, and over when one is left: say two
+        s += ['until %d 9000000' % ((sym['aiPlayerInit'] & ~1) + 4), 'poke %d 2' % sym['gRacePlayerCount']]
     return s + ['run 700', 'tap A']
 
 
-def play(rom, entry, mem, reg, thumb):
+def play(rom, entry, mem, reg, thumb, code=None):
     u = Uc(UC_ARCH_ARM, UC_MODE_ARM)
     for a, n in ((0x02000000, 0x40000), (0x03000000, 0x8000), (0x04000000, 0x1000), (0x05000000, 0x1000), (0x06000000, 0x18000),
                  (0x07000000, 0x1000), (0x08000000, 0x1000000)):
@@ -36,6 +38,8 @@ def play(rom, entry, mem, reg, thumb):
     u.mem_write(0x08000000, rom[:0x1000000])
     u.mem_write(0x02000000, mem[:0x40000])
     u.mem_write(0x03000000, mem[0x40000:])
+    if code:                                                                 # an ARM function: this ROM's code to IWRAM
+        u.mem_write(entry, rom[code[0]:code[0] + code[1]])
     u.reg_write(UC_ARM_REG_CPSR, 0x3f if thumb else 0x1f)
     for r, x in zip(REGS, reg):
         u.reg_write(r, x)
@@ -79,6 +83,9 @@ def play(rom, entry, mem, reg, thumb):
     out = bytearray(u.mem_read(0x02000000, 0x40000) + u.mem_read(0x03000000, 0x8000))
     sp = reg[13] - 0x03000000 + 0x40000
     out[sp - 0x800:sp] = bytes(0x800)
+    if code:
+        i = entry - 0x03000000 + 0x40000
+        out[i:i + code[1]] = bytes(code[1])
     return bytes(out), hw, err, cov, u.reg_read(UC_ARM_REG_R0)
 
 
@@ -92,7 +99,7 @@ def capture(v, func, c, calls, gap, keys=('A', 'A+LEFT', 'A+UP', 'A+B', 'A+R', '
             s += ['until %d 1500000' % ((a & ~1) + (4 if a & 1 else 8))] * (k % 7 + 1) + ['regs', 'dumpmem %s/%d' % (t, k)]
         out = subprocess.run([T + '/build/emu/bprun', T + '/baserom_%s.gba' % v], input='\n'.join(s) + '\n',
                              capture_output=True, text=True).stdout
-        us, hit = [x.split()[1] == 'hit' for x in out.split('\n') if x.startswith('until')][1:], []
+        us, hit = [x.split()[1] == 'hit' for x in out.split('\n') if x.startswith('until')][2 if 40 <= c < 44 else 1:], []
         for k in range(calls):
             hit.append(all(us[:k % 7 + 1]))
             us = us[k % 7 + 1:]
@@ -112,8 +119,11 @@ def main():
         i = max((k for k in range(len(marks)) if marks[k][0] <= x), default=0)
         return '%s+%X' % (marks[i][1], x - marks[i][0])
 
+    off = ver.off[func] & ~1
+    code = None if a & 1 else (off, min(x for x in ver.starts if x > off) - off)
+
     def one(st):
-        return [play(rom, a & ~1, st[1], st[0], a & 1) for rom in (ver.data, draft)]
+        return [play(rom, a & ~1, st[1], st[0], a & 1, code) for rom in (ver.data, draft)]
     bad, cov = 0, set()
     for k, st in enumerate(states):
         (m, h, e, cv, r), (m2, h2, e2, _, r2) = one(st)

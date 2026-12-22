@@ -10,7 +10,7 @@ struct CharInfo {
     /* 04 */ s32 sprite;        /* index into gSpriteTable */
     /* 08 */ s32 scale;
     /* 0C */ s32 unkC[4];
-    /* 1C */ s32 unk1C;
+    /* 1C */ s32 mass;
     /* 20 */ s32 radius;
     /* 24 */ s32 unk24[20];
     /* 74 */ const u16 *pulsePalette;
@@ -26,13 +26,13 @@ struct RacerData {
     /* 0E */ s16 yaw;
     /* 10 */ s16 roll;
     /* 12 */ u8 unk12[0x3A];
-    /* 4C */ s32 unk4C;
-    /* 50 */ s32 unk50;
+    /* 4C */ s32 mass;
+    /* 50 */ s32 inverseMass;
     /* 54 */ u8 unk54[0xA];
     /* 5E */ s16 pulseTimer;
-    /* 60 */ s16 unk60;
-    /* 62 */ s16 unk62;
-    /* 64 */ s16 unk64;
+    /* 60 */ s16 wobbleTimer;
+    /* 62 */ s16 pellets;
+    /* 64 */ s16 pelletTimer;
     /* 66 */ s16 flashTimer;
     /* 68 */ u8 unk68[4];
     /* 6C */ u16 letters;      /* KONG letters taken; bit 4: a letter is on its way, bit 5: it has arrived */

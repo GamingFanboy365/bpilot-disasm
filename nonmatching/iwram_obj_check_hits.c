@@ -33,7 +33,7 @@ static inline s32 info_weight(struct RacerInfo *info)
 {
     if (info->flags & RACER_HEAVY)
         return 0x400;
-    return info->weight;
+    return info->inverseMass;
 }
 
 static inline s32 is_weapon(struct Object *a)

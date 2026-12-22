@@ -64,8 +64,8 @@ void link_start(void)
     gLink->doneBefore = 0;
     gLink->status = 0;
     for (i = 0; i < LINK_PLAYERS; i++)
-        gLink->unk54[i] = 0;
-    gLink->unk64 = 0;
+        gLink->lastFlags[i] = 0;
+    gLink->gotTransfer = 0;
     gLink->isMaster = 0;
     gLink->holdFrames = 0;
     gLink->result = 0;
@@ -87,7 +87,7 @@ void link_start(void)
     gLink->errors = 0;
     gLink->doneBefore = 0;
     gLink->status = 0;
-    gLink->unk64 = 0;
+    gLink->gotTransfer = 0;
     gLink->isMaster = 0;
     gLink->holdFrames = 0;
     gLink->result = 0;
@@ -128,7 +128,7 @@ void link_reset(void)
         gLink->read[i] = 0;
     }
     for (i = 0; i < LINK_PLAYERS; i++)
-        gLink->unk54[i] = 0;
+        gLink->lastFlags[i] = 0;
     for (i = 0; i < LINK_PLAYERS; i++)
         gLink->steady[i] = 0;
     gLink->sendPacket = gLink->sendQueue;
@@ -142,7 +142,7 @@ void link_player_reset(s32 player)
 {
     gLink->received[player] = 0;
     gLink->read[player] = 0;
-    gLink->unk54[player] = 0;
+    gLink->lastFlags[player] = 0;
     gLink->steady[player] = 0;
     gLink->recvPackets[player] = &gLink->recvQueue[player * LINK_QUEUE];
     CpuFill16(0, &gLink->in[player], sizeof(struct LinkPacket));
@@ -276,12 +276,12 @@ s32 link_vblank(void)
             else
                 gLink->status &= ~0x10;
         } else {
-            if (gLink->unk64 == 0)
+            if (gLink->gotTransfer == 0)
                 gLink->status |= 0x10;
             else
                 gLink->status &= ~0x10;
         }
-        gLink->unk64 = 0;
+        gLink->gotTransfer = 0;
         gLink->lastTransfers = gLink->transfers;
         if (!gLink->haveFrame) {
             missing = 0xF;

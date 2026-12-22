@@ -34,7 +34,7 @@ A frame is treated as `0x100` units of time.
 4. The **earliest** contact counts. All objects are moved to that moment, the two objects react, and the search starts again with the time that is left.
 5. After more than 10 rounds all moving objects are put back to where they were at the start of the frame.
 
-**Planes** bounce off each other along the line between them, by their weight. A heavy plane is not moved, and a plane in a boost takes a quarter of the push.
+**Planes** bounce off each other along the line between them, by their mass. A heavy plane is not moved, and a plane in a boost takes a quarter of the push.
 
 ## Errors in the original
 

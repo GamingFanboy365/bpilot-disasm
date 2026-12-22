@@ -160,9 +160,9 @@ void act_comp_player(struct Object *obj)
             ai->turboLeave = ai->node;
             ai->turboAhead = 0;
         }
-        if (ai->unk88 == -1 && ai->unk8C == -1 && ((const u8 *)node)[18]) {
-            ai->unk88 = ai->node;
-            ai->unk8C = ai->node;
+        if (ai->itemEnter == -1 && ai->itemLeave == -1 && ((const u8 *)node)[18]) {
+            ai->itemEnter = ai->node;
+            ai->itemLeave = ai->node;
         }
         if (ai->unk90[1] == -1 && ai->unk90[2] == -1 && ((const u8 *)node)[19])
             ai->unk90[1] = ai->node;
@@ -594,17 +594,17 @@ void act_comp_player(struct Object *obj)
                 ai->turboLeave = -1;
             }
         }
-        if (!ai->unk84 && ai->unk88 != -1) {
-            node = &gAiPathNodes[ai->unk88];
+        if (!ai->itemNow && ai->itemEnter != -1) {
+            node = &gAiPathNodes[ai->itemEnter];
             if (NODE_SIDE(node, obj->prevX, obj->prevZ) < -60000 && NODE_SIDE(node, obj->x, obj->z) >= -60000) {
-                ai->unk84 = 1;
-                ai->unk88 = -1;
+                ai->itemNow = 1;
+                ai->itemEnter = -1;
             }
-        } else if (ai->unk84 && ai->unk8C != -1) {
-            node = &gAiPathNodes[ai->unk8C];
+        } else if (ai->itemNow && ai->itemLeave != -1) {
+            node = &gAiPathNodes[ai->itemLeave];
             if (NODE_SIDE(node, obj->prevX, obj->prevZ) < -20000 && NODE_SIDE(node, obj->x, obj->z) >= -20000) {
-                ai->unk84 = 0;
-                ai->unk8C = -1;
+                ai->itemNow = 0;
+                ai->itemLeave = -1;
             }
         }
 
@@ -615,7 +615,7 @@ void act_comp_player(struct Object *obj)
             } else {
                 s32 i;
 
-                if (RACER_AT(RACER_INFO(obj)->index) && ai->unk84)
+                if (RACER_AT(RACER_INFO(obj)->index) && ai->itemNow)
                     RACER_INFO(obj)->flags |= 2;
                 /* somebody close behind that flies in the same direction */
                 for (i = PLACE(RACER_INFO(obj)->index) + 1; i < gGameSetup.racerCount; i++) {
@@ -632,7 +632,7 @@ void act_comp_player(struct Object *obj)
                     RACER_INFO(obj)->flags |= 2;
             }
         } else if ((u16)RACER_INFO(obj)->item == 8) {
-            if (PLACE(RACER_INFO(obj)->index) || ai->unk84)
+            if (PLACE(RACER_INFO(obj)->index) || ai->itemNow)
                 RACER_INFO(obj)->flags |= 2;
         } else if ((u16)RACER_INFO(obj)->item == 3 || (u16)RACER_INFO(obj)->item == 10 || (u16)RACER_INFO(obj)->item == 4) {
             if (ai->redNow)
@@ -641,7 +641,7 @@ void act_comp_player(struct Object *obj)
             if (ai->turboNow && !bit_get(RACER_INFO(obj)->flags, 6) && (rng_b_u16() & 0xFFFF) < 1000)
                 RACER_INFO(obj)->flags |= 2;
         } else if ((u16)RACER_INFO(obj)->item == 6) {
-            if (PLACE(RACER_INFO(obj)->index) || ai->unk84 || (RACER_INFO(obj)->flags & 0xC00))
+            if (PLACE(RACER_INFO(obj)->index) || ai->itemNow || (RACER_INFO(obj)->flags & 0xC00))
                 RACER_INFO(obj)->flags |= 2;
         } else if ((u16)RACER_INFO(obj)->item == 7) {
             RACER_INFO(obj)->flags |= 2;

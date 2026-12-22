@@ -17,9 +17,9 @@ struct Position {
 /* Clears the fields from 0x78, returns the value of the one at 0x80 */
 static inline s32 ai_reset_from_78(struct AiRacer *ai)
 {
-    ai->unk84 = 0;
-    ai->unk88 = -1;
-    ai->unk8C = -1;
+    ai->itemNow = 0;
+    ai->itemEnter = -1;
+    ai->itemLeave = -1;
     ai->turboNow = 0;
     ai->turboEnter = -1;
     return -1;

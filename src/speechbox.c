@@ -22,10 +22,10 @@ struct Dialog {
 
 struct SpeechBox {
     struct Dialog *dialog;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
+    s32 voice;
+    s32 speaker;
+    s32 voiceDelay;
+    s32 lastSound;
 };
 
 extern struct Dialog *dialog_create(s32 text, s32 x, s32 y, s32 width, s32 height, s32 a5, s32 a6);
@@ -43,11 +43,11 @@ void speech_box_place(struct SpeechBox *box)
 
 void speech_box_create(struct SpeechBox *box, s32 a1, s32 text, s32 a3)
 {
-    box->unk8 = a1;
+    box->speaker = a1;
     box->dialog = dialog_create(text, 8, 232, 80, 152, 0, a3);
 #ifndef VERSION_PROTO
-    box->unkC = 0;
-    box->unk10 = -1;
+    box->voiceDelay = 0;
+    box->lastSound = -1;
 #endif
     speech_box_place(box);
 }

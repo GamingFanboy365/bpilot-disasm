@@ -25,7 +25,7 @@ struct RacerInfo {
     /* 00 */ u32 flags;
     /* 04 */ s32 index;
     /* 08 */ s32 state;
-    /* 0C */ s16 unkC;
+    /* 0C */ s16 pitch;
     /* 0E */ s16 heading;
     /* 10 */ s16 lean;          /* into the turn */
     /* 12 */ s16 unk12;
@@ -44,8 +44,8 @@ struct RacerInfo {
     /* 40 */ s32 followY;
     /* 44 */ s32 followZ;
     /* 48 */ s32 relativeSpeed; /* 0x10000 = top speed */
-    /* 4C */ s32 unk4C;
-    /* 50 */ s32 weight;        /* in a bump, 0x400 with RACER_HEAVY */
+    /* 4C */ s32 mass;
+    /* 50 */ s32 inverseMass;   /* 0x10000 / mass; a bump counts it as 0x400 with RACER_HEAVY */
     /* 54 */ s32 bankAndNose;   /* two s16 */
     /* 58 */ s16 flightHeading;
     /* 5A */ s16 keyTime;       /* how long A is held before the start, or let go in boostKind 2 */
@@ -234,9 +234,9 @@ struct AiRacer {
     /* 078 */ s32 turboNow;     /* the plane is in it */
     /* 07C */ s32 turboEnter;   /* node where it begins, -1 none */
     /* 080 */ s32 turboLeave;
-    /* 084 */ s32 unk84;
-    /* 088 */ s32 unk88;
-    /* 08C */ s32 unk8C;
+    /* 084 */ s32 itemNow;       /* the plane is where it may use yellow or blue zingers and invincibility */
+    /* 088 */ s32 itemEnter;     /* node where that begins, -1 none */
+    /* 08C */ s32 itemLeave;     /* set to the same node */
     /* 090 */ s32 unk90[3];
     /* 09C */ s32 speed;
     /* 0A0 */ s32 sideSpeed;
@@ -303,7 +303,7 @@ struct AiPathNode {
     /* 0C */ u16 turboZone;    /* here a computer racer may use this item */
     /* 0E */ u16 redZone;      /* red zingers; in a boss race the pellets that the boss fires here */
     /* 10 */ u16 yellowZone;   /* yellow zingers; in a boss race a boss shot */
-    /* 12 */ u16 fixedHeight;
+    /* 12 */ u16 fixedHeight;   /* act_comp_player reads two bytes here, the first one switches AiRacer.itemNow on */
     /* 14 */ s16 gateX;          /* one end of the gate */
     /* 16 */ s16 gateZ;
     /* 18 */ s16 gateDX;         /* vector to the other end */
@@ -379,7 +379,7 @@ struct CharInfo {
     /* 10 */ s32 rollSample;
     /* 14 */ s32 maxVolume;
     /* 18 */ s32 maxVolume2;
-    /* 1C */ s32 unk1C;
+    /* 1C */ s32 mass;
     /* 20 */ s32 radius;
     /* 24 */ s32 turnFactor;
     /* 28 */ s32 turnAccel;

@@ -4,9 +4,9 @@
 #include "link.h"
 
 struct Scroll {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
+    s32 type;
+    s32 mode;
+    s32 moveMode;
 };
 
 extern void *gScene;
@@ -42,9 +42,9 @@ void globals_reset(void)
     gWorldPaused = 0;
     gFrameCounter = 0;
     gVblankCounter = 0;
-    gScroll.unk0 = 0;
-    gScroll.unk4 = 0;
-    gScroll.unk8 = 0;
+    gScroll.type = 0;
+    gScroll.mode = 0;
+    gScroll.moveMode = 0;
     gPalFade = NULL;
     gFeLayout[0] = 0;
     gFeLayout[3] = 0;

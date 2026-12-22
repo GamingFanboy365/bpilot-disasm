@@ -164,12 +164,12 @@ s32 link_vblank(void)
             else
                 gLink->status &= ~0x10;
         } else {
-            if (gLink->unk64 == 0)
+            if (gLink->gotTransfer == 0)
                 gLink->status |= 0x10;
             else
                 gLink->status &= ~0x10;
         }
-        gLink->unk64 = 0;
+        gLink->gotTransfer = 0;
         gLink->lastTransfers = gLink->transfers;
         if (!gLink->haveFrame) {
             missing = 0xF;

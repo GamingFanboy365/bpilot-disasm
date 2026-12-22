@@ -10,7 +10,6 @@ extern void clear_bg_vram(void);
 extern void pal_bg_load(s32 id);
 extern void *res_load(s32 type, s32 id, s32 flags, void *size);
 extern void *res_load_or_ptr(s32 type, s32 id, s32 flags, void *size);
-extern void bg_load_tiles(struct BgSetup *setup, s32 layer);
 extern s32 bg_load_layer(struct BgSetup *setup, s32 layer, s32 tile);
 extern void bg_draw_map(void);
 extern void bg_set_cnt(s32 layer);

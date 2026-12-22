@@ -10,7 +10,7 @@
 struct LinkPacket {
     u8 data[16];
     u8 checksum;
-    u8 flags;                   /* 8: nothing new */
+    u8 flags;                   /* 1: flips with every transfer, 8: nothing new */
     u16 unk12;
 };
 
@@ -30,8 +30,8 @@ struct Link {
     /* 48 */ u32 transfers;
     /* 4C */ s32 done;
     /* 50 */ u32 status;        /* 8 checksum, 0x10 send queue late, 0x20 << n player n + 1 silent */
-    /* 54 */ u32 unk54[LINK_PLAYERS];
-    /* 64 */ s32 unk64;
+    /* 54 */ u32 lastFlags[LINK_PLAYERS];
+    /* 64 */ s32 gotTransfer;
     /* 68 */ u8 isMaster;
     /* 6C */ struct LinkPacket out;
     /* 80 */ struct LinkPacket in[LINK_PLAYERS];

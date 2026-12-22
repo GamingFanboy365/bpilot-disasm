@@ -59,7 +59,7 @@ struct RacerItems {
     /* 08 */ s32 state;
     /* 0C */ u8 unkC[0x4C];
     /* 58 */ s16 heading;
-    /* 5A */ s16 unk5A;
+    /* 5A */ s16 keyTime;
     /* 5C */ s16 useTimer;
     /* 5E */ u8 unk5E[4];
     /* 62 */ s16 pellets;
@@ -105,7 +105,7 @@ struct RedZinger {
     /* 10 */ s32 speed;
     /* 14 */ s32 maxSpeed;
     /* 18 */ s32 accel;
-    /* 1C */ s32 unk1C;         /* 0x800: silent */
+    /* 1C */ s32 victimDistance;         /* 0x800: silent */
     /* 20 */ s32 flySfx;        /* handles */
     /* 24 */ s32 sfx2;
     /* 28 */ s32 catchSfx;
@@ -125,12 +125,12 @@ struct BlueZinger {
     /* 0C */ s32 victim;
     /* 10 */ s32 speed;
     /* 14 */ s32 unk14[2];
-    /* 1C */ s32 unk1C;
-    /* 20 */ s32 unk20;
+    /* 1C */ s32 victimDistance;
+    /* 20 */ s32 startNode;
     /* 24 */ s32 flySfx;
     /* 28 */ s32 sfx2;
     /* 2C */ s32 catchSfx;
-    /* 30 */ s32 unk30;
+    /* 30 */ s32 progress;
     /* 34 */ s32 buzzSfx;
     /* 38 */ s32 distance;
     /* 3C */ s32 id;
@@ -155,7 +155,7 @@ struct YellowZinger {
     /* 44 */ u32 gridX;
     /* 48 */ u32 gridZ;
     /* 4C */ s32 hits;          /* pellets it still takes */
-    /* 50 */ s32 unk50;
+    /* 50 */ s32 lifetime;
 };
 #define YELLOW_ZINGER(obj) ((struct YellowZinger *)(obj)->data)
 
@@ -251,7 +251,7 @@ s32 red_zinger_sfx_cb2(struct Object *obj)
 
 s32 red_zinger_sfx_vol2_cb(struct Object *obj)
 {
-    s32 volume = (0x800 - RED_ZINGER(obj)->unk1C) * 80 >> 11;
+    s32 volume = (0x800 - RED_ZINGER(obj)->victimDistance) * 80 >> 11;
 
     if (volume < 0)
         volume = 0;
@@ -262,7 +262,7 @@ s32 red_zinger_sfx_vol2_cb(struct Object *obj)
 
 s32 red_zinger_sfx_pitch2_cb(struct Object *obj)
 {
-    s32 pitch = (0x800 - RED_ZINGER(obj)->unk1C) << 15 >> 11;
+    s32 pitch = (0x800 - RED_ZINGER(obj)->victimDistance) << 15 >> 11;
 
     if (pitch < 0)
         pitch = 0;
@@ -463,7 +463,7 @@ void act_red_zinger(struct Object *obj)
             dy = (victim->y - obj->y) >> 4;
             dz = (victim->z - obj->z) >> 4;
             length = isqrt(dx * dx + dz * dz);
-            RED_ZINGER(obj)->unk1C = length;
+            RED_ZINGER(obj)->victimDistance = length;
             if (length < 0x800) {
                 change = angle_diff_iwram(obj->pitch, ram_atan2(dx, dz)) >> 2;
                 obj->pitch -= change;
