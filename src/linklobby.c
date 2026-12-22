@@ -200,7 +200,11 @@ s32 link_error_box_update(void)
         gLinkLobby->timer++;
     }
     if (!gLinkLobby->text) {
+#ifdef VERSION_EUR
+        gLinkLobby->text = textobj_create(0x148, 0, 0, 1);
+#else
         gLinkLobby->text = textobj_create(0x123, 0, 0, 1);
+#endif
         text_center_in_box(gLinkLobby->text->pos, gLinkLobby->text->font, gLinkLobby->left, gLinkLobby->top,
             gLinkLobby->right, gLinkLobby->bottom, &x, &y);
         gLinkLobby->text->x = x;

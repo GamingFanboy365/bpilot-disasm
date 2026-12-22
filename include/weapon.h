@@ -30,7 +30,10 @@
 struct RacerItems {
     /* 00 */ u32 flags;
     /* 04 */ s32 index;
-    /* 08 */ u8 unk8[0x54];
+    /* 08 */ s32 state;
+    /* 0C */ u8 unkC[0x4C];
+    /* 58 */ s16 heading;
+    /* 5A */ s16 unk5A;
     /* 5C */ s16 useTimer;
     /* 5E */ u8 unk5E[4];
     /* 62 */ s16 pellets;
@@ -39,6 +42,33 @@ struct RacerItems {
     /* 6C */ u8 unk6C[0x34];
 };
 #define RACER_ITEMS(obj) ((struct RacerItems *)(obj)->data)
+
+/* Object.data of a boss shot */
+struct BossShot {
+    /* 00 */ s32 kind;          /* by character */
+    /* 04 */ s32 state;         /* 0 grows at the nose of the plane, 1 flies, 2 explodes */
+    /* 08 */ s32 safeTimer;     /* cannot hit its own plane */
+    /* 0C */ s32 racer;
+    /* 10 */ s32 angle;
+    /* 14 */ s32 x;             /* centre of the wobbling path */
+    /* 18 */ s32 y;
+    /* 1C */ s32 z;
+    /* 20 */ s32 radius[3];
+    /* 2C */ s32 frequency[3];
+    /* 38 */ s32 wobble;        /* up to 0x100 */
+    /* 3C */ s32 lifetime;
+    /* 40 */ s32 id;
+    /* 44 */ u32 gridX;
+    /* 48 */ u32 gridZ;
+    /* 4C */ s32 sfx;           /* handle */
+    /* 50 */ u32 distance;      /* square of the distance to the local player */
+    /* 54 */ s32 speedX;
+    /* 58 */ s32 speedZ;
+    /* 5C */ s32 cos;
+    /* 60 */ s32 sin;
+    /* 64 */ s32 pitchTimer;
+};
+#define BOSS_SHOT(obj) ((struct BossShot *)(obj)->data)
 
 /* Chances of the items in percent, [item * 8 + item level of the racer] */
 typedef s32 ItemOdds[ITEM_KINDS * 8];
@@ -51,10 +81,27 @@ extern u32 rng_a_u16(void);
 extern u32 rng_b_u16(void);
 extern s32 rng_b_range(s32 lo, s32 hi);
 
+extern s32 gBossShotNextId;
+extern s32 gBossShotSfxOwner;
+extern s32 gBossShotCount;
+extern const s32 gBossWeaponSprites[8];
+extern const s32 gBossWeaponSprites2[8];
+extern const s32 gBossShotSpeed[8 * 3];
+extern const s32 gBossShotPitch[8];
+extern const s32 gBossShotVolume[8];
+extern const s32 gBossShotSounds[8];
+extern const s32 gBossShotRadius[8];
+extern const s32 gBossShotHitVolume[8];
+extern const s32 gBossShotHitPitch[8];
+extern const s32 gBossShotHitSounds[8];
+
 void yellow_zinger_reset(void);
 void red_zinger_buzz_reset(void);
 void blue_zinger_buzz_reset(void);
 void bossweapon_reset(void);
+
+extern void gamesfx_stop(s32 *handle);
+extern s32 sfx_doppler(struct Object *listener, struct Object *source, s32 pitch);
 
 s32 weapon_launch(struct Object *obj);
 s32 weapon_fire_red_zinger(struct Object *obj);
@@ -63,6 +110,9 @@ s32 weapon_fire_blue_zinger(struct Object *obj);
 void weapon_cast_lightning(struct Object *obj);
 void weapon_use_turbo(struct Object *obj);
 void weaponboss_fire(struct Object *obj);
+void bossweapon_explode(struct Object *obj, struct Object *other);
+s32 bossweapon_sfx_pitch_cb(struct Object *obj);
+s32 bossweapon_sfx_vol_cb(struct Object *obj);
 void player_boss_start_invincible(struct Object *obj);
 void racer_start_invincible(struct Object *obj);
 void comp_start_invincible(struct Object *obj);

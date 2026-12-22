@@ -1366,8 +1366,8 @@ ovl_a:0x03004134       race_draw_view_a                 # renderer A: from the c
 0x080423FC             music_play_if_new                # from its code and position in the caller
 0x08042414             CpuFastSet                       # svc 0x0C
 0x08042418             CpuSet                           # svc 0x0B
-0x0804241C             Div                              # svc 0x07
-0x08042420             DivRem                           # svc 0x07, returns r1
+0x0804241C             DivArm                           # svc 0x07: r0 = denominator, r1 = number
+0x08042420             DivRem                           # svc 0x07: r0 = denominator, r1 = number, returns r1
 0x08042428             HuffUnComp                       # svc 0x13
 0x0804242C             LZ77UnCompVram                   # svc 0x12
 0x08042430             LZ77UnCompWram                   # svc 0x11
@@ -1668,6 +1668,10 @@ ovl_a:0x03003F34       horizon_columns_update_a         # renderer A: the map co
 0x08716268 gItemOddsMode4               # as gItemOddsGrandPrix, mode 4
 0x08716388 gItemOddsQuickRace           # as gItemOddsGrandPrix, mode 2
 0x087164A8 gItemOddsGrandPrix           # s32[9 items][8 levels], chance of an item in mode 0
+0x087165C8 gBossItemOddsD               # characters 5 and 7
+0x087166E8 gBossItemOddsC               # characters 6 and 8
+0x08716808 gBossItemOddsB               # characters 2 and 3
+0x08716928 gBossItemOddsA               # s32[9 items][8 levels], chance of an item; characters 0 and 4
 0x08716A48             gBossShotHitVolume               # [32] s32[8] by shot type (gCharInfo +0x68): volume of the sound of a boss shot hitting (react_bossweapon), 127 for all
 0x08716A68             gBossShotHitPitch                # [32] s32[8] by shot type, 16.16: pitch of that sound
 0x08716A88             gBossShotHitSounds               # [32] s32 sound id[8] by shot type: hit sound

@@ -29,7 +29,7 @@ struct Dma {
 #define CPU_32BIT 0x04000000
 
 /* BIOS calls */
-extern s32 Div(s32 num, s32 denom);
+extern s32 DivArm(s32 denom, s32 num);     /* num / denom */
 extern void SoftReset(u32 flags);
 extern void CpuSet(const void *src, void *dst, u32 control);
 extern void CpuFastSet(const void *src, void *dst, u32 control);

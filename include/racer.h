@@ -88,7 +88,9 @@ struct Racer {
     /* 138 */ s32 unk138;
     /* 13C */ s32 unk13C;
     /* 140 */ s32 unk140;
-    /* 144 */ s32 unk144[19];
+    /* 144 */ s32 unk144[15];
+    /* 180 */ s32 unk180;
+    /* 184 */ s32 unk184[3];
     /* 190 */ s32 enginePitch;
     /* 194 */ s32 engineVolume;
     /* 198 */ s32 engineState;
@@ -173,12 +175,45 @@ struct AiPath {
     struct AiPathNode nodes[1];
 };
 
+/* A wall of the track, 0x34 bytes; the level has two lists */
+struct Edge {
+    /* 00 */ s32 unk0[6];
+    /* 18 */ s32 x1;
+    /* 1C */ s32 z1;
+    /* 20 */ s32 x2;
+    /* 24 */ s32 z2;
+    /* 28 */ s32 unk28[3];
+};
+
+/* the grid cells that an edge touches */
+struct EdgeCells {
+    u32 x;
+    u32 z;
+};
+
+struct Particle {
+    /* 00 */ s32 x;
+    /* 04 */ s32 y;
+    /* 08 */ s32 z;
+    /* 0C */ s32 vx;
+    /* 10 */ s32 vy;
+    /* 14 */ s32 vz;
+    /* 18 */ s32 life;
+    /* 1C */ u32 flags;
+};
+
 /* what a plane touched last */
 #define OBJ_TOUCHED(obj) (*(struct Object **)&(obj)->unk90)
 
 #define RACER_INFO(obj) ((struct RacerInfo *)(obj)->data)
 
 extern struct Racer gRacerData[8];
+extern struct EdgeCells gTrackEdgeCells[100];
+extern struct EdgeCells gTrackEdgeCells2[100];
+extern s32 gAreaMinX;
+extern s32 gAreaSizeX;
+extern s32 gAreaMinZ;
+extern s32 gAreaSizeZ;
 extern struct AiRacer gAiRacers[8];
 extern struct Pad gPlayerPads[4];
 extern const struct AiPathNode *gAiPathNodes;
@@ -212,6 +247,8 @@ static inline s32 sdiv(s32 num, s32 denom)
     return r;
 }
 
+u32 grid_span_mask_sorted(s32 a, s32 b, s32 min, s32 size);
+struct Particle *particle_new_reserved(void);
 s32 div(s32 denom, s32 num);
 u32 rng_a_u16(void);
 u32 rng_b_u16(void);
@@ -236,6 +273,8 @@ void racer_take_damage(struct Object *obj, s32 damage);
 void player_engine_sample_end(struct Object *obj);
 s32 racer_item_level(struct Object *obj);
 s32 player_track_edges(struct Object *obj, struct Racer *racer);
+void player_hit(struct Object *obj, struct Racer *racer, s32 pieces);
+s32 player_hit_spin(struct Object *obj, s32 attacker, s32 weapon, s32 spin);
 s32 comp_hit(struct Object *obj, s32 attacker, s32 spin);
 void comp_start_boost(struct Object *obj, s32 a, s32 b, s32 c);
 void comp_on_hit(struct Object *obj);

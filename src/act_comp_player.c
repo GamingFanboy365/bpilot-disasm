@@ -1,0 +1,64 @@
+/* The computer racers */
+#include "racer.h"
+
+void comp_start_invincible(struct Object *obj)
+{
+    struct RacerInfo *info = RACER_INFO(obj);
+    s32 index = info->index;
+    struct AiRacer *ai;
+    s32 bonus = 0x10000 / 7;
+
+    bonus *= gGameSetup.unk30[index];
+    info->invincibleTimer = ((bonus * 300) >> 16) + 300;
+    info->flags |= RACER_INVINCIBLE;
+    ai = &gAiRacers[index];
+    ai->engineState = 6;
+    racer_pal_pulse_reset(obj);
+}
+
+void comp_start_boost(struct Object *obj, s32 a, s32 b, s32 c)
+{
+    struct AiRacer *ai = &gAiRacers[RACER_INFO(obj)->index];
+
+    ai->boostState = 1;
+    RACER_INFO(obj)->flags |= 0x1000040;
+    ai->unk128 = 0;
+    ai->unk12C = a;
+    ai->unk130 = b;
+    ai->unk134 = c;
+    ai->unk138 = 0;
+}
+
+void comp_on_hit(struct Object *obj)
+{
+    struct AiRacer *ai;
+
+#ifdef VERSION_PROTO
+    gamesfx_play_at(obj->x, obj->y, obj->z, 0xDF, 0x7F, 0x10000, 2, 4, 0);
+#else
+    gamesfx_play_at(obj->x, obj->y, obj->z, 0xDF, 0x3F, 0x10000, 2, 4, 0);
+#endif
+    if (RACER_INFO(obj)->flags & RACER_INVINCIBLE)
+        return;
+    racer_flash_palette(obj);
+    if (!(RACER_INFO(obj)->flags & (0x4000000 | RACER_HIT | RACER_HIT_SPIN | RACER_WOBBLE))) {
+        ai = &gAiRacers[RACER_INFO(obj)->index];
+        RACER_INFO(obj)->flags |= RACER_FLASH;
+        RACER_INFO(obj)->unk68 = 20;
+        ai->unk100 = 0;
+        if (ai->speed > ai->hitSpeed)
+            ai->speed = ai->hitSpeed;
+    }
+}
+
+void free_comp_player(struct Object *obj)
+{
+    gAiRacers[RACER_INFO(obj)->index].engineState = 0;
+    gamesfx_stop(&RACER_INFO(obj)->engineSfx);
+}
+
+void comp_finish(struct Object *obj)
+{
+    gamesfx_stop(&RACER_INFO(obj)->engineSfx);
+    RACER_INFO(obj)->flags |= RACER_FINISHED;
+}

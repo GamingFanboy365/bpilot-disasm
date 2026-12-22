@@ -67,7 +67,7 @@ extern struct GameMode gGameMode;
 extern struct RaceResults gRaceResults;
 extern u32 gRaceTicks;
 extern vu32 gRaceVblankCount;
-extern u16 gRaceKeysHeld;
+extern vu16 gRaceKeysHeld;
 extern vu16 gRaceKeysPressed;
 extern volatile s32 gDrawBuffer;
 extern volatile s32 gShowBuffer;

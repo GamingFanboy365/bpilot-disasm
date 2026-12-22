@@ -38,8 +38,23 @@ Things that decide a match with GCC 3.4:
 * **Comparing.** Signedness decides `blo`/`blt` and the operand order; `sizeof` makes a comparison unsigned.
 * `>> 1` and `/ 2` differ for signed numbers: division by a constant power of two rounds towards zero (`blt`/`adds`).
 * **Tables.** The game often uses flat arrays, `[course * 2 + class]`, rather than two dimensions.
+* **Return types of others.** Declaring a called function with or without a return value changes the order in which its arguments are loaded.
+* `return a >= b;` gives `movs #0`, `cmp`, `movs #1`; an `if` with two returns does not.
+* A store through a `u8 *` makes the compiler load global pointers again, which shows the order of the statements.
+* The compiler removes calls to an empty function of the same file, so if the ROM calls one, it was in another file.
 * `sprintf` is the game's own and returns nothing: declare it `extern void sprintf(char *dst, const char *fmt, ...);`. The compiler warns about it; that is fine.
 * A constant in the ROM that is loaded again after a call must be declared without `const`.
 * Strings and constant tables stay at their address in the ROM: declare them `extern`. A function that would bring its own data along (apart from switch tables) is refused.
 
 Functions that do not match yet stay out of `src/`; they are not counted.
+
+## Mistakes in the game
+
+Seen while reading the code; none of them was looked for on the screen.
+
+* `palobj_blend_finish` copies the final palette to `slot * 8` instead of `slot * 16`.
+* `link_xfer_update` copies the larger of 4 and the remaining bytes, not the smaller, so it can read past the end of a word.
+* `stats_name_text` allocates 4 bytes and writes a fifth.
+* `name_entry_default` tests the three letters for 0, -1 and -1; three times -1 was probably meant.
+* `save_erase`, which nothing calls, passes the address of the buffer pointer instead of the buffer.
+* `wipe_hold_update_to` loads a scale in its case 2 and never uses it.

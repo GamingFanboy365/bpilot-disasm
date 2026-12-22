@@ -1334,7 +1334,7 @@
 0x080426D0             music_play_if_new                # usa, exact
 0x080426E8             CpuFastSet                       # usa, order
 0x080426EC             CpuSet                           # usa, order
-0x080426F0             Div                              # usa, order
+0x080426F0             DivArm                           # usa, order
 0x080426F4             DivRem                           # usa, exact
 0x080426FC             HuffUnComp                       # usa, order
 0x08042700             LZ77UnCompVram                   # usa, order
@@ -1658,6 +1658,10 @@ ovl_b:0x03003F70       race_draw_view_b                 # usa, exact
 0x08716628 gItemOddsMode4
 0x08716748 gItemOddsQuickRace
 0x08716868 gItemOddsGrandPrix
+0x08716988 gBossItemOddsD
+0x08716AA8 gBossItemOddsC
+0x08716BC8 gBossItemOddsB
+0x08716CE8 gBossItemOddsA
 0x08716E08             gBossShotHitVolume               # [32] usa 0x08716A48, same bytes
 0x08716E28             gBossShotHitPitch                # [32] usa 0x08716A68, same bytes
 0x08716E48             gBossShotHitSounds               # [32] usa 0x08716A88, same bytes

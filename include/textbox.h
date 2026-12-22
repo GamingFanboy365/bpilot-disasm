@@ -116,12 +116,6 @@ struct TextBox {
     u32 state;                  /* 0 fades in, 1 text, 2 fades out */
 };
 
-/* Two pixels of a 16 colour tile */
-struct TilePixels {
-    u8 left:4;
-    u8 right:4;
-} __attribute__((packed));
-
 struct TextWindow {
     u8 layer;
     u8 palette;
@@ -159,7 +153,7 @@ struct TextObj *textobj_create(s32 text, s32 x, s32 y, u32 font);
 void textobj_finish(struct TextObj *obj, struct Font *font);
 s32 textobj_update(struct TextObj *obj, u16 keys, s32 sound);
 void text_center_in_box(const u8 *str, u32 font, s32 left, s32 top, s32 right, s32 bottom, s32 *x, s32 *y);
-struct WinFrame *speech_bubble_place(const u8 *str, s32 *x, s32 *y, u8 speaker, u32 font);
+struct WinFrame *speech_bubble_place(const u8 *str, s32 *x, s32 *y, s8 speaker, u32 font);
 const struct TextSpriteSize *text_find_sprite_size(s32 width, s32 height);
 
 void glyph_blit(const u32 *src, s16 x, s16 y, s16 h, struct Sprite *spr, const struct TextSpriteSize *size);

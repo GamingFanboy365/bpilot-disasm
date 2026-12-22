@@ -75,6 +75,8 @@
 0x02015288 gCamPathTime                 # s32, ticks within the segment, counts by 2
 0x0201528C gCamPathStep                 # s32, reciprocal of the segment's length
 0x020152B4 gRacerData                   # DKP 2003 0x02021E18, vote 12.90 of 21 uses
+0x020162FC gTrackEdgeCells              # {u32 x, u32 z}[100], grid cells touched by each edge of the track's first list; playerInit, player_track_edges
+0x0201661C gTrackEdgeCells2             # {u32 x, u32 z}[100], the same for the second list
 0x0201693C gAiPathNodes                 # DKP 2003 0x020234A0, vote 0.99 of 3 uses
 0x02016940 gAiPathLinks                 # after the 0x2C-byte nodes: links with weights, ai_choose_next_node
 0x02016944 gAiPathHeader                # DKP 2003 0x020234A8, vote 1.19 of 3 uses
@@ -133,6 +135,9 @@
 0x02018050 gBlueZingerBuzzOwner         # DKP 2003 0x0202EC0C, vote 1.83 of 4 uses
 0x02018084 gItemOdds                    # DKP 2003 0x0202EC44, vote 1.06 of 2 uses
 0x02018088 gBossItemOdds                # DKP 2003 0x0202EC48, vote 1.41 of 2 uses
+0x0201808C gBossShotNextId              # s32, number of the next shot, init_bossweapon
+0x02018090 gBossShotSfxOwner            # s32, shot whose flying sound is playing, -1 none
+0x02018094 gBossShotCount               # s32, shots in the air, 20 at most
 0x02018438 gCurrentSong                 # what music_current returned in the last vcount interrupt
 0x0201843C gIntrHandlers                # table of 14 interrupt handlers (AgbMain)
 0x02018476 gSaveBusy                    # u16, 1 while the EEPROM is being used, save_irq_off

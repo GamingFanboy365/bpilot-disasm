@@ -67,6 +67,9 @@
 0x02018028 gBlueZingerBuzzOwner         # usa 0x02018050
 0x0201805C gItemOdds                    # usa 0x02018084
 0x02018060 gBossItemOdds                # usa 0x02018088
+0x02018064 gBossShotNextId
+0x02018068 gBossShotSfxOwner
+0x0201806C gBossShotCount
 0x02018410 gCurrentSong
 0x02018414 gIntrHandlers                # usa 0x0201843C
 0x0201844E gSaveBusy

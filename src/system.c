@@ -162,9 +162,10 @@ void clear_memory(void)
     clear_video();
 }
 
-s32 div(s32 num, s32 denom)
+/* num / denom; the denominator comes first, as in the BIOS call */
+s32 div(s32 denom, s32 num)
 {
-    return Div(num, denom);
+    return DivArm(denom, num);
 }
 
 void soft_reset_lock_set(void)
