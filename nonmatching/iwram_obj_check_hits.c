@@ -33,7 +33,7 @@ static inline s32 info_weight(struct RacerInfo *info)
 {
     if (info->flags & RACER_HEAVY)
         return 0x400;
-    return info->unk50;
+    return info->weight;
 }
 
 static inline s32 is_weapon(struct Object *a)
@@ -87,7 +87,7 @@ static inline s32 box_misses(s32 minX, s32 minY, s32 minZ, s32 maxX, s32 maxY, s
 
 static inline s32 may_hit(struct Object *a, struct Object *b, s32 ignore)
 {
-    if (!((struct Object *)a->unk90[0] == b) && !((struct Object *)b->unk90[0] == a) && !ignore)
+    if (!((struct Object *)a->touched == b) && !((struct Object *)b->touched == a) && !ignore)
         return 1;
     return 0;
 }
@@ -95,9 +95,9 @@ static inline s32 may_hit(struct Object *a, struct Object *b, s32 ignore)
 /* moving sphere against a sphere at rest */
 static inline s32 sweep_sphere(struct Object *a, struct Object *b, s32 *time)
 {
-    s32 dx = (a->unk84 - b->x) >> 4;
-    s32 dy = (a->unk88 - b->y) >> 4;
-    s32 dz = (a->unk8C - b->z) >> 4;
+    s32 dx = (a->startX - b->x) >> 4;
+    s32 dy = (a->startY - b->y) >> 4;
+    s32 dz = (a->startZ - b->z) >> 4;
     s32 vx = a->speedX >> 4;
     s32 vy = a->speedY >> 4;
     s32 vz = a->speedZ >> 4;
@@ -120,8 +120,8 @@ static inline s32 sweep_sphere(struct Object *a, struct Object *b, s32 *time)
 /* moving sphere against a column that starts at the ground */
 static inline s32 sweep_column(struct Object *a, struct Object *b, s32 *time)
 {
-    s32 dx = a->unk84 - b->x;
-    s32 dz = a->unk8C - b->z;
+    s32 dx = a->startX - b->x;
+    s32 dz = a->startZ - b->z;
     s32 dot = (dx * a->speedX >> 8) + (dz * a->speedZ >> 8);
     s32 hit = 0;
     s32 r = a->radius + b->radius;
@@ -129,7 +129,7 @@ static inline s32 sweep_column(struct Object *a, struct Object *b, s32 *time)
     u32 t = -dot - isqrt(((dot * dot >> 8) - c) << 8);
 
     if (t <= 0x100) {
-        if (b->height >= a->unk88 + ((s32)t * a->speedY >> 8)) {
+        if (b->height >= a->startY + ((s32)t * a->speedY >> 8)) {
             *time = t;
             hit = 1;
         }
@@ -148,19 +148,19 @@ static inline s32 sweep_spheres(struct Object *a, struct Object *b, s32 *time)
 
     r = a->radius + b->radius;
     r = r * r >> 8;
-    ax = a->x - a->unk84;
-    ay = a->y - a->unk88;
-    az = a->z - a->unk8C;
-    bx = b->x - b->unk84;
-    by = b->y - b->unk88;
-    bz = b->z - b->unk8C;
+    ax = a->x - a->startX;
+    ay = a->y - a->startY;
+    az = a->z - a->startZ;
+    bx = b->x - b->startX;
+    by = b->y - b->startY;
+    bz = b->z - b->startZ;
     qa = ((ax * ax >> 8) - (ax * bx >> 7) + (bx * bx >> 8))
        + ((ay * ay >> 8) - (ay * by >> 7) + (by * by >> 8))
        + ((az * az >> 8) - (az * bz >> 7) + (bz * bz >> 8));
     if (qa != 0) {
-        dx = b->unk84 - a->unk84;
-        dy = b->unk88 - a->unk88;
-        dz = b->unk8C - a->unk8C;
+        dx = b->startX - a->startX;
+        dy = b->startY - a->startY;
+        dz = b->startZ - a->startZ;
         qb = ((dx * bx >> 7) - (dx * ax >> 7)) + ((dy * by >> 7) - (dy * ay >> 7)) + ((dz * bz >> 7) - (dz * az >> 7));
         qc = (dx * dx >> 8) + (dy * dy >> 8) + (dz * dz >> 8) - r;
         disc = (qb * qb >> 8) - (qa * qc >> 6);
@@ -187,33 +187,33 @@ static inline s32 sweep_spheres(struct Object *a, struct Object *b, s32 *time)
     s32 roll; \
     struct RacerInfo *info; \
     info = (obj)->data; \
-    roll = (s16)-info->unk58; \
+    roll = (s16)-info->flightHeading; \
     cosR = (s16)cos_fx(roll); \
     sinR = (s16)sin_fx(roll); \
     tx = (((obj)->speedX * cosR >> 12) + ((obj)->speedZ * sinR >> 12)) >> 1; \
     ty = (obj)->speedY >> 1; \
     tz = (((obj)->speedZ * cosR >> 12) - ((obj)->speedX * sinR >> 12)) >> 1; \
     if (tx < -400) \
-        (obj)->unk48 = -400; \
+        (obj)->sideSpeed = -400; \
     else if (tx > 400) \
-        (obj)->unk48 = 400; \
+        (obj)->sideSpeed = 400; \
     else \
-        (obj)->unk48 = tx; \
+        (obj)->sideSpeed = tx; \
     if (ty < -400) \
-        (obj)->unk4C = -400; \
+        (obj)->verticalSpeed = -400; \
     else if (ty > 400) \
-        (obj)->unk4C = 400; \
+        (obj)->verticalSpeed = 400; \
     else \
-        (obj)->unk4C = ty; \
+        (obj)->verticalSpeed = ty; \
     if (tz < -2000) \
-        (obj)->unk50 = -2000; \
+        (obj)->forwardSpeed = -2000; \
     else if (tz > 2000) \
-        (obj)->unk50 = 2000; \
+        (obj)->forwardSpeed = 2000; \
     else \
-        (obj)->unk50 = tz; \
-    (obj)->x = (obj)->unk84 + ((obj)->speedX * rest >> 8); \
-    (obj)->y = (obj)->unk88 + ((obj)->speedY * rest >> 8); \
-    (obj)->z = (obj)->unk8C + ((obj)->speedZ * rest >> 8); \
+        (obj)->forwardSpeed = tz; \
+    (obj)->x = (obj)->startX + ((obj)->speedX * rest >> 8); \
+    (obj)->y = (obj)->startY + ((obj)->speedY * rest >> 8); \
+    (obj)->z = (obj)->startZ + ((obj)->speedZ * rest >> 8); \
     obj_update_sweep_box(obj); \
     info = (obj)->data; \
     info->flags |= 0x10000; \
@@ -352,12 +352,12 @@ continue;
 s32 px, py, pz, t;
 
 t = contact->time;
-px = a->unk84 + (t * (a->x - a->unk84) >> 8);
-py = a->unk88 + (t * (a->y - a->unk88) >> 8);
-pz = a->unk8C + (t * (a->z - a->unk8C) >> 8);
-a->unk84 = px;
-a->unk88 = py;
-a->unk8C = pz;
+px = a->startX + (t * (a->x - a->startX) >> 8);
+py = a->startY + (t * (a->y - a->startY) >> 8);
+pz = a->startZ + (t * (a->z - a->startZ) >> 8);
+a->startX = px;
+a->startY = py;
+a->startZ = pz;
                 }
             }
             a = contact->a;
@@ -369,9 +369,9 @@ a->unk8C = pz;
                 s32 impulseB, bounce, weightA, weightB, inverse, impulse, impulseA;
 
                 type = contact->type;
-                normal.x = b->unk84 - a->unk84;
-                normal.y = b->unk88 - a->unk88;
-                dz = b->unk8C - a->unk8C;
+                normal.x = b->startX - a->startX;
+                normal.y = b->startY - a->startY;
+                dz = b->startZ - a->startZ;
                 if (type == 1) {
                     inverse = ram_divide(0x10000, a->radius + b->radius);
                     bounce = 0xCC;

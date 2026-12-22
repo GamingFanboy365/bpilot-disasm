@@ -106,7 +106,7 @@ void music_unmute(void)
 s32 fe_slide_in(void)
 {
     if (gFe->slideTimer == 0) {
-        *(s32 *)gFe->unk148 = 1;
+        gFe->keysOn = 1;
         return 1;
     }
     gFe->slideTimer--;
@@ -116,7 +116,7 @@ s32 fe_slide_in(void)
 s32 fe_slide_out(u32 time)
 {
     if (gFe->slideTimer >= time) {
-        *(s32 *)gFe->unk148 = 1;
+        gFe->keysOn = 1;
         return 1;
     }
     gFe->slideTimer++;
@@ -136,7 +136,7 @@ void fe_read_actions(s32 player, s32 linked)
         held = gKeysHeld.held;
     }
     gFe->heldSide = 0;
-    if (*(s32 *)gFe->unk148 == 0) {
+    if (gFe->keysOn == 0) {
         gFe->action[player] = 0;
         return;
     }

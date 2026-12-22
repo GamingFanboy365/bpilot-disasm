@@ -17,9 +17,9 @@ s32 player_engine_vol(struct Object *obj)
     struct Racer *racer = &gRacerData[RACER_INFO(obj)->index];
     s32 speed = racer->speed >> 4;
     s32 power = (((((speed * speed) >> 12) * speed) >> 12) * speed) >> 8;
-    s32 drag = racer->unkE8 << 8;
-    s32 turn = absolute(racer->unkA0);
-    s32 accel = racer->unk13C + (racer->unk134 >> 1) + (racer->unk12C >> 2);
+    s32 drag = racer->verticalSpeed << 8;
+    s32 turn = absolute(racer->bank);
+    s32 accel = racer->shakePitch + (racer->shakeYaw >> 1) + (racer->shakeRoll >> 2);
     s32 pitch = power - drag - turn + accel + 0xA000;
 
     if (pitch > 0x40000)
@@ -41,8 +41,8 @@ s32 player_sfx_local_vol_cb1(struct Object *obj)
     struct Racer *racer = &gRacerData[RACER_INFO(obj)->index];
     s32 volume;
 
-    if (racer->unk5C > 0)
-        volume = (racer->unk5C * 0xA0) >> 8;
+    if (racer->stuntSpeed > 0)
+        volume = (racer->stuntSpeed * 0xA0) >> 8;
     else
         volume = 0xA0;
     racer->engineVolume -= (racer->engineVolume - volume) >> 3;
@@ -54,8 +54,8 @@ s32 player_sfx_local_pitch_cb(struct Object *obj)
     struct Racer *racer = &gRacerData[RACER_INFO(obj)->index];
     s32 pitch;
 
-    if (racer->unk5C > 0)
-        pitch = (racer->unk5C * 0x30000) >> 8;
+    if (racer->stuntSpeed > 0)
+        pitch = (racer->stuntSpeed * 0x30000) >> 8;
     else
         pitch = 0x30000;
     racer->enginePitch -= (racer->enginePitch - pitch) >> 3;
@@ -79,9 +79,9 @@ s32 player_engine_pitch_remote(struct Object *obj)
     struct Racer *racer = &gRacerData[RACER_INFO(obj)->index];
     s32 speed = racer->speed >> 4;
     s32 power = (((((speed * speed) >> 12) * speed) >> 12) * speed) >> 8;
-    s32 drag = racer->unkE8 << 8;
-    s32 turn = absolute(racer->unkA0);
-    s32 accel = racer->unk13C + (racer->unk134 >> 1) + (racer->unk12C >> 2);
+    s32 drag = racer->verticalSpeed << 8;
+    s32 turn = absolute(racer->bank);
+    s32 accel = racer->shakePitch + (racer->shakeYaw >> 1) + (racer->shakeRoll >> 2);
     s32 pitch = power - drag - turn + accel + 0xA000;
 
     racer->enginePitch -= (racer->enginePitch - pitch) >> 3;

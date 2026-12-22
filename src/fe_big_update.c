@@ -71,7 +71,7 @@ void fe_update(void)
                 gGameMode.playerCount = 1;
             }
             gFe->slideTimer = 30;
-            *(s32 *)gFe->unk148 = 0;
+            gFe->keysOn = 0;
             gFe->actionRepeat = 12;
             gFe->titleShown = 0;
             gFe->footerShown = 0;
@@ -86,7 +86,7 @@ void fe_update(void)
             gFe->titleShown = 0;
             gFe->footerShown = 0;
             gFe->slideTimer = 0;
-            *(s32 *)gFe->unk148 = 0;
+            gFe->keysOn = 0;
             break;
         }
     }

@@ -78,7 +78,7 @@ s32 state_66_erase_save(void)
     s32 ret = 0;
 
     if (gFe->step == 0) {
-        if (gFe->unk60C) {
+        if (gFe->yesChosen) {
             save_defaults();
             game_state_reset(0);
         }
@@ -617,7 +617,7 @@ s32 state_43_jiggy_result_speech(void)
     return 0;
 #ifndef VERSION_PROTO
 done:
-    gFe->unkE14 = 1;
+    gFe->trackWipe = 1;
     return 1;
 #endif
 }

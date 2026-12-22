@@ -161,7 +161,7 @@ void init_hud_silvercoin(struct Object *obj)
     gSprites[sprite].palette = gCoinDigitsPalette;
     gSprites[sprite].x = 0;
     gSprites[sprite].y = 0;
-    gSprites[sprite].unk4 = 0;
+    gSprites[sprite].z = 0;
     gSprites[sprite].scale = 0x100;
     gSprites[sprite].flags = 0;
     gSprites[sprite].anim = 0;
@@ -171,7 +171,7 @@ void init_hud_silvercoin(struct Object *obj)
     gSprites[sprite].flags = 2;
     gSprites[sprite].x = 0;
     gSprites[sprite].y = 0;
-    gSprites[sprite].unk4 = 0;
+    gSprites[sprite].z = 0;
     gSprites[sprite].scale = 0x100;
     gSprites[sprite].anim = 0;
     script = gSpriteTable[153].anim;

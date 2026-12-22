@@ -649,13 +649,13 @@
 0x08016AD8             voxel_fill_sky_track             # ARM: as 0x08015F98
 0x08016D80             voxel_cast_ray_track             # ARM: as 0x08016240 for the 1024-wide map
 0x080171D8             voxel_plot_track                 # ARM: as 0x08016698
-0x080278C0             bsp_trace_segment_call           # C entry of bsp_trace_segment: saves regs, returns 0 no hit / 1 hit and writes hit surface + 3 words to *r3; no caller
+0x080278C0             bsp_trace_segment_call           # C entry of bsp_trace_segment: saves regs, returns 0 no hit / 1 hit and writes hit surface + 3 words to *r3; called through a pointer
 0x08027910             bsp_trace_segment                # recursive: signed distances of both ends to node plane, picks child, splits segment at the plane, tests leaf polygons
 0x08027AC0             plane_dist_point                 # ARM: dot(point, plane normal) >> 14 - d
 0x08027B00             plane_dist_segment_ends          # dot(plane normal, end point)>>14 - d for two points
 0x08027B60             poly_contains_point_2d           # loops over the edges, sign of the 2D cross product; 1 inside 0 outside; no caller
 0x08027BE0             poly_side_test_2d                # unrolled three-edge version of the 2D cross product test, called for each leaf polygon
-0x08027CC0             obj_list_frustum_split           # 4 plane tests on the +0x38 chain: visible ones to list 0x03000824, returns the rest; no caller; similar code usa 0x08000C20
+0x08027CC0             obj_list_frustum_split           # 4 plane tests on the +0x38 chain: visible ones to list 0x03000824, returns the rest; called through a pointer; similar code usa 0x08000C20
 0x08027E00             read_loop_a                      # ARM: reads two bytes behind it 0x700 times, by a literal; looks like a speed test, no caller
 0x08027E30             read_loop_b                      # ARM: the same with add r0, pc; no caller
 0x08027F20             palette_scale_rgb                # (src,dst,n,r,g,b) multiplies each 5-bit channel by an 8.8 factor; same code usa 0x08000DF0
@@ -1232,7 +1232,9 @@
 0x080151D0 link_keys_get                # u16 at gJoyHeld+0x1E of the player of this id; no call; needs a function entry
 0x080151F0 gLinkIntrCode                # ARM interrupt code that link_init copies to RAM
 0x08015568 gLinkTransferCodeEnd         # its end
+0x08016860 gVoxBossColumnCos            # u16[121]: cosine of -30 to 30 degrees in half degrees, 0x8000 = 1; by column (voxel_cast_ray_boss)
 0x08016960 gVoxelBossCodeSize           # bytes of voxel_draw_boss_arm and what it calls
+0x080173A0 gVoxTrackColumnCos           # the same table for voxel_cast_ray_track
 0x080174A0 gVoxelTrackCodeSize          # bytes of voxel_draw_track_arm and what it calls
 
 0x08027E70 pal_888_to_555               # (src u32 0x00RRGGBB, dst u16, count): packs to 15-bit colour; no caller

@@ -60,7 +60,12 @@ struct BossAi {
     /* 130 */ s32 enginePitch;
     /* 134 */ s32 engineVolume;
     /* 138 */ s32 engineState;  /* even: playing; 1 normal, 5 , 7 hit, 9 falling */
-    /* 13C */ s32 unk13C[6];    /* from the CharInfo */
+    /* 13C */ s32 climbSpeed;   /* from the CharInfo, also below */
+    /* 140 */ s32 diveSpeed;
+    /* 144 */ s32 climbAccel;
+    /* 148 */ s32 diveAccel;
+    /* 14C */ s32 riseAccel;
+    /* 150 */ s32 sinkAccel;
     /* 154 */ s32 unk154[2];
     /* 15C */ s32 shotWrite;    /* a ring of the nodes ahead where it fires a shot */
     /* 160 */ s32 shotRead;
@@ -69,8 +74,10 @@ struct BossAi {
     /* 190 */ s32 aimWrite;     /* a ring of the nodes where that starts */
     /* 194 */ s32 aimRead;
     /* 198 */ s32 aimNodes[10];
-    /* 1C0 */ s32 unk1C0[3];    /* from the CharInfo */
-    /* 1CC */ s32 unk1CC[3];
+    /* 1C0 */ s32 turnFactor;   /* from the CharInfo */
+    /* 1C4 */ s32 turnAccel;
+    /* 1C8 */ s32 levelAccel;
+    /* 1CC */ s32 climbValues[3];  /* climbSpeed, climbAccel, riseAccel again */
     /* 1D8 */ s32 maxVolume;
     /* 1DC */ s32 maxVolume2;
 };

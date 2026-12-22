@@ -362,7 +362,7 @@ s32 weapon_fire_red_zinger(struct Object *obj)
         RED_ZINGER(zinger)->owner = index;
         OBJ_TOUCHED(zinger) = obj;
         RED_ZINGER(zinger)->victim = target;
-        RED_ZINGER(zinger)->speed = obj->unk50;
+        RED_ZINGER(zinger)->speed = obj->forwardSpeed;
         obj_initialise(zinger, 0);
         if (target != -1) {
             RED_ZINGER(zinger)->state = 1;
@@ -558,9 +558,9 @@ void act_red_zinger(struct Object *obj)
         break;
     }
     }
-    obj->unk84 = obj->x;
-    obj->unk88 = obj->y;
-    obj->unk8C = obj->z;
+    obj->startX = obj->x;
+    obj->startY = obj->y;
+    obj->startZ = obj->z;
     PREV(obj)->x = obj->x;
     PREV(obj)->y = obj->y;
     PREV(obj)->z = obj->z;

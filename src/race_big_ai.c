@@ -121,9 +121,9 @@ void init_comp_player(struct Object *obj)
     ai->gateZ[3] = GATE_Z(node3, f3);
     ai->firstGate = 0;
     ai->node = index;
-    obj->unk84 = obj->x;
-    obj->unk88 = obj->y;
-    obj->unk8C = obj->z;
+    obj->startX = obj->x;
+    obj->startY = obj->y;
+    obj->startZ = obj->z;
     PREV(obj)->x = obj->x;
     PREV(obj)->y = obj->y;
     PREV(obj)->z = obj->z;
@@ -134,7 +134,7 @@ void init_comp_player(struct Object *obj)
     obj->pitch = ai->heading;
     obj->roll = 0;
     ai->engineState = 0;
-    ai->engineSample = character->unkC;
+    ai->engineSample = character->engineSample;
     ai->maxVolume = character->maxVolume;
     RACER_INFO(obj)->engineSfx = -1;
     RACER_INFO(obj)->item = 0;
@@ -165,9 +165,9 @@ void racer_ai_drive(struct Object *obj)
     ai->state = 2;
     ai->bank = obj->roll;
     ai->nose = obj->yaw;
-    ai->speed = info->unk48;
-    ai->sideSpeed = obj->unk48;
-    ai->verticalSpeed = obj->unk4C;
+    ai->speed = info->relativeSpeed;
+    ai->sideSpeed = obj->sideSpeed;
+    ai->verticalSpeed = obj->verticalSpeed;
     obj->class = CLASS_COMPUTER;
     ai->topSpeed = character->topSpeed;
     ai->speedScale = sdiv(0x10000000, character->topSpeed);
@@ -231,7 +231,7 @@ void racer_ai_drive(struct Object *obj)
     ai->node = index;
     RACER_INFO(obj)->flags &= ~0xC00;
     ai->engineState = 1;
-    ai->engineSample = character->unkC;
+    ai->engineSample = character->engineSample;
     ai->maxVolume = character->maxVolume;
     ai->yellowAhead = 0;
     ai->yellowNow = 0;

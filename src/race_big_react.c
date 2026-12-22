@@ -5,7 +5,7 @@ void react_comp_player(struct Object *obj, struct Object *other)
 {
     switch (other->class) {
     case CLASS_PLAYER:
-        if (obj->unk50 < 0) {
+        if (obj->forwardSpeed < 0) {
             if (bit_get(RACER_INFO(obj)->flags, 12) && !bit_get(RACER_INFO(other)->flags, 12)) {
                 OBJ_TOUCHED(obj) = other;
                 RACER_INFO(obj)->flags &= ~RACER_ON_ROUTE;
@@ -22,7 +22,7 @@ void react_comp_player(struct Object *obj, struct Object *other)
         }
         break;
     case CLASS_COMPUTER:
-        if (obj->unk50 < 0) {
+        if (obj->forwardSpeed < 0) {
             if (bit_get(RACER_INFO(obj)->flags, 12) && !bit_get(RACER_INFO(other)->flags, 12)) {
                 OBJ_TOUCHED(obj) = other;
                 RACER_INFO(obj)->flags &= ~RACER_ON_ROUTE;

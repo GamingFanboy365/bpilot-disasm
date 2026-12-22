@@ -52,7 +52,7 @@ void planeControl(struct Object *obj, struct Racer *racer, struct Pad *pad);
         part->vy = (rng_a_u16() >> 9) + speed;                                          \
         part->vz = 0;                                                                   \
         part->life = 8 - (y >> 8);                                                      \
-        part->flags = gFloorParticlePictures[racer->unk144[0]] | 0xD10;                 \
+        part->flags = gFloorParticlePictures[racer->floorType] | 0xD10;                 \
         SPRAY_LIMIT(part)                                                               \
     }
 
@@ -65,7 +65,7 @@ static inline void ground_spray(struct Object *obj, struct Racer *racer)
     dy = obj->speedY >> 1;
     dz = obj->speedZ >> 1;
     x = obj->x + dx;
-    y = obj->y + ((s16 *)obj->unk90)[3] + dy;
+    y = obj->y + ((s16 *)&obj->bob)[1] + dy;
     z = obj->z + dz;
     if (y <= 0x7FF) {
         speed = (dx * dx + dz * dz) >> 12;
@@ -82,7 +82,7 @@ static inline void racer_leave_battle(struct Object *obj, struct Racer *racer)
 
     RACER_INFO(obj)->state = 3;
     racer = &gRacerData[index];
-    racer->unk144[1] = 30;
+    racer->outTimer = 30;
     racer->engineState = 0;
     gamesfx_stop(&RACER_INFO(obj)->engineSfx);
 }
@@ -146,12 +146,12 @@ void act_player(struct Object *obj)
     switch (RACER_INFO(obj)->state) {
     case 0:                     /* before the start: the time A is held decides on a boost */
         if (bit_get(pad->held, 0)) {
-            if (RACER_INFO(obj)->unk5A < 0xFF)
-                RACER_INFO(obj)->unk5A += 2;
+            if (RACER_INFO(obj)->keyTime < 0xFF)
+                RACER_INFO(obj)->keyTime += 2;
         } else {
-            RACER_INFO(obj)->unk5A = 0;
+            RACER_INFO(obj)->keyTime = 0;
         }
-        racer->speed = sdiv(0x2BC0000, racer->unk1F4);
+        racer->speed = sdiv(0x2BC0000, racer->topSpeed);
         pad_clear(pad);
         planeControl(obj, racer, pad);
         if (RACER_INFO(obj)->index == gLocalPlayerIndex)
@@ -160,7 +160,7 @@ void act_player(struct Object *obj)
             player_engine_sound_remote(obj, racer);
         if (bit_get(gRaceFlags, 1)) {
             RACER_INFO(obj)->state = 1;
-            if ((u16)(RACER_INFO(obj)->unk5A - 10) <= 30)
+            if ((u16)(RACER_INFO(obj)->keyTime - 10) <= 30)
                 player_start_boost(obj, 0, 0, 60, 30, 0);
         }
         break;
@@ -188,10 +188,10 @@ void act_player(struct Object *obj)
         RACER_INFO(obj)->state = 0;
         break;
     case 5:
-        racer->unk144[1] -= 2;
-        if (racer->unk144[1] <= 0) {
+        racer->outTimer -= 2;
+        if (racer->outTimer <= 0) {
             RACER_INFO(obj)->state = 6;
-            racer->unk144[1] = 0;
+            racer->outTimer = 0;
         }
         break;
     case 2:                     /* finished or out */
@@ -210,11 +210,11 @@ void act_player(struct Object *obj)
         obj->speedX = 0;
         obj->speedY = 0;
         obj->speedZ = 0;
-        racer->unk144[1] -= 2;
-        if (racer->unk144[1] >= 0) {
+        racer->outTimer -= 2;
+        if (racer->outTimer >= 0) {
             racer_level_out(obj);
             racer_level_out(obj);
-            scale = char_info(gGameSetup.character[RACER_INFO(obj)->index])->unk0[2] * ((racer->unk144[1] * 0x888) >> 8) >> 8;
+            scale = char_info(gGameSetup.character[RACER_INFO(obj)->index])->scale * ((racer->outTimer * 0x888) >> 8) >> 8;
             sprite = obj->sprite;
             gSprites[sprite].scale = scale;
             done = 0;
@@ -229,7 +229,7 @@ void act_player(struct Object *obj)
             obj_remove_vector_hit(obj);
             obj_destroy_sprite(obj);
             RACER_INFO(obj)->state = 4;
-            racer->unk144[1] = 30;
+            racer->outTimer = 30;
 #ifndef VERSION_PROTO
             if (RACER_INFO(obj)->index == gLocalPlayerIndex)
                 camera_race_start(7);
@@ -245,9 +245,9 @@ void act_player(struct Object *obj)
     }
 
     RACER_INFO(obj)->isAudible = 0;
-    obj->unk84 = obj->x;
-    obj->unk88 = obj->y;
-    obj->unk8C = obj->z;
+    obj->startX = obj->x;
+    obj->startY = obj->y;
+    obj->startZ = obj->z;
     PREV(obj)->x = obj->x;
     PREV(obj)->y = obj->y;
     PREV(obj)->z = obj->z;
@@ -261,7 +261,7 @@ void act_player(struct Object *obj)
         if ((s16)(RACER_INFO(obj)->hitShakeTimer - 2) <= 0) {
             RACER_INFO(obj)->hitShakeTimer = 0;
             RACER_INFO(obj)->flags &= ~RACER_SHAKE;
-            racer->unk140 = 0;
+            racer->shaking = 0;
         } else {
             RACER_INFO(obj)->hitShakeTimer -= 2;
         }
@@ -291,11 +291,11 @@ void act_player(struct Object *obj)
             angle = ram_atan2(gCamera->y - obj->y, 9000);
         else
             angle = 0;
-        RACER_INFO(obj)->cameraYaw = racer->unkA4[6] + angle;
+        RACER_INFO(obj)->cameraYaw = racer->noseView + angle;
         RACER_INFO(obj)->cameraShakeY = 0;
         if (RACER_INFO(obj)->index == gLocalPlayerIndex) {
             SHAKE(racer->hitShake);
-            SHAKE(racer->unk184);
+            SHAKE(racer->floorShake);
         }
     } else if (RACER_INFO(obj)->state == 7) {
         obj->speedY -= 100;

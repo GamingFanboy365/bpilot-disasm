@@ -54,10 +54,10 @@ void react_lava_flame(struct Object *obj, struct Object *other)
     switch (other->class) {
     case 1:
     case 2:
-        other->unk4C += 0x60;
-        other->unk50 -= 0x50;
-        if (other->unk50 < 0)
-            obj->unk50 = 0;
+        other->verticalSpeed += 0x60;
+        other->forwardSpeed -= 0x50;
+        if (other->forwardSpeed < 0)
+            obj->forwardSpeed = 0;
     }
 }
 

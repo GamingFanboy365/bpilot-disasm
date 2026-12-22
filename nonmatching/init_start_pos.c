@@ -22,7 +22,7 @@ static inline void place_racer(struct Object *racer, struct Object *obj)
     RACER_INFO(racer)->unkC = 0;
     angle = 128 - START_POS(obj)->angle;
     RACER_INFO(racer)->heading = angle << 8;
-    RACER_INFO(racer)->unk10 = 0;
+    RACER_INFO(racer)->lean = 0;
     racer->y = obj->y;
     if (gGameSetup.mode == 3) {
         racer->x = obj->x - ((s16)sin_fx((s16)(angle << 8)) * 0x56B80 >> 12);

@@ -62,9 +62,9 @@ struct Object {
     /* 3C */ s32 speedX;
     /* 40 */ s32 speedY;
     /* 44 */ s32 speedZ;
-    /* 48 */ s32 unk48;
-    /* 4C */ s32 unk4C;
-    /* 50 */ s32 unk50;
+    /* 48 */ s32 sideSpeed;     /* seen from the plane */
+    /* 4C */ s32 verticalSpeed;
+    /* 50 */ s32 forwardSpeed;
     /* 54 */ s16 yaw;
     /* 56 */ s16 pitch;
     /* 58 */ s16 roll;
@@ -81,10 +81,12 @@ struct Object {
     /* 78 */ s32 maxY;
     /* 7C */ s32 minZ;
     /* 80 */ s32 maxZ;
-    /* 84 */ s32 unk84;         /* the position too */
-    /* 88 */ s32 unk88;
-    /* 8C */ s32 unk8C;
-    /* 90 */ s32 unk90[3];
+    /* 84 */ s32 startX;        /* where this step began, for the hit test */
+    /* 88 */ s32 startY;
+    /* 8C */ s32 startZ;
+    /* 90 */ s32 touched;       /* object it touched last (a shot: who fired it), no hit test with it */
+    /* 94 */ s32 bob;           /* two s16, the second is added to y */
+    /* 98 */ s32 unk98;
     /* 9C */ const struct LevelObject *level;
     /* A0 */ void *data;        /* 0xA0 bytes, layout by class */
 };
@@ -101,7 +103,7 @@ struct Object {
 struct Sprite {
     /* 00 */ s16 x;
     /* 02 */ s16 y;
-    /* 04 */ u16 unk4;
+    /* 04 */ u16 z;
     /* 06 */ u16 flags;         /* bit 7: shadow */
     /* 08 */ s16 anim;          /* index into gAnims, bit 15 set while playing; or a frame */
     /* 0A */ u16 scale;

@@ -230,7 +230,7 @@ struct Fe {
     u8 phaseNew;                /* 0x124: the phase has just begun */
     u8 unk125[3];
     struct FePos scroll[4];     /* 0x128 */
-    u8 unk148[4];
+    s32 keysOn;                 /* 0x148: 0 while a page slides in or out, no key counts */
     s32 wipeActive;             /* 0x14C */
     s32 wipePos;
     s32 wipeOpen;
@@ -281,7 +281,7 @@ struct Fe {
     struct FeButton confirmText;        /* 0x57C */
     struct FeButton confirmYes;
     struct FeButton confirmNo;
-    s32 unk60C;                 /* confirm_update: YES is chosen */
+    s32 yesChosen;              /* 0x60C: of confirm_update */
     struct FeButton savedPicture;       /* 0x610: page of the saved GP */
     struct FeButton savedCup;   /* 0x640 */
     struct FeButton savedCourse;
@@ -308,7 +308,7 @@ struct Fe {
     s32 cupOpponentSpeed;
     u8 unkE10[4];
 #ifndef VERSION_PROTO
-    s32 unkE14;
+    s32 trackWipe;              /* track select opens with a wipe */
 #endif
     struct FeButton trackTitle; /* 0xE18: cup name on track select */
     struct FeButton battleMaps[4];      /* 0xE48 */

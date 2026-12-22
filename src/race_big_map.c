@@ -62,7 +62,7 @@ void init_hud_map(struct Object *obj)
             obj->sprite = spr_get_info(gGameSetup.racerCount + 1);
         sprite = obj->sprite;
         for (i = 0; i < gGameSetup.racerCount; i++) {
-            gSprites[sprite].x = gSprites[sprite].y = gSprites[sprite].unk4 = 0;
+            gSprites[sprite].x = gSprites[sprite].y = gSprites[sprite].z = 0;
             gSprites[sprite].scale = 0x100;
             gSprites[sprite].flags = 0;
             if (i < gRacePlayerCount) {
@@ -81,7 +81,7 @@ void init_hud_map(struct Object *obj)
             for (i = 0; i < 6; i++) {
                 gSprites[sprite].x = 0;
                 gSprites[sprite].y = 0;
-                gSprites[sprite].unk4 = 0;
+                gSprites[sprite].z = 0;
                 gSprites[sprite].scale = 0x100;
                 gSprites[sprite].flags = 0;
                 gSprites[sprite].gfx = gSpriteTable[173].gfx;
@@ -91,7 +91,7 @@ void init_hud_map(struct Object *obj)
             }
         }
 #endif
-        gSprites[sprite].x = gSprites[sprite].y = gSprites[sprite].unk4 = 0;
+        gSprites[sprite].x = gSprites[sprite].y = gSprites[sprite].z = 0;
         gSprites[sprite].scale = 0x100;
         gSprites[sprite].flags = 0;
         gSprites[sprite].gfx = gSpriteTable[map].gfx;
@@ -153,7 +153,7 @@ void act_hud_map(struct Object *obj)
                     y = map_y(coin);
                     gSprites[sprite].x = x;
                     gSprites[sprite].y = y;
-                    gSprites[sprite].unk4 = 0;
+                    gSprites[sprite].z = 0;
                     gSprites[sprite].gfx = gSpriteTable[173].gfx;
                     gSprites[sprite].palette = gSpriteTable[173].palette;
                     coin = obj_find_next_class(27, coin);

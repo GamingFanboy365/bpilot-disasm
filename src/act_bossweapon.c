@@ -41,9 +41,9 @@ void act_bossweapon(struct Object *obj)
             BOSS_SHOT(obj)->x = obj->x;
             BOSS_SHOT(obj)->y = obj->y;
             BOSS_SHOT(obj)->z = obj->z;
-            obj->prevX = obj->unk84 = obj->x;
-            obj->prevY = obj->unk88 = obj->y;
-            obj->prevZ = obj->unk8C = obj->z;
+            obj->prevX = obj->startX = obj->x;
+            obj->prevY = obj->startY = obj->y;
+            obj->prevZ = obj->startZ = obj->z;
             obj_set_hitbox(obj, gBossShotRadius[BOSS_SHOT(obj)->kind], 0, 0, 0x400);
             obj_add_vector_hit(obj);
             if (BOSS_SHOT(obj)->racer == gLocalPlayerIndex && gGameSetup.phase == 7)
@@ -95,12 +95,12 @@ void act_bossweapon(struct Object *obj)
         }
         break;
     }
-    obj->unk84 = obj->x;
-    obj->unk88 = obj->y;
-    obj->unk8C = *(s32 *)&obj->z;      /* the cast keeps the order of the ROM */
-    obj->prevX = obj->unk84;
-    obj->prevY = obj->unk88;
-    obj->prevZ = obj->unk8C;
+    obj->startX = obj->x;
+    obj->startY = obj->y;
+    obj->startZ = *(s32 *)&obj->z;      /* the cast keeps the order of the ROM */
+    obj->prevX = obj->startX;
+    obj->prevY = obj->startY;
+    obj->prevZ = obj->startZ;
     obj->x = obj->prevX + obj->speedX;
     obj->y = obj->prevY + obj->speedY;
     obj->z = obj->prevZ + obj->speedZ;

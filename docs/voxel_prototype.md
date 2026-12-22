@@ -43,10 +43,12 @@ All 55 entries load.
 
 ## Renderer
 
+How a frame is drawn, step by step, is in [voxel_engine.md](voxel_engine.md).
+
 Both renderers are the same 2,864 bytes of ARM code (`0x08015E30`, `0x08016970`) but for three instructions: 512 cells of map width for the champion stages, 1024 for the rest *(all read from the code)*.
 
 * The picture is 120 columns, each two pixels wide. For every column `voxel_cast_ray` walks from the camera into the map and draws the land from the bottom up, nearest cell first, so nothing is drawn twice.
-* The steps get longer with distance. They are worked out once per column and kept on the stack.
+* Every step is one cell long. The way through the 32 x 32 tiles is worked out once per column and kept on the stack; tiles that lie wholly below the line of sight are skipped.
 * The routine **writes into itself**: according to the direction of the ray it replaces instructions of its own loop before it runs. This is why it is copied to RAM.
 * A table of 121 cosines, 30° to either side in half degrees, evens out the distance across the screen.
 * `voxel_fill_sky` remembers the top line of each column for both frame buffers and only repaints the sky where it changed.

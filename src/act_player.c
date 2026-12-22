@@ -17,7 +17,7 @@ s32 racer_item_level(struct Object *obj)
     if (gGameSetup.mode == 5) {
         level = gGameSetup.currentPlace[RACER_INFO(obj)->index];
         if (level) {
-            level += (RACER_INFO(gRacerObjects[gGameSetup.ranking.order[0]])->score - RACER_INFO(obj)->score) >> 1;
+            level += (RACER_INFO(gRacerObjects[gGameSetup.ranking.order[0]])->progress - RACER_INFO(obj)->progress) >> 1;
             if (level > 7)
                 level = 7;
         }
@@ -41,27 +41,27 @@ void player_start_boost(struct Object *obj, s32 a, s32 b, s32 c, s32 d, s32 e)
     if (RACER_INFO(obj)->index == gLocalPlayerIndex)
         gamesfx_play_voice(obj, 11, 1);
     racer->boostState = 1;
-    racer->unk28 = 20;
-    racer->unk38 = b;
-    racer->unk3C = a;
-    racer->unk40 = 0;
-    racer->unk44 = c;
-    racer->unk48 = d;
-    racer->unk50 = 0;
+    racer->boostTime = 20;
+    racer->boostHeading = b;
+    racer->boostSteers = a;
+    racer->trailKind = 0;
+    racer->boostBase = c;
+    racer->boostExtra = d;
+    racer->repressStage = 0;
 #ifndef VERSION_PROTO
     racer->engineState = 1;
 #endif
     info = RACER_INFO(obj);
     info->flags = (info->flags & ~0xC00) | 0x1000040;
-    info->unk5A = 0;
+    info->keyTime = 0;
     pad = &gPlayerPads[info->index];
     if (e) {
         if (pad->held & 1)
-            racer->unk4C = 2;
+            racer->boostKind = 2;
         else
-            racer->unk4C = 1;
+            racer->boostKind = 1;
     } else {
-        racer->unk4C = 0;
+        racer->boostKind = 0;
     }
 }
 
@@ -70,24 +70,24 @@ void music_volume_set_70(void)
     sound_set_music_volume(70);
 }
 
-void ghost_booster_blue(struct Object *obj, s32 a, s32 b, s32 c, s32 d)
+void ghost_booster_blue(struct Object *obj, s32 next, s32 stunt, s32 heading, s32 time)
 {
     struct Racer *racer = &gRacerData[RACER_INFO(obj)->index];
 
     if (racer->hitState == 2 || racer->hitState == 3)
         return;
-    if (a == -1)
-        racer->unk78 = b;
+    if (next == -1)
+        racer->boostStunt = stunt;
     racer->boostState = 1;
-    racer->unk28 = 20;
-    racer->unk38 = c;
-    racer->unk44 = d;
-    racer->unk3C = 1;
-    racer->unk40 = 1;
-    racer->unk4C = 0;
-    racer->unk50 = 0;
+    racer->boostTime = 20;
+    racer->boostHeading = heading;
+    racer->boostBase = time;
+    racer->boostSteers = 1;
+    racer->trailKind = 1;
+    racer->boostKind = 0;
+    racer->repressStage = 0;
     RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags & ~0xC00) | 0x1000040;
-    RACER_INFO(obj)->unk5A = 0;
+    RACER_INFO(obj)->keyTime = 0;
 }
 
 s32 point_line_distance(s32 x, s32 z, s32 lineX, s32 lineZ, s32 dirX, s32 dirZ)
@@ -152,16 +152,16 @@ void player_hit(struct Object *obj, struct Racer *racer, s32 pieces)
             gamesfx_play_voice(obj, 7, 1);
     }
     if (racer->boostState) {
-        racer->unk78 = 0;
+        racer->boostStunt = 0;
         racer->boostState = 4;
     }
-    racer->unk5C = racer->unkE8;
+    racer->stuntSpeed = racer->verticalSpeed;
     racer->hitState = 3;
-    racer->unkE8 = 0;
+    racer->verticalSpeed = 0;
     racer->engineState = 7;
-    racer->unk58 = -5;
-    racer->unk60 = 0;
-    racer->unk64 = 0;
+    racer->stuntAccel = -5;
+    racer->hitBounces = 0;
+    racer->hitStage = 0;
     RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags | RACER_HIT) & 0xFFBFB3CF;
     if (!pieces) return; {
         heading = RACER_INFO(obj)->heading;
@@ -190,7 +190,7 @@ void player_hit(struct Object *obj, struct Racer *racer, s32 pieces)
     }
 }
 
-s32 player_hit_spin(struct Object *obj, s32 attacker, s32 weapon, s32 spin)
+s32 player_hit_spin(struct Object *obj, s32 attacker, s32 shake, s32 spin)
 {
     struct Racer *racer;
     s32 gravity, time, hit;
@@ -200,29 +200,29 @@ s32 player_hit_spin(struct Object *obj, s32 attacker, s32 weapon, s32 spin)
         racer = &gRacerData[RACER_INFO(obj)->index];
         if (spin) {
             if (racer->boostState) {
-                racer->unk78 = 0;
+                racer->boostStunt = 0;
                 racer->boostState = 4;
             }
-            racer->unk5C = 0;
-            racer->unkE8 = 0;
-            racer->unk60 = 0;
+            racer->stuntSpeed = 0;
+            racer->verticalSpeed = 0;
+            racer->hitBounces = 0;
             racer->hitState = 4;
-            racer->unk58 = -10;
-            racer->unk68 = 0;
-            time = sdiv(isqrt((racer->minY - obj->y) * racer->unk58 * 2) << 8, 10);
-            racer->unk6C = sdiv(0x1800000, time);
+            racer->stuntAccel = -10;
+            racer->spinBounces = 0;
+            time = sdiv(isqrt((racer->minY - obj->y) * racer->stuntAccel * 2) << 8, 10);
+            racer->spinPitchSpeed = sdiv(0x1800000, time);
             if (rng_b_u16() & 1)
-                racer->unk6C = -racer->unk6C;
+                racer->spinPitchSpeed = -racer->spinPitchSpeed;
             racer->engineState = 7;
             RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags | RACER_HIT_SPIN) & 0xFFBFB3CF;
 #ifndef VERSION_PROTO
-            racer->unkDC = 0;
+            racer->atTop = 0;
 #endif
         } else {
             player_hit(obj, racer, 0);
         }
-        if (weapon)
-            racer->hitShake = weapon;
+        if (shake)
+            racer->hitShake = shake;
         hit = 1;
     }
     return hit;
@@ -260,15 +260,15 @@ void player_touch_booster_autopilot(struct Object *obj)
     racer->curveZ[1] = p1->z << 8;
     racer->curveZ[2] = p2->z << 8;
     racer->curveZ[3] = p3->z << 8;
-    racer->unk1D8 = 0;
+    racer->firstPoint = 0;
     racer->curvePoint = 3;
     RACER_INFO(obj)->flags |= 0x800000;
-    racer->unk14C = 0;
-    racer->unk15C = obj->pitch;
+    racer->autopilotStage = 0;
+    racer->autopilotHeading = obj->pitch;
     racer->unk158 = 0;
-    racer->unk160 = 0;
-    racer->unk164 = 0;
-    racer->unk168 = obj->pitch;
+    racer->autopilotBank = 0;
+    racer->autopilotNose = 0;
+    racer->autopilotShownHeading = obj->pitch;
     RACER_INFO(obj)->invincibleTimer = 122;
     RACER_INFO(obj)->flags |= RACER_INVINCIBLE;
     if (RACER_INFO(obj)->index == gLocalPlayerIndex)
@@ -287,15 +287,15 @@ void player_touch_booster_blue(struct Object *obj, struct Object *booster)
     struct Racer *racer;
 
     if (gGameSetup.mode == 1 && !RACER_INFO(obj)->isGhost)
-        ghost_event_add_blue(((struct BoosterInfo *)booster->data)->owner, ((struct BoosterInfo *)booster->data)->unk14,
-                             booster->pitch, ((struct BoosterInfo *)booster->data)->unkC);
+        ghost_event_add_blue(((struct BoosterInfo *)booster->data)->next, ((struct BoosterInfo *)booster->data)->stunt,
+                             booster->pitch, ((struct BoosterInfo *)booster->data)->boostTime);
     racer = &gRacerData[RACER_INFO(obj)->index];
     if (racer->hitState == 2 || racer->hitState == 3)
         return;
-    if (((struct BoosterInfo *)booster->data)->owner == -1)
-        racer->unk78 = ((struct BoosterInfo *)booster->data)->unk14;
+    if (((struct BoosterInfo *)booster->data)->next == -1)
+        racer->boostStunt = ((struct BoosterInfo *)booster->data)->stunt;
     if (RACER_INFO(obj)->index == gLocalPlayerIndex) {
-        if (((struct BoosterInfo *)booster->data)->owner == -1) {
+        if (((struct BoosterInfo *)booster->data)->next == -1) {
 #ifdef VERSION_PROTO
             sound_set_music_volume(35);
             gamesfx_play_endcb(music_volume_set_70, 0, 0xE5, 0x7F, 0x10000, 1, -1, 0);
@@ -308,15 +308,15 @@ void player_touch_booster_blue(struct Object *obj, struct Object *booster)
         gamesfx_play(0x8C, 0x7F, 0x10000, 1, 10, 0);
     }
     racer->boostState = 1;
-    racer->unk28 = 20;
-    racer->unk38 = booster->pitch;
-    racer->unk44 = ((struct BoosterInfo *)booster->data)->unkC;
-    racer->unk3C = 1;
-    racer->unk40 = 1;
-    racer->unk4C = 0;
-    racer->unk50 = 0;
+    racer->boostTime = 20;
+    racer->boostHeading = booster->pitch;
+    racer->boostBase = ((struct BoosterInfo *)booster->data)->boostTime;
+    racer->boostSteers = 1;
+    racer->trailKind = 1;
+    racer->boostKind = 0;
+    racer->repressStage = 0;
     RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags & ~0xC00) | 0x1000040;
-    RACER_INFO(obj)->unk5A = 0;
+    RACER_INFO(obj)->keyTime = 0;
 }
 
 void init_player(struct Object *obj)
@@ -332,9 +332,9 @@ void init_player(struct Object *obj)
     index = RACER_INFO(obj)->index;
     racer = &gRacerData[index];
     character = racer_init_character(obj);
-    obj->unk84 = obj->x;
-    obj->unk88 = obj->y;
-    obj->unk8C = obj->z;
+    obj->startX = obj->x;
+    obj->startY = obj->y;
+    obj->startZ = obj->z;
     obj->prevX = obj->x;
     obj->prevY = obj->y;
     obj->prevZ = obj->z;
@@ -342,31 +342,31 @@ void init_player(struct Object *obj)
     obj->speedY = 0;
     obj->speedZ = 0;
     RACER_INFO(obj)->flags = 0;
-    obj->unk50 = 0;
-    obj->unk48 = 0;
+    obj->forwardSpeed = 0;
+    obj->sideSpeed = 0;
     RACER_INFO(obj)->engineSfx = -1;
     RACER_INFO(obj)->cameraShakeY = 0;
     RACER_INFO(obj)->cameraYaw = 0;
-    racer->engineSample = character->unkC;
-    racer->rollSample = character->unk10;
+    racer->engineSample = character->engineSample;
+    racer->rollSample = character->rollSample;
     racer->engineState = 0;
     racer->maxVolume = character->maxVolume;
     racer->maxVolume2 = character->maxVolume2;
     obj->pitch = RACER_INFO(obj)->heading;
-    RACER_INFO(obj)->unk20 = 0;
-    RACER_INFO(obj)->unk24 = 0;
-    RACER_INFO(obj)->unk14 = 0;
-    RACER_INFO(obj)->unk18 = 0;
+    RACER_INFO(obj)->bobPhase = 0;
+    RACER_INFO(obj)->bobPhaseY = 0;
+    RACER_INFO(obj)->loopAngle = 0;
+    RACER_INFO(obj)->leanHeading = 0;
     RACER_INFO(obj)->letters = 0;
     RACER_INFO(obj)->pellets = 6;
-    RACER_INFO(obj)->unk38 = RACER_INFO(obj)->heading;
-    RACER_INFO(obj)->unk1C = 0;
+    RACER_INFO(obj)->cameraHeading = RACER_INFO(obj)->heading;
+    RACER_INFO(obj)->extraRoll = 0;
     RACER_INFO(obj)->state = -1;
     RACER_INFO(obj)->energy = 0x10000;
     racer->unk4[0] = 0xEFFFFFFF;
     racer->unk4[1] = 0xEFFFFFFF;
-    racer->unk200 = character->throttleCurve;
-    racer->unk204 = character->brakeCurve;
+    racer->throttleCurve = character->throttleCurve;
+    racer->brakeCurve = character->brakeCurve;
     zero = 0;
     CpuSet(&zero, &gPlayerPads[index], CPU_FILL | sizeof(struct Pad) / 2);
     for (sprite = obj->sprite; sprite != NO_SPRITE; sprite = gSpriteNext[sprite]) {
@@ -374,20 +374,20 @@ void init_player(struct Object *obj)
             gSprites[sprite].flags |= 0x400;
     }
     racer->hitSpeed = character->hitSpeed;
-    racer->unk1F4 = character->topSpeed;
-    racer->unk1FC = sdiv(0x10000000, character->topSpeed);
-    racer->unk1F8 = character->cruiseSpeed;
-    racer->unk1E4 = character->unk24;
-    racer->unk1E8 = character->unk28;
-    racer->unk1EC = character->unk2C;
+    racer->topSpeed = character->topSpeed;
+    racer->speedScale = sdiv(0x10000000, character->topSpeed);
+    racer->cruiseSpeed = character->cruiseSpeed;
+    racer->turnFactor = character->turnFactor;
+    racer->turnAccel = character->turnAccel;
+    racer->levelAccel = character->levelAccel;
     racer->maxY = character->maxY;
     racer->minY = character->minY;
-    racer->unkC0[0] = character->unk44;
-    racer->unkC0[1] = character->unk50;
-    racer->unkC0[2] = character->unk48;
-    racer->unkC0[3] = character->unk54;
-    racer->unkC0[4] = character->unk4C;
-    racer->unkC0[5] = character->unk58;
+    racer->climbSpeed = character->climbSpeed;
+    racer->diveSpeed = character->diveSpeed;
+    racer->climbAccel = character->climbAccel;
+    racer->diveAccel = character->diveAccel;
+    racer->riseAccel = character->riseAccel;
+    racer->sinkAccel = character->sinkAccel;
     if (RACER_INFO(obj)->isGhost)
         racer_pal_pulse_reset(obj);
 }
@@ -401,9 +401,9 @@ void react_player(struct Object *obj, struct Object *other)
     switch (other->class) {
     case CLASS_PLAYER:
 #ifndef VERSION_PROTO
-        racer->unkD8 = 0;
+        racer->atBottom = 0;
 #endif
-        if (obj->unk50 < 0) {
+        if (obj->forwardSpeed < 0) {
             if (bit_get(RACER_INFO(obj)->flags, 12) && !bit_get(RACER_INFO(other)->flags, 12)) {
                 OBJ_TOUCHED(obj) = other;
                 RACER_INFO(obj)->flags &= ~RACER_ON_ROUTE;
@@ -434,9 +434,9 @@ void react_player(struct Object *obj, struct Object *other)
         break;
     case CLASS_COMPUTER:
 #ifndef VERSION_PROTO
-        racer->unkD8 = 0;
+        racer->atBottom = 0;
 #endif
-        if (obj->unk50 < 0) {
+        if (obj->forwardSpeed < 0) {
             if (bit_get(RACER_INFO(obj)->flags, 12) && !bit_get(RACER_INFO(other)->flags, 12)) {
                 OBJ_TOUCHED(obj) = other;
                 RACER_INFO(obj)->flags &= ~RACER_ON_ROUTE;

@@ -27,7 +27,7 @@ void camera_chase(struct Object *camera, struct Object *racer)
             struct RacerInfo *info2;
             s32 lean;
 
-            camera->pitch = info->unk38;
+            camera->pitch = info->cameraHeading;
             yaw = info->cameraYaw + gCamPitch;
             if (yaw < -2000)
                 yaw = -2000;
@@ -35,29 +35,29 @@ void camera_chase(struct Object *camera, struct Object *racer)
                 yaw = 2000;
             camera->yaw -= (camera->yaw - yaw) >> 4;
             info2 = RACER_INFO(racer);
-            distance = 9000 + (info2->unk2C * 9000 >> 16);
-            lean = info2->unk10;
+            distance = 9000 + (info2->cameraDistance * 9000 >> 16);
+            lean = info2->lean;
             data = CAMERA(camera);
             swing_to(data, -(lean * 0x4000 >> 16), 5);
             swing_to(data, -(lean * 0x4000 >> 16), 5);
             angle = data->swing + camera->pitch;
             camera->x = racer->x - ((s16)sin_fx(angle) * distance >> 12);
-            camera->y = info2->cameraShakeY + gCamDistance + info2->unk34;
+            camera->y = info2->cameraShakeY + gCamDistance + info2->cameraHeight;
             camera->z = racer->z - ((s16)cos_fx(angle) * distance >> 12);
         } else {
             /* the camera looks at the plane instead of the way it flies */
-            u16 heading = info->unk38;
+            u16 heading = info->cameraHeading;
             struct CameraData *data2;
             s32 look;
 
-            camera->pitch = info->unk38;
-            distance = 9000 + (info->unk2C * 9000 >> 16);
+            camera->pitch = info->cameraHeading;
+            distance = 9000 + (info->cameraDistance * 9000 >> 16);
             data2 = CAMERA(camera);
             swing_to(data2, 0, 3);
             swing_to(data2, 0, 3);
             angle = data2->swing + heading;
             camera->x = racer->x - ((s16)sin_fx(angle) * distance >> 12);
-            camera->y = info->unk34 + gCamDistance;
+            camera->y = info->cameraHeight + gCamDistance;
             camera->z = racer->z - ((s16)cos_fx(angle) * distance >> 12);
             look = ram_atan2(camera->y - racer->y, distance);
             gRaceFlags;         /* read and not used, also in the ROM */
@@ -66,7 +66,7 @@ void camera_chase(struct Object *camera, struct Object *racer)
     } else if (racer->class == CLASS_BATTLE_PLAYER || racer->class == CLASS_BATTLE_COMPUTER) {
         struct RacerInfo *info;
 
-        camera->pitch = RACER_INFO(racer)->unk38;
+        camera->pitch = RACER_INFO(racer)->cameraHeading;
         yaw = RACER_INFO(racer)->cameraYaw + gCamPitch;
         if (yaw < -2000)
             yaw = -2000;
@@ -75,7 +75,7 @@ void camera_chase(struct Object *camera, struct Object *racer)
         gRaceFlags;
         camera->yaw -= (camera->yaw - yaw) >> 4;
         info = RACER_INFO(racer);
-        distance = 9000 + (info->unk2C * 9000 >> 16);
+        distance = 9000 + (info->cameraDistance * 9000 >> 16);
         angle = CAMERA(camera)->swing + camera->pitch;
         camera->x = info->followX - ((s16)sin_fx(angle) * distance >> 12);
         camera->y = gCamDistance;

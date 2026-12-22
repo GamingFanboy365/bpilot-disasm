@@ -133,8 +133,8 @@ s32 tracksel_update(s32 nextState, s32 leaveKind)
 #ifdef VERSION_PROTO
         if (gGameMode.feReturn == 3) {
 #else
-        if (gGameMode.feReturn == 3 || gFe->unkE14 != 0) {
-            gFe->unkE14 = 0;
+        if (gGameMode.feReturn == 3 || gFe->trackWipe != 0) {
+            gFe->trackWipe = 0;
 #endif
             if (!gLinkMode && gGameMode.gameType == 2)
                 gFe->windowFlags = 1;

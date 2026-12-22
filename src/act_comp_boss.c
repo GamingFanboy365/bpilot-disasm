@@ -492,9 +492,9 @@ void act_comp_boss(struct Object *obj)
         obj->yaw = 0;
         obj->pitch = ai->heading;
         obj->roll = 0;
-        ((s16 *)&RACER_INFO(obj)->unk54)[0] = 0;
-        ((s16 *)&RACER_INFO(obj)->unk54)[1] = 0;
-        RACER_INFO(obj)->unk58 = ai->heading;
+        ((s16 *)&RACER_INFO(obj)->bankAndNose)[0] = 0;
+        ((s16 *)&RACER_INFO(obj)->bankAndNose)[1] = 0;
+        RACER_INFO(obj)->flightHeading = ai->heading;
         if (gRaceFlags & 2)
             RACER_INFO(obj)->state = 3;
         break;
@@ -556,9 +556,9 @@ void act_comp_boss(struct Object *obj)
         break;
     }
     if (!(RACER_INFO(obj)->flags & RACER_ON_ROUTE)) {
-        obj->unk84 = obj->x;
-        obj->unk88 = obj->y;
-        obj->unk8C = obj->z;
+        obj->startX = obj->x;
+        obj->startY = obj->y;
+        obj->startZ = obj->z;
     }
     obj->prevX = obj->x;
     obj->prevY = obj->y;
@@ -577,11 +577,11 @@ void act_comp_boss(struct Object *obj)
     obj->yaw = ai->nose + ai->unkE8[1] + ai->shakeYaw;
     obj->pitch = ai->heading + ai->turn + ai->shakePitch;
     obj->roll = ai->bank + ai->shakeRoll;
-    ((struct Pos16 *)&RACER_INFO(obj)->unk54)->x = 0;
-    ((struct Pos16 *)&RACER_INFO(obj)->unk54)->y = 0;
-    ((struct Pos16 *)&RACER_INFO(obj)->unk54)->z = ai->heading;
-    RACER_INFO(obj)->unk20 += ai->speed << 12 >> 16;
-    RACER_INFO(obj)->unk24 += ai->speed << 11 >> 16;
+    ((struct Pos16 *)&RACER_INFO(obj)->bankAndNose)->x = 0;
+    ((struct Pos16 *)&RACER_INFO(obj)->bankAndNose)->y = 0;
+    ((struct Pos16 *)&RACER_INFO(obj)->bankAndNose)->z = ai->heading;
+    RACER_INFO(obj)->bobPhase += ai->speed << 12 >> 16;
+    RACER_INFO(obj)->bobPhaseY += ai->speed << 11 >> 16;
     if (RACER_INFO(obj)->flags & RACER_SHAKE) {
         if ((s16)(RACER_INFO(obj)->hitShakeTimer - 2) <= 0) {
             RACER_INFO(obj)->hitShakeTimer = 0;
@@ -700,9 +700,9 @@ void init_comp_boss(struct Object *obj)
     ai->pathFirst = 0;
     ai->passNode = -1;
     ai->node = node;
-    obj->unk84 = obj->x;
-    obj->unk88 = obj->y;
-    obj->unk8C = obj->z;
+    obj->startX = obj->x;
+    obj->startY = obj->y;
+    obj->startZ = obj->z;
     PREV(obj)->x = obj->x;
     PREV(obj)->y = obj->y;
     PREV(obj)->z = obj->z;
@@ -716,8 +716,8 @@ void init_comp_boss(struct Object *obj)
     data->state = -1;
     BOSS_HEALTH(obj) = 0x10000;
     data->engineSfx = -1;
-    ai->engineSample = info->unkC;
-    ai->rollSample = info->unk10;
+    ai->engineSample = info->engineSample;
+    ai->rollSample = info->rollSample;
     ai->engineState = 0;
     ai->maxVolume = info->maxVolume;
     ai->maxVolume2 = info->maxVolume2;
@@ -737,20 +737,20 @@ void init_comp_boss(struct Object *obj)
     ai->aimRead = 0;
     for (i = 0; i < 10; i++)
         ai->aimNodes[i] = -1;
-    ai->unk1C0[0] = info->unk24;
-    ai->unk1C0[1] = info->unk28;
-    ai->unk1C0[2] = info->unk2C;
-    ai->unk1CC[0] = info->unk44;
-    ai->unk1CC[1] = info->unk48;
-    ai->unk1CC[2] = info->unk4C;
+    ai->turnFactor = info->turnFactor;
+    ai->turnAccel = info->turnAccel;
+    ai->levelAccel = info->levelAccel;
+    ai->climbValues[0] = info->climbSpeed;
+    ai->climbValues[1] = info->climbAccel;
+    ai->climbValues[2] = info->riseAccel;
     ai->maxY = info->maxY;
     ai->minY = info->minY;
-    ai->unk13C[0] = info->unk44;
-    ai->unk13C[1] = info->unk50;
-    ai->unk13C[2] = info->unk48;
-    ai->unk13C[3] = info->unk54;
-    ai->unk13C[4] = info->unk4C;
-    ai->unk13C[5] = info->unk58;
+    ai->climbSpeed = info->climbSpeed;
+    ai->diveSpeed = info->diveSpeed;
+    ai->climbAccel = info->climbAccel;
+    ai->diveAccel = info->diveAccel;
+    ai->riseAccel = info->riseAccel;
+    ai->sinkAccel = info->sinkAccel;
 }
 
 void react_comp_boss(struct Object *obj, struct Object *other)

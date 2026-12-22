@@ -21,15 +21,15 @@ static inline void plane_belly_landing(struct Object *obj, struct Racer *racer)
     racer->verticalSpeed = 0;
     obj->y = racer->minY;
     racer->speed = racer->cruiseSpeed;
-    racer->unkE4 >>= 1;
+    racer->sideSpeed >>= 1;
     plane_sfx(obj, 0x8E, 70);
     if (racer->boostState)
         racer->boostState = 4;
     cos = (s16)cos_fx(RACER_INFO(obj)->heading);
     sin = (s16)sin_fx(RACER_INFO(obj)->heading);
     forward = racer->topSpeed * racer->speed >> 16;
-    vx = (cos * racer->unkE4 >> 12) + (sin * forward >> 12);
-    vz = (sin * -racer->unkE4 >> 12) + (cos * forward >> 12);
+    vx = (cos * racer->sideSpeed >> 12) + (sin * forward >> 12);
+    vz = (sin * -racer->sideSpeed >> 12) + (cos * forward >> 12);
     for (i = -4; i < 4; i++) {
         part = particle_new_reserved();
         if (part) {
@@ -64,7 +64,7 @@ static inline void plane_vertical(struct Object *obj, struct Racer *racer, struc
     zone = 0;
 
     if ((RACER_INFO(obj)->flags & RACER_ON_ROUTE) && !(RACER_INFO(obj)->flags & (RACER_HIT | RACER_HIT_SPIN)))
-        racer->verticalSpeed = obj->unk4C;
+        racer->verticalSpeed = obj->verticalSpeed;
     if (pad->pitch > 0) {
         if (racer->atTop == 0)
             target = racer->climbSpeed;
@@ -171,7 +171,7 @@ static inline void plane_vertical(struct Object *obj, struct Racer *racer, struc
         racer->verticalSpeed = target;
     else
         racer->verticalSpeed = next;
-    obj->unk4C = racer->verticalSpeed;
+    obj->verticalSpeed = racer->verticalSpeed;
     obj->speedY = step;
 }
 
@@ -182,7 +182,7 @@ static inline void plane_loop(struct Object *obj, struct Racer *racer)
 
     step = (racer->stuntSpeed << 1) + (racer->stuntAccel << 1);
     racer->stuntSpeed += racer->stuntAccel << 1;
-    angle = RACER_INFO(obj)->unk14;
+    angle = RACER_INFO(obj)->loopAngle;
     next = angle + step;
     if (angle_reaches(step, angle, next, 0x10000)) {
         racer->stuntAccel = 0;
@@ -200,18 +200,18 @@ static inline void plane_loop(struct Object *obj, struct Racer *racer)
             racer->boostState = 1;
             racer->boostTime = 20;
             racer->boostHeading = 0;
-            racer->unk44 = 20;
+            racer->boostBase = 20;
             racer->boostSteers = 0;
-            racer->unk40 = 1;
+            racer->trailKind = 1;
             racer->boostKind = 0;
-            racer->unk50 = 0;
+            racer->repressStage = 0;
             RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags & ~0xC00) | 0x1000040;
-            RACER_INFO(obj)->unk5A = 0;
+            RACER_INFO(obj)->keyTime = 0;
         }
     } else {
         stunt_slow_down(racer, angle, next);
     }
-    RACER_INFO(obj)->unk14 = next;
+    RACER_INFO(obj)->loopAngle = next;
     step = 0;
     if (racer->hitState == 2)
         step = racer->loopY + ((s16)sin_fx((s16)(next >> 1)) * -3000 >> 12) - obj->y;
@@ -265,7 +265,7 @@ static inline void plane_smoke(struct Object *obj, s32 dx, s32 dy, s32 dz)
 
 static inline s32 tumble_floor(struct Racer *racer, s32 yaw)
 {
-    s32 sin = (s16)sin_fx((s16)(yaw >> 1));
+    s32 sin = (s16)sin_fx((s16)yaw >> 1);
 
     return racer->minY + ((sin * sin >> 12) * 2000 >> 12);
 }
@@ -344,7 +344,7 @@ static inline void plane_tumble(struct Object *obj, struct Racer *racer)
         }
     }
     if (impact) {
-        if (racer->unk144[0] == 2) {
+        if (racer->floorType == 2) {
             if (impact == 1) {
                 picture = gFloorParticlePictures[3];
                 sfx = 0xD7;
@@ -353,7 +353,7 @@ static inline void plane_tumble(struct Object *obj, struct Racer *racer)
                 sfx = 0xD8;
             }
         } else {
-            picture = gFloorParticlePictures[racer->unk144[0]];
+            picture = gFloorParticlePictures[racer->floorType];
             sfx = 0x8E;
         }
         plane_impact(obj, racer, sfx, picture, volume, vx, vy, vz);
@@ -376,7 +376,7 @@ static inline void plane_spin(struct Object *obj, struct Racer *racer)
         vx = obj->speedX >> 1;
         vz = obj->speedZ >> 1;
         volume = racer->spinBounces == 0 ? 127 : 64;
-        if (racer->unk144[0] == 2) {
+        if (racer->floorType == 2) {
             if (racer->spinBounces == 0) {
                 picture = gFloorParticlePictures[3];
                 sfx = 0xD7;
@@ -385,7 +385,7 @@ static inline void plane_spin(struct Object *obj, struct Racer *racer)
                 sfx = 0xD8;
             }
         } else {
-            picture = gFloorParticlePictures[racer->unk144[0]];
+            picture = gFloorParticlePictures[racer->floorType];
             sfx = 0x8E;
         }
         plane_impact(obj, racer, sfx, picture, volume, vx, vy, vz);
@@ -428,7 +428,7 @@ void planePlayer(struct Object *obj, struct Racer *racer, struct Pad *pad)
     /* the ROM tests the flag only once here, but keeps speed on the stack as this switch does */
     switch (bit_get(RACER_INFO(obj)->flags, 16)) {
     case 1:
-        speed = obj->unk50 * racer->speedScale >> 12;
+        speed = obj->forwardSpeed * racer->speedScale >> 12;
         break;
     case 0:
         speed = racer->speed;
@@ -477,20 +477,20 @@ void planePlayer(struct Object *obj, struct Racer *racer, struct Pad *pad)
             }
         } else if (speed <= 0x8000) {
             if (pad->held & PAD_A) {
-                accel = throttleCurve(racer)[step];
+                accel = racer->throttleCurve[step];
                 limit = 0x8000;
             } else {
-                accel = brakeCurve(racer)[step];
+                accel = racer->brakeCurve[step];
                 limit = racer->cruiseSpeed;
             }
         } else if (speed >= 0x8000 && speed <= 0x10000) {
-            accel = brakeCurve(racer)[step];
+            accel = racer->brakeCurve[step];
             if (pad->held & PAD_A)
                 limit = 0x8000;
             else
                 limit = racer->cruiseSpeed;
         } else if (speed > 0x10000) {
-            accel = brakeCurve(racer)[32];
+            accel = racer->brakeCurve[32];
             if (pad->held & PAD_A)
                 limit = 0x8000;
             else
@@ -513,14 +513,14 @@ void planePlayer(struct Object *obj, struct Racer *racer, struct Pad *pad)
             }
         } else if (speed <= 0x10000) {
             if (pad->held & PAD_A) {
-                accel = throttleCurve(racer)[step];
+                accel = racer->throttleCurve[step];
                 limit = 0x10000;
             } else {
-                accel = brakeCurve(racer)[step];
+                accel = racer->brakeCurve[step];
                 limit = racer->cruiseSpeed;
             }
         } else {
-            accel = brakeCurve(racer)[32];
+            accel = racer->brakeCurve[32];
             if (pad->held & PAD_A)
                 limit = 0x10000;
             else
@@ -532,23 +532,23 @@ void planePlayer(struct Object *obj, struct Racer *racer, struct Pad *pad)
     if ((pad->held & (PAD_R | PAD_A)) == (PAD_R | PAD_A) && pad->steer) {
         limit = 0x10000;
         if (speed > limit)
-            accel = brakeCurve(racer)[(speed - limit) >> 11] * 2;
+            accel = racer->brakeCurve[(speed - limit) >> 11] * 2;
         else if (speed < limit)
-            accel = throttleCurve(racer)[step];
+            accel = racer->throttleCurve[step];
         else
             accel = 0;
     } else if (speed == limit) {
         accel = 0;
     }
 
-    if (obj->unk48 > 0)
+    if (obj->sideSpeed > 0)
         friction = -5;
-    else if (obj->unk48 < 0)
+    else if (obj->sideSpeed < 0)
         friction = 5;
     else
         friction = 0;
 
-    floor = hits_floor_type(obj, &racer->unk144[0]);
+    floor = hits_floor_type(obj, &racer->floorType);
     if (floor && !(RACER_INFO(obj)->flags & (RACER_HIT | RACER_HIT_SPIN | RACER_INVINCIBLE | RACER_WOBBLE)) && (u32)gGameSetup.phase > 6) {
         level = (7 - racer_item_level(obj)) * 0x2492;
         floor = floor * level >> 8;
@@ -560,7 +560,7 @@ void planePlayer(struct Object *obj, struct Racer *racer, struct Pad *pad)
         } else {
             limit = racer->cruiseSpeed;
         }
-        racer->unk184 = (speed * floor >> 16) * 600 >> 16;
+        racer->floorShake = (speed * floor >> 16) * 600 >> 16;
         if (level) {
             if (!(RACER_INFO(obj)->flags & 0x200))
                 RACER_INFO(obj)->flags |= 0x200;
@@ -580,10 +580,10 @@ void planePlayer(struct Object *obj, struct Racer *racer, struct Pad *pad)
     cos = (s16)cos_fx(RACER_INFO(obj)->heading);
     forward = (next << 1) + (accel << 1);
     forward = (forward * racer->topSpeed >> 16) + (racer->boostPower * 0x780 >> 16);
-    next = (obj->unk48 << 1) + (friction << 1) + (racer->slideSpeed << 1);
+    next = (obj->sideSpeed << 1) + (friction << 1) + (racer->slideSpeed << 1);
     if (racer->hitState == 2) {
-        forward += forward * (s16)sin_fx((s16)(RACER_INFO(obj)->unk14 >> 1)) >> 13;
-        forward = forward * (s16)cos_fx((s16)RACER_INFO(obj)->unk14) >> 12;
+        forward += forward * (s16)sin_fx((s16)(RACER_INFO(obj)->loopAngle >> 1)) >> 13;
+        forward = forward * (s16)cos_fx((s16)RACER_INFO(obj)->loopAngle) >> 12;
     }
     vx = (cos * next >> 12) + (sin * forward >> 12);
     vz = (sin * -next >> 12) + (cos * forward >> 12);
@@ -599,11 +599,11 @@ void planePlayer(struct Object *obj, struct Racer *racer, struct Pad *pad)
             next = limit;
     }
     racer->speed = next;
-    obj->unk50 = forward >> 1;
-    RACER_INFO(obj)->unk48 = racer->speedScale * obj->unk50 >> 12;
-    next = obj->unk48 + (friction << 1);
+    obj->forwardSpeed = forward >> 1;
+    RACER_INFO(obj)->relativeSpeed = racer->speedScale * obj->forwardSpeed >> 12;
+    next = obj->sideSpeed + (friction << 1);
     if ((friction > 0 && next > 0) || (friction <= 0 && next < 0))
         next = 0;
-    obj->unk48 = next;
-    RACER_INFO(obj)->unk38 = RACER_INFO(obj)->heading;
+    obj->sideSpeed = next;
+    RACER_INFO(obj)->cameraHeading = RACER_INFO(obj)->heading;
 }

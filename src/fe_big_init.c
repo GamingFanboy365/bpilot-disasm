@@ -55,7 +55,7 @@ void fe_init(void)
     gFe->actionWait[1] = 0;
     gFe->actionWait[2] = 0;
     gFe->actionWait[3] = 0;
-    *(s32 *)gFe->unk148 = 0;
+    gFe->keysOn = 0;
     for (k = 0; k < 4; k++) {
         gFe->scroll[k].x = 0;
         gFe->scroll[k].y = 0;
@@ -115,7 +115,7 @@ void fe_init(void)
     gFe->autosaveStep = 0;
     gFe->returnState = -1;
 #ifndef VERSION_PROTO
-    gFe->unkE14 = 0;
+    gFe->trackWipe = 0;
 #endif
     for (i = 0; i < 4; i++)
         gFe->action[i] = 0;

@@ -33,6 +33,19 @@ python3 nonmatching/test/objects.py hits nonmatching/iwram_obj_check_hits.c 300 
 
 No difference was found in 700 to 5000 states each of the drafts in the table above. (`player_track_edges` matches by now and is in `src/`.) Two limits: functions of the game that these call are replaced by stand-ins, and not every branch is known to be reached. Only the USA release was tested.
 
+## In the running game
+
+`python3 tools/nonmatching_rom.py` builds a USA ROM for testing that runs all Thumb drafts, 17 functions, in place of the originals. The originals are overwritten, so nothing can use them unnoticed. (The two ARM drafts run from IWRAM, where they do not fit.)
+
+With the same buttons pressed in an emulator, this ROM and the original were compared on all 44 courses for about 35 seconds each, and in the intro, three random menu runs and eight runs meant to open speeches (Bottles' were seen). Pictures were compared, and on the courses also the racers and the race setup, 20 times each. What differed:
+
+* The pitch of one engine sound, for a moment, on three courses.
+* Where some specks of sand fly on course 13. The original does exactly the same when its `camera_chase` is delayed a little, so this comes from the timing.
+
+The first run also showed a mistake that the random states had missed: `planePlayer` halved the angle of a tumbling plane before cutting it to 16 bits, not after, which made the height differ by 1. It is fixed, and `equiv.py` now tries such angles.
+
+Not reached in the game: `text_icon_place`, `objtile_compact` and most of `speech_update`, such as Cheato's shop.
+
 ## Small functions (USA)
 
 Complete. Each behaved like the ROM in 3000 to 10,000 random states with `python3 nonmatching/test/small.py <function> <draft.c> 3000`; in `scroll_update` and `objtile_compact` a few blocks were never reached, and they look dead.
@@ -50,12 +63,12 @@ Complete. Each behaved like the ROM in 3000 to 10,000 random states with `python
 
 ## Voxel prototype
 
-Close drafts that were compared with the ROM's code by reading only, **not** by running them. The first line of each file says what differs.
+Complete. Each behaved like the ROM in 3000 random states with `python3 nonmatching/test/voxel.py <function> <draft.c> 3000`, which needs the voxel ROM. Every block of the five ROM functions was reached, and every branch went both ways. Functions that they call are replaced by stand-ins. The first line of each file says what differs.
 
 | File | Function | Bytes, C / ROM |
 |---|---|---|
 | `voxel/text_create.c` | a sprite with a whole text; one register pair differs | 318 / 320 |
 | `voxel/text_create_per_char.c` | a text sprite with tiles of its own for each letter; two registers are swapped | 490 / 492 |
 | `voxel/glyph_blit.c` | draws a letter into the tiles of a sprite | 342 / 344 |
-| `voxel/sprite_create_no_tiles_p.c` | makes a sprite without tiles; one sign extension differs; also holds matched neighbours | – / 224 |
+| `voxel/sprite_create_no_tiles_p.c` | makes a sprite without tiles; registers | 220 / 224 |
 | `voxel/players_create.c` | creates the planes at the start and sets the camera | 336 / 344 |

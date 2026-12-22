@@ -54,9 +54,9 @@ void act_zinger(struct Object *obj)
     obj->speedY = (((s16)sin_fx((s16)(phase + gRaceTicks * data->speedY)) + 0x1000) * data->sizeY >> 4) + (obj->level->y << 8) - obj->y;
     obj->speedZ = ((s16)sin_fx((s16)(phase + gRaceTicks * data->speedZ)) * data->sizeZ >> 4) + (obj->level->z << 8) - obj->z;
     spr_set_shadow_size(obj->sprite);
-    obj->unk84 = obj->x;
-    obj->unk88 = obj->y;
-    obj->unk8C = obj->z;
+    obj->startX = obj->x;
+    obj->startY = obj->y;
+    obj->startZ = obj->z;
     obj->prevX = obj->x;
     obj->prevY = obj->y;
     obj->prevZ = obj->z;

@@ -51,7 +51,7 @@ struct RacerItems {
     /* 08 */ s32 state;
     /* 0C */ u8 unkC[0x4C];
     /* 58 */ s16 heading;
-    /* 5A */ s16 unk5A;
+    /* 5A */ s16 keyTime;
     /* 5C */ s16 useTimer;
     /* 5E */ u8 unk5E[4];
     /* 62 */ s16 pellets;

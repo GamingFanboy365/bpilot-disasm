@@ -168,7 +168,7 @@ void weaponboss_fire(struct Object *obj)
     info = char_info(gGameSetup.character[RACER_ITEMS(obj)->index]);
     BOSS_SHOT(shot)->kind = info->shotKind;
     obj_initialise(shot, 0);
-    *(struct Object **)&shot->unk90 = obj;
+    *(struct Object **)&shot->touched = obj;
     BOSS_SHOT(shot)->racer = RACER_ITEMS(obj)->index;
     column = -1;
     switch (gGameSetup.raceKind) {

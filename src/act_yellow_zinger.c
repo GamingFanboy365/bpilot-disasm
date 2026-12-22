@@ -74,7 +74,7 @@ void weapon_fire_yellow_zinger(struct Object *obj)
     zinger->z = obj->z - (z >> 12);
     obj_initialise(zinger, 0);
     YELLOW_ZINGER(zinger)->owner = RACER_INFO(obj)->index;
-    *(struct Object **)&zinger->unk90 = obj;
+    *(struct Object **)&zinger->touched = obj;
     if (gYellowZingerCount > 9)
         destroy_yellow_zinger(gYellowZingers[0], NULL);
     gYellowZingers[gYellowZingerCount++] = zinger;
@@ -126,9 +126,9 @@ void act_yellow_zinger(struct Object *obj)
             obj->speedX = 0;
             obj->speedY = 0;
             obj->speedZ = 0;
-            obj->prevX = obj->unk84 = obj->x;
-            obj->prevY = obj->unk88 = obj->y;
-            obj->prevZ = obj->unk8C = obj->z;
+            obj->prevX = obj->startX = obj->x;
+            obj->prevY = obj->startY = obj->y;
+            obj->prevZ = obj->startZ = obj->z;
             YELLOW_ZINGER(obj)->x = obj->x;
             YELLOW_ZINGER(obj)->y = obj->y;
             YELLOW_ZINGER(obj)->z = obj->z;
@@ -167,9 +167,9 @@ void act_yellow_zinger(struct Object *obj)
         }
         break;
     }
-    obj->unk84 = obj->x;
-    obj->unk88 = obj->y;
-    obj->unk8C = obj->z;
+    obj->startX = obj->x;
+    obj->startY = obj->y;
+    obj->startZ = obj->z;
     obj->prevX = obj->x;
     obj->prevY = obj->y;
     obj->prevZ = obj->z;

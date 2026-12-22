@@ -74,7 +74,7 @@ s32 weapon_launch(struct Object *obj)
         pellet->speedX = sinPitch * cosYaw >> 12;
         pellet->speedY = -sinYaw;
         pellet->speedZ = cosPitch * cosYaw >> 12;
-        *(struct Object **)&pellet->unk90 = obj;
+        *(struct Object **)&pellet->touched = obj;
         obj_initialise(pellet, 0);
         if (bit_get(pellet->flags, OBJ_DELETED)) {
             if (RACER_INFO(obj)->index == gLocalPlayerIndex)
@@ -153,9 +153,9 @@ void act_pellet(struct Object *obj)
         obj->speedY = signed_div(vy << 12, length);
         obj->speedZ = signed_div(vz << 12, length);
     }
-    obj->unk84 = obj->x;
-    obj->unk88 = obj->y;
-    obj->unk8C = obj->z;
+    obj->startX = obj->x;
+    obj->startY = obj->y;
+    obj->startZ = obj->z;
     obj->prevX = obj->x;
     obj->prevY = obj->y;
     obj->prevZ = obj->z;

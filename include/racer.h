@@ -27,28 +27,28 @@ struct RacerInfo {
     /* 08 */ s32 state;
     /* 0C */ s16 unkC;
     /* 0E */ s16 heading;
-    /* 10 */ s16 unk10;
+    /* 10 */ s16 lean;          /* into the turn */
     /* 12 */ s16 unk12;
-    /* 14 */ s32 unk14;
-    /* 18 */ s32 unk18;
-    /* 1C */ s32 unk1C;
-    /* 20 */ s32 unk20;
-    /* 24 */ s32 unk24;
+    /* 14 */ s32 loopAngle;
+    /* 18 */ s32 leanHeading;   /* the plane points into the turn, 3/8 of lean */
+    /* 1C */ s32 extraRoll;     /* added to the roll, always 0 */
+    /* 20 */ s32 bobPhase;
+    /* 24 */ s32 bobPhaseY;
     /* 28 */ s32 cameraShakeY;  /* added to the height of the camera */
-    /* 2C */ s32 unk2C;
+    /* 2C */ s32 cameraDistance;/* more of it, 0x10000 = twice as far */
     /* 30 */ s32 cameraYaw;     /* wanted by the plane, camera_chase limits it to 2000 */
-    /* 34 */ s32 unk34;
-    /* 38 */ s16 unk38;
+    /* 34 */ s32 cameraHeight;  /* more of it, on autopilot */
+    /* 38 */ s16 cameraHeading;
     /* 3A */ s16 unk3A;
     /* 3C */ s32 followX;       /* boss race: where the camera is behind */
     /* 40 */ s32 followY;
     /* 44 */ s32 followZ;
-    /* 48 */ s32 unk48;
+    /* 48 */ s32 relativeSpeed; /* 0x10000 = top speed */
     /* 4C */ s32 unk4C;
-    /* 50 */ s32 unk50;
-    /* 54 */ s32 unk54;
-    /* 58 */ s16 unk58;
-    /* 5A */ s16 unk5A;
+    /* 50 */ s32 weight;        /* in a bump, 0x400 with RACER_HEAVY */
+    /* 54 */ s32 bankAndNose;   /* two s16 */
+    /* 58 */ s16 flightHeading;
+    /* 5A */ s16 keyTime;       /* how long A is held before the start, or let go in boostKind 2 */
     /* 5C */ s16 unk5C;
     /* 5E */ s16 invincibleTimer;
     /* 60 */ s16 wobbleTimer;
@@ -60,7 +60,7 @@ struct RacerInfo {
     /* 6C */ s16 letters;       /* KONG letters, see RacerData */
     /* 6E */ s16 boostCount;
     /* 70 */ s32 nodeDistance;  /* to the line of the next track node, negative before it */
-    /* 74 */ s16 score;
+    /* 74 */ s16 progress;      /* track nodes passed */
     /* 76 */ u16 trackNode;
     /* 78 */ u8 lapBack;        /* see RacerData */
     /* 79 */ u8 wrongWay;
@@ -75,92 +75,135 @@ struct RacerInfo {
     /* 94 */ u8 unk94[0xC];
 };
 
+/* Racer.bankSwing: the plane banks past the wanted angle a few times */
+enum {
+    BANK_COUNT,                 /* swings left */
+    BANK_WANTED,
+    BANK_OVERSHOOT,             /* added to BANK_WANTED */
+    BANK_SCALE                  /* of the acceleration when no swing is left, 0x100 all */
+};
+
+/* Racer.wobble */
+enum {
+    WOBBLE_ROLL_TARGET,
+    WOBBLE_ROLL,
+    WOBBLE_ROLL_SPEED,
+    WOBBLE_YAW_TARGET,
+    WOBBLE_YAW,
+    WOBBLE_YAW_SPEED,
+    WOBBLE_PITCH_TARGET,
+    WOBBLE_PITCH,
+    WOBBLE_PITCH_SPEED
+};
+
 /* A racer flown by a player (or a ghost), by RacerInfo.index */
 struct Racer {
     /* 000 */ s16 edge[2];      /* the wall of each list it is next to */
     /* 004 */ s32 unk4[2];
 #ifndef VERSION_PROTO
-    /* 00C */ s32 unkC;         /* every offset from here on is 4 less in the prototype */
+    /* 00C */ s32 edgeSteer;    /* how much of the steering against the wall counts, 0x100 all; fades */
 #endif
     /* 010 */ s32 edgeList;     /* 0 none, 1 or 2: it touches a wall of that list */
     /* 014 */ s32 edgeTurn;     /* turn away from the wall */
     /* 018 */ s32 unk18[3];
     /* 024 */ s32 boostState;   /* 1 on, 4 cut short */
-    /* 028 */ s32 unk28;
-    /* 02C */ s32 unk2C[3];
-    /* 038 */ s32 unk38;
-    /* 03C */ s32 unk3C;
-    /* 040 */ s32 unk40;
-    /* 044 */ s32 unk44;
-    /* 048 */ s32 unk48;
-    /* 04C */ s32 unk4C;
-    /* 050 */ s32 unk50;
+    /* 028 */ s32 boostTime;
+    /* 02C */ s32 trailTimer;
+    /* 030 */ s32 boostPower;   /* 0-0x10000, adds up to 0x780 to the speed */
+    /* 034 */ s32 unk34;
+    /* 038 */ s32 boostHeading;
+    /* 03C */ s32 boostSteers;  /* the boost turns the plane to boostHeading */
+    /* 040 */ s32 trailKind;
+    /* 044 */ s32 boostBase;    /* time of the boost */
+    /* 048 */ s32 boostExtra;   /* more of it with a higher item level */
+    /* 04C */ s32 boostKind;    /* 1 throttle up, 2 throttle down at the start, 3 perfect timing */
+    /* 050 */ s32 repressStage; /* boostKind 2: 0 A held, 1 let go, 2 pressed again */
     /* 054 */ s32 hitState;     /* 3 hit, 4 spinning down */
-    /* 058 */ s32 unk58;
-    /* 05C */ s32 unk5C;
-    /* 060 */ s32 unk60;
-    /* 064 */ s16 unk64;
+    /* 058 */ s32 stuntAccel;
+    /* 05C */ s32 stuntSpeed;
+    /* 060 */ s32 hitBounces;
+    /* 064 */ s16 hitStage;
     /* 066 */ s16 hitYaw;
-    /* 068 */ s32 unk68;
-    /* 06C */ s16 unk6C;
+    /* 068 */ s32 spinBounces;
+    /* 06C */ s16 spinPitchSpeed;
     /* 06E */ s16 spinPitch;
-    /* 070 */ s32 unk70[2];
-    /* 078 */ s32 unk78;
-    /* 07C */ s32 unk7C[3];
+    /* 070 */ s32 slideSpeed;   /* sideways, during a barrel roll */
+    /* 074 */ s32 rollAngle;
+    /* 078 */ s32 boostStunt;
+    /* 07C */ s32 boostRollAngle;
+    /* 080 */ s32 boostRollEnds;
+    /* 084 */ s32 loopY;
     /* 088 */ s32 maxY;
     /* 08C */ s32 minY;
-    /* 090 */ s32 unk90[4];
-    /* 0A0 */ s32 unkA0;
-    /* 0A4 */ s32 unkA4[7];
-    /* 0C0 */ s32 unkC0[6];
-    /* 0D8 */ s32 unkD8;
-    /* 0DC */ s32 unkDC;
+    /* 090 */ s32 unk90[2];
+    /* 098 */ s32 turnRate;
+    /* 09C */ s32 bankSpeed;
+    /* 0A0 */ s32 bank;
+    /* 0A4 */ s32 bankSwing[4]; /* BANK_... */
+    /* 0B4 */ s32 noseSpeed;
+    /* 0B8 */ s32 nose;         /* nose down is positive */
+    /* 0BC */ s32 noseView;     /* nose / 4, for the camera */
+    /* 0C0 */ s32 climbSpeed;
+    /* 0C4 */ s32 diveSpeed;
+    /* 0C8 */ s32 climbAccel;
+    /* 0CC */ s32 diveAccel;
+    /* 0D0 */ s32 riseAccel;    /* without a key */
+    /* 0D4 */ s32 sinkAccel;
+    /* 0D8 */ s32 atBottom;
+    /* 0DC */ s32 atTop;
     /* 0E0 */ s32 speed;
-    /* 0E4 */ s32 unkE4;
-    /* 0E8 */ s32 unkE8;
-    /* 0EC */ s32 unkEC[14];
-    /* 124 */ s32 unk124;
-    /* 128 */ s32 unk128;
-    /* 12C */ s32 unk12C;
-    /* 130 */ s32 unk130;
-    /* 134 */ s32 unk134;
-    /* 138 */ s32 unk138;
-    /* 13C */ s32 unk13C;
-    /* 140 */ s32 unk140;
-    /* 144 */ s32 unk144[2];
-    /* 14C */ s32 unk14C;
-    /* 150 */ s32 unk150[2];
+    /* 0E4 */ s32 sideSpeed;
+    /* 0E8 */ s32 verticalSpeed;
+    /* 0EC */ s32 unkEC[5];
+    /* 100 */ s32 wobble[9];    /* WOBBLE_..., added to the angles while RACER_WOBBLE is set */
+    /* 124 */ s32 wobbling;
+    /* 128 */ s32 shakeRollTarget; /* the same after a light hit */
+    /* 12C */ s32 shakeRoll;
+    /* 130 */ s32 shakeYawTarget;
+    /* 134 */ s32 shakeYaw;
+    /* 138 */ s32 shakePitchTarget;
+    /* 13C */ s32 shakePitch;
+    /* 140 */ s32 shaking;
+    /* 144 */ s32 floorType;    /* index of gFloorParticlePictures */
+    /* 148 */ s32 outTimer;     /* until a plane that is out of the battle disappears */
+    /* 14C */ s32 autopilotStage; /* 0 on the path, 1 on its way out, 2 after the last point */
+    /* 150 */ s32 autopilotTimer; /* stage 1 */
+    /* 154 */ s32 viewTurnStep; /* turns the camera back meanwhile */
     /* 158 */ s32 unk158;
-    /* 15C */ s16 unk15C;
-    /* 160 */ s32 unk160;
-    /* 164 */ s32 unk164;
-    /* 168 */ s32 unk168;
-    /* 16C */ s32 unk16C[4];
+    /* 15C */ s16 autopilotHeading; /* the way it flies */
+    /* 160 */ s32 autopilotBank;
+    /* 164 */ s32 autopilotNose;
+    /* 168 */ s32 autopilotShownHeading;
+    /* 16C */ s32 autopilotAimX; /* vector to the point it follows */
+    /* 170 */ s32 autopilotAimY;
+    /* 174 */ s32 autopilotAimZ;
+    /* 178 */ s32 leaveHeading;
     /* 17C */ s32 autopilotSpeed;
     /* 180 */ s32 hitShake;     /* of the camera, fades */
-    /* 184 */ s32 unk184;
+    /* 184 */ s32 floorShake;   /* of the camera */
     /* 188 */ s32 rollSample;   /* sound of engineState 3 to 6 */
     /* 18C */ s32 engineSample;
     /* 190 */ s32 enginePitch;
     /* 194 */ s32 engineVolume;
     /* 198 */ s32 engineState;
-    /* 19C */ s32 unk19C[2];
+    /* 19C */ s32 aimSpeed;
+    /* 1A0 */ s32 aimTime;      /* place of the aim between the middle two points, 0-0x1000 */
     /* 1A4 */ s32 curvePoint;   /* next point of the autopilot's path to read */
     /* 1A8 */ s32 curveX[4];    /* the last four points of it */
     /* 1B8 */ s32 curveY[4];
     /* 1C8 */ s32 curveZ[4];
-    /* 1D8 */ s32 unk1D8;
+    /* 1D8 */ s32 firstPoint;   /* oldest of the four, they are a ring */
     /* 1DC */ s32 maxVolume;
     /* 1E0 */ s32 maxVolume2;
-    /* 1E4 */ s32 unk1E4;
-    /* 1E8 */ s32 unk1E8;
-    /* 1EC */ s32 unk1EC;
+    /* 1E4 */ s32 turnFactor;
+    /* 1E8 */ s32 turnAccel;
+    /* 1EC */ s32 levelAccel;   /* of the bank, without a key */
     /* 1F0 */ s32 hitSpeed;     /* a hit slows the plane down to this */
-    /* 1F4 */ s32 unk1F4;
-    /* 1F8 */ s32 unk1F8;
-    /* 1FC */ s32 unk1FC;       /* 0x10000000 / unk1F4 */
-    /* 200 */ const void *unk200;
-    /* 204 */ const void *unk204;
+    /* 1F4 */ s32 topSpeed;     /* world speed of speed 0x10000 */
+    /* 1F8 */ s32 cruiseSpeed;  /* speed without the throttle */
+    /* 1FC */ s32 speedScale;   /* 0x10000000 / topSpeed */
+    /* 200 */ const s32 *throttleCurve;
+    /* 204 */ const s32 *brakeCurve;
 };
 
 /* A computer racer, by RacerInfo.index */
@@ -325,31 +368,33 @@ struct Particle {
 };
 
 /* what a plane touched last */
-#define OBJ_TOUCHED(obj) (*(struct Object **)&(obj)->unk90)
+#define OBJ_TOUCHED(obj) (*(struct Object **)&(obj)->touched)
 
 /* Values of a character, all distances and speeds in the game's own units */
 struct CharInfo {
-    /* 00 */ s32 unk0[3];
-    /* 0C */ s32 unkC;
-    /* 10 */ s32 unk10;
+    /* 00 */ s32 unk0;
+    /* 04 */ s32 sprite;        /* index into gSpriteTable */
+    /* 08 */ s32 scale;
+    /* 0C */ s32 engineSample;
+    /* 10 */ s32 rollSample;
     /* 14 */ s32 maxVolume;
     /* 18 */ s32 maxVolume2;
     /* 1C */ s32 unk1C;
     /* 20 */ s32 radius;
-    /* 24 */ s32 unk24;
-    /* 28 */ s32 unk28;
-    /* 2C */ s32 unk2C;
+    /* 24 */ s32 turnFactor;
+    /* 28 */ s32 turnAccel;
+    /* 2C */ s32 levelAccel;    /* of the bank, without a key */
     /* 30 */ s32 unk30;
     /* 34 */ s32 topSpeed;      /* world speed of speed 0x10000 */
     /* 38 */ s32 cruiseSpeed;   /* speed without the throttle */
     /* 3C */ s32 maxY;
     /* 40 */ s32 minY;
-    /* 44 */ s32 unk44;
-    /* 48 */ s32 unk48;
-    /* 4C */ s32 unk4C;
-    /* 50 */ s32 unk50;
-    /* 54 */ s32 unk54;
-    /* 58 */ s32 unk58;
+    /* 44 */ s32 climbSpeed;
+    /* 48 */ s32 climbAccel;
+    /* 4C */ s32 riseAccel;     /* without a key */
+    /* 50 */ s32 diveSpeed;
+    /* 54 */ s32 diveAccel;
+    /* 58 */ s32 sinkAccel;     /* without a key */
     /* 5C */ s32 hitSpeed;
     /* 60 */ s32 pelletUp;      /* where its pellets start */
     /* 64 */ s32 pelletFront;
@@ -362,7 +407,9 @@ struct Checkpoint {
     s16 x;
     s16 y;
     s16 z;
-    s16 unk6[3];
+    s16 next;                   /* -1 after the last */
+    s16 end;                    /* the last point holds the heading to leave with: from there */
+    s16 leave;                  /* the autopilot starts to let go here */
 };
 
 struct AutopilotPath {
@@ -372,12 +419,12 @@ struct AutopilotPath {
 
 /* Object.data of a booster */
 struct BoosterInfo {
-    s32 unk0;
-    s32 owner;                  /* -1 none */
+    s32 id;
+    s32 next;                   /* id of the next one in the chain, -1 none */
     s32 unk8;
-    s32 unkC;
+    s32 boostTime;
     s32 unk10;
-    s32 unk14;
+    s32 stunt;                  /* only in the last of a chain: Racer.boostStunt */
 };
 
 /* Object.data of a weapon */
@@ -499,7 +546,7 @@ void player_engine_sample_end(struct Object *obj);
 s32 racer_item_level(struct Object *obj);
 s32 player_track_edges(struct Object *obj, struct Racer *racer);
 void player_hit(struct Object *obj, struct Racer *racer, s32 pieces);
-s32 player_hit_spin(struct Object *obj, s32 attacker, s32 weapon, s32 spin);
+s32 player_hit_spin(struct Object *obj, s32 attacker, s32 shake, s32 spin);
 void player_start_boost(struct Object *obj, s32 a, s32 b, s32 c, s32 d, s32 e);
 void player_on_hit(struct Object *obj);
 const struct CharInfo *racer_init_character(struct Object *obj);

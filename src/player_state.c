@@ -86,7 +86,7 @@ void player_wobble_update(struct Object *obj, struct Racer *racer)
     }
     info->wobbleTimer = 0;
     info->flags &= ~RACER_WOBBLE;
-    racer->unk124 = 0;
+    racer->wobbling = 0;
     racer->engineState = 1;
 }
 
@@ -105,7 +105,7 @@ void player_on_hit(struct Object *obj)
         racer = &gRacerData[RACER_INFO(obj)->index];
         RACER_INFO(obj)->flags |= RACER_SHAKE;
         RACER_INFO(obj)->hitShakeTimer = 20;
-        racer->unk140 = 0;
+        racer->shaking = 0;
         if (racer->speed > racer->hitSpeed)
             racer->speed = racer->hitSpeed;
     }

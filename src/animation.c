@@ -14,10 +14,10 @@ struct Rle8 {
 struct GhostEvent {
     /* 00 */ s32 time;
     /* 04 */ u8 type;           /* 0 autopilot booster, 1 blue booster */
-    /* 05 */ s8 booster;
-    /* 08 */ s32 unk8;
-    /* 0C */ s32 unkC;
-    /* 10 */ s32 unk10;
+    /* 05 */ s8 next;           /* id of the next blue booster */
+    /* 08 */ s32 stunt;
+    /* 0C */ s32 boostTime;
+    /* 10 */ s32 heading;
 };
 
 #define GHOST_EVENTS 6
@@ -77,7 +77,7 @@ extern s32 rle8_full(struct Rle8 *rle);
 extern void rle8_load(struct Rle8 *rle, const u8 *data, s32 size);
 extern void rle8_put(struct Rle8 *rle, u8 value);
 extern u8 rle8_get(struct Rle8 *rle);
-extern void ghost_booster_blue(struct Object *obj, s32 booster, s32 unk8, s32 unk10, s32 unkC);
+extern void ghost_booster_blue(struct Object *obj, s32 next, s32 stunt, s32 heading, s32 boostTime);
 extern void player_touch_booster_autopilot(struct Object *obj);
 
 void spr_release_anim(s32 sprite)
@@ -444,7 +444,7 @@ void ghost_get_joy(u16 *pressed, u16 *held)
     gGhostLastKeys = keys;
 }
 
-void ghost_event_add_blue(s32 booster, s32 unk8, s32 unk10, s32 unkC)
+void ghost_event_add_blue(s32 next, s32 stunt, s32 heading, s32 boostTime)
 {
     struct GhostEvent *event;
 
@@ -452,10 +452,10 @@ void ghost_event_add_blue(s32 booster, s32 unk8, s32 unk10, s32 unkC)
         event = &gGhostEvents[gGhostRecIndex][gGhostEventCount[gGhostRecIndex]];
         event->time = gGameSetup.clock;
         event->type = 1;
-        event->booster = booster;
-        event->unk8 = unk8;
-        event->unk10 = unk10;
-        event->unkC = unkC;
+        event->next = next;
+        event->stunt = stunt;
+        event->heading = heading;
+        event->boostTime = boostTime;
         gGhostEventCount[gGhostRecIndex]++;
     } else {
         gGhostEventOverflow[gGhostRecIndex] = 1;
@@ -484,7 +484,7 @@ void ghost_events_play(struct Object *obj)
     while (count--) {
         if (event->time == gGameSetup.clock) {
             if (event->type)
-                ghost_booster_blue(obj, event->booster, event->unk8, event->unk10, event->unkC);
+                ghost_booster_blue(obj, event->next, event->stunt, event->heading, event->boostTime);
             else
                 player_touch_booster_autopilot(obj);
         }

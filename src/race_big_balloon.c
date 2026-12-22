@@ -183,9 +183,9 @@ void act_balloon(struct Object *obj)
         }
         break;
     }
-obj->unk84 = obj->x;
-    obj->unk88 = obj->y;
-    obj->unk8C = obj->z;
+obj->startX = obj->x;
+    obj->startY = obj->y;
+    obj->startZ = obj->z;
     PREV(obj)->x = obj->x;
     PREV(obj)->y = obj->y;
     PREV(obj)->z = obj->z;

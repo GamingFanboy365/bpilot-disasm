@@ -24,10 +24,10 @@ s32 confirm_update(s32 title, s32 question, s32 yesState, s32 noState)
         case 35:
         case 40:
         case 303:
-            gFe->unk60C = 0;
+            gFe->yesChosen = 0;
             break;
         default:
-            gFe->unk60C = 1;
+            gFe->yesChosen = 1;
             break;
         }
         button = &gFe->confirmText;
@@ -60,7 +60,7 @@ s32 confirm_update(s32 title, s32 question, s32 yesState, s32 noState)
         button->panel.flags = 0;
         button->panel.slideFrom = 1;
         button->panel.slideDelay = 0;
-        if (!gFe->unk60C)
+        if (!gFe->yesChosen)
             button->panel.flags = 0x40;
         else
             button->panel.flags = 0;
@@ -80,7 +80,7 @@ s32 confirm_update(s32 title, s32 question, s32 yesState, s32 noState)
         button->panel.flags = 0;
         button->panel.slideFrom = 1;
         button->panel.slideDelay = 0;
-        if (gFe->unk60C)
+        if (gFe->yesChosen)
             button->panel.flags = 0x40;
         else
             button->panel.flags = 0;
@@ -102,10 +102,10 @@ s32 confirm_update(s32 title, s32 question, s32 yesState, s32 noState)
         case 6:
 #ifdef VERSION_PROTO
             gFe->soundCue = 4;
-            if (gFe->unk60C && yesState == 17)
+            if (gFe->yesChosen && yesState == 17)
                 wipe_start_full(1, 0);
 #else
-            if (gFe->unk60C) {
+            if (gFe->yesChosen) {
                 gFe->soundCue = 26;
                 if (yesState == 17)
                     wipe_start_full(0, 0);
@@ -120,17 +120,17 @@ s32 confirm_update(s32 title, s32 question, s32 yesState, s32 noState)
             gFe->step = STEP_BACK;
             break;
         case 4:
-            if (gFe->unk60C) {
+            if (gFe->yesChosen) {
                 gFe->soundCue = CUE_MOVE;
-                gFe->unk60C = 0;
+                gFe->yesChosen = 0;
                 gFe->confirmYes.panel.flags |= 0x40;
                 gFe->confirmNo.panel.flags &= ~0x40;
             }
             break;
         case 3:
-            if (!gFe->unk60C) {
+            if (!gFe->yesChosen) {
                 gFe->soundCue = CUE_MOVE;
-                gFe->unk60C = 1;
+                gFe->yesChosen = 1;
                 gFe->confirmYes.panel.flags &= ~0x40;
                 gFe->confirmNo.panel.flags |= 0x40;
             }
@@ -138,7 +138,7 @@ s32 confirm_update(s32 title, s32 question, s32 yesState, s32 noState)
         }
         break;
     case STEP_LEAVE:
-        if (gFe->unk60C && yesState == 17)
+        if (gFe->yesChosen && yesState == 17)
             done = fe_leave_wipe_update(3);
         else
             done = fe_slide_out(30, 2);
@@ -149,7 +149,7 @@ s32 confirm_update(s32 title, s32 question, s32 yesState, s32 noState)
     }
     fe_bg_scroll_update();
     if (done) {
-        if (gFe->unk60C)
+        if (gFe->yesChosen)
             fe_goto_state(yesState);
         else
             fe_goto_state(noState);

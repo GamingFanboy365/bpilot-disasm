@@ -279,7 +279,7 @@ void obj_draw_all(void)
                  && !(bit_get(flags, SPRITE_SHADOW) && (gRaceFlags & 0x2000))) {
                     local[0] = pos[0] + (gSprites[index].x << 8);
                     local[1] = pos[1] + (gSprites[index].y << 8);
-                    local[2] = pos[2] + ((s16)gSprites[index].unk4 << 8);
+                    local[2] = pos[2] + ((s16)gSprites[index].z << 8);
                     if (bit_get(flags, SPRITE_SHADOW))
                         local[1] = 0;
                     cam[2] = view[2][3] + ((local[0] * view[2][0] + local[1] * view[2][1] + local[2] * view[2][2]) >> 8);

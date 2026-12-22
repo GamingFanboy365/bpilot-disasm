@@ -9,12 +9,12 @@ struct BoosterBlueInfo {
     /* 01 */ u8 yaw;
     /* 02 */ u8 radius;
     /* 04 */ u16 duration;      /* ticks */
-    /* 06 */ u16 unk6;
+    /* 06 */ u16 boostTime;
     /* 08 */ u8 id;
     /* 09 */ s8 next;           /* id of the booster this one switches on */
     /* 0C */ s32 present;       /* in sky 0 */
     /* 10 */ s32 present2;      /* in sky 1 */
-    /* 14 */ u8 unk14;
+    /* 14 */ u8 stunt;
     /* 18 */ s32 first;         /* starts a chain */
 };
 
@@ -22,9 +22,9 @@ struct BoosterBlueData {
     /* 00 */ s32 id;
     /* 04 */ s32 next;
     /* 08 */ s32 active;
-    /* 0C */ s32 unkC;
+    /* 0C */ s32 boostTime;
     /* 10 */ s32 timer;
-    /* 14 */ s32 unk14;
+    /* 14 */ s32 stunt;
     /* 18 */ s32 first;
     /* 1C */ s32 used;
 };
@@ -56,8 +56,8 @@ void init_booster_blue(struct Object *obj)
     data->id = info->id;
     data->next = info->next;
     data->active = 0;
-    data->unkC = info->unk6;
-    data->unk14 = info->unk14;
+    data->boostTime = info->boostTime;
+    data->stunt = info->stunt;
     data->first = info->first;
 }
 

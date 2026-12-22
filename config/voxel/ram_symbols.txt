@@ -144,7 +144,7 @@
 0x03001080             gLinkIrqHandlers                 # u32[14] used while the link is on
 0x030010B8             gLink                            # ptr, magic 0xC0DEF00D
 0x030010C0             gPalCycleTimer                   # adds gPalCycleSpeed, 0x100 = one step
-0x030010C4 gVoxelAsset1A                # asset of level field 0x1A, never read
+0x030010C4 gVoxelAsset1A                # the panorama of the sky (level field 0x1A), read by voxel_fill_sky_track and _boss
 0x030010C8             gPalCycleSpeed                   # level field +0x1C: rotates BG colours 0xE0-0xEF
 0x030010CC             gVoxelLargeMap                   # 0 512x512 (boss), 1 1024x1024 (track)
 0x030010D0             gVoxelViewDistance               # voxel_set_view_distance

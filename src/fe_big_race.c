@@ -221,7 +221,7 @@ s32 results_update(void)
             }
             fe_slide_setup(46, 3, 2);
             gFe->step = 4;
-            *(s32 *)gFe->unk148 = 0;
+            gFe->keysOn = 0;
         }
         break;
     case 4:

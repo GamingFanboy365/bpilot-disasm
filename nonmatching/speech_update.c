@@ -86,24 +86,24 @@ static inline s32 shop_update(void)
         ret = SHOP_ASKING;
         switch (gFe->action[gGameMode.myLinkId]) {
         case 3:
-            if (gFe->unk60C == 0) {
+            if (gFe->yesChosen == 0) {
                 gFe->soundCue = CUE_MOVE;
-                gFe->unk60C = 1;
+                gFe->yesChosen = 1;
                 gFe->confirmYes.panel.flags &= ~0x40;
                 gFe->confirmNo.panel.flags |= 0x40;
             }
             break;
         case 4:
-            if (gFe->unk60C != 0) {
+            if (gFe->yesChosen != 0) {
                 gFe->soundCue = CUE_MOVE;
-                gFe->unk60C = 0;
+                gFe->yesChosen = 0;
                 gFe->confirmYes.panel.flags |= 0x40;
                 gFe->confirmNo.panel.flags &= ~0x40;
             }
             break;
         case 5:
         case 6:
-            if (gFe->unk60C != 0) {
+            if (gFe->yesChosen != 0) {
                 struct ShopEntry *entry;
 
                 gFe->soundCue = 26;
@@ -183,7 +183,7 @@ static inline s32 shop_update(void)
                         gFe->shopRows[gFe->shopRow][1].y = 82;
                         gFe->shopRows[gFe->shopRow][2].y = 82;
                         gFe->shopPanel.y = 90;
-                        gFe->unk60C = 0;
+                        gFe->yesChosen = 0;
 
                         button = &gFe->confirmYes;
                         if (spr_res_is_compressed(0x23) && !spr_res_is_loaded(0x23))
@@ -201,7 +201,7 @@ static inline s32 shop_update(void)
                         button->panel.flags = 0;
                         button->panel.slideFrom = 1;
                         button->panel.slideDelay = 0;
-                        if (gFe->unk60C == 0)
+                        if (gFe->yesChosen == 0)
                             button->panel.flags = 0x40;
                         else
                             button->panel.flags = 0;
@@ -221,7 +221,7 @@ static inline s32 shop_update(void)
                         button->panel.flags = 0;
                         button->panel.slideFrom = 1;
                         button->panel.slideDelay = 0;
-                        if (gFe->unk60C != 0)
+                        if (gFe->yesChosen != 0)
                             button->panel.flags = 0x40;
                         else
                             button->panel.flags = 0;
@@ -277,7 +277,7 @@ static inline s32 shop_update(void)
     case SHOP_BOUGHT:
     case SHOP_SOLD_OUT:
     case SHOP_LEAVE:
-        *(s32 *)gFe->unk148 = 0;
+        gFe->keysOn = 0;
         break;
     }
     return ret;
@@ -636,7 +636,7 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
                 }
             } else {
                 if (speech_box_update(gFe->speechBox, 1, 0)) {
-                    *(s32 *)gFe->unk148 = 1;
+                    gFe->keysOn = 1;
                     shop_list_build();
                 }
             }

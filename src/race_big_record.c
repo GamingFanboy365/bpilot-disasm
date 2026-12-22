@@ -66,7 +66,7 @@ void init_hud_time_record(struct Object *obj)
 #ifndef VERSION_EUR
     x = 0;
 #endif
-    spr->unk4 = 0;
+    spr->z = 0;
     spr->scale = 0x100;
     spr->flags = 0;
     spr->anim = 0;

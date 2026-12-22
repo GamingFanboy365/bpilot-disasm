@@ -27,9 +27,9 @@ void obj_update_sweep_box(struct Object *obj)
 {
     s32 minX, maxX, minY, maxY, minZ, maxZ, t, r;
 
-    minX = obj->unk84;
-    minY = obj->unk88;
-    minZ = obj->unk8C;
+    minX = obj->startX;
+    minY = obj->startY;
+    minZ = obj->startZ;
     maxX = obj->x;
     maxY = obj->y;
     maxZ = obj->z;

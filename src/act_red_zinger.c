@@ -144,7 +144,7 @@ s32 weapon_fire_red_zinger(struct Object *obj)
         RED_ZINGER(zinger)->owner = index;
         OBJ_TOUCHED(zinger) = obj;
         RED_ZINGER(zinger)->victim = target;
-        RED_ZINGER(zinger)->speed = obj->unk50;
+        RED_ZINGER(zinger)->speed = obj->forwardSpeed;
         obj_initialise(zinger, 0);
         if (target != -1) {
             RED_ZINGER(zinger)->state = 1;

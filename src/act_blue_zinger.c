@@ -110,7 +110,7 @@ s32 weapon_fire_blue_zinger(struct Object *obj)
     } else {
         struct Object *target = gRacerObjects[leader];
 
-        if (RACER_INFO(target)->score - RACER_INFO(obj)->score > 0) {
+        if (RACER_INFO(target)->progress - RACER_INFO(obj)->progress > 0) {
             state = 1;
             fired = 1;
         } else {
@@ -135,8 +135,8 @@ s32 weapon_fire_blue_zinger(struct Object *obj)
         obj_initialise(zinger, 0);
         BLUE_ZINGER(zinger)->owner = index;
         OBJ_TOUCHED(zinger) = obj;
-        BLUE_ZINGER(zinger)->speed = obj->unk50;
-        BLUE_ZINGER(zinger)->progress = RACER_INFO(obj)->score;
+        BLUE_ZINGER(zinger)->speed = obj->forwardSpeed;
+        BLUE_ZINGER(zinger)->progress = RACER_INFO(obj)->progress;
         BLUE_ZINGER(zinger)->state = state;
         BLUE_ZINGER(zinger)->timer = 150;
         if (state == 2)
@@ -316,9 +316,9 @@ void act_blue_zinger(struct Object *obj)
         break;
     }
     }
-    obj->unk84 = obj->x;
-    obj->unk88 = obj->y;
-    obj->unk8C = obj->z;
+    obj->startX = obj->x;
+    obj->startY = obj->y;
+    obj->startZ = obj->z;
     PREV(obj)->x = obj->x;
     PREV(obj)->y = obj->y;
     PREV(obj)->z = obj->z;

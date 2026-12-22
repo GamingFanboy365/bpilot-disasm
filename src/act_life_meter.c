@@ -80,7 +80,7 @@ void init_life_meter(struct Object *obj)
     portrait->anim = 0;
     portrait->x = gPortraitOffsetX[character];
     portrait->y = 0;
-    portrait->unk4 = 0;
+    portrait->z = 0;
     portrait->scale = 0x100;
 #ifdef VERSION_PROTO
     if (player == 0)
@@ -96,7 +96,7 @@ void init_life_meter(struct Object *obj)
         gSprites[sprite].flags = 0;
         gSprites[sprite].anim = 8;
         gSprites[sprite].y = -4;
-        gSprites[sprite].unk4 = 0;
+        gSprites[sprite].z = 0;
         gSprites[sprite].palette = palette;
         gSprites[sprite].x = i * 8 + 8;
         gSprites[sprite].scale = 0x100;
@@ -105,7 +105,7 @@ void init_life_meter(struct Object *obj)
         sprite = gSpriteNext[sprite];
         gSprites[sprite].x = -20;
         gSprites[sprite].y = 0;
-        gSprites[sprite].unk4 = 0;
+        gSprites[sprite].z = 0;
         gSprites[sprite].scale = 0x100;
         gSprites[sprite].flags = 0;
 #ifdef VERSION_EUR

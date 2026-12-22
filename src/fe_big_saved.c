@@ -38,7 +38,7 @@ s32 state_24_save_found(void)
         if (spr_res_is_compressed(SPRITE_ID(36)) && !spr_res_is_loaded(SPRITE_ID(36)))
             spr_res_load(SPRITE_ID(36));
         spr_res_set_shared(SPRITE_ID(36));
-        gFe->unk60C = 1;
+        gFe->yesChosen = 1;
 
         button = &gFe->savedPicture;
         if (spr_res_is_compressed(SPRITE_ID(54)) && !spr_res_is_loaded(SPRITE_ID(54)))
@@ -173,7 +173,7 @@ s32 state_24_save_found(void)
         button->panel.flags = 0;
         button->panel.slideFrom = 1;
         button->panel.slideDelay = 0;
-        if (!gFe->unk60C)
+        if (!gFe->yesChosen)
             button->panel.flags = 0x40;
         else
             button->panel.flags = 0;
@@ -199,7 +199,7 @@ s32 state_24_save_found(void)
         button->panel.flags = 0;
         button->panel.slideFrom = 1;
         button->panel.slideDelay = 0;
-        if (gFe->unk60C)
+        if (gFe->yesChosen)
             button->panel.flags = 0x40;
         else
             button->panel.flags = 0;
@@ -215,7 +215,7 @@ s32 state_24_save_found(void)
         case 5:
         case 6:
             gFe->soundCue = CUE_START;
-            if (gFe->unk60C)
+            if (gFe->yesChosen)
                 wipe_start_full(WIPE_SHAPE, 0);
             gFe->step = STEP_LEAVE;
             break;
@@ -224,17 +224,17 @@ s32 state_24_save_found(void)
             gFe->step = STEP_BACK;
             break;
         case 4:
-            if (gFe->unk60C) {
+            if (gFe->yesChosen) {
                 gFe->soundCue = CUE_MOVE;
-                gFe->unk60C = 0;
+                gFe->yesChosen = 0;
                 gFe->confirmYes.panel.flags |= 0x40;
                 gFe->confirmNo.panel.flags &= ~0x40;
             }
             break;
         case 3:
-            if (!gFe->unk60C) {
+            if (!gFe->yesChosen) {
                 gFe->soundCue = CUE_MOVE;
-                gFe->unk60C = 1;
+                gFe->yesChosen = 1;
                 gFe->confirmYes.panel.flags &= ~0x40;
                 gFe->confirmNo.panel.flags |= 0x40;
             }
@@ -242,7 +242,7 @@ s32 state_24_save_found(void)
         }
         break;
     case STEP_LEAVE:
-        if (gFe->unk60C)
+        if (gFe->yesChosen)
             done = wipe_update();
         else
             done = fe_slide_out(30, 2);
@@ -253,7 +253,7 @@ s32 state_24_save_found(void)
     }
     fe_bg_scroll_update();
     if (done) {
-        if (gFe->step == STEP_LEAVE && gFe->unk60C) {
+        if (gFe->step == STEP_LEAVE && gFe->yesChosen) {
             gGameMode.cup = gSave.gpCup;
             gGameMode.track = gSave.gpTrack;
             gGameMode.chosenChars[gGameMode.myLinkId] = gSave.gpCharacter;

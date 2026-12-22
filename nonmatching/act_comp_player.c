@@ -68,7 +68,7 @@ void comp_engine_sound(struct Object *obj, struct AiRacer *ai);
 /* catches up faster the more it is behind */
 #define CATCH_UP(other) {                                                               \
     s32 half = ai->spread >> 1;                                                         \
-    s32 lead = (other)->score - RACER_INFO(obj)->score;                                 \
+    s32 lead = (other)->progress - RACER_INFO(obj)->progress;                             \
                                                                                         \
     if (lead > 0)                                                                       \
         limit = (0x10000 - half) * lead >> 4;                                           \
@@ -210,7 +210,7 @@ void act_comp_player(struct Object *obj)
             s32 speed, change, limit;
 
             if (bit_get(RACER_INFO(obj)->flags, 16))
-                speed = ai->speedScale * obj->unk50 >> 12;
+                speed = ai->speedScale * obj->forwardSpeed >> 12;
             else
                 speed = ai->speed;
             if (bit_get(RACER_INFO(obj)->flags, 8) || (bit_get(RACER_INFO(obj)->flags, 7) == 1 && ai->hitStage > 0)) {
@@ -264,7 +264,7 @@ void act_comp_player(struct Object *obj)
             s32 speed, change;
 
             if (bit_get(RACER_INFO(obj)->flags, 16))
-                speed = obj->unk48;
+                speed = obj->sideSpeed;
             else
                 speed = ai->sideSpeed;
             change = speed < 0 ? 5 : speed > 0 ? -5 : 0;
@@ -281,7 +281,7 @@ void act_comp_player(struct Object *obj)
             s32 speed, change, limit;
 
             if (bit_get(RACER_INFO(obj)->flags, 16) && !(RACER_INFO(obj)->flags & (RACER_HIT | RACER_HIT_SPIN)))
-                speed = obj->unk4C;
+                speed = obj->verticalSpeed;
             else
                 speed = ai->verticalSpeed;
             if ((bit_get(RACER_INFO(obj)->flags, 7) && ai->hitStage == 0) || bit_get(RACER_INFO(obj)->flags, 8) == 1) {
@@ -475,7 +475,7 @@ void act_comp_player(struct Object *obj)
                 ai->sideSpeed >>= 1;
             }
         }
-        obj->unk50 = forward >> 1;
+        obj->forwardSpeed = forward >> 1;
 
         if (bit_get(RACER_INFO(obj)->flags, 13) && !bit_get(RACER_INFO(obj)->flags, 8)) {
             if (!ai->wobbling) {
@@ -530,12 +530,12 @@ void act_comp_player(struct Object *obj)
     }
     obj->pitch = ai->shownHeading + ai->spinPitch + ai->wobble[2].value + ai->shakePitch;
     obj->roll = ai->bank + ai->wobble[0].value + ai->shakeRoll;
-    ((struct Pos16 *)&RACER_INFO(obj)->unk54)->x = ai->bank;
-    ((struct Pos16 *)&RACER_INFO(obj)->unk54)->y = ai->nose;
-    ((struct Pos16 *)&RACER_INFO(obj)->unk54)->z = ai->heading;
-    obj->unk84 = obj->x;
-    obj->unk88 = obj->y;
-    obj->unk8C = obj->z;
+    ((struct Pos16 *)&RACER_INFO(obj)->bankAndNose)->x = ai->bank;
+    ((struct Pos16 *)&RACER_INFO(obj)->bankAndNose)->y = ai->nose;
+    ((struct Pos16 *)&RACER_INFO(obj)->bankAndNose)->z = ai->heading;
+    obj->startX = obj->x;
+    obj->startY = obj->y;
+    obj->startZ = obj->z;
     obj->prevX = obj->x;
     obj->prevY = obj->y;
     obj->prevZ = obj->z;

@@ -4,7 +4,7 @@ From the USA release. `act_player` and `player_track_edges` are matched C in `sr
 
 ## Speed
 
-`0x10000` stands for the character's own top speed (`Racer.unk1F4`).
+`0x10000` stands for the character's own top speed (`Racer.topSpeed`).
 
 | State | Limit |
 |---|---|
@@ -12,7 +12,7 @@ From the USA release. `act_player` and `player_track_edges` are matched C in `sr
 | invincible | `0x13333` (1.2 times) |
 | wobbling (flag 13 of the racer) | `0x8000` (half) |
 
-* Below the character's cruise speed (`unk1F8`) the plane gains 655 a step with A and 328 without. Above it two tables decide, one for A held and one for A released (`unk200`, `unk204`), indexed by the speed.
+* Below the character's cruise speed (`cruiseSpeed`) the plane gains 655 a step with A and 328 without. Above it two tables decide, one for A held and one for A released (`throttleCurve`, `brakeCurve`), indexed by the speed.
 * The nose counts twice into the forward movement: **diving is faster, climbing slower**.
 * A boost adds up to `0x780` to the forward speed, whatever the character.
 * Slowing ground lowers the limit, less so with a higher item level (0 to 7, `racer_item_level`). It does nothing to a plane that is invincible, hit or wobbling.

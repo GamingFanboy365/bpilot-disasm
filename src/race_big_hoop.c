@@ -13,7 +13,7 @@ struct HoopInfo {
     gSprites[sprite].palette = gSpriteTable[image].palette;     \
     gSprites[sprite].x = dx;                                    \
     gSprites[sprite].y = dy;                                    \
-    gSprites[sprite].unk4 = dz;                                 \
+    gSprites[sprite].z = dz;                                    \
     gSprites[sprite].scale = size;                              \
     sprite = gSpriteNext[sprite]
 
