@@ -1,3 +1,7 @@
+/* speech_update (usa, 4656 bytes of code): NOT matching. One thing differs: when the shop asks whether the speech box
+   is still open, the ROM keeps the address of gFe in r4 up to "keysOn = 1", here it is loaded again. The scratch
+   registers of the next case (0xEF) follow from that. The other lines cbuild.py shows are the addresses of tables.
+   Tested with test/speech.py: no difference from the ROM on random states. */
 /* Front end: a character speaks on a page of its own; Cheato's page is his shop as well */
 #include "fe_big.h"
 #include "scene.h"
@@ -84,7 +88,7 @@ extern const struct RecordTime gRareLapTimes[16][2];
 extern const s32 gRareNameLetters[3];
 extern struct CubeWipe *gCubeWipe;
 
-extern const struct Speech *speech_get(s32 id) PURE;
+extern const struct Speech *speech_get(s32 id) __attribute__((const));
 extern s32 shop_item_text_get(void) PURE;
 extern void speech_box_create(struct SpeechBox *box, s32 speaker, s32 text, struct WinFrame *frame);
 extern s32 speech_box_update(struct SpeechBox *box, s32 fadeIn, s32 fadeOut);
@@ -106,6 +110,10 @@ extern struct Piece *feobj_add_piece(struct Piece **list, s32 res, s32 memFlags)
 extern void piece_delete(struct Piece **list, struct Piece *piece);
 extern s32 piece_seq_once(struct Piece *piece, struct PieceSeq *seq, s32 speed);
 
+/* (as macros on the address of the flags the code is that of the ROM; with plain fields the order differs) */
+#define ITEM_SHOW(item) (*(&(item).flags) &= ~0x40)
+#define ITEM_HIDE(item) (*(&(item).flags) |= 0x40)
+
 /* The list of the shop with its cursor, or the question YES / NO about one item */
 static inline u32 shop_update(void)
 {
@@ -120,16 +128,16 @@ static inline u32 shop_update(void)
             if (gFe->yesChosen == 0) {
                 gFe->soundCue = CUE_MOVE;
                 gFe->yesChosen = 1;
-                gFe->confirmYes.panel.flags &= ~0x40;
-                gFe->confirmNo.panel.flags |= 0x40;
+                ITEM_SHOW(gFe->confirmYes.panel);
+                ITEM_HIDE(gFe->confirmNo.panel);
             }
             break;
         case 4:
             if (gFe->yesChosen != 0) {
                 gFe->soundCue = CUE_MOVE;
                 gFe->yesChosen = 0;
-                gFe->confirmYes.panel.flags |= 0x40;
-                gFe->confirmNo.panel.flags &= ~0x40;
+                ITEM_HIDE(gFe->confirmYes.panel);
+                ITEM_SHOW(gFe->confirmNo.panel);
             }
             break;
         case 5:
@@ -169,9 +177,7 @@ static inline u32 shop_update(void)
     } else {
         ret = SHOP_NOTHING;
 #ifndef VERSION_PROTO
-        if (gFe->shopWait) {
-            gFe->shopWait--;
-        } else
+        if (gFe->shopWait == 0)
 #endif
         {
             switch (gFe->action[gGameMode.myLinkId]) {
@@ -220,62 +226,60 @@ static inline u32 shop_update(void)
                 gFe->soundCue = 2;
 #endif
                 entry = &gFe->shopList[gFe->shopFirst + gFe->shopRow];
-                if (!entry->sold) {
-                    if (gSave.cheatoPages < entry->price) {
-                        ret = SHOP_TOO_EXPENSIVE;
-                    } else {
-                        gFe->shopAsking = 1;
-                        gFe->shopRows[gFe->shopRow][0].y = 82;
-                        gFe->shopRows[gFe->shopRow][1].y = 82;
-                        gFe->shopRows[gFe->shopRow][2].y = 82;
-                        gFe->shopPanel.y = 90;
-                        gFe->yesChosen = YES_FIRST;
-
-                        button = &gFe->confirmYes;
-                        if (spr_res_is_compressed(RES_ANSWER) && !spr_res_is_loaded(RES_ANSWER))
-                            spr_res_load(RES_ANSWER);
-                        button->text.sprite = text_sprite_create_line(304, 0, 1);
-                        spr_set_layer(button->text.sprite, 25, 0);
-                        button->text.y = 112;
-                        button->text.flags = 0;
-                        button->text.slideFrom = 1;
-                        button->text.slideDelay = 0;
-                        button->panel.sprite = spr_create(RES_ANSWER);
-                        spr_set_layer(button->panel.sprite, 25, 0);
-                        button->panel.x = 70;
-                        button->panel.y = 120;
-                        button->panel.flags = 0;
-                        button->panel.slideFrom = 1;
-                        button->panel.slideDelay = 0;
-                        if (gFe->yesChosen == 0)
-                            button->panel.flags = 0x40;
-                        else
-                            button->panel.flags = 0;
-                        button->text.x = button->panel.x - (gTextWidth >> 1);
-
-                        button = &gFe->confirmNo;
-                        button->text.sprite = text_sprite_create_line(304, 1, 1);
-                        spr_set_layer(button->text.sprite, 25, 0);
-                        button->text.y = 112;
-                        button->text.flags = 0;
-                        button->text.slideFrom = 1;
-                        button->text.slideDelay = 0;
-                        button->panel.sprite = spr_create(RES_ANSWER);
-                        spr_set_layer(button->panel.sprite, 25, 0);
-                        button->panel.x = 170;
-                        button->panel.y = 120;
-                        button->panel.flags = 0;
-                        button->panel.slideFrom = 1;
-                        button->panel.slideDelay = 0;
-                        if (gFe->yesChosen != 0)
-                            button->panel.flags = 0x40;
-                        else
-                            button->panel.flags = 0;
-                        button->text.x = button->panel.x - (gTextWidth >> 1);
-                        ret = SHOP_ASKING;
-                    }
-                } else {
+                if (entry->sold) {
                     ret = SHOP_SOLD_OUT;
+                } else if (gSave.cheatoPages >= entry->price) {
+                    gFe->shopAsking = 1;
+                    gFe->shopRows[gFe->shopRow][0].y = 82;
+                    gFe->shopRows[gFe->shopRow][1].y = 82;
+                    gFe->shopRows[gFe->shopRow][2].y = 82;
+                    gFe->shopPanel.y = 90;
+                    gFe->yesChosen = YES_FIRST;
+
+                    button = &gFe->confirmYes;
+                    if (spr_res_is_compressed(RES_ANSWER) && !spr_res_is_loaded(RES_ANSWER))
+                        spr_res_load(RES_ANSWER);
+                    button->text.sprite = text_sprite_create_line(304, 0, 1);
+                    spr_set_layer(button->text.sprite, 25, 0);
+                    button->text.y = 112;
+                    button->text.flags = 0;
+                    button->text.slideFrom = 1;
+                    button->text.slideDelay = 0;
+                    button->panel.sprite = spr_create(RES_ANSWER);
+                    spr_set_layer(button->panel.sprite, 25, 0);
+                    button->panel.x = 70;
+                    button->panel.y = 120;
+                    button->panel.flags = 0;
+                    button->panel.slideFrom = 1;
+                    button->panel.slideDelay = 0;
+                    if (gFe->yesChosen == 0)
+                        button->panel.flags = 0x40;
+                    else
+                        button->panel.flags = 0;
+                    button->text.x = button->panel.x - (gTextWidth >> 1);
+
+                    button = &gFe->confirmNo;
+                    button->text.sprite = text_sprite_create_line(304, 1, 1);
+                    spr_set_layer(button->text.sprite, 25, 0);
+                    button->text.y = 112;
+                    button->text.flags = 0;
+                    button->text.slideFrom = 1;
+                    button->text.slideDelay = 0;
+                    button->panel.sprite = spr_create(RES_ANSWER);
+                    spr_set_layer(button->panel.sprite, 25, 0);
+                    button->panel.x = 170;
+                    button->panel.y = 120;
+                    button->panel.flags = 0;
+                    button->panel.slideFrom = 1;
+                    button->panel.slideDelay = 0;
+                    if (gFe->yesChosen != 0)
+                        button->panel.flags = 0x40;
+                    else
+                        button->panel.flags = 0;
+                    button->text.x = button->panel.x - (gTextWidth >> 1);
+                    ret = SHOP_ASKING;
+                } else {
+                    ret = SHOP_TOO_EXPENSIVE;
                 }
                 break;
             }
@@ -285,6 +289,10 @@ static inline u32 shop_update(void)
                 break;
             }
         }
+#ifndef VERSION_PROTO
+        else
+            gFe->shopWait--;
+#endif
         if (ret != SHOP_ASKING)
             gFe->shopPanel.y = gFe->shopRow * 12 + 98;
     }
@@ -616,31 +624,6 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
             if (speech_box_update(gFe->speechBox, 1, 1))
                 gFe->step = STEP_AUTOSAVE;
             break;
-        /* a jiggy race is won; one speech more when no course of the class is left */
-        case 0xEF:
-        case 0xFC:
-            if (jiggies_complete()) {
-                if (speech_box_update(gFe->speechBox, 1, 0)) {
-                    if (gGameMode.jiggyClass == 1) {
-                        unlock_flag_set(0x94);
-                        gFe->speech = speech_get(0x53);
-                    } else {
-                        unlock_flag_set(0x93);
-                        gSave.noticeFlags |= 0x10;
-                        gFe->speech = speech_get(0x47);
-                    }
-                    speech_box_create(gFe->speechBox, gFe->speech->speaker, gFe->speech->text, gFe->speechFrame);
-                }
-            } else if (speech_box_update(gFe->speechBox, 1, 1)) {
-                if (gFe->newJiggies) {
-                    gFe->step = STEP_AUTOSAVE;
-                } else {
-                    if (leaveKind == 3)
-                        wipe_start_full(WIPE_SHAPE, 0);
-                    gFe->step = STEP_LEAVE;
-                }
-            }
-            break;
         /* Cheato: his shop, between the speeches */
         case 0x100:
         case 0x101:
@@ -706,6 +689,31 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
                 }
             }
             break;
+        /* a jiggy race is won; one speech more when no course of the class is left */
+        case 0xEF:
+        case 0xFC:
+            if (jiggies_complete()) {
+                if (speech_box_update(gFe->speechBox, 1, 0)) {
+                    if (gGameMode.jiggyClass == 1) {
+                        unlock_flag_set(0x94);
+                        gFe->speech = speech_get(0x53);
+                    } else {
+                        unlock_flag_set(0x93);
+                        gSave.noticeFlags |= 0x10;
+                        gFe->speech = speech_get(0x47);
+                    }
+                    speech_box_create(gFe->speechBox, gFe->speech->speaker, gFe->speech->text, gFe->speechFrame);
+                }
+            } else if (speech_box_update(gFe->speechBox, 1, 1)) {
+                if (gFe->newJiggies) {
+                    gFe->step = STEP_AUTOSAVE;
+                } else {
+                    if (leaveKind == 3)
+                        wipe_start_full(WIPE_SHAPE, 0);
+                    gFe->step = STEP_LEAVE;
+                }
+            }
+            break;
         /* "TRADE PAGES?" (speech 96): no fade in */
         case 0x107:
             if (speech_box_update(gFe->speechBox, 0, 1)) {
@@ -757,25 +765,24 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
             gFe->nextState = 44;
         else
             gFe->nextState = nextState;
-        done = 1;
-    } else {
-        if (piece_seq_once(gFe->speaker, gFe->speakerSeq, 0x38)) {
-            gFe->speakerSeq = &gFe->talkSeqs[rand(gFe->talkSeqCount)];
-            gFe->speaker->seqPos = 0;
-        }
-        piece_draw(gFe->speaker, gFe->speakerX, gFe->speakerY, 0);
-        switch ((u32)gFe->speech->speaker) {
-        case SPEAKER_GRUNTY:
-#ifndef VERSION_PROTO
-        case SPEAKER_GRUNTY_2:
-#endif
-            spr_anim_loop(gFe->cauldron, 0x30);
-            spr_set_pos(gFe->cauldron, 48, 85, 0);
-            break;
-        case SPEAKER_JINJO:
-            fe_bg_scroll_update();
-            break;
-        }
+        return 1;
     }
-    return done;
+    if (piece_seq_once(gFe->speaker, gFe->speakerSeq, 0x38)) {
+        gFe->speakerSeq = &gFe->talkSeqs[rand(gFe->talkSeqCount)];
+        gFe->speaker->seqPos = 0;
+    }
+    piece_draw(gFe->speaker, gFe->speakerX, gFe->speakerY, 0);
+    switch ((u32)gFe->speech->speaker) {
+    case SPEAKER_GRUNTY:
+#ifndef VERSION_PROTO
+    case SPEAKER_GRUNTY_2:
+#endif
+        spr_anim_loop(gFe->cauldron, 0x30);
+        spr_set_pos(gFe->cauldron, 48, 85, 0);
+        break;
+    case SPEAKER_JINJO:
+        fe_bg_scroll_update();
+        break;
+    }
+    return 0;
 }

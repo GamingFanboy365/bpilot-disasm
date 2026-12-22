@@ -10,7 +10,7 @@ C for functions that do the same as the ROM but do not compile to the same bytes
 | `camera_chase.c` | the camera behind the plane, `camera_chase` | 672 / 668 |
 | `init_start_pos.c` | the planes at the start line, `init_start_pos` | 600 / 588 |
 | `racer_pal_pulse_update.c` | a plane's pulsing colours, `racer_pal_pulse_update` | 344 / 344 |
-| `speech_update.c` | the speech boxes and Cheato's shop, `speech_update` | 4676 / 4676, with data |
+| `speech_update.c` | the speech boxes and Cheato's shop, `speech_update`; in USA and Europe one pointer is kept in another register | 4656 / 4656 |
 | `act_red_zinger.c` | the Fire Egg, `act_red_zinger`; only registers and a few positions differ | 2276 / 2276 |
 | `act_player_boss.c` | the player's plane in the champion fights, `act_player_boss` | 8472 / 8360 |
 | `iwram_obj_check_hits.c` | collisions between objects, `obj_check_hits` | 4164 / 4152 |

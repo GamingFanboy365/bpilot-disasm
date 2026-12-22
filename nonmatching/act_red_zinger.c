@@ -1,9 +1,8 @@
-/* act_red_zinger (usa, 2276 bytes): NOT matching, only registers and the place of two loads differ.
+/* act_red_zinger (usa, 2276 bytes): NOT matching, only registers and the place of a few loads differ.
    Tested with test/red_zinger.py: no difference from the ROM on random states.
-   The scratch registers are one step out of turn from the second turn towards the victim on; reading
-   obj->z into a variable before "flew past" puts them right, but moves that load.
-   The ROM uses exactly one more reload register between the test of length (0x24a) and the first
-   use of &obj->pitch (0x258), which leaves no trace in the code. */
+   With the branch of the chase first ("a < 0 || b > 0") the registers are right from the turn towards the
+   victim on, but the pointer to its data stays in ip over the test, and the ROM loads it again. With "flew
+   past" first that is right, and the registers of the turns are one step out of turn. */
 /* The red zinger follows the racer in front of the one who fired it */
 #include "racer.h"
 #ifndef WEAPON_H
@@ -411,7 +410,7 @@ void init_red_zinger(struct Object *obj)
 void act_red_zinger(struct Object *obj)
 {
     struct Object *victim;
-    s32 step, dx, dy, dz, length, accel, change, x, y, z;
+    s32 step, dx, dy, dz, length, accel, x, y, z;
 
     if (RED_ZINGER(obj)->timer != 0) {
         RED_ZINGER(obj)->timer -= 2;
@@ -449,11 +448,7 @@ void act_red_zinger(struct Object *obj)
         dy = (victim->y - obj->y) >> 4;
         dz = (victim->z - obj->z) >> 4;
         b = (dx * obj->speedX >> 8) + (dy * obj->speedY >> 8) + (dz * obj->speedZ >> 8);
-        if (a >= 0 && b <= 0) {
-            /* flew past */
-            RED_ZINGER(obj)->timer = 60;
-            RED_ZINGER(obj)->state = 0;
-        } else {
+        if (a < 0 || b > 0) {
             s32 cosPitch, sinPitch, cosYaw, sinYaw;
 
             accel = RED_ZINGER(obj)->speed < RED_ZINGER(obj)->maxSpeed ? RED_ZINGER(obj)->accel : 0;
@@ -465,14 +460,10 @@ void act_red_zinger(struct Object *obj)
             length = isqrt(dx * dx + dz * dz);
             RED_ZINGER(obj)->victimDistance = length;
             if (length < 0x800) {
-                change = angle_diff_iwram(obj->pitch, ram_atan2(dx, dz)) >> 2;
-                obj->pitch -= change;
-                change = angle_diff_iwram(obj->pitch, ram_atan2(dx, dz)) >> 2;
-                obj->pitch -= change;
-                change = angle_diff_iwram(obj->yaw, -ram_atan2(dy, length)) >> 2;
-                obj->yaw -= change;
-                change = angle_diff_iwram(obj->yaw, -ram_atan2(dy, length)) >> 2;
-                obj->yaw -= change;
+                obj->pitch -= angle_diff_iwram(obj->pitch, ram_atan2(dx, dz)) >> 2;
+                obj->pitch -= angle_diff_iwram(obj->pitch, ram_atan2(dx, dz)) >> 2;
+                obj->yaw -= angle_diff_iwram(obj->yaw, -ram_atan2(dy, length)) >> 2;
+                obj->yaw -= angle_diff_iwram(obj->yaw, -ram_atan2(dy, length)) >> 2;
                 if (RACER_INFO(victim)->flags >> BIT_OF(RACER_BOOST_HOLDS) & 1) {
                     destroy_red_zinger(obj, NULL);
                 } else if (RED_ZINGER(obj)->sfx2 == -1 && victim->class == CLASS_PLAYER && RACER_INFO(victim)->index == gLocalPlayerIndex) {
@@ -483,20 +474,20 @@ void act_red_zinger(struct Object *obj)
                                                             volume, pitch, 1, 10, 0);
                 }
             } else {
-                change = angle_diff_iwram(obj->pitch, ram_atan2(dx, dz)) >> 3;
-                obj->pitch -= change;
-                change = angle_diff_iwram(obj->pitch, ram_atan2(dx, dz)) >> 3;
-                obj->pitch -= change;
-                change = angle_diff_iwram(obj->yaw, -ram_atan2(dy, length)) >> 3;
-                obj->yaw -= change;
-                change = angle_diff_iwram(obj->yaw, -ram_atan2(dy, length)) >> 3;
-                obj->yaw -= change;
+                obj->pitch -= angle_diff_iwram(obj->pitch, ram_atan2(dx, dz)) >> 3;
+                obj->pitch -= angle_diff_iwram(obj->pitch, ram_atan2(dx, dz)) >> 3;
+                obj->yaw -= angle_diff_iwram(obj->yaw, -ram_atan2(dy, length)) >> 3;
+                obj->yaw -= angle_diff_iwram(obj->yaw, -ram_atan2(dy, length)) >> 3;
             }
             sinPitch = (s16)sin_fx(obj->pitch);
             cosYaw = (s16)cos_fx(obj->yaw);
             obj->speedX = (sinPitch * cosYaw >> 12) * step >> 12;
             obj->speedY = -(step * (s16)sin_fx(obj->yaw) >> 12);
             obj->speedZ = ((s16)cos_fx(obj->pitch) * cosYaw >> 12) * step >> 12;
+        } else {
+            /* flew past */
+            RED_ZINGER(obj)->timer = 60;
+            RED_ZINGER(obj)->state = 0;
         }
         break;
     }
