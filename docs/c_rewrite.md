@@ -79,7 +79,7 @@ Things that decide a match with GCC 3.4:
 * A separate counter (`n = count; ... n++`) instead of `count + i` changes the register allocation of the whole function.
 * The order of local arrays decides their places on the stack.
 * GCC 2.9 (voxel): `x & (1 << n)` rather than `x >> n & 1`; `extern const` data stays in registers across calls; one `return` among `break`s stops the merging of the ends.
-* The compiler notices when a function defined earlier in the same file only reads; repeated calls and the order of blocks then change. Declare such functions `pure` where they are external.
+* The compiler notices when a function defined earlier in the same file only reads; repeated calls and the order of blocks then change. Declare such functions `pure` where they are external. `objtile_compact` matches only with `spr_res_is_shared` declared `pure`.
 * `blo`/`bhs` in a `switch` means the value is an enum or unsigned.
 * A `done` flag tested after the `switch` matches where an early `return` does not.
 * `cc1 -da` writes a `.bbro` dump that explains the order of blocks.

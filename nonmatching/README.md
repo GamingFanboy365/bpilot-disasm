@@ -35,7 +35,7 @@ No difference was found in 700 to 5000 states each of the drafts in the table ab
 
 ## In the running game
 
-`python3 tools/nonmatching_rom.py [-v usa|eur|proto]` builds a ROM for testing that runs the Thumb drafts in place of the originals. The originals are overwritten, so nothing can use them unnoticed. (The two ARM drafts run from IWRAM, where they do not fit. Named on the command line, `nonmatching_rom.py obj_draw_all obj_check_hits`, they are put in the ROM, too slow to play but good for the comparison of single calls below.) It runs 17 functions in each build. In the prototype `charsel_update` takes the place of `intro_scroll_update`, which matches there.
+`python3 tools/nonmatching_rom.py [-v usa|eur|proto]` builds a ROM for testing that runs the Thumb drafts in place of the originals. The originals are overwritten, so nothing can use them unnoticed. (The two ARM drafts run from IWRAM, where they do not fit. Named on the command line, `nonmatching_rom.py obj_draw_all obj_check_hits`, they are put in the ROM, too slow to play but good for the comparison of single calls below.) It runs 13 functions in USA and Europe and 14 in the prototype, where `charsel_update` is a draft too.
 
 **The same race step by step.** `test/lockstep.py` runs a race in both ROMs and changes the buttons at the same step of the game, not at the same frame of the screen. A draft that only takes more or fewer cycles can then change nothing but what depends on the time. After every 20 steps it compares the main RAM and most of the fast RAM, in blocks of 1 KB.
 
@@ -85,7 +85,7 @@ python3 nonmatching/test/ingame.py proto act_comp_player build/bpilot_proto-nonm
 | `obj_check_hits` | 143 | 93 |
 | `obj_draw_all` | 168 | 108 |
 
-`objtile_compact` was never called in what was played: it only runs when the menus are out of sprite memory. It was called by hand on the memory of 37 moments in the menus (19 USA, 18 prototype) instead, and it moved tiles in all of them.
+`objtile_compact` (it matches now, see `src/objtile.c`) was never called in what was played: it only runs when the menus are out of sprite memory. It was called by hand on the memory of 37 moments in the menus (19 USA, 18 prototype) instead, and it moved tiles in all of them.
 
 None of them differs. These tests, and random states on the prototype, found mistakes that the tests of the USA drafts could not show, all fixed:
 
@@ -95,23 +95,19 @@ None of them differs. These tests, and random states on the prototype, found mis
 * `init_player_boss` had a wrong sprite number for the prototype.
 * `objtile_compact` did not have a mistake that the prototype makes (see `docs/c_rewrite.md`).
 
-`VERSION=proto` in front of `test/small.py` or `test/speech.py` tests against the prototype: 0 of 1000 random states differ for `objtile_compact`, `scroll_update`, `pal_rotate`, `text_icon_place`, `counter_count`, `player_boss_advance` and `init_player_boss`, and 0 of 6000 for `speech_update`.
+`VERSION=proto` in front of `test/small.py` or `test/speech.py` tests against the prototype: 0 of 1000 random states differ for `scroll_update`, `pal_rotate`, `counter_count` and `player_boss_advance`, and 0 of 6000 for `speech_update`.
 
-Not reached in the game: `objtile_compact`, 4% of `speech_update` in USA (mostly loading and freeing pictures in ways that did not come up, and a speaker that no speech has), and character select with link cable in the prototype.
+Not reached in the game: 4% of `speech_update` in USA (mostly loading and freeing pictures in ways that did not come up, and a speaker that no speech has), and character select with link cable in the prototype.
 
 ## Small functions (USA)
 
-Complete. Each behaved like the ROM in 3000 to 10,000 random states with `python3 nonmatching/test/small.py <function> <draft.c> 3000`; in `scroll_update` and `objtile_compact` a few blocks were never reached, and they look dead.
+Complete. Each behaved like the ROM in 3000 to 10,000 random states with `python3 nonmatching/test/small.py <function> <draft.c> 3000`; in `scroll_update` four blocks were never reached, and they look dead.
 
 | File | What differs | Bytes, C / ROM |
 |---|---|---|
 | `small/player_boss_advance.c` | registers | 96 / 96 |
 | `small/pal_rotate.c` | registers | 138 / 138 |
-| `small/text_icon_place.c` | one register copy too many | 116 / 112 |
 | `small/counter_count.c` | three registers; the file also holds matched neighbours | 116 / 116 |
-| `small/intro_scroll_update.c` | order of the operands of two additions | 352 / 352 |
-| `small/objtile_compact.c` | order of the blocks in its second loop; also holds matched neighbours | – / 448 |
-| `small/init_player_boss.c` | registers and stack slots; also holds matched neighbours | 856 / 856 |
 | `small/scroll_update.c` | registers | 1340 / 1336 |
 
 ## Voxel prototype

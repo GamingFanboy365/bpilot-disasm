@@ -1,5 +1,9 @@
 /* Allocation of OBJ tiles, tiles shared by several sprites */
 #include "sprite.h"
+#include "gba.h"
+
+/* only reads memory, and the compiler knew: objtile_compact depends on it */
+extern s32 spr_res_is_shared(s32 id) __attribute__((pure));
 
 void objtile_map_clear(void)
 {
@@ -280,4 +284,98 @@ s32 objtile_alloc(s32 count)
     if (count > 96)
         return objtile_alloc_high(count);
     return objtile_alloc_low(count);
+}
+
+#define CpuFastCopy(src, dst, size) CpuFastSet(src, dst, (size) / 4 & 0x1FFFFF)
+
+/* Moves the tiles of the sprites together: frees them all and asks for new ones. Pictures drawn at run time (0x400) are
+ * kept in a buffer meanwhile, the others are loaded again. */
+void objtile_compact(void)
+{
+    s32 size;
+    u8 *buf = NULL;
+    u8 *end = NULL;
+    u8 *pos = NULL;
+    struct SharedTiles *shared;
+    struct Sprite *spr;
+    s32 i;
+
+    size = 0;
+    shared = gSharedTiles;
+    for (i = 9; i != -1; i--) {
+        if (shared->res != -1)
+            objtile_free(shared->tile, shared->count);
+        shared++;
+    }
+    spr = gSprArray;
+    for (i = 0; i < gSprCount; i++, spr++) {
+        if (spr->res == -1 || spr->flags & SPRF_NO_TILES)
+            continue;
+        if (spr->flags & 0x400) {
+            void *src;
+            s32 bytes;
+            u8 *next;
+
+            if (buf == NULL) {
+                buf = mem_alloc_largest(0, &size);
+                end = buf + size;
+                pos = buf;
+            }
+            src = (void *)(spr->tile * 32 + OBJ_VRAM);
+            bytes = spr->data->tileCount * 32;
+            next = pos + bytes;
+            if (next <= end) {
+                CpuFastCopy(src, pos, bytes);
+                pos = next;
+                objtile_free(spr->tile, spr->data->tileCount);
+                spr->flags |= SPRF_REDRAW;
+            }
+        } else {
+            objtile_free(spr->tile, spr->data->tileCount);
+        }
+    }
+    shared = gSharedTiles;
+    for (i = 9; i != -1; i--) {
+        if (shared->res != -1)
+            shared_tiles_load(shared, shared->res);
+        shared++;
+    }
+    pos = buf;
+    spr = gSprArray;
+    for (i = 0; i < gSprCount; i++, spr++) {
+        if (spr->res != -1) {
+#ifndef VERSION_PROTO
+            if (spr_res_is_shared(spr->res))
+                spr->flags |= SPRF_REDRAW | SPRF_NEW_TILES;
+#endif
+            if (!(spr->flags & SPRF_NO_TILES)) {
+                if (spr->flags & 0x400) {
+                    u8 *src = pos;
+#ifdef VERSION_PROTO
+                    /* mistake of the prototype: the picture goes back to its old place, not the new one */
+                    void *dst = (void *)(spr->tile * 32 + OBJ_VRAM);
+#else
+                    void *dst;
+#endif
+                    s32 bytes = spr->data->tileCount * 32;
+                    u8 *next = src + bytes;
+
+                    if (next <= end) {
+                        spr->tile = objtile_alloc(spr->data->tileCount);
+#ifndef VERSION_PROTO
+                        dst = (void *)(spr->tile * 32 + OBJ_VRAM);
+#endif
+                        pos = next;
+                        CpuFastCopy(src, dst, bytes);
+                        spr->flags |= SPRF_REDRAW;
+                    }
+                } else {
+                    spr->tile = objtile_alloc(spr->data->tileCount);
+                    spr->flags |= SPRF_REDRAW | SPRF_NEW_TILES;
+                }
+            }
+        }
+    }
+    if (buf)
+        mem_free(buf);
 }

@@ -39,6 +39,45 @@ s32 text_icon_width(u8 code)
     return 0;
 }
 
+/* The counter goes up and down again and never moves: without a free one the search runs on behind the array */
+static inline struct TextIcon *text_icon_find_free(void)
+{
+    struct TextIcon *icon = gTextIcons;
+    s32 i;
+
+    for (i = 0; i < TEXT_ICONS; i++, icon++, i--) {
+        if (icon->def == NULL)
+            return icon;
+    }
+    return NULL;
+}
+
+/* Puts a button symbol on a text sprite; returns its width */
+s32 text_icon_place(u8 code, s16 x, s16 y, struct Sprite *text, struct Font *font)
+{
+    const struct TextIconDef *def = gTextIconTable;
+    struct TextIcon *icon;
+    u32 i;
+
+    for (i = 0; i < 9; def++, i++) {
+        if (def->code == code) {
+            icon = text_icon_find_free();
+            if (icon) {
+                icon->unk2 = 0;
+                icon->text = text;
+                icon->textRes = text->res;
+                icon->def = def;
+                icon->x = x;
+                icon->y = y + font->lineHeight;
+                icon->sprite = -1;
+                return def->width;
+            }
+            break;
+        }
+    }
+    return 0;
+}
+
 /* Shows a layer and lets it blend with everything else */
 void win_bg_enable(s32 layer)
 {

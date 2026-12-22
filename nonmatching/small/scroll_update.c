@@ -1,6 +1,5 @@
-/* The scrolling of the menus and the layers that follow it. Only registers differ: the ROM has goalX, goalY and middle
- * in r0, r4 and r5; here middle is given its register first and gets r0, and the other two and the scratch registers
- * move by one. */
+/* The scrolling of the menus and the layers that follow it. Only registers differ: mostly which one is free to hold the
+ * address of gScroll for a moment. */
 #include "scroll.h"
 struct ParallaxLayer {
     u8 unk0[0x2A];
@@ -41,15 +40,13 @@ extern struct Parallax *gBgSystem;
     }
 #define ACCELERATE(speed, v, step) \
     if (v < 0) { \
-        if (speed - step < v) \
+        speed -= step; \
+        if (speed < v) \
             speed = v; \
-        else \
-            speed -= step; \
     } else { \
-        if (speed + step > v) \
+        speed += step; \
+        if (speed > v) \
             speed = v; \
-        else \
-            speed += step; \
     }
 #define STOP(speed, pos, screen, size) \
     if (speed < 0) { \
@@ -62,8 +59,9 @@ extern struct Parallax *gBgSystem;
 
 void scroll_update(void)
 {
-    s32 goalX, goalY;
     s32 middle;
+    s32 goalX, goalY;
+    s32 px, py;
     s32 i;
 
     gScroll.lastX = gScroll.x;
@@ -87,8 +85,8 @@ void scroll_update(void)
         middle = 98;
     else
         middle = 80;
-    goalX = gScroll.targetX >> 8;
-    goalY = gScroll.targetY >> 8;
+    px = gScroll.targetX >> 8;
+    py = gScroll.targetY >> 8;
     switch (gScroll.type) {
     case 0:
         break;
@@ -104,9 +102,9 @@ void scroll_update(void)
             middle = 80;
         offX = gScroll.offsetX;
         offY = gScroll.offsetY;
-        left = goalX - 120;
+        left = px - 120;
         goalX = (left + offX) << 8;
-        top = goalY - middle;
+        top = py - middle;
         goalY = (top + offY) << 8;
         if ((goalX >> 8) + 240 >= gBgSystem->width)
             goalX = (gBgSystem->width - 240) << 8;
@@ -162,8 +160,8 @@ void scroll_update(void)
         s32 zero = 0;
         s32 dx, dy, vx, vy, ex, ey;
 
-        goalX = (goalX - 120) << 8;
-        goalY = (goalY - middle) << 8;
+        goalX = (px - 120) << 8;
+        goalY = (py - middle) << 8;
         if (gScroll.moveMode == 1) {
             gScroll.x = goalX;
             gScroll.y = goalY;

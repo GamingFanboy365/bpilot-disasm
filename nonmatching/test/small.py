@@ -105,18 +105,6 @@ def pal_rotate(r):
     a, b = r.choice(((S1, S2), (S1, S2), (S1, S1), (S1, S1 + 2), (S1 + 2, S1)))
     return [(S1 - 0x200, junk(r, 0x800)), (S2 - 0x200, junk(r, 0x800))], (a, b, first, last, r.choice((1, 1, 0, -1, 2)))
 
-def text_icon_place(r):
-    # the array has four entries, but the search has no end: with all in use it goes on behind them
-    used = r.choice((0, 1, 2, 3, 4, 4, 5, 8, None))
-    icons = bytearray(junk(r, 0x14 * 9))
-    for k in range(9):
-        free = r.random() < .4 if used is None else k >= used
-        put(icons, 0x14 * k + 4, w(0 if free else r.getrandbits(32) | 1))
-    table = [struct.unpack_from('<h', ver.data, ver.addr['gTextIconTable'] - 0x08000000 + 16 * k + 4)[0] for k in range(9)]
-    code = r.choice((r.choice(table), r.choice(table), r.choice(table), r.randrange(256)))
-    return [(A('gTextIcons'), w(S1)), (S1, bytes(icons)), (S2, junk(r, 0x34)), (S3, junk(r, 0x18))], \
-        (r.getrandbits(24) << 8 | code, r.getrandbits(32), r.getrandbits(32), S2, S3)
-
 def scroll_update(r):
     R, pick = r.randint, lambda *x: r.choice(x)
     width, height = pick(240, 512, 1024, 2048, R(200, 3000)), pick(160, 256, 512, 1024, R(100, 2000))
@@ -147,46 +135,8 @@ def counter_count(r):
     p = bytearray(junk(r, 0x40)); put(p, 0x30, w(S3))
     return [(S1, bytes(o)), (S2, bytes(p)), (S3, junk(r, 0x40)), (S4, junk(r, 0x20))], (S1,)
 
-def intro_scroll_update(r):
-    R, pick = r.randint, lambda *x: r.choice(x)
-    i = bytearray(junk(r, 0x1D4)); bg = bytearray(junk(r, 0x170)); st = []; goal = [R(-0x800, 0x800) for _ in range(2)]
-    step = [R(0, 0x60) for _ in range(2)]
-    now = [pick(g, g + pick(1, -1) * s, g + R(-0x70, 0x70), g + R(-0x900, 0x900)) for g, s in zip(goal, step)]
-    put(i, 0x1AC, w(*now, *[pick(R(-0x1000, 0x1000), R(-0x100000, 0x100000)) for _ in range(2)], S3))
-    for k in range(4):
-        put(bg, 0x18 + 0x54 * k + 4, w(S4 + 0x10 * k)); put(bg, 0x18 + 0x54 * k + 0x30, h(pick(0x100, 0x80, R(0, 0x2000))))
-        st.append((S4 + 0x10 * k, h(R(1, 64), R(1, 64))))
-    return st + [(A('gIntro'), w(S1)), (S1, bytes(i)), (A('gBgSystem'), w(S2)), (S2, bytes(bg)), (S3, w(*step, *goal))], ()
-
-def objtile_compact(r):
-    pick = lambda *x: r.choice(x)
-    n = pick(0, -1, 1, 2, r.randrange(80), r.randrange(20)); st = []; few = r.random() < .5
-    for k in range(16):
-        st.append((S3 + 0x10 * k, h(r.getrandbits(16), r.getrandbits(16), pick(0, 1, 4, 16, 64) if few else r.randrange(65), 0)))
-    for k in range(80):
-        b = bytearray(junk(r, 0x34)); flags = r.getrandbits(32) & ~0x400400
-        flags |= pick(0, 0, 0, 0x400000) | pick(0, 0x400)
-        put(b, 0, w(S3 + 0x10 * r.randrange(16))); put(b, 0xC, h(pick(-1, r.randrange(189), r.randrange(189)))); put(b, 0x10, h(r.randrange(0x3C0))); put(b, 0x14, w(flags))
-        st.append((LIST + 0x34 * k, bytes(b)))
-    shared = b''.join(h(pick(-1, r.randrange(189)), r.randrange(0x400), r.randrange(64), r.getrandbits(16)) for _ in range(11))
-    vram = random.Random(r.random()).randbytes(0x8000)
-    return st + [(A('gSharedTiles'), w(S1)), (S1, shared), (A('gSprArray'), w(LIST)), (A('gSprCount'), h(n)), (0x06010000, vram)], ()
-
-def init_player_boss(r):
-    nodes = bytearray(junk(r, 0x2C * 16)); p = r.choice((.15, .5, 1))
-    for k in range(16):
-        # only the low byte of the flag counts
-        put(nodes, 0x2C * k + 0x28, bytes((r.randrange(1, 256) if k == 0 or r.random() < p else 0,)) + junk(r, 3))
-    data = bytearray(junk(r, 0xA0)); put(data, 4, w(r.randrange(8))); obj = bytearray(junk(r, 0xA4)); put(obj, 0xA0, w(S2))
-    st = [(S1, bytes(obj)), (S2, bytes(data)), (S3, junk(r, 0x74)), (S4, bytes(nodes)), (A('gPlayerPads'), junk(r, 12 * 8)),
-          (A('gPlayerBossAi'), junk(r, 0x208)), (A('gBossPathNodes'), w(S4)), (A('gBossPathHeader'), h(r.randrange(16)))]
-    for k in range(1, 23):
-        st += [(LIST + 0x100 * k, junk(r, 0xA0) + w(BUF + 0x40 * k)), (BUF + 0x40 * k, junk(r, 0x40))]
-    return st, (S1,)
-
-STATES = {f.__name__: f for f in (link_keys_exchange, feobj_create, player_boss_advance, pal_rotate, text_icon_place, scroll_update,
-                                  counter_count, intro_scroll_update, objtile_compact, init_player_boss)}
-RESULT = {'feobj_create', 'text_icon_place', 'intro_scroll_update'}     # the others return nothing
+STATES = {f.__name__: f for f in (link_keys_exchange, feobj_create, player_boss_advance, pal_rotate, scroll_update, counter_count)}
+RESULT = {'feobj_create'}     # the others return nothing
 
 
 def blocks(entry):

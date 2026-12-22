@@ -48,7 +48,6 @@ def main():
     files, at = drafts(), FREE
     if v == 'proto':
         files.update(PROTO)
-        del files['intro_scroll_update']            # matches there: src/intro_scroll.c
     for i, x in enumerate(args):
         if '=' in x:
             args[i], f = x.split('=')
