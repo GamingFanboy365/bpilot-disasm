@@ -15,6 +15,7 @@ The '''September 29, 2004 prototype''' is an unfinished build of ''[[Banjo-Pilot
 * The options menu has a language setting, which the American release leaves out.
 * Beating a champion awards no pages.
 * The player's plane does not smoke and fall when a champion has used up its energy, as it does in the release.
+* A racer that shakes off a Fire Egg with a Golden Feather stays marked as caught. Until a loop, a speed boost, a hit or a dropped Ice Egg clears the mark, Fire Eggs and the Saucer of Peril vanish when they reach that racer.
 * Steering against the edge of the track keeps its full effect. In the release it fades while the plane touches the edge.
 * Characters' voices play at a fixed pitch without pauses; the release varies both.
 * In Time Trial, the names of the race and lap record holders are swapped while moving through the course list.

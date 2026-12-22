@@ -135,12 +135,12 @@ void boss_on_hit(struct Object *obj, struct Object *other)
 #else
     gamesfx_play_at(obj->x, obj->y, obj->z, 0xDF, 63, 0x10000, 2, 4, 0);
 #endif
-    if (RACER_INFO(obj)->flags & 0x1000)
+    if (RACER_INFO(obj)->flags & RACER_INVINCIBLE)
         return;
     racer_flash_palette(obj);
-    if (RACER_INFO(obj)->flags & 0x4002180)
+    if (RACER_INFO(obj)->flags & (RACER_HIT | RACER_HIT_SPIN | RACER_WOBBLE | RACER_BEATEN))
         return;
-    RACER_INFO(obj)->flags |= 0x200000;
+    RACER_INFO(obj)->flags |= RACER_SHAKE;
     RACER_INFO(obj)->hitShakeTimer = 20;
     gBossAi.hitTimer = 0;
     i = 0;
@@ -173,7 +173,7 @@ void boss_on_hit(struct Object *obj, struct Object *other)
     damage = gBossDamageFactor[i] * 0xCCC >> 12;
     BOSS_HEALTH(obj) -= damage;
     if (BOSS_HEALTH(obj) <= 0) {
-        RACER_INFO(obj)->flags |= 0x4000000;
+        RACER_INFO(obj)->flags |= RACER_BEATEN;
         gBossAi.spinSpeed = 0;
         gBossAi.hitSpeed = 0;
         gBossAi.spin = 0;

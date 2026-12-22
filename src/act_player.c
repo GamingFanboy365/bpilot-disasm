@@ -52,7 +52,7 @@ void player_start_boost(struct Object *obj, s32 a, s32 b, s32 c, s32 d, s32 e)
     racer->engineState = 1;
 #endif
     info = RACER_INFO(obj);
-    info->flags = (info->flags & ~0xC00) | 0x1000040;
+    info->flags = (info->flags & ~RACER_CAUGHT) | (RACER_BOOST | RACER_BOOST_HOLDS);
     info->keyTime = 0;
     pad = &gPlayerPads[info->index];
     if (e) {
@@ -86,7 +86,7 @@ void ghost_booster_blue(struct Object *obj, s32 next, s32 stunt, s32 heading, s3
     racer->trailKind = 1;
     racer->boostKind = 0;
     racer->repressStage = 0;
-    RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags & ~0xC00) | 0x1000040;
+    RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags & ~RACER_CAUGHT) | (RACER_BOOST | RACER_BOOST_HOLDS);
     RACER_INFO(obj)->keyTime = 0;
 }
 
@@ -162,7 +162,7 @@ void player_hit(struct Object *obj, struct Racer *racer, s32 pieces)
     racer->stuntAccel = -5;
     racer->hitBounces = 0;
     racer->hitStage = 0;
-    RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags | RACER_HIT) & 0xFFBFB3CF;
+    RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags | RACER_HIT) & ~(RACER_LOOP | RACER_ROLL | RACER_CAUGHT | RACER_LOOP_ESCAPE | RACER_LOOP_REWARD);
     if (!pieces) return; {
         heading = RACER_INFO(obj)->heading;
         cos = (s16)cos_fx(heading);
@@ -196,7 +196,7 @@ s32 player_hit_spin(struct Object *obj, s32 attacker, s32 shake, s32 spin)
     s32 gravity, time, hit;
 
     hit = 0;
-    if (!(RACER_INFO(obj)->flags & (0x800000 | RACER_HIT | RACER_HIT_SPIN | RACER_INVINCIBLE))) {
+    if (!(RACER_INFO(obj)->flags & (RACER_AUTOPILOT | RACER_HIT | RACER_HIT_SPIN | RACER_INVINCIBLE))) {
         racer = &gRacerData[RACER_INFO(obj)->index];
         if (spin) {
             if (racer->boostState) {
@@ -214,7 +214,7 @@ s32 player_hit_spin(struct Object *obj, s32 attacker, s32 shake, s32 spin)
             if (rng_b_u16() & 1)
                 racer->spinPitchSpeed = -racer->spinPitchSpeed;
             racer->engineState = 7;
-            RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags | RACER_HIT_SPIN) & 0xFFBFB3CF;
+            RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags | RACER_HIT_SPIN) & ~(RACER_LOOP | RACER_ROLL | RACER_CAUGHT | RACER_LOOP_ESCAPE | RACER_LOOP_REWARD);
 #ifndef VERSION_PROTO
             racer->atTop = 0;
 #endif
@@ -262,7 +262,7 @@ void player_touch_booster_autopilot(struct Object *obj)
     racer->curveZ[3] = p3->z << 8;
     racer->firstPoint = 0;
     racer->curvePoint = 3;
-    RACER_INFO(obj)->flags |= 0x800000;
+    RACER_INFO(obj)->flags |= RACER_AUTOPILOT;
     racer->autopilotStage = 0;
     racer->autopilotHeading = obj->pitch;
     racer->unk158 = 0;
@@ -315,7 +315,7 @@ void player_touch_booster_blue(struct Object *obj, struct Object *booster)
     racer->trailKind = 1;
     racer->boostKind = 0;
     racer->repressStage = 0;
-    RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags & ~0xC00) | 0x1000040;
+    RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags & ~RACER_CAUGHT) | (RACER_BOOST | RACER_BOOST_HOLDS);
     RACER_INFO(obj)->keyTime = 0;
 }
 
@@ -404,7 +404,7 @@ void react_player(struct Object *obj, struct Object *other)
         racer->atBottom = 0;
 #endif
         if (obj->forwardSpeed < 0) {
-            if (bit_get(RACER_INFO(obj)->flags, 12) && !bit_get(RACER_INFO(other)->flags, 12)) {
+            if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_INVINCIBLE)) && !bit_get(RACER_INFO(other)->flags, BIT_OF(RACER_INVINCIBLE))) {
                 OBJ_TOUCHED(obj) = other;
                 RACER_INFO(obj)->flags &= ~RACER_ON_ROUTE;
             } else {
@@ -417,14 +417,14 @@ void react_player(struct Object *obj, struct Object *other)
                     gamesfx_play_at(obj->x, obj->y, obj->z, BUMP_SFX, 0x7F, 0x10000, 2, 10, 0);
             }
         } else {
-            if (bit_get(RACER_INFO(other)->flags, 12)) {
+            if (bit_get(RACER_INFO(other)->flags, BIT_OF(RACER_INVINCIBLE))) {
                 if (player_hit_spin(obj, RACER_INFO(other)->index, 0, 0)) {
                     voice_hit_victim(other, obj);
                     voice_hit_attacker(other, obj);
                     if (gGameSetup.mode == 6)
                         racer_take_damage(obj, 0x2666);
                 }
-            } else if (bit_get(RACER_INFO(obj)->flags, 17)) {
+            } else if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_AIMED_AT))) {
                 if (RACER_INFO(obj)->index == gLocalPlayerIndex)
                     gamesfx_play(0xCE, 0x7F, 0x10000, 1, 10, 0);
                 else if (RACER_INFO(other)->index != gLocalPlayerIndex)
@@ -437,7 +437,7 @@ void react_player(struct Object *obj, struct Object *other)
         racer->atBottom = 0;
 #endif
         if (obj->forwardSpeed < 0) {
-            if (bit_get(RACER_INFO(obj)->flags, 12) && !bit_get(RACER_INFO(other)->flags, 12)) {
+            if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_INVINCIBLE)) && !bit_get(RACER_INFO(other)->flags, BIT_OF(RACER_INVINCIBLE))) {
                 OBJ_TOUCHED(obj) = other;
                 RACER_INFO(obj)->flags &= ~RACER_ON_ROUTE;
             } else {
@@ -448,12 +448,12 @@ void react_player(struct Object *obj, struct Object *other)
                     gamesfx_play(BUMP_SFX, 0x7F, 0x10000, 1, 10, 0);
             }
         } else {
-            if (bit_get(RACER_INFO(other)->flags, 12)) {
+            if (bit_get(RACER_INFO(other)->flags, BIT_OF(RACER_INVINCIBLE))) {
                 if (player_hit_spin(obj, RACER_INFO(other)->index, 0, 0)) {
                     voice_hit_victim(other, obj);
                     voice_hit_attacker(other, obj);
                 }
-            } else if (bit_get(RACER_INFO(obj)->flags, 17)) {
+            } else if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_AIMED_AT))) {
                 if (RACER_INFO(obj)->index == gLocalPlayerIndex)
                     gamesfx_play(0xCE, 0x7F, 0x10000, 1, 10, 0);
                 else
@@ -463,7 +463,7 @@ void react_player(struct Object *obj, struct Object *other)
         break;
     case 4:
         OBJ_TOUCHED(obj) = other;
-        if (!(RACER_INFO(obj)->flags & (0x800000 | RACER_HIT | RACER_HIT_SPIN | RACER_INVINCIBLE))) {
+        if (!(RACER_INFO(obj)->flags & (RACER_AUTOPILOT | RACER_HIT | RACER_HIT_SPIN | RACER_INVINCIBLE))) {
             player_hit(obj, racer, 1);
             if (RACER_INFO(obj)->index == gLocalPlayerIndex)
                 gamesfx_play(0x8D, 0x7F, 0x10000, 1, 10, 0);

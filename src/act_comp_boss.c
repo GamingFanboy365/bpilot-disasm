@@ -238,7 +238,7 @@ static inline void boss_fall(struct Object *obj, struct BossAi *ai)
             ai->hitSpeed = 0;
             ai->spinSpeed = 0;
             ai->spin = 0;
-            RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags & ~0x4000000) | 0x8000000;
+            RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags & ~RACER_BEATEN) | RACER_CRASHED;
         }
         ai->hitSpeed += ai->spinSpeed * 2;
         ai->pathPosY = y;
@@ -546,9 +546,9 @@ void act_comp_boss(struct Object *obj)
         } else {
             boss_weave(obj, ai);
         }
-        if (bit_get(RACER_INFO(obj)->flags, 7))
+        if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_HIT)))
             boss_spin(obj, ai);
-        else if (bit_get(RACER_INFO(obj)->flags, 26))
+        else if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_BEATEN)))
             boss_fall(obj, ai);
         else
             boss_move_up_down(obj, ai);
@@ -614,7 +614,7 @@ s32 boss_take_hit(struct Object *obj, s32 attacker, s32 damage)
     s32 factor;
     s32 result = 0;
 
-    if (!(RACER_INFO(obj)->flags & 0x4001180)) {
+    if (!(RACER_INFO(obj)->flags & (RACER_HIT | RACER_HIT_SPIN | RACER_INVINCIBLE | RACER_BEATEN))) {
         i = 0;
         switch (gGameSetup.course - 0x20) {
         case 0:
@@ -645,14 +645,14 @@ s32 boss_take_hit(struct Object *obj, s32 attacker, s32 damage)
         factor = gBossDamageFactor[i];
         BOSS_HEALTH(obj) -= damage * factor >> 12;
         if (BOSS_HEALTH(obj) <= 0) {
-            RACER_INFO(obj)->flags |= 0x4000000;
+            RACER_INFO(obj)->flags |= RACER_BEATEN;
             ai->spinSpeed = 0;
             ai->hitSpeed = 0;
             ai->spin = 0;
             ai->climb = 0;
             ai->engineState = 7;
         } else {
-            RACER_INFO(obj)->flags |= 0x80;
+            RACER_INFO(obj)->flags |= RACER_HIT;
             ai->spinSpeed = -15;
             ai->hitSpeed = ai->climb;
             ai->spin = 0;

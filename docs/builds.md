@@ -34,6 +34,7 @@ USA and Europe are the same program with small changes. One difference is known:
 * **Item odds**: one column of one table. In the 3-player dogfight table the third place added up to 90; the release raised the Golden Feather and Mumbo's Head from 20 to 25 each. (The 4-player table's last column adds up to 95 in every build.)
 * **Music**: 31 songs against 34. Witchyworld plays the music of Hailfire Peaks; its own song is in the ROM and used only by the front end. The battle maps use race songs, while the release has a song for them.
 * **Sound effects**: 440 against 452.
+* **Fire Egg and Golden Feather**: a Fire Egg that has caught a plane is shaken off by invincibility in both. The prototype forgets to clear the mark "caught" (`RACER_CAUGHT_RED`), and a homing shot that reaches a marked plane just vanishes (`react_red_zinger`, `react_blue_zinger`). So the plane stays safe from Fire Eggs and the Saucer of Peril until a loop, a boost, a hit or a dropped Ice Egg clears the mark (`act_red_zinger`; read from the code). The release clears it.
 * **Credits**: started by hand, the credits show a corrupted, dead screen. The release shows them properly. Reaching them by finishing the Grunty GP was not tested.
 * **Ostriches**: two on Terrydactyland that the release removed.
 * **Starting grid**: the computer's racers are sorted by a bias against each character, lowest first, with the human players behind them (`race_grid_setup`). The three functions that could set the bias, one of them from *Diddy Kong Pilot*'s table of rivalries, have no caller.

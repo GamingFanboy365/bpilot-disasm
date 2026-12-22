@@ -1,6 +1,6 @@
 # How the planes fly
 
-From the USA release. `act_player` and `player_track_edges` are matched C in `src/`; the rest is read from the complete drafts in [`nonmatching/`](../nonmatching/README.md), which behave like the ROM in tests but were not checked by playing. A call covers two steps of 1/60 s, so the game applies most changes twice per call.
+From the USA release. `act_player` and `player_track_edges` are matched C in `src/`; the rest is read from the complete drafts in [`nonmatching/`](../nonmatching/README.md), which behave like the ROM in random tests and in real races. A call covers two steps of 1/60 s, so the game applies most changes twice per call.
 
 ## Speed
 
@@ -31,7 +31,18 @@ From the USA release. `act_player` and `player_track_edges` are matched C in `sr
 * **Start boost:** `act_player` counts how long A is held before the start (2 per call, back to 0 when A is let go). A count of **10 to 40** when the race starts gives a boost, so A has to go down about a sixth to two thirds of a second before the start and stay down.
 * A boost has four phases: a short hold-back, the rise (`0x3332` a call), full power, and the fade (`0x1000` a call). Full power lasts longer with a higher item level.
 * **Second press:** in the hold-back phase of some boosts (`boostKind` 2) the player can let go of A and press it again. If the count is then between 6 and 20, the boost lasts its full time instead of 0.8 of it, and the throttle stays open by itself.
-* A ring collected before a loop starts a boost at three quarters of the loop.
+* **Reward for an escape:** a loop that shakes off a homing shot at the last moment gives a boost at three quarters of the loop. See below.
+
+## Shaking off a homing shot
+
+The Fire Egg (`act_red_zinger`) and the Saucer of Peril (`act_blue_zinger`) do not hit at once. They catch the plane (`RACER_CAUGHT_RED`, `RACER_CAUGHT_BLUE`), stay behind it and count from 60 down by 2 a call: one second. At 0 they hit.
+
+* **A loop** (L and down) clears both flags, and the shot is gone. If fewer than 15 are left of the 60, so in the last quarter of a second, `RACER_LOOP_REWARD` is set and the loop ends in a boost.
+* **Dropping an Ice Egg** (`act_yellow_zinger`) clears the flags as well. The computer's planes do this: a plane that is caught uses its Ice Egg at once.
+* A second homing shot that reaches the plane during such a loop hits at once.
+* Invincibility also gets rid of the shot, and starting a boost clears the flags too.
+* A shot that is still behind gives up when it comes close to a plane whose boost does not fade yet (`RACER_BOOST_HOLDS`).
+* The barrel roll does nothing to these flags.
 
 ## The computer's planes (`act_comp_player`)
 
@@ -42,7 +53,7 @@ It lacks walls, stunts, slowing ground and the height zones. A boost has no hold
 **Catch-up:** the forward speed is multiplied by `0x10000` + a handicap that follows the race:
 
 * While the first player is in the first four, the handicap grows with the player's lead over that plane.
-* If the first player is fifth or lower, it goes to 0, or to `-0x8000` (**half speed**) once a value of the player (`RacerInfo` + `0x80`, meaning not known) is over `0x4AF`. This slowing down is left out when `gGameSetup.raceKind` is 1 to 5.
+* If the first player is fifth or lower, it goes to 0, or towards `-0x8000` (**half speed**) once the player has been **in the last place for 20 seconds** (`RacerInfo.lastTicks` over 1199, 2 per call). It ends when the player passes somebody. The time only counts in single-player races, and `gGameSetup.raceKind` must be 0: Bottles GP and Quickrace in the normal class, not Grunty, Endurance or Jinjo.
 
 It changes gradually, by at most 128 a step.
 

@@ -271,7 +271,7 @@ static inline void boss_start_roll(struct Object *obj, struct Pb *boss, struct P
         boss->rollSpeed = 0;
         boss->rolling = 1;
         boss->rollAccel = pad->steer * -0x80 >> 8;
-        RACER_INFO(obj)->flags |= 0x20;
+        RACER_INFO(obj)->flags |= RACER_ROLL;
         boss->engineState = 3;
     }
 }
@@ -556,7 +556,7 @@ static inline s32 boss_climb(struct Object *obj, struct Pb *boss, struct Pad *pa
     s32 low = boss->minY + 500;
     s32 target, speed, diff, next, move, left;
 
-    if (RACER_INFO(obj)->flags & RACER_ON_ROUTE && !(RACER_INFO(obj)->flags & 0x4000180))
+    if (RACER_INFO(obj)->flags & RACER_ON_ROUTE && !(RACER_INFO(obj)->flags & (RACER_HIT | RACER_HIT_SPIN | RACER_BEATEN)))
         boss->climb = obj->verticalSpeed;
     if (pad->pitch > 0) {
         if (!boss->atTop)
@@ -711,7 +711,7 @@ static inline void boss_roll(struct Object *obj, struct Pb *boss)
             boss->rollSpeed = 0;
             boss->rollAccel = 0;
             next = 0;
-            RACER_INFO(obj)->flags &= ~0x20;
+            RACER_INFO(obj)->flags &= ~RACER_ROLL;
             boss->engineState = 1;
         } else if (boss->rollAccel > 0 && roll <= 0x8000 && next >= 0x8000) {
             step = 0x10000 - next;
@@ -790,7 +790,7 @@ static inline void boss_fall(struct Object *obj, struct Pb *boss)
             boss->fallAccel = 0;
             boss->fallTimer = 0;
             boss->fallSpeed = 0;
-            RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags & ~0x4000000) | 0x8000000;
+            RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags & ~RACER_BEATEN) | RACER_CRASHED;
         }
         boss->fallSpeed += boss->fallAccel * 2;
         boss->pathPosY = y;
@@ -1003,7 +1003,7 @@ void act_player_boss(struct Object *obj)
         boss_roll(obj, boss);
         boss_shake(obj, boss);
 #ifndef VERSION_PROTO
-        if (RACER_INFO(obj)->flags & 0x4000000)
+        if (RACER_INFO(obj)->flags & RACER_BEATEN)
             boss_fall(obj, boss);
 #endif
         break;
@@ -1070,7 +1070,7 @@ void act_player_boss(struct Object *obj)
             RACER_INFO(obj)->hitShakeTimer -= 2;
         }
     }
-    if (RACER_INFO(obj)->flags & 0x100000)
+    if (RACER_INFO(obj)->flags & RACER_FLASH)
         racer_flash_update(obj);
     boss_engine_sound(obj, boss);
     boss_change_places(obj, boss);
@@ -1127,9 +1127,9 @@ void act_player_boss(struct Object *obj)
     case 1:
     case 3:
         if ((u16)RACER_INFO(obj)->item == 0 && bit_get(pad->held, KEY_B))
-            RACER_INFO(obj)->flags |= 2;
+            RACER_INFO(obj)->flags |= RACER_USE_ITEM;
         else if ((u16)RACER_INFO(obj)->item != 0 && bit_get(pad->pressed, KEY_B))
-            RACER_INFO(obj)->flags |= 2;
+            RACER_INFO(obj)->flags |= RACER_USE_ITEM;
         weaponbossManager(obj);
     case 2:
     case 4:

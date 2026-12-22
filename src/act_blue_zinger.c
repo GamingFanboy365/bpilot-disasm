@@ -249,7 +249,7 @@ void act_blue_zinger(struct Object *obj)
         obj->speedX = (sinPitch * cosYaw >> 12) * step >> 12;
         obj->speedY = -(step * (s16)sin_fx(obj->yaw) >> 12);
         obj->speedZ = ((s16)cos_fx(obj->pitch) * cosYaw >> 12) * step >> 12;
-        if (length < 0x800 && RACER_INFO(victim)->flags >> 24 & 1) {
+        if (length < 0x800 && RACER_INFO(victim)->flags >> BIT_OF(RACER_BOOST_HOLDS) & 1) {
             destroy_blue_zinger(obj, NULL);
         } else if (BLUE_ZINGER(obj)->sfx2 == -1 && length < 0x800 && victim->class == CLASS_PLAYER && RACER_INFO(victim)->index == gLocalPlayerIndex) {
             s32 sfxPitch = blue_zinger_sfx_pitch2_cb(obj);
@@ -262,19 +262,19 @@ void act_blue_zinger(struct Object *obj)
     }
     case 3:
         victim = gRacerObjects[BLUE_ZINGER(obj)->victim];
-        if (!(RACER_INFO(victim)->flags & 0x800) || RACER_INFO(victim)->flags >> 12 & 1) {
+        if (!(RACER_INFO(victim)->flags & RACER_CAUGHT_BLUE) || RACER_INFO(victim)->flags >> BIT_OF(RACER_INVINCIBLE) & 1) {
 #ifndef VERSION_PROTO
-            RACER_INFO(victim)->flags &= ~0x800;
+            RACER_INFO(victim)->flags &= ~RACER_CAUGHT_BLUE;
 #endif
             destroy_blue_zinger(obj, victim);
-            if (RACER_INFO(victim)->flags >> 14 & 1) {
+            if (RACER_INFO(victim)->flags >> BIT_OF(RACER_LOOP_ESCAPE) & 1) {
                 if (BLUE_ZINGER(obj)->timer < 15)
-                    RACER_INFO(victim)->flags |= 0x400000;
+                    RACER_INFO(victim)->flags |= RACER_LOOP_REWARD;
             }
         } else if (BLUE_ZINGER(obj)->timer == 0) {
             s32 hit = 0;
 
-            RACER_INFO(victim)->flags &= ~0x800;
+            RACER_INFO(victim)->flags &= ~RACER_CAUGHT_BLUE;
             destroy_blue_zinger(obj, victim);
             if (victim->class == CLASS_PLAYER)
                 hit = player_hit_spin(victim, BLUE_ZINGER(obj)->owner, 0, 0);
@@ -283,7 +283,7 @@ void act_blue_zinger(struct Object *obj)
             if (hit) {
                 voice_hit_victim(gRacerObjects[BLUE_ZINGER(obj)->owner], victim);
                 voice_hit_attacker(gRacerObjects[BLUE_ZINGER(obj)->owner], victim);
-                RACER_INFO(victim)->flags |= 0x2000;
+                RACER_INFO(victim)->flags |= RACER_WOBBLE;
                 RACER_INFO(victim)->wobbleTimer = 200;
             }
         } else {
@@ -396,22 +396,22 @@ void act_blue_zinger(struct Object *obj)
 void react_blue_zinger(struct Object *obj, struct Object *other)
 {
     if (other->class == CLASS_PLAYER) {
-        if (RACER_INFO(other)->flags & 0x4000) {
+        if (RACER_INFO(other)->flags & RACER_LOOP_ESCAPE) {
             destroy_blue_zinger(obj, other);
             if (player_hit_spin(other, BLUE_ZINGER(obj)->owner, 0, 0)) {
-                RACER_INFO(other)->flags |= 0x2000;
+                RACER_INFO(other)->flags |= RACER_WOBBLE;
                 RACER_INFO(other)->wobbleTimer = 200;
                 voice_hit_victim(gRacerObjects[BLUE_ZINGER(obj)->owner], other);
                 voice_hit_attacker(gRacerObjects[BLUE_ZINGER(obj)->owner], other);
             }
-        } else if (RACER_INFO(other)->flags & 0xD80) {
+        } else if (RACER_INFO(other)->flags & (RACER_HIT | RACER_HIT_SPIN | RACER_CAUGHT)) {
             destroy_blue_zinger(obj, other);
         } else {
             BLUE_ZINGER(obj)->state = 3;
             BLUE_ZINGER(obj)->victim = RACER_INFO(other)->index;
             BLUE_ZINGER(obj)->timer = 60;
             obj_remove_vector_hit(obj);
-            RACER_INFO(other)->flags |= 0x800;
+            RACER_INFO(other)->flags |= RACER_CAUGHT_BLUE;
             gamesfx_stop(&BLUE_ZINGER(obj)->flySfx);
             gamesfx_stop(&BLUE_ZINGER(obj)->sfx2);
             if (BLUE_ZINGER(obj)->id == gBlueZingerBuzzOwner) {
@@ -422,12 +422,12 @@ void react_blue_zinger(struct Object *obj, struct Object *other)
                 BLUE_ZINGER(obj)->catchSfx = gamesfx_play(0xFB, 180, 0x10000, 1, 10, 0);
         }
     } else if (other->class == CLASS_COMPUTER) {
-        if (!(RACER_INFO(other)->flags & 0xD80)) {
+        if (!(RACER_INFO(other)->flags & (RACER_HIT | RACER_HIT_SPIN | RACER_CAUGHT))) {
             BLUE_ZINGER(obj)->state = 3;
             BLUE_ZINGER(obj)->victim = RACER_INFO(other)->index;
             BLUE_ZINGER(obj)->timer = 60;
             obj_remove_vector_hit(obj);
-            RACER_INFO(other)->flags |= 0x800;
+            RACER_INFO(other)->flags |= RACER_CAUGHT_BLUE;
             gamesfx_stop(&BLUE_ZINGER(obj)->flySfx);
             if (BLUE_ZINGER(obj)->id == gBlueZingerBuzzOwner) {
                 gBlueZingerBuzzOwner = -1;

@@ -49,7 +49,7 @@ void act_battle_monitor(struct Object *obj)
 #endif
         for (i = 0; i < gRacePlayerCount; i++) {
             racer = gRacerObjects[i];
-            if (!bit_get(RACER_DATA(racer)->flags, 18 /* out */)) {
+            if (!bit_get(RACER_DATA(racer)->flags, 18 /* RACER_OUT */)) {
                 if (RACER_DATA(racer)->energy <= 0) {
                     RACER_DATA(racer)->finished = 1;
                     racer_battle_out(racer);

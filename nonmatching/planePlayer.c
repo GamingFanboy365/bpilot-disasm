@@ -175,7 +175,7 @@ static inline void plane_vertical(struct Object *obj, struct Racer *racer, struc
     obj->speedY = step;
 }
 
-/* L and down: a circle; after three quarters a booster that was collected before the loop goes off */
+/* L and down: a circle; after three quarters it gives a boost if it shook off a zinger at the last moment (RACER_LOOP_REWARD) */
 static inline void plane_loop(struct Object *obj, struct Racer *racer)
 {
     s32 step, angle, next;
@@ -188,12 +188,12 @@ static inline void plane_loop(struct Object *obj, struct Racer *racer)
         racer->stuntAccel = 0;
         racer->stuntSpeed = 0;
         racer->hitState = 0;
-        RACER_INFO(obj)->flags &= ~0x4010;
+        RACER_INFO(obj)->flags &= ~(RACER_LOOP | RACER_LOOP_ESCAPE);
         racer->engineState = 1;
         next = 0;
     } else if (step < 0 && angle >= -0xC000 && next <= -0xC000) {
-        if (RACER_INFO(obj)->flags & 0x400000) {
-            RACER_INFO(obj)->flags &= ~0x400000;
+        if (RACER_INFO(obj)->flags & RACER_LOOP_REWARD) {
+            RACER_INFO(obj)->flags &= ~RACER_LOOP_REWARD;
             if (RACER_INFO(obj)->index == gLocalPlayerIndex)
                 gamesfx_play(0x8C, 0x7F, 0x10000, 1, 10, 0);
             racer->boostStunt = 2;
@@ -205,7 +205,7 @@ static inline void plane_loop(struct Object *obj, struct Racer *racer)
             racer->trailKind = 1;
             racer->boostKind = 0;
             racer->repressStage = 0;
-            RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags & ~0xC00) | 0x1000040;
+            RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags & ~RACER_CAUGHT) | (RACER_BOOST | RACER_BOOST_HOLDS);
             RACER_INFO(obj)->keyTime = 0;
         }
     } else {
@@ -426,7 +426,7 @@ void planePlayer(struct Object *obj, struct Racer *racer, struct Pad *pad)
 
     /* Speed. 0x10000 is the top speed of the character, 0x13333 with the invincibility, 0x8000 while it wobbles */
     /* the ROM tests the flag only once here, but keeps speed on the stack as this switch does */
-    switch (bit_get(RACER_INFO(obj)->flags, 16)) {
+    switch (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_ON_ROUTE))) {
     case 1:
         speed = obj->forwardSpeed * racer->speedScale >> 12;
         break;
@@ -436,7 +436,7 @@ void planePlayer(struct Object *obj, struct Racer *racer, struct Pad *pad)
     }
     step = speed >> 11;
 
-    if (bit_get(RACER_INFO(obj)->flags, 12)) {
+    if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_INVINCIBLE))) {
         if (speed < 0) {
             accel = 655;
             limit = 0x13333;
@@ -463,7 +463,7 @@ void planePlayer(struct Object *obj, struct Racer *racer, struct Pad *pad)
             else
                 limit = racer->cruiseSpeed;
         }
-    } else if (bit_get(RACER_INFO(obj)->flags, 13)) {
+    } else if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_WOBBLE))) {
         if (speed < 0) {
             accel = 655;
             limit = 0x8000;
@@ -562,15 +562,15 @@ void planePlayer(struct Object *obj, struct Racer *racer, struct Pad *pad)
         }
         racer->floorShake = (speed * floor >> 16) * 600 >> 16;
         if (level) {
-            if (!(RACER_INFO(obj)->flags & 0x200))
-                RACER_INFO(obj)->flags |= 0x200;
+            if (!(RACER_INFO(obj)->flags & RACER_SLOW_FLOOR))
+                RACER_INFO(obj)->flags |= RACER_SLOW_FLOOR;
             if (racer->engineState == 2)
                 racer->engineState = 10;
         } else if (racer->engineState == 11) {
             racer->engineState = 1;
         }
-    } else if (RACER_INFO(obj)->flags & 0x200) {
-        RACER_INFO(obj)->flags &= ~0x200;
+    } else if (RACER_INFO(obj)->flags & RACER_SLOW_FLOOR) {
+        RACER_INFO(obj)->flags &= ~RACER_SLOW_FLOOR;
         if (racer->engineState == 11)
             racer->engineState = 1;
     }

@@ -37,20 +37,36 @@ No difference was found in 700 to 5000 states each of the drafts in the table ab
 
 `python3 tools/nonmatching_rom.py [-v usa|eur|proto]` builds a ROM for testing that runs the Thumb drafts in place of the originals. The originals are overwritten, so nothing can use them unnoticed. (The two ARM drafts run from IWRAM, where they do not fit. Named on the command line, `nonmatching_rom.py obj_draw_all obj_check_hits`, they are put in the ROM, too slow to play but good for the comparison of single calls below.) It runs 17 functions in each build. In the prototype `charsel_update` takes the place of `intro_scroll_update`, which matches there.
 
-**Same buttons in both ROMs**, comparing pictures and the data of the racers and the race setup:
+**The same race step by step.** `test/lockstep.py` runs a race in both ROMs and changes the buttons at the same step of the game, not at the same frame of the screen. A draft that only takes more or fewer cycles can then change nothing but what depends on the time. After every 20 steps it compares the main RAM and most of the fast RAM, in blocks of 1 KB.
 
-| | Courses (about 35 s each) | Result |
+```
+python3 nonmatching/test/lockstep.py proto build/bpilot_proto-nonmatching.gba 0 1 2
+python3 nonmatching/test/lockstep.py proto slow 7                    # the original against itself, slowed down
+```
+
+All 44 courses, 1300 steps each (a champion fight can end sooner), battles with two planes that nobody steers:
+
+| | Same but for how far a sound has played | Others |
 |---|---|---|
-| USA | all 44 (of the battle maps only the start) | same, except the pitch of one engine sound for a moment, and some specks of sand on one course |
-| Europe | 13 | the same as USA |
-| USA and prototype | the 4 battle maps, two planes | the same |
-| Prototype | all 44 | 26 are the same, with all 8 champion fights (and the start of the 4 battle maps); the other 18 races drift apart at some point |
+| USA | 39 | 11, 12, 18, 19, 21 |
+| Prototype | 37 | 5, 7, 10, 21, 22, 30, 37 |
 
-In the prototype the speeches, the shop and character select were also played: no difference. In USA also the intro, menus, 18 runs of speech pages and 18 visits to Cheato's shop, some with purchases: no difference.
+**What the others are:** the time, not the C. All of them begin with a sound slot or with one refresh of the screen more or less.
+* The pitch of the engine is updated by the refresh of the screen. It uses the same random numbers as the sand and spray behind the planes, so those change with it.
+* The control is Rare's own ROM against itself with slower access to the cartridge, so only the cycles change. It drifts at the same place on courses 5, 7, 22 and 30 of the prototype and 11 of USA. With a smaller delay (`slow=0x4310`) it drifts on 21 (prototype) and 19 (USA) with the same values as with the drafts.
+* On 10 (prototype), 12, 18 and 21 (USA) only sound slots and refresh counts were seen to differ first.
+* On 37 the fight is over in both at the same tick; after that there are no steps to line up.
 
-**Battles** are only for linked players, and over as soon as one plane is left. Started with one player, as the runs of all 44 courses did, a battle map shows its start and goes to the results: those runs say nothing about battles. The separate row is from runs in which `gRacePlayerCount` was set to 2 before the planes were made (`race` in `test/ingame.py` does that), so there is a real battle, though nobody steers the second plane.
+Earlier runs lined the buttons up by frames of the screen, and 18 races of the prototype drifted apart. That was put down to the time, which was wrong for some: the step by step runs found two mistakes in the drafts, both fixed and both only in the prototype.
+* `act_comp_player` looked up who is at which place `0x64` bytes too early, so a computer plane did not notice a racer close behind and kept its Ice Egg.
+* `act_red_zinger` cleared the mark of a caught plane that is invincible. The prototype does not (see `docs/builds.md`).
 
-**Timing.** The drafts take a few cycles more or less, and the game depends on that. The original does exactly what the draft does when its own function is delayed a little: seen for the sand (USA) and for `camera_chase` in the prototype. That is shown for these two cases, not for every race. So for races that drift apart:
+**Menus and speech.** The same buttons in both ROMs, comparing pictures, the save data and the state of the menus (USA; the prototype's speeches, shop and character select were also played, on fewer runs):
+* each of the 100 speeches, in 4 states of the save
+* Cheato's shop: each of the 21 items bought, and random moves through long and short lists with too few or enough pages
+* the intro and the menus
+
+The data never differs. Some pictures do: the animation of the speaker, or the race after the speech, is a frame off. The slowed original shows the same.
 
 **Real calls, without timing.** `test/ingame.py` races in the emulator, saves all of the memory at calls of a function, and runs the original and the draft on that:
 
@@ -81,7 +97,7 @@ None of them differs. These tests, and random states on the prototype, found mis
 
 `VERSION=proto` in front of `test/small.py` or `test/speech.py` tests against the prototype: 0 of 1000 random states differ for `objtile_compact`, `scroll_update`, `pal_rotate`, `text_icon_place`, `counter_count`, `player_boss_advance` and `init_player_boss`, and 0 of 6000 for `speech_update`.
 
-Not reached in the game: `objtile_compact`, about 45% of `speech_update` in USA, and character select with link cable in the prototype.
+Not reached in the game: `objtile_compact`, 4% of `speech_update` in USA (mostly loading and freeing pictures in ways that did not come up, and a speaker that no speech has), and character select with link cable in the prototype.
 
 ## Small functions (USA)
 

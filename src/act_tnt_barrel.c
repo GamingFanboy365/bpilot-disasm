@@ -85,7 +85,7 @@ void act_tnt_barrel(struct Object *obj)
         } else {
             for (i = 0; i < gGameSetup.racerCount; i++) {
                 racer = gRacerObjects[gGameSetup.ranking.order[i]];
-                if (RACER_INFO(racer)->index == TNT_BARREL(obj)->owner || RACER_INFO(racer)->flags & 0x4001180)
+                if (RACER_INFO(racer)->index == TNT_BARREL(obj)->owner || RACER_INFO(racer)->flags & (RACER_HIT | RACER_HIT_SPIN | RACER_INVINCIBLE | RACER_BEATEN))
                     continue;
                 dx = (racer->x - obj->x) >> 8;
                 dz = (racer->z - obj->z) >> 8;

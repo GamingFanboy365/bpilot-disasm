@@ -96,6 +96,7 @@ Five of the 31 backgrounds are never opened (static scan). Their internal names,
 Nothing points at these *(static scan)*:
 
 * Five short **animation sequences** at `0x08718364`, in the format of the menus' animated pieces: frames 6–9, and four times frames 0 to 5 and back.
+* **A second Grunty speaker** (USA and Europe): speech boxes know five speakers, and number 3 is set up like Grunty, with the same page, music and movements but another picture (resource `0x6E` instead of `0x6D`). None of the 100 speeches (`gSpeeches`) or the 21 of the shop uses it. The September prototype has only the other four (`speech_update`).
 * A list of the eight **cup trophy sprites** (`0x08065A44`), and animation numbers for the chosen class (`0x08065130`).
 
 ## Swapped tables on the mode select screen

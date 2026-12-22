@@ -6,7 +6,7 @@ void react_comp_player(struct Object *obj, struct Object *other)
     switch (other->class) {
     case CLASS_PLAYER:
         if (obj->forwardSpeed < 0) {
-            if (bit_get(RACER_INFO(obj)->flags, 12) && !bit_get(RACER_INFO(other)->flags, 12)) {
+            if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_INVINCIBLE)) && !bit_get(RACER_INFO(other)->flags, BIT_OF(RACER_INVINCIBLE))) {
                 OBJ_TOUCHED(obj) = other;
                 RACER_INFO(obj)->flags &= ~RACER_ON_ROUTE;
             } else {
@@ -14,7 +14,7 @@ void react_comp_player(struct Object *obj, struct Object *other)
                 OBJ_TOUCHED(obj) = other;
                 RACER_INFO(obj)->flags &= ~RACER_ON_ROUTE;
             }
-        } else if (bit_get(RACER_INFO(other)->flags, 12)) {
+        } else if (bit_get(RACER_INFO(other)->flags, BIT_OF(RACER_INVINCIBLE))) {
             if (comp_hit(obj, RACER_INFO(other)->index, 0)) {
                 voice_hit_victim(other, obj);
                 voice_hit_attacker(other, obj);
@@ -23,7 +23,7 @@ void react_comp_player(struct Object *obj, struct Object *other)
         break;
     case CLASS_COMPUTER:
         if (obj->forwardSpeed < 0) {
-            if (bit_get(RACER_INFO(obj)->flags, 12) && !bit_get(RACER_INFO(other)->flags, 12)) {
+            if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_INVINCIBLE)) && !bit_get(RACER_INFO(other)->flags, BIT_OF(RACER_INVINCIBLE))) {
                 OBJ_TOUCHED(obj) = other;
                 RACER_INFO(obj)->flags &= ~RACER_ON_ROUTE;
             } else {
@@ -31,9 +31,9 @@ void react_comp_player(struct Object *obj, struct Object *other)
                 OBJ_TOUCHED(obj) = other;
                 RACER_INFO(obj)->flags &= ~RACER_ON_ROUTE;
             }
-        } else if (bit_get(RACER_INFO(other)->flags, 12)) {
+        } else if (bit_get(RACER_INFO(other)->flags, BIT_OF(RACER_INVINCIBLE))) {
             comp_hit(obj, RACER_INFO(other)->index, 0);
-        } else if (bit_get(RACER_INFO(obj)->flags, 17)) {
+        } else if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_AIMED_AT))) {
             gamesfx_play_at(obj->x, obj->y, obj->z, 0xCE, 0x7F, 0x10000, 2, 10, 0);
         }
         break;

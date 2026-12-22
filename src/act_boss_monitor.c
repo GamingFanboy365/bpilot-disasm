@@ -63,9 +63,9 @@ void act_boss_monitor(struct Object *obj)
             gGameSetup.place[1] = RACER_INFO(player)->index;
         }
 #ifdef VERSION_PROTO
-        if (BOSS_HEALTH(player) <= 0 || RACER_INFO(boss)->flags & 0x8000000)
+        if (BOSS_HEALTH(player) <= 0 || RACER_INFO(boss)->flags & RACER_CRASHED)
 #else
-        if (RACER_INFO(player)->flags & 0x8000000 || RACER_INFO(boss)->flags & 0x8000000)
+        if (RACER_INFO(player)->flags & RACER_CRASHED || RACER_INFO(boss)->flags & RACER_CRASHED)
 #endif
             gGameSetup.phase = 9;
     }

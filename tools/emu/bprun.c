@@ -16,6 +16,9 @@
 //   watch <addr> [max]     run until the word at addr changes; prints the writing instruction
 //   rlog <lo> <hi>         record every CPU read in [lo, hi): instruction, address, size
 //   rlog off <file>        stop and write "pc addr size count" lines (unique triples)
+//   keys [keys]            hold keys while until and pass run
+//   pass <pc> <n>          run until pc was reached n times
+//   hash <addr> <n>        print a hash of n 32-bit words
 //   echo <text>
 #include <mgba-util/common.h>
 #include <mgba/core/core.h>
@@ -226,6 +229,25 @@ int main(int argc, char** argv) {
 				if (((uint32_t) v & ~1u) == (want & ~1u)) break;
 			}
 			printf("until: %s after %ld insns\n", i < max ? "hit" : "timeout", i);
+		} else if (!strcmp(cmd, "keys")) {
+			// keys [KEYS]: hold these from now on while "until" and "pass" run
+			core->setKeys(core, n > 1 ? parse_keys(a1) : 0);
+		} else if (!strcmp(cmd, "pass")) {
+			// pass <pc> <count>: single-step until pc was reached count times (500 million instructions at most)
+			struct ARMCore* cpu = core->cpu;
+			uint32_t want = strtoul(a1, 0, 0) & ~1u;
+			long cnt = atol(a2);
+			long i;
+			for (i = 0; i < 500000000L && cnt; ++i) {
+				core->step(core);
+				if ((cpu->gprs[ARM_PC] & ~1u) == want) --cnt;
+			}
+			if (cnt) printf("pass: timeout\n");
+		} else if (!strcmp(cmd, "hash")) {
+			// hash <addr> <words>: FNV-1a of memory
+			uint32_t a = strtoul(a1, 0, 0), h = 2166136261u;
+			for (int i = 0, m = atoi(a2); i < m; ++i) h = (h ^ r32(a + 4 * i)) * 16777619u;
+			printf("%08x# %08x\n", a, h);
 		} else if (!strcmp(cmd, "str")) {
 			// str <addr>: print C string
 			uint32_t a = strtoul(a1, 0, 0);

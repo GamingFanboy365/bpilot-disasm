@@ -3,7 +3,7 @@
 It came out in North America in January 2005 (sources give the 10th, 11th or 12th)<ref>Nintendo World Report: 10th; Wikipedia and Worthplaying: 11th; Metacritic and Hidden Palace: 12th.</ref> and in Europe on 18 February 2005.<ref>https://en.wikipedia.org/wiki/Banjo-Pilot</ref> The music is by Robin Beanland and Jamie Hughes.<ref>https://en.wikipedia.org/wiki/Banjo-Pilot</ref>
 
 == In the game ==
-Eight planes race over three laps. Honeycombs on the course give [[Items in Banjo-Pilot|items]], and L with the D-pad performs a roll that dodges shots. Collecting musical notes multiplies the Cheato pages earned in a race, which [[Cheato (Banjo-Pilot)|Cheato]] trades for characters, modes and other secrets.
+Eight planes race over three laps. Honeycombs on the course give [[Items in Banjo-Pilot|items]], and L with the D-pad performs barrel rolls and loops; a loop shakes off homing shots. Collecting musical notes multiplies the Cheato pages earned in a race, which [[Cheato (Banjo-Pilot)|Cheato]] trades for characters, modes and other secrets.
 
 * [[Modes in Banjo-Pilot]]: Grand Prix, Jiggy Challenge, Time Trial, Quickrace and multiplayer
 * [[Characters in Banjo-Pilot]]

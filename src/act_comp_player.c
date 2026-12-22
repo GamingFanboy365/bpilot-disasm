@@ -21,7 +21,7 @@ void comp_start_boost(struct Object *obj, s32 a, s32 b, s32 c)
     struct AiRacer *ai = &gAiRacers[RACER_INFO(obj)->index];
 
     ai->boostState = 1;
-    RACER_INFO(obj)->flags |= 0x1000040;
+    RACER_INFO(obj)->flags |= RACER_BOOST | RACER_BOOST_HOLDS;
     ai->trailTimer = 0;
     ai->boostBase = a;
     ai->boostExtra = b;
@@ -41,7 +41,7 @@ void comp_on_hit(struct Object *obj)
     if (RACER_INFO(obj)->flags & RACER_INVINCIBLE)
         return;
     racer_flash_palette(obj);
-    if (!(RACER_INFO(obj)->flags & (0x4000000 | RACER_HIT | RACER_HIT_SPIN | RACER_WOBBLE))) {
+    if (!(RACER_INFO(obj)->flags & (RACER_BEATEN | RACER_HIT | RACER_HIT_SPIN | RACER_WOBBLE))) {
         ai = &gAiRacers[RACER_INFO(obj)->index];
         RACER_INFO(obj)->flags |= RACER_SHAKE;
         RACER_INFO(obj)->hitShakeTimer = 20;

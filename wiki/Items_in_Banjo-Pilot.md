@@ -22,6 +22,9 @@
 
 Types 9 and 10 are the pairs left after using one egg of a triple.
 
+== Escaping ==
+Fire Eggs and the Saucer of Peril catch the plane first and hit it one second later. A loop ('''L''' and down) in that second shakes them off. If it starts in the last quarter of a second, the loop also ends in a speed boost. Dropping an Ice Egg, any speed boost and the Golden Feather get rid of them as well. A barrel roll does not help against them.
+
 == Odds ==
 Chance in percent, by race position. <code>weaponInit</code> (<code>0x0801F9D8</code>) picks the table for the mode.
 

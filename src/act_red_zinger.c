@@ -193,20 +193,20 @@ void init_red_zinger(struct Object *obj)
 void react_red_zinger(struct Object *obj, struct Object *other)
 {
     if (other->class == CLASS_PLAYER) {
-        if (RACER_INFO(other)->flags & 0x4000) {
+        if (RACER_INFO(other)->flags & RACER_LOOP_ESCAPE) {
             destroy_red_zinger(obj, other);
             if (player_hit_spin(other, RED_ZINGER(obj)->owner, 0, 0)) {
                 voice_hit_victim(gRacerObjects[RED_ZINGER(obj)->owner], other);
                 voice_hit_attacker(gRacerObjects[RED_ZINGER(obj)->owner], other);
             }
-        } else if (RACER_INFO(other)->flags & 0x4000D80) {
+        } else if (RACER_INFO(other)->flags & (RACER_HIT | RACER_HIT_SPIN | RACER_CAUGHT | RACER_BEATEN)) {
             destroy_red_zinger(obj, other);
         } else {
             RED_ZINGER(obj)->state = 2;
             RED_ZINGER(obj)->victim = RACER_INFO(other)->index;
             RED_ZINGER(obj)->timer = 60;
             obj_remove_vector_hit(obj);
-            RACER_INFO(other)->flags |= 0x400;
+            RACER_INFO(other)->flags |= RACER_CAUGHT_RED;
             gamesfx_stop(&RED_ZINGER(obj)->flySfx);
             gamesfx_stop(&RED_ZINGER(obj)->sfx2);
             if (RED_ZINGER(obj)->id == gRedZingerBuzzOwner) {
@@ -217,14 +217,14 @@ void react_red_zinger(struct Object *obj, struct Object *other)
                 RED_ZINGER(obj)->catchSfx = gamesfx_play(0xCA, 180, 0x10000, 1, 10, 0);
         }
     } else if (other->class == CLASS_COMPUTER) {
-        if (RACER_INFO(other)->flags & 0x4000D80) {
+        if (RACER_INFO(other)->flags & (RACER_HIT | RACER_HIT_SPIN | RACER_CAUGHT | RACER_BEATEN)) {
             destroy_red_zinger(obj, other);
         } else {
             RED_ZINGER(obj)->state = 2;
             RED_ZINGER(obj)->victim = RACER_INFO(other)->index;
             RED_ZINGER(obj)->timer = 60;
             obj_remove_vector_hit(obj);
-            RACER_INFO(other)->flags |= 0x400;
+            RACER_INFO(other)->flags |= RACER_CAUGHT_RED;
             gamesfx_stop(&RED_ZINGER(obj)->flySfx);
             if (RED_ZINGER(obj)->id == gRedZingerBuzzOwner) {
                 gRedZingerBuzzOwner = -1;

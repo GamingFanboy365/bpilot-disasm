@@ -83,7 +83,7 @@ void act_lightning(struct Object *obj)
         victim = NULL;
         for (i = 0; i < gGameSetup.racerCount; i++) {
             racer = gRacerObjects[gGameSetup.ranking.order[i]];
-            if (RACER_INFO(racer)->index != LIGHTNING(obj)->owner && !(RACER_INFO(racer)->flags & 0x1000)) {
+            if (RACER_INFO(racer)->index != LIGHTNING(obj)->owner && !(RACER_INFO(racer)->flags & RACER_INVINCIBLE)) {
                 if (racer->class == CLASS_PLAYER) {
                     hit = player_hit_spin(racer, LIGHTNING(obj)->owner, 0, 1);
                     if (hit && RACER_INFO(racer)->index == gLocalPlayerIndex) {
@@ -101,7 +101,7 @@ void act_lightning(struct Object *obj)
                 }
                 if (hit)
                     voice_hit_victim(owner, racer);
-                RACER_INFO(racer)->flags |= 0x2000;
+                RACER_INFO(racer)->flags |= RACER_WOBBLE;
                 RACER_INFO(racer)->wobbleTimer = 300;
                 victim = racer;
             }

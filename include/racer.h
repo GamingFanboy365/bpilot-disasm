@@ -7,11 +7,20 @@
 #include "game.h"
 
 /* RacerInfo.flags */
+/* RacerInfo.flags */
+#define RACER_USE_ITEM 0x2
+#define RACER_LOOP 0x10
+#define RACER_ROLL 0x20
 #define RACER_BOOST 0x40
 #define RACER_HIT 0x80
 #define RACER_HIT_SPIN 0x100
+#define RACER_SLOW_FLOOR 0x200
+#define RACER_CAUGHT_RED 0x400        /* a zinger circles the plane, a loop shakes it off */
+#define RACER_CAUGHT_BLUE 0x800
+#define RACER_CAUGHT (RACER_CAUGHT_RED | RACER_CAUGHT_BLUE)
 #define RACER_INVINCIBLE 0x1000
 #define RACER_WOBBLE 0x2000
+#define RACER_LOOP_ESCAPE 0x4000      /* the loop began while a zinger circled the plane */
 #define RACER_FINISHED 0x8000
 #define RACER_ON_ROUTE 0x10000
 #define RACER_AIMED_AT 0x20000
@@ -19,6 +28,13 @@
 #define RACER_REMOVED 0x80000
 #define RACER_FLASH 0x100000          /* the palette flashes */
 #define RACER_SHAKE 0x200000          /* the plane shakes after a light hit */
+#define RACER_LOOP_REWARD 0x400000    /* escaped at the last moment: a boost at three quarters of the loop */
+#define RACER_AUTOPILOT 0x800000
+#define RACER_BOOST_HOLDS 0x1000000   /* a boost that does not fade yet: zingers give up behind the plane */
+#define RACER_TAKEN_OVER 0x2000000    /* a player's plane that the computer flies on; set, but not read by C so far */
+#define RACER_BEATEN 0x4000000        /* boss race: no energy left, falls */
+#define RACER_CRASHED 0x8000000       /* boss race: it is down */
+#define BIT_OF(flag) __builtin_ctz(flag)
 
 /* Object.data of a plane */
 struct RacerInfo {
@@ -67,7 +83,7 @@ struct RacerInfo {
     /* 7A */ s8 unk7A;          /* newLap and, in the upper bits, finished of RacerData */
     /* 7B */ s8 lap;            /* from 1 */
     /* 7C */ u8 isGhost;
-    /* 7D */ u8 unk7D[7];
+    /* 80 */ s32 lastTicks;     /* time in the last place, 2 per call: over 1199 the computer slows down */
     /* 84 */ s32 energy;        /* battle and boss race, 0x10000 full */
     /* 88 */ s32 engineSfx;     /* handle */
     /* 8C */ s32 isAudible;     /* near enough to the local player for an engine sound */

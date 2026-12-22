@@ -34,7 +34,7 @@ static inline void plane_limit_keys(struct Object *obj, struct Racer *racer, str
     if (RACER_INFO(obj)->flags & RACER_HIT) {
         pad->steer >>= 1;
         pad->pressed = pad->held = pad->pitch = 0;
-    } else if (RACER_INFO(obj)->flags & (0x800000 | RACER_HIT_SPIN)) {
+    } else if (RACER_INFO(obj)->flags & (RACER_AUTOPILOT | RACER_HIT_SPIN)) {
         pad->steer = 0;
         pad->pressed = pad->held = pad->pitch = 0;
     }
@@ -51,9 +51,9 @@ static inline void plane_start_loop(struct Object *obj, struct Racer *racer, str
         racer->hitState = 2;
         if (RACER_INFO(obj)->index == gLocalPlayerIndex)
             gamesfx_play_voice(obj, 10, 1);
-        if (RACER_INFO(obj)->flags & 0xC00)
-            RACER_INFO(obj)->flags |= 0x4000;
-        RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags | 0x10) & ~0xC00;
+        if (RACER_INFO(obj)->flags & RACER_CAUGHT)
+            RACER_INFO(obj)->flags |= RACER_LOOP_ESCAPE;
+        RACER_INFO(obj)->flags = (RACER_INFO(obj)->flags | RACER_LOOP) & ~RACER_CAUGHT;
         racer->engineState = 3;
     }
 }
@@ -267,7 +267,7 @@ static inline void plane_roll(struct Object *obj, struct Racer *racer, struct Pa
         racer->stuntAccel = -(pad->steer << 7) >> 8;
         if (RACER_INFO(obj)->index == gLocalPlayerIndex)
             gamesfx_play_voice(obj, 9, 1);
-        RACER_INFO(obj)->flags |= 0x20;
+        RACER_INFO(obj)->flags |= RACER_ROLL;
         racer->engineState = 5;
     }
     if (racer->hitState == 1) {
@@ -284,7 +284,7 @@ static inline void plane_roll(struct Object *obj, struct Racer *racer, struct Pa
             racer->hitState = 0;
             racer->stuntSpeed = 0;
             racer->stuntAccel = 0;
-            RACER_INFO(obj)->flags &= ~0x20;
+            RACER_INFO(obj)->flags &= ~RACER_ROLL;
             racer->engineState = 1;
             next = 0;
         } else {
@@ -429,7 +429,7 @@ static inline void plane_boost_update(struct Object *obj, struct Racer *racer, s
         racer->boostTime -= 2;
         if (racer->boostTime <= 0) {
             racer->boostState = 4;
-            RACER_INFO(obj)->flags &= ~0x1000000;
+            RACER_INFO(obj)->flags &= ~RACER_BOOST_HOLDS;
         }
         newTrail = boost_trail(racer);
         break;
@@ -485,7 +485,7 @@ static inline void plane_wobble(struct Object *obj, struct Racer *racer)
 {
     s32 diff, accel, next, stop, old, roll, yaw, pitch;
 
-    if (bit_get(RACER_INFO(obj)->flags, 13) && !bit_get(RACER_INFO(obj)->flags, 8)) {
+    if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_WOBBLE)) && !bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_HIT_SPIN))) {
         if (!racer->wobbling) {
             racer->wobbling = 1;
             racer->wobble[WOBBLE_ROLL_TARGET] = (s16)rng_b_u16() >> 3;
@@ -514,7 +514,7 @@ static inline void plane_wobble(struct Object *obj, struct Racer *racer)
 /* The plane stands askew while it flashes */
 static inline void plane_ease_offsets(struct Object *obj, struct Racer *racer)
 {
-    if (bit_get(RACER_INFO(obj)->flags, 21)) {
+    if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_SHAKE))) {
         s32 roll, yaw, pitch;
 
         if (!racer->shaking) {
@@ -690,7 +690,7 @@ static inline void plane_autopilot(struct Object *obj, struct Racer *racer)
         step = (x - obj->prevX) * lineX + (z - obj->prevZ) * lineZ;
         old = (x - obj->x) * lineX + (z - obj->z) * lineZ;
         if ((step >= 0 && old <= 0) || (step <= 0 && old >= 0)) {
-            RACER_INFO(obj)->flags &= ~0x800000;
+            RACER_INFO(obj)->flags &= ~RACER_AUTOPILOT;
             racer->autopilotShownHeading = racer->leaveHeading;
         }
     }
@@ -773,7 +773,7 @@ void planeControl(struct Object *obj, struct Racer *racer, struct Pad *pad)
     plane_boost_update(obj, racer, pad);
     plane_wobble(obj, racer);
     plane_ease_offsets(obj, racer);
-    if (bit_get(RACER_INFO(obj)->flags, 23))
+    if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_AUTOPILOT)))
         plane_autopilot(obj, racer);
     else
         planePlayer(obj, racer, pad);

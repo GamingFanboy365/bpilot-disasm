@@ -174,7 +174,7 @@ void racer_ai_drive(struct Object *obj)
     ai->throttleCurve = character->throttleCurve;
     ai->brakeCurve = character->brakeCurve;
     ai->cruiseSpeed = character->cruiseSpeed;
-    info->flags |= 0x2000000;
+    info->flags |= RACER_TAKEN_OVER;
     ai->spread = rng_b_u16();
     ai->maxY = character->maxY;
     ai->minY = character->minY;
@@ -229,7 +229,7 @@ void racer_ai_drive(struct Object *obj)
     ai->gateZ[3] = GATE_Z(node3, f3);
     ai->firstGate = 0;
     ai->node = index;
-    RACER_INFO(obj)->flags &= ~0xC00;
+    RACER_INFO(obj)->flags &= ~RACER_CAUGHT;
     ai->engineState = 1;
     ai->engineSample = character->engineSample;
     ai->maxVolume = character->maxVolume;

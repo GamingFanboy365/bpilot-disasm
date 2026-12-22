@@ -23,7 +23,7 @@ void camera_chase(struct Object *camera, struct Object *racer)
     if (racer->class == CLASS_PLAYER) {
         struct RacerInfo *info = RACER_INFO(racer);
 
-        if (!bit_get(info->flags, 23)) {
+        if (!bit_get(info->flags, BIT_OF(RACER_AUTOPILOT))) {
             struct RacerInfo *info2;
             s32 lean;
 

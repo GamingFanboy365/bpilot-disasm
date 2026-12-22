@@ -167,7 +167,7 @@ void act_player(struct Object *obj)
     case 1:                     /* flying */
         pad_read_steer(pad);
         pad_read_pitch(pad);
-        if (!(RACER_INFO(obj)->flags & 0x800000))
+        if (!(RACER_INFO(obj)->flags & RACER_AUTOPILOT))
             player_resolve_edges(obj, racer);
         planeControl(obj, racer, pad);
         if (RACER_INFO(obj)->index == gLocalPlayerIndex && !(RACER_INFO(obj)->flags & (RACER_HIT | RACER_HIT_SPIN)))
@@ -201,9 +201,9 @@ void act_player(struct Object *obj)
         racer_invincible_update(obj, racer);
         player_wobble_update(obj, racer);
         player_engine_sound_remote(obj, racer);
-        if ((RACER_INFO(obj)->flags & RACER_FINISHED) && !(RACER_INFO(obj)->flags & 0x1F0))
+        if ((RACER_INFO(obj)->flags & RACER_FINISHED) && !(RACER_INFO(obj)->flags & (RACER_LOOP | RACER_ROLL | RACER_BOOST | RACER_HIT | RACER_HIT_SPIN)))
             racer_ai_drive(obj);
-        else if ((RACER_INFO(obj)->flags & RACER_OUT) && !(RACER_INFO(obj)->flags & 0x1F0))
+        else if ((RACER_INFO(obj)->flags & RACER_OUT) && !(RACER_INFO(obj)->flags & (RACER_LOOP | RACER_ROLL | RACER_BOOST | RACER_HIT | RACER_HIT_SPIN)))
             racer_leave_battle(obj, racer);
         break;
     case 3:                     /* spins away, smaller and smaller */
@@ -271,9 +271,9 @@ void act_player(struct Object *obj)
     if (RACER_INFO(obj)->state == 1) {
         if (!RACER_INFO(obj)->isGhost) {
             if ((u16)RACER_INFO(obj)->item == 0 && bit_get(pad->held, 1))
-                RACER_INFO(obj)->flags |= 2;
+                RACER_INFO(obj)->flags |= RACER_USE_ITEM;
             else if ((u16)RACER_INFO(obj)->item != 0 && bit_get(pad->pressed, 1))
-                RACER_INFO(obj)->flags |= 2;
+                RACER_INFO(obj)->flags |= RACER_USE_ITEM;
         }
         weaponManager(obj);
         if (RACER_INFO(obj)->pellets <= 5) {

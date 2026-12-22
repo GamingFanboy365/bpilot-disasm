@@ -78,7 +78,7 @@ void weapon_fire_yellow_zinger(struct Object *obj)
     if (gYellowZingerCount > 9)
         destroy_yellow_zinger(gYellowZingers[0], NULL);
     gYellowZingers[gYellowZingerCount++] = zinger;
-    RACER_INFO(obj)->flags &= ~0xC00;
+    RACER_INFO(obj)->flags &= ~RACER_CAUGHT;
     YELLOW_ZINGER(zinger)->id = gYellowZingerNextId++;
     if (gYellowZingerNextId < 0)
         gYellowZingerNextId = 0;

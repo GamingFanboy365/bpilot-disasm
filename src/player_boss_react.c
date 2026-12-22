@@ -34,14 +34,14 @@ void react_player_boss(struct Object *obj, struct Object *other)
         break;
     case 0x38:
 #ifdef VERSION_PROTO
-        if (!(RACER_INFO(obj)->flags >> 12 & 1)) {
+        if (!(RACER_INFO(obj)->flags >> BIT_OF(RACER_INVINCIBLE) & 1)) {
             gPlayerBossAi.hitSpeed = gPlayerBossAi.climb;
             gPlayerBossAi.engineState = 5;
             gPlayerBossAi.hit = 1;
             gPlayerBossAi.hitPhase = 0;
             gPlayerBossAi.climb = 0;
             gPlayerBossAi.hitAccel = -5;
-            RACER_INFO(obj)->flags |= 0x80;
+            RACER_INFO(obj)->flags |= RACER_HIT;
             RACER_INFO(obj)->energy -= BOSS_SHOT_DAMAGE;     /* BOSS_HEALTH */
         }
 #else
@@ -76,7 +76,7 @@ void react_player_boss(struct Object *obj, struct Object *other)
 void player_boss_start_invincible(struct Object *obj)
 {
     RACER_INFO(obj)->invincibleTimer = 300;
-    RACER_INFO(obj)->flags |= 0x1000;
+    RACER_INFO(obj)->flags |= RACER_INVINCIBLE;
     if (RACER_INFO(obj)->index == gLocalPlayerIndex)
         music_play_jingle(0x10, 300);
     racer_pal_pulse_reset(obj);

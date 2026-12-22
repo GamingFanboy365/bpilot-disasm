@@ -216,9 +216,9 @@ static inline s32 sweep_spheres(struct Object *a, struct Object *b, s32 *time)
     (obj)->z = (obj)->startZ + ((obj)->speedZ * rest >> 8); \
     obj_update_sweep_box(obj); \
     info = (obj)->data; \
-    info->flags |= 0x10000; \
+    info->flags |= RACER_ON_ROUTE; \
     if (impulse < -200) \
-        info->flags |= 0x20000; \
+        info->flags |= RACER_AIMED_AT; \
 } while (0)
 
 void obj_check_hits(void)
