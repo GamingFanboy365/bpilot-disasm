@@ -1,4 +1,5 @@
 # RAM variables: <address> <name>
+0x02001800 gEepromConfig                # as usa
 0x02001804 gRsprQueue
 0x02001B1C gPalSlots
 0x02001C0C gRaceParams

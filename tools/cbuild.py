@@ -10,6 +10,7 @@ Compile C with the game's compiler and compare it with a ROM.
 Every function is placed at the address its name has in
 config/<version>/symbols.txt and compared byte for byte, pools included.
 Files named src/iwram_*.c are compiled to ARM code, all others to Thumb code.
+Files named src/lib_*.c are Nintendo's library, compiled with the old compiler for every build.
 CC1 and CFLAGS can be set in the environment to try another compiler, NAMES to a
 file of extra names (lines of <version> <address> <name>).
 """
@@ -22,6 +23,8 @@ PREFIX = os.environ.get('PREFIX', 'arm-none-eabi-')
 AS = PREFIX + 'as'
 GCC34 = 'cc1', '-quiet -O2 -mthumb -mthumb-interwork'     # GCC 3.4, September 2004 and later
 AGBCC = 'agbcc', '-mthumb-interwork -O2'                  # the GCC 2.9 of Nintendo's kit
+# Nintendo's EEPROM library, src/lib_*.c; the voxel prototype has an older one
+LIB = '-mthumb-interwork -O', '-mthumb-interwork -O -fprologue-bugfix'
 GCC34_ARM = 'cc1', '-quiet -O2 -marm -mthumb-interwork'    # its ARM code, for src/iwram_*.c
 CC = {'usa': GCC34, 'eur': GCC34, 'proto': GCC34, 'voxel': AGBCC}
 
@@ -83,6 +86,8 @@ class Version:
 
 def compile_c(path, version, out):
     cc1, flags = GCC34_ARM if is_arm(path) else CC[version]
+    if os.path.basename(path).startswith('lib_'):
+        cc1, flags = AGBCC[0], LIB[version == 'voxel']
     cc1 = os.environ.get('CC1', os.path.join(TOP, 'build', 'gcc', cc1))
     if not os.path.exists(cc1):
         raise SystemExit('%s is missing: run tools/setup_compiler.sh' % cc1)

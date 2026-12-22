@@ -1,4 +1,5 @@
 # RAM variables: <address> <name>
+0x02001800 gEepromConfig                # Nintendo's EEPROM library: current chip, gEeprom512Config or gEeprom8kConfig
 0x02001804 gRsprQueue                   # 3 x 0x108: s32 count, entries, next free tile (+0x104); sprite frames to upload
 0x02001B1C gPalSlots                    # 3 x 0x50: s32 count, OBJ palettes of the frame (+8), slots used (+0x48); pal_slot_get
 0x02001C0C gRaceParams                  # race parameters read by race_setup_import (mode, racer count, characters, course)

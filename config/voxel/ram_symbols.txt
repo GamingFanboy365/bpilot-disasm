@@ -160,6 +160,7 @@
 0x03001110             gMusicTune                       # tune playing, read by music_volume_calc
 0x030012B4             gMusicTuneNext                   # tune requested, -1 none; music_volume_calc prefers it
 0x03001310 gAudioVoices                 # [banks][6] of 0x28 bytes, first byte is the state
+0x03003B48 gEepromConfig                # as usa
 0x03003B4C gHeapIwram                   # IWRAM heap: everything between the variables and gNibbleTable (0x03007600)
 0x030060FC             gPlane0                          # first plane object: x,y,z 24.8; next planes every 0x5C bytes
 0x03007600 gNibbleTable
