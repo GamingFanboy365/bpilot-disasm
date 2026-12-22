@@ -1,0 +1,243 @@
+#ifndef RACER_H
+#define RACER_H
+
+/* The planes of a race: player, computer racers and what they share */
+#include "types.h"
+#include "object.h"
+#include "game.h"
+
+/* RacerInfo.flags */
+#define RACER_BOOST 0x40
+#define RACER_HIT 0x80
+#define RACER_HIT_SPIN 0x100
+#define RACER_INVINCIBLE 0x1000
+#define RACER_WOBBLE 0x2000
+#define RACER_FINISHED 0x8000
+#define RACER_ON_ROUTE 0x10000
+#define RACER_AIMED_AT 0x20000
+#define RACER_OUT 0x40000       /* out of the battle */
+#define RACER_REMOVED 0x80000
+#define RACER_FLASH 0x200000
+
+/* Object.data of a plane */
+struct RacerInfo {
+    /* 00 */ u32 flags;
+    /* 04 */ s32 index;
+    /* 08 */ s32 state;
+    /* 0C */ s16 unkC;
+    /* 0E */ s16 heading;
+    /* 10 */ u8 unk10[0x4A];
+    /* 5A */ s16 unk5A;
+    /* 5C */ s16 unk5C;
+    /* 5E */ s16 invincibleTimer;
+    /* 60 */ s16 wobbleTimer;
+    /* 62 */ s16 unk62[3];
+    /* 68 */ s16 unk68;
+    /* 6A */ s16 unk6A;
+    /* 6C */ s16 unk6C[4];
+    /* 74 */ s16 score;
+    /* 76 */ u8 unk76[0x12];
+    /* 88 */ s32 engineSfx;     /* handle */
+    /* 8C */ s32 unk8C;
+    /* 90 */ s32 distance;      /* from the camera, 0x800: silent */
+    /* 94 */ u8 unk94[0xC];
+};
+
+/* A racer flown by a player (or a ghost), by RacerInfo.index */
+struct Racer {
+#ifndef VERSION_PROTO
+    /* 000 */ s32 unk0;         /* every offset is 4 less in the prototype */
+#endif
+    /* 004 */ s32 unk4[4];
+    /* 014 */ s32 unk14;
+    /* 018 */ s32 unk18[3];
+    /* 024 */ s32 boostState;   /* 1 on, 4 cut short */
+    /* 028 */ s32 unk28;
+    /* 02C */ s32 unk2C[3];
+    /* 038 */ s32 unk38;
+    /* 03C */ s32 unk3C;
+    /* 040 */ s32 unk40;
+    /* 044 */ s32 unk44;
+    /* 048 */ s32 unk48;
+    /* 04C */ s32 unk4C;
+    /* 050 */ s32 unk50;
+    /* 054 */ s32 hitState;     /* 3 hit, 4 spinning down */
+    /* 058 */ s32 unk58;
+    /* 05C */ s32 unk5C;
+    /* 060 */ s32 unk60;
+    /* 064 */ s16 unk64;
+    /* 068 */ s32 unk68;
+    /* 06C */ s16 unk6C;
+    /* 070 */ s32 unk70[2];
+    /* 078 */ s32 unk78;
+    /* 07C */ s32 unk7C[4];
+    /* 08C */ s32 minY;
+    /* 090 */ s32 unk90[4];
+    /* 0A0 */ s32 unkA0;
+    /* 0A4 */ s32 unkA4[14];
+    /* 0DC */ s32 unkDC;
+    /* 0E0 */ s32 speed;
+    /* 0E4 */ s32 unkE4;
+    /* 0E8 */ s32 unkE8;
+    /* 0EC */ s32 unkEC[14];
+    /* 124 */ s32 unk124;
+    /* 128 */ s32 unk128;
+    /* 12C */ s32 unk12C;
+    /* 130 */ s32 unk130;
+    /* 134 */ s32 unk134;
+    /* 138 */ s32 unk138;
+    /* 13C */ s32 unk13C;
+    /* 140 */ s32 unk140;
+    /* 144 */ s32 unk144[19];
+    /* 190 */ s32 enginePitch;
+    /* 194 */ s32 engineVolume;
+    /* 198 */ s32 engineState;
+    /* 19C */ s32 unk19C[16];
+    /* 1DC */ s32 maxVolume;
+    /* 1E0 */ s32 maxVolume2;
+    /* 1E4 */ s32 unk1E4[3];
+    /* 1F0 */ s32 hitSpeed;     /* a hit slows the plane down to this */
+    /* 1F4 */ s32 unk1F4[5];
+};
+
+/* A computer racer, by RacerInfo.index */
+struct AiRacer {
+    /* 000 */ s16 unk0;
+    /* 002 */ s16 unk2;
+    /* 004 */ s32 unk4[3];
+    /* 010 */ s32 spread;       /* how far it strays from the ideal line */
+    /* 014 */ s32 unk14[34];
+    /* 09C */ s32 speed;
+    /* 0A0 */ s32 unkA0;
+    /* 0A4 */ s32 unkA4;
+    /* 0A8 */ s32 cruiseY;
+    /* 0AC */ s32 maxY;
+    /* 0B0 */ s32 minY;
+    /* 0B4 */ s32 unkB4;
+    /* 0B8 */ s32 unkB8;
+    /* 0BC */ s32 unkBC[12];
+    /* 0EC */ s32 unkEC;
+    /* 0F0 */ s32 unkF0;
+    /* 0F4 */ s32 unkF4;
+    /* 0F8 */ s32 unkF8;
+    /* 0FC */ s32 unkFC;
+    /* 100 */ s32 unk100;
+    /* 104 */ s32 unk104;
+    /* 108 */ s32 enginePitch;
+    /* 10C */ s32 engineVolume;
+    /* 110 */ s32 engineState;
+    /* 114 */ s32 unk114;
+    /* 118 */ s16 unk118;
+    /* 11C */ s32 boostState;
+    /* 120 */ s32 unk120[2];
+    /* 128 */ s32 unk128;
+    /* 12C */ s32 unk12C;
+    /* 130 */ s32 unk130;
+    /* 134 */ s32 unk134;
+    /* 138 */ s32 unk138;
+    /* 13C */ s32 hitSpeed;
+    /* 140 */ s32 maxVolume;
+    /* 144 */ s32 unk144[5];
+};
+
+/* gPlayerPads: the keys of one player */
+struct Pad {
+    u16 held;
+    u16 pressed;
+    s32 steer;                  /* -0x100, 0, 0x100 */
+    s32 pitch;
+};
+
+/* the flight paths of the computer racers */
+struct AiPathNode {
+    /* 00 */ s16 x;
+    /* 02 */ s16 y;
+    /* 04 */ s16 z;
+    /* 06 */ u16 firstLink;
+    /* 08 */ u16 linkCount;
+    /* 0A */ u16 unkA[4];
+    /* 12 */ u16 fixedHeight;
+    /* 14 */ s32 unk14[4];
+    /* 24 */ s32 fraction;      /* where to cross the gate, 0-0x10000 */
+    /* 28 */ s32 unk28;
+};
+
+struct AiPathLink {
+    u16 node;
+    u16 weight;
+};
+
+struct AiPath {
+    u16 unk0;
+    s16 nodeCount;
+    struct AiPathNode nodes[1];
+};
+
+/* what a plane touched last */
+#define OBJ_TOUCHED(obj) (*(struct Object **)&(obj)->unk90)
+
+#define RACER_INFO(obj) ((struct RacerInfo *)(obj)->data)
+
+extern struct Racer gRacerData[8];
+extern struct AiRacer gAiRacers[8];
+extern struct Pad gPlayerPads[4];
+extern const struct AiPathNode *gAiPathNodes;
+extern const struct AiPathLink *gAiPathLinks;
+extern u16 gAiPathHeader;
+extern s16 gAiPathCount;
+
+extern u32 ram_divide(u32 num, u32 denom) IWRAM_CODE;
+extern s32 isqrt(s32 x) IWRAM_CODE;
+extern s16 ram_atan2(s32 x, s32 y) IWRAM_CODE;
+
+static inline s32 absolute(s32 x)
+{
+    if (x > 0)
+        return x;
+    return -x;
+}
+
+static inline s32 absolute2(s32 x)
+{
+    return x < 0 ? -x : x;
+}
+
+/* ram_divide knows no signs */
+static inline s32 sdiv(s32 num, s32 denom)
+{
+    s32 r = ram_divide(num < 0 ? -num : num, denom < 0 ? -denom : denom);
+
+    if ((num ^ denom) < 0)
+        r = -r;
+    return r;
+}
+
+s32 div(s32 denom, s32 num);
+u32 rng_a_u16(void);
+u32 rng_b_u16(void);
+
+s32 gamesfx_play(s32 sfx, s32 volume, s32 pitch, s32 loop, s32 priority, s32 unk);
+s32 gamesfx_play_at(s32 x, s32 y, s32 z, s32 sfx, s32 volume, s32 pitch, s32 loop, s32 priority, s32 unk);
+void gamesfx_play_voice(struct Object *obj, s32 clip, s32 unk);
+void gamesfx_stop(s32 *handle);
+s32 sfx_doppler(struct Object *listener, struct Object *source, s32 pitch);
+void sound_set_music_volume(s32 volume);
+void music_play_jingle(s32 song, s32 time);
+void voice_hit_victim(struct Object *attacker, struct Object *victim);
+void voice_hit_attacker(struct Object *attacker, struct Object *victim);
+
+void racer_pal_pulse_reset(struct Object *obj);
+void racer_pal_pulse_update(struct Object *obj);
+void racer_pal_pulse_end(struct Object *obj);
+void racer_flash_palette(struct Object *obj);
+void weaponAllocate(struct Object *obj, struct Object *crate);
+void racer_take_damage(struct Object *obj, s32 damage);
+
+void player_engine_sample_end(struct Object *obj);
+s32 racer_item_level(struct Object *obj);
+s32 player_track_edges(struct Object *obj, struct Racer *racer);
+s32 comp_hit(struct Object *obj, s32 attacker, s32 spin);
+void comp_start_boost(struct Object *obj, s32 a, s32 b, s32 c);
+void comp_on_hit(struct Object *obj);
+
+#endif

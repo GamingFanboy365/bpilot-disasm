@@ -13,7 +13,7 @@ GEN      := generated/$(OUT)
 ROM      := bpilot_$(OUT).gba
 BASEROM  := baserom_$(VERSION).gba
 ELF      := build/$(OUT)/bpilot.elf
-CSRC     := $(if $(C),$(wildcard src/*.c include/*.h) tools/cbuild.py)
+CSRC     := $(if $(C),src include $(wildcard src/*.c include/*.h) tools/cbuild.py)
 
 PREFIX   ?= arm-none-eabi-
 AS       := $(PREFIX)as

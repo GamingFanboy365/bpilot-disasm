@@ -1,4 +1,6 @@
 # RAM variables: <address> <name>
+0x02001C60 gRaceResults                 # state_63_link_error, as in usa
+0x02001DCC gPlayerPads                  # usa 0x02001DCC, 12 bytes per player: held, pressed, steering, pitch
 0x02001E50 gRngA                        # usa 0x02001E4C
 0x02001E58 gRngB                        # usa 0x02001E54
 0x02001E60 gRngC                        # usa 0x02001E5C
@@ -40,9 +42,11 @@
 0x02014E9C gCamPath                     # usa 0x02014E98
 0x0201521C gCamPathCount                # usa 0x02015218
 0x02015220 gCamPathRead                 # usa 0x0201521C
+0x020152B8 gRacerData                   # 8 x 0x204 bytes, usa 0x020152B4 (0x208 bytes each); state of the planes flown by players
 0x02016920 gAiPathNodes                 # usa 0x0201693C
 0x02016924 gAiPathLinks                 # usa 0x02016940
 0x02016928 gAiPathHeader                # usa 0x02016944
+0x0201692A gAiPathCount                 # usa 0x02016946, s16 number of path nodes
 0x0201692C gAiRacers                    # usa 0x02016948
 0x020173EC gCamPitch                    # usa 0x02017408
 0x0201741C gHudClockSprites             # usa 0x02017440
@@ -63,31 +67,49 @@
 0x02018028 gBlueZingerBuzzOwner         # usa 0x02018050
 0x0201805C gItemOdds                    # usa 0x02018084
 0x02018060 gBossItemOdds                # usa 0x02018088
+0x02018410 gCurrentSong
 0x02018414 gIntrHandlers                # usa 0x0201843C
+0x0201844E gSaveBusy
 0x02018450 gMusicPauseCount             # usa 0x02018478
 0x02018452 gVblankFlag                  # usa 0x0201847A
+0x02018454 gIntrUnk7C
+0x02018458 gVoicePeaks
+0x02018460 gVoicePeakCount
 0x02018464 gKeysHeld                    # usa 0x0201848C
 0x02018498 gLinkMode                    # usa 0x020184C0
+0x02018499 gLinkVblankResult
 0x0201849C gFrameCounter                # usa 0x020184C4
 0x020184A0 gVblankCounter               # usa 0x020184C8
 0x020184A4 gTextBlocks                  # usa 0x020184CC
 0x020184D4 gRandSync                    # usa 0x020184FC
 0x020184D8 gRandSyncUnk                 # second word of gRandSync, always 0
 0x020184DC gHeap                        # usa 0x02018504
+0x0203B4D4 gHeapLast
 0x0203B4DC gHeapBlockCount              # usa 0x0203B504
 0x0203B4E0 gScroll                      # usa 0x0203B508
+0x0203B524 gFeLayout
+0x0203B534 gFeLayoutRecord
+0x0203B538 gUnkB560                     # u16, only cleared by globals_reset
+0x0203B53C gUnkB564                     # s32, only cleared by globals_reset
+0x0203B544 gFeObjNextId
 0x0203B54C gFeObjHead                   # usa 0x0203B574
 0x0203B550 gFeObjTail                   # usa 0x0203B578
 0x0203B558 gPalBgShadow                 # usa 0x0203B580
+0x0203B55C gPalBgSource
 0x0203B560 gPalObjShadow                # usa 0x0203B588
+0x0203B564 gPalObjOut
+0x0203B568 gPalBgOut
 0x0203B56C gPalBgDirty                  # usa 0x0203B594
 0x0203B56E gPalObjIds                   # usa 0x0203B596
 0x0203B58E gPalObjRefs                  # usa 0x0203B5B6
 0x0203B59E gPalObjFlags                 # usa 0x0203B5C6
 0x0203B5B0 gPalFade                     # usa 0x0203B5D8
+0x0203B5B4 gPalBgChanged
 0x0203B5B5 gPalNoFade                   # usa 0x0203B5DD
 0x0203B5CC gSaveStatus                  # usa 0x0203B5F4
 0x0203B5D0 gSaveBuf                     # usa 0x0203B5F8
+0x0203B5D4 gUnkB5FC                     # s32, only cleared by globals_reset
+0x0203B5D8 gUnkB600                     # s32, only cleared by globals_reset
 0x0203B5DC gSprBlinkCounter             # usa 0x0203B604
 0x0203B5DD gOamAffineCount              # usa 0x0203B605
 0x0203B5DE gLinkSafeDma                 # usa 0x0203B606
@@ -121,22 +143,33 @@
 0x0203B788 gCoursePage                  # usa 0x0203B7BC
 0x0203B78A gCurrentPage                 # usa 0x0203B7BE
 0x0203B790 gHdmaSlots                   # usa 0x0203B7C4
+0x0203B808 gHdmaNullReg
 0x0203B81C gWipe                        # usa 0x0203B850
 0x0203B83C gCodec1Code                  # usa 0x0203B870
 0x0203B840 gCodec1State                 # usa 0x0203B874
+0x0203B844 gHuffFreqs
 0x0203B848 gHuffTree                    # usa 0x0203B87C
+0x0203B84C gHuffFunc
 0x0203B850 gLink                        # usa 0x0203B884
 0x0203B858 gLinkLobby                   # usa 0x0203B88C
+0x0203B934 gLinkGameUnk                 # s32, only cleared by link_start_wrapper
 0x0203B938 gNextMode                    # usa 0x0203C774
 0x0203B944 gFrameDelta                  # usa 0x0203C780
 0x0203B946 gVblanksSinceFrame           # usa 0x0203C782
 0x0203B948 gSave                        # usa 0x0203C784
 0x0203BC3C gGameMode                    # usa 0x0203CA78
 0x0203BC4C gGpClass                     # usa 0x0203CA88
+0x0203BD19 gPlayerCount                 # u8, results_order_sort
 0x0203BD38 gFe                          # usa 0x0203CB74
+0x0203BD3C gCubeWipe                    # pointer, fe_cube_wipe_update
 0x0203BD40 gLegal                       # usa 0x0203CB7C
 0x0203BD44 gScene                       # usa 0x0203CB80
+0x0203BD48 gPauseAllowed
+0x0203BD49 gWorldPaused
 0x0203BD4C gPauseMenu                   # usa 0x0203CB88
+0x0203BD50 gPauseDelay
+0x0203BD54 gPauseStoppedFx
+0x0203BD58 gPauseMenuOpen
 0x0203BD6C gIntro                       # usa 0x0203CBA8
 0x0203BD80 gAudioSong                   # usa 0x0203CBBC
 0x0203BD84 gAudioPendingSong            # usa 0x0203CBC0
@@ -155,9 +188,11 @@
 0x03004FE4 gRaceTicks                   # usa 0x03004FC8
 0x03004FE8 gRaceKeysPressed             # usa 0x03004FCC
 0x03004FEA gRaceKeysHeld                # usa 0x03004FCE
+0x03005120 gLinkIntrCode                # RAM copy of link_transfer_intr
 0x030064F8 gAudioSfxHandles             # usa 0x030064E4
 0x03006508 gAudioSfxTimers              # usa 0x030064F4
 0x03006518 gAudioSfxVoices              # usa 0x03006504
 0x030065B8 gAudioVoices                 # usa 0x030065A4
 0x03007238 gAudioMixBuf                 # usa 0x03007224
 0x03007778 gAudioBufFlip                # usa 0x03007764
+0x030078C8 gNibbleTable

@@ -6,12 +6,14 @@ The functions in `src/` compile to exactly the bytes of the ROM. `make c` builds
 
 | Build | Compiler | Flags |
 |---|---|---|
-| USA, Europe, September 2004 prototype | GCC 3.4 | `-O2 -mthumb -mthumb-interwork` |
+| USA, Europe, September 2004 prototype | GCC 3.4.0 to 3.4.3, built for Windows | `-O2 -mthumb -mthumb-interwork` |
 | Voxel prototype | GCC 2.9 as in Nintendo's development kit (`agbcc`) | `-O2 -mthumb-interwork` |
 
 So the compiler was changed between the voxel prototype and the September 2004 build. The same C often matches in both: `text_block_unload` gives 52 bytes with the one and 76 with the other, both identical to the ROMs.
 
-How this was found: the same functions were compiled with GCC 2.9, 3.0.4, 3.1, 3.1.1, 3.2, 3.2.2, 3.2.3, 3.3.6, 3.4.0 and 3.4.6. GCC 3.0 to 3.3 get some functions right, but only 3.4 matches `unlock_flag_get`, `mem_free_checked` and `char_is_lower`. 3.4.0 and 3.4.6 have given the same code so far, so the exact 3.4 release is not known; `tools/setup_compiler.sh` builds 3.4.6.
+How this was found: the same functions were compiled with GCC 2.9, 3.0.4, 3.1, 3.1.1, 3.2, 3.2.2, 3.2.3, 3.3.6, 3.4.0 and 3.4.6. GCC 3.0 to 3.3 get some functions right, but only 3.4 matches `unlock_flag_get`, `mem_free_checked` and `char_is_lower`. 3.4.0, 3.4.1, 3.4.2 and 3.4.3 give the same code for everything in `src/` so far; 3.4.6 loses four functions that they match (`pal_bg_save`, `pal_bg_restore`, `rle16_init`, `shop_list_build`). `tools/setup_compiler.sh` builds 3.4.1.
+
+The compiler ran on Windows. GCC 3.4 sorts the operands of an addition with the C library's `qsort`, and libraries differ in what they do with equal elements: with the order of Microsoft's, `base[index]` on bytes gives `ldrb r3, [index, base]`, as in the ROMs; with that of Linux it gives `[base, index]`. The setup script therefore links `tools/cc1_qsort.c` into the compiler.
 
 The assembler of the time filled alignment inside a file with zeros. A `mov r8, r8` (`0x46C0`) before a function is the padding at the end of an object file, so it marks where one of the original source files ends.
 
@@ -30,8 +32,14 @@ Things that decide a match with GCC 3.4:
 * **Reloading.** The compiler keeps a field in a register. If the ROM loads it again without a call in between, it is `volatile`, or a store through another type lies between.
 * **One symbol or two.** Neighbouring variables with a pool entry each are separate variables; one pool entry and an offset means one structure.
 * **Order.** `lo + f()` and `f() + lo`, `a[i]` and `*p++`, and the order of the tests in `if` give different registers.
-* **Early `return`** puts code in another place than `if`/`else`; so does `break`.
-* Division by a constant power of two gives the `blt`/`adds` pattern for signed numbers only.
-* Strings and constant tables stay at their address in the ROM: declare them `extern const`. A function that would bring its own data along is refused.
+* **Early `return`** puts code in another place than `if`/`else`; so do `break` and `continue`.
+* **`switch`.** Its table lies in the read-only data; `cbuild.py` compares it too and puts it at its place. The order of the `case` blocks decides the order of the code. A `switch` on a small type extends it again, `if`/`else` does not.
+* **Splitting an expression.** `n = X; n = (n + 7) >> 3;` differs from one expression, and `r = a - b; r *= c;` sets the operand order of `muls`.
+* **Comparing.** Signedness decides `blo`/`blt` and the operand order; `sizeof` makes a comparison unsigned.
+* `>> 1` and `/ 2` differ for signed numbers: division by a constant power of two rounds towards zero (`blt`/`adds`).
+* **Tables.** The game often uses flat arrays, `[course * 2 + class]`, rather than two dimensions.
+* `sprintf` is the game's own and returns nothing: declare it `extern void sprintf(char *dst, const char *fmt, ...);`. The compiler warns about it; that is fine.
+* A constant in the ROM that is loaded again after a call must be declared without `const`.
+* Strings and constant tables stay at their address in the ROM: declare them `extern`. A function that would bring its own data along (apart from switch tables) is refused.
 
 Functions that do not match yet stay out of `src/`; they are not counted.

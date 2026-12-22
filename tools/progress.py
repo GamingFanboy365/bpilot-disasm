@@ -106,7 +106,7 @@ def measure(v):
             c[1] += s
     ndata = len(data) - ncode - pad
     return dict(v=v, size=len(data), ok=ok, code=ncode, dec=dec, funcs=len(fs), named=named, named_bytes=named_bytes,
-                cfuncs=len(inc), cbytes=cbytes, data=ndata, known=known, pad=pad, types=types,
+                cfuncs=sum(x[1] is not None for x in inc.values()), cbytes=cbytes, data=ndata, known=known, pad=pad, types=types,
                 understood=(named_bytes + known) / (ncode + ndata))
 
 

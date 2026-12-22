@@ -1395,6 +1395,8 @@
 0x03003CEC             iwram_copy16                     # usa, exact
 0x03003D5C             mem_copy32                       # usa, exact
 0x03003DB8             iwram_fill16                     # usa, exact
+0x080005F8 huff_adaptive_code_end
+0x08000D34 feobj_cull_list_end
 ovl_a:0x03003E2C       ground_map_draw_rect             # usa, exact
 ovl_a:0x03003F34       horizon_columns_update_a         # usa, exact
 ovl_a:0x03004088       scanline_fill_vscroll            # usa, exact
@@ -1419,6 +1421,17 @@ ovl_b:0x03003F70       race_draw_view_b                 # usa, exact
 0x0805A900             gObjShapeWidths                  # [12] usa 0x0805A5C8, same bytes
 0x0805A90C             gLinkUnlockIds                   # [328] usa 0x0805A5D4, same bytes
 0x0805AA54             gHdmaRegs                        # [12] usa 0x0805A71C, same bytes
+0x0805AA60 gWipeShape0                  # s16, edges of wipe 0
+0x0805B968 gWipeShape1                  # s16, edges of wipe 1
+0x0805C4E0 gWipeShape2                  # s16, edges of wipe 2
+0x0805D3F8 gWipeShape3                  # s16, edges of wipe 3
+0x0805E358 gWipeShape4                  # s16, edges of wipe 4
+0x0805EFA8 gWipeShape7                  # s16, edges of wipe 7
+0x0805FE40 gWipeShapePulse
+0x08061040 gWipeShape6                  # s16, edges of wipe 6
+0x08061EA0 gWipeShape5                  # s16, edges of wipe 5
+0x080627E8 gWipeShape8                  # s16, edges of wipe 8
+0x0806477C gWipeShape10                 # s16, edges of wipe 10
 0x08064A28             gLinkPlayerSeenBits              # [16] usa 0x080646F0, same bytes
 0x08064A38             gLinkPlayerLostBits              # [16] usa 0x08064700, same bytes
 0x08064A54             gPanelSpritesByWidthSmall        # [56] usa 0x0806471C, same bytes
@@ -1536,11 +1549,44 @@ ovl_b:0x03003F70       race_draw_view_b                 # usa, exact
 0x08066168             gModeClassCases                  # usa 0x08065E30
 0x08066388             gFeSoundCues                     # usa 0x08066050
 0x08066DE4             gRaceStartCases                  # usa 0x08066A84
+0x08066F18 gSaveDataSize
 0x08066F1C             gGhostSaveSize                   # [4] usa 0x08066BBC, same bytes
 0x08066F38             gPauseOptionTexts                # [12] usa 0x08066BD8, same bytes
 0x08066F44             gPauseOptionsJiggy               # [12] usa 0x08066BE4, same bytes
 0x08066F50             gPauseOptionsTimeTrial           # [12] usa 0x08066BF0, same bytes
 0x08066F5C             gPauseOptionsNoRetry             # [8] usa 0x08066BFC, same bytes
+0x08067088 gRareGhost31
+0x08067328 gRareGhost30
+0x080675A8 gRareGhost29
+0x08067828 gRareGhost28
+0x08067A28 gRareGhost27
+0x08067D38 gRareGhost26
+0x08067F98 gRareGhost25
+0x080681F8 gRareGhost24
+0x080683F8 gRareGhost23
+0x08068648 gRareGhost22
+0x08068958 gRareGhost21
+0x08068BA8 gRareGhost20
+0x08068D68 gRareGhost19
+0x08068F88 gRareGhost18
+0x080691D8 gRareGhost17
+0x08069448 gRareGhost16
+0x08069648 gRareGhost15
+0x08069948 gRareGhost14
+0x08069B98 gRareGhost13
+0x08069DC8 gRareGhost12
+0x08069FF8 gRareGhost11
+0x0806A288 gRareGhost10
+0x0806A4D8 gRareGhost9
+0x0806A718 gRareGhost8
+0x0806A918 gRareGhost7
+0x0806ABB8 gRareGhost6
+0x0806AED8 gRareGhost5
+0x0806B158 gRareGhost4
+0x0806B388 gRareGhost3
+0x0806B5D8 gRareGhost2
+0x0806B818 gRareGhost1
+0x0806BA08 gRareGhost0
 0x0806BBB8             gRareGhostCases                  # usa 0x0806B858
 0x0806BC38             gAudioVoicesPerChannel           # [8] usa 0x0806B8D8, same bytes
 0x0806BC40             gAudioSfxVoiceCount              # [4] usa 0x0806B8E0, same bytes
@@ -1572,6 +1618,7 @@ ovl_b:0x03003F70       race_draw_view_b                 # usa, exact
 0x087145F0             gFmtTimeMSC                      # [16] usa 0x08714230, same bytes
 0x08714600             gFmtTimeMSCPadded                # [16] usa 0x08714240, same bytes
 0x08714610             gFmtTimeTwoFields                # [12] usa 0x08714250, same bytes
+0x0871461C gSaveMagic
 0x08714968             gLinkSyncNewPage                 # [8] usa 0x087145A8, same bytes
 0x08714970             gFmtOutOf16                      # [8] usa 0x087145B0, same bytes
 0x08714978             gFmtOutOf4                       # [12] usa 0x087145B8, same bytes
@@ -1602,6 +1649,15 @@ ovl_b:0x03003F70       race_draw_view_b                 # usa, exact
 0x08715E80             gBossPlayerSteps                 # [156] usa 0x08715AC0, same bytes
 0x08715F1C             gBossDamageFactor                # [36] usa 0x08715B5C, same bytes
 0x08715F40             gTntBlastRange                   # [40] usa 0x08715B80, same bytes
+0x08715F68 gItemOddsMode6Players4
+0x08716088 gItemOddsMode6Players3
+0x087161A8 gItemOddsMode6Players2
+0x087162C8 gItemOddsMode5Players4
+0x087163E8 gItemOddsMode5Players3
+0x08716508 gItemOddsMode5Players2
+0x08716628 gItemOddsMode4
+0x08716748 gItemOddsQuickRace
+0x08716868 gItemOddsGrandPrix
 0x08716E08             gBossShotHitVolume               # [32] usa 0x08716A48, same bytes
 0x08716E28             gBossShotHitPitch                # [32] usa 0x08716A68, same bytes
 0x08716E48             gBossShotHitSounds               # [32] usa 0x08716A88, same bytes
@@ -1706,3 +1762,4 @@ ovl_b:0x03003F70       race_draw_view_b                 # usa, exact
 0x08B472B4             gSfxTable                        # usa 0x08B46EF4
 0x08B478B8             gInstrumentTable
 0x08B479C4             gResTables                       # usa 0x08B47604
+0x08B479F0 gResData

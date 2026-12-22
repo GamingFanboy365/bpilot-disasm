@@ -1226,6 +1226,7 @@
 
 0x030031D0             audio_ev_release_voice           # a mixer step, same code as usa 0x080017AC
 0x030033A4             div64_32_shifted                 # ARM: signed r0:r1 / r2; same code as usa 0x08001980
+0x08013358 huff_adaptive_code_end
 
 0x08027E70 pal_888_to_555               # (src u32 0x00RRGGBB, dst u16, count): packs to 15-bit colour; no caller
 0x08027EA0 pal_555_to_888               # (src u16, dst u32, count): the reverse; no caller
@@ -1247,6 +1248,7 @@
 0x080435E8             gLinkUnlockIdsCopy12             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x080436C0             gDebugNumPowers                  # [20] s32[5], 10000 down to 1, by digit: debug_print_num
 0x080436D4             gLinkUnlockIdsCopy13             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x080437AC gSaveMagic
 0x080437B4             gLinkUnlockIdsCopy14             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x0804388C             gLinkUnlockIdsCopy15             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x08043964             gSpriteScaleReciprocals          # [1056] u16[528], 65536 / i, read at [scale + 9]: affine matrix value of a sprite scale (sprite_oam_scaled, sprite_oam_rotated); same table as USA 0x05A180
@@ -1266,6 +1268,7 @@
 0x08044750             gLinkUnlockIdsCopy26             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x08044828             gLinkUnlockIdsCopy27             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x08044900             gLinkUnlockIdsCopy28             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08048394 gWipeShapePulse
 0x0804E974             gLinkUnlockIdsCopy29             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x0804EA4C             gLinkUnlockIdsCopy30             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x0804EB24             gLinkUnlockIdsCopy31             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it

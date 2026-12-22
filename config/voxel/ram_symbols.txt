@@ -1,4 +1,7 @@
 # RAM variables: <address> <name>
+0x03000000 gCurrentSong
+0x03000004 gVoicePeaks
+0x0300000C gVoicePeakCount
 0x03000010             gSpriteFlicker                   # counter of sprite_flicker_update
 0x03000018             gObjShapeWidths                  # OBJ width by size and shape
 0x03000028             gObjShapeHeights                 # OBJ height by size and shape
@@ -89,6 +92,7 @@
 0x03000828             gSdivFunc                        # division routine in RAM
 0x03000830             gPalBgShadow                     # BG palette to upload
 0x03000834             gTextChars                       # number of characters of the text sprite in work (text_create_per_char)
+0x03000838 gPalBgSource
 0x03000938             gHud                             # pointer to the 0x744-byte HUD struct allocated by hud_init
 0x03000940             gViewX                           # camera x used by the renderer
 0x03000944             gViewZ                           # camera second ground coordinate
@@ -110,11 +114,13 @@
 0x03000F64             gColliders                       # 0xDF4 bytes: 40 x 0x4C, lists by class, hits
 0x03000F70             gObjSortFunc                     # RAM copy of the list sort
 0x03000F80             gPalNoFade                       # palettes that keep their brightness
+0x03000F9C gPalBgChanged
 0x03000FA0             gSpriteFreeList                  # chain of free sprites
 0x03000FA4             gOamScaledFunc                   # ARM routine for scaled parts
 0x03000FA8             gSpriteDrawList                  # sprites to draw
 0x03000FAC             gTextIcons                       # button pictures in texts
 0x03000FB0             gDebugMenu                       # ptr, 0x34 bytes: +0 cursor, +4 sprite index, +6 scale, +8 flip, +0x10 SPR NUM, +0x12 ANIM, +0x14 SPD, +0x16 viewer on
+0x03000FC0 gHdmaNullReg
 0x03000FE0             gHdmaSlots                       # 2 x 0x20: buffers, shown, drawn, register, halfwords per line, DMA registers, lock
 0x0300102C             gBspCode                         # heap copy of the trace code
 0x03001030             gBspTraceFunc                    # entry in gBspCode
@@ -144,3 +150,4 @@
 0x03001110             gMusicTune                       # tune playing, read by music_volume_calc
 0x030012B4             gMusicTuneNext                   # tune requested, -1 none; music_volume_calc prefers it
 0x030060FC             gPlane0                          # first plane object: x,y,z 24.8; next planes every 0x5C bytes
+0x03007600 gNibbleTable

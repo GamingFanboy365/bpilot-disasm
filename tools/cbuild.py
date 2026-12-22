@@ -9,7 +9,8 @@ Compile C with the game's compiler and compare it with a ROM.
 
 Every function is placed at the address its name has in
 config/<version>/symbols.txt and compared byte for byte, pools included.
-CC1 and CFLAGS can be set in the environment to try another compiler.
+CC1 and CFLAGS can be set in the environment to try another compiler, NAMES to a
+file of extra names (lines of <version> <address> <name>).
 """
 import sys, os, re, struct, subprocess, json, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -53,6 +54,15 @@ class Version:
                     self.off[p[1]] = o
                     a = a & ~1 | (self.is_thumb(o))
                 self.addr[p[1]] = a
+        for seg in self.rom.segs:            # the linker script's names for the overlays
+            if seg.name != 'rom':
+                self.addr['__%s_lma' % seg.name] = 0x08000000 + seg.rom_start
+                self.addr['__%s_size' % seg.name] = seg.rom_end - seg.rom_start
+        if os.environ.get('NAMES'):          # names not in config/ yet: <version> <address> <name>
+            for line in open(os.environ['NAMES']):
+                p = line.split('#')[0].split()
+                if len(p) >= 3 and p[0] == v:
+                    self.addr[p[2]] = int(p[1], 16)
 
     def is_thumb(self, o):
         return int(self.funcs[o]['thumb'])
@@ -84,7 +94,8 @@ def assemble(s, o):
 
 
 def functions(obj):
-    """ELF object -> {function: (bytes, [(offset, type, symbol, addend)])}"""
+    """ELF object -> {function: (bytes, [(offset, type, symbol, switch table)])}
+    A switch table is a list of offsets into the function."""
     d = open(obj, 'rb').read()
     shoff, = struct.unpack_from('<I', d, 0x20)
     n, stri = struct.unpack_from('<HH', d, 0x30)
@@ -104,13 +115,29 @@ def functions(obj):
                 o, info = struct.unpack_from('<II', d, k)
                 y = struct.unpack_from('<IIIBBH', d, sym[4] + 16 * (info >> 8))
                 relocs.setdefault(s[7], []).append((o, info & 255, st(strs[4], y[0]) if y[0] else names[y[5]]))
-    return {f: (d[sh[i][4] + a:sh[i][4] + a + size], [(o - a, t, y) for o, t, y in relocs.get(i, []) if a <= o < a + size])
-            for f, i, a, size in funcs}
+    # GCC 3.4 puts the tables of switch statements into .rodata
+    word = lambda i, o: struct.unpack_from('<I', d, sh[i][4] + o)[0]   # noqa: E731
+    ro = names.index('.rodata') if '.rodata' in names else None
+    used = sorted({word(i, o) for i in relocs for o, t, y in relocs[i] if y == '.rodata'}) + [sh[ro][5] if ro else 0]
+    inro = {o for o, t, y in relocs.get(ro, []) if y == '.text'}
+    out = {}
+    for f, i, a, size in funcs:
+        r = []
+        for o, t, y in relocs.get(i, []):
+            if a <= o < a + size:
+                tab = None
+                if y == '.rodata':
+                    k = word(i, o)
+                    span = range(k, used[used.index(k) + 1], 4)
+                    tab = [word(ro, x) - a for x in span] if all(x in inro for x in span) else []
+                r.append((o - a, t, y, tab))
+        out[f] = d[sh[i][4] + a:sh[i][4] + a + size], r
+    return out
 
 
 def link(code, relocs, base, addr):
     b, bad = bytearray(code), []
-    for o, t, sym in relocs:
+    for o, t, sym, _ in relocs:
         if sym not in addr:
             bad.append(sym)
             continue
@@ -125,9 +152,26 @@ def link(code, relocs, base, addr):
     return bytes(b), bad
 
 
+def tables(ver, name, relocs):
+    """-> [(relocation of a switch table, ROM offset the ROM has in its place)]"""
+    out = []
+    for r in relocs:
+        if r[2] == '.rodata':
+            v, = struct.unpack_from('<I', ver.data, ver.off[name] + r[0])
+            seg = ver.rom.seg_of_vma(v) if 0x08000000 <= v < 0x08000000 + len(ver.data) - 0x1000 else None
+            out.append((r, seg.to_rom(v) if seg else None))
+    return out
+
+
 def compare(ver, name, code, relocs):
     """-> (matching?, built bytes, ROM bytes, unresolved symbols)"""
     o = ver.off[name]
+    for r, off in tables(ver, name, relocs):
+        # the table is where the ROM says, if the ROM has the same table there
+        base = ver.addr[name] & ~1
+        if r[3] and off is not None and list(struct.unpack_from('<%dI' % len(r[3]), ver.data, off)) == [base + x for x in r[3]]:
+            code = code[:r[0]] + struct.pack('<I', ver.rom.seg_of_rom(off).to_vma(off)) + code[r[0] + 4:]
+            relocs = [x for x in relocs if x is not r]
     built, bad = link(code, relocs, ver.addr[name] & ~1, ver.addr)
     i = ver.starts.index(o)
     n = len(built)
@@ -145,14 +189,31 @@ def build(ver, path):
 
 
 def fragment(asm, name, tag):
-    """The function's part of the compiler's output, for .include"""
+    """The function's part of the compiler's output, for .include, and its
+    switch tables in the order of their labels -> (code, [table])"""
     lines = asm.split('\n')
     i = lines.index(name + ':')
     j = next(k for k in range(i, len(lines)) if re.match(r'\t\.size\t', lines[k]))
-    out = [x for x in lines[i + 1:j] if x not in ('\t.text',)]
-    if any(re.match(r'\t\.(section|data|rodata|comm|lcomm)', x) for x in out):
-        raise SystemExit('%s: data inside the function' % name)
-    return '\n'.join(re.sub(r'\.L(\w+)', r'.L%s_\1' % tag, x) for x in out) + '\n'
+    code, tabs, ro = [], [], False
+    for x in lines[i + 1:j]:
+        if re.match(r'\t\.section\t\.rodata', x):
+            ro = True
+            tabs.append([])
+        elif x == '\t.text':
+            ro = False
+        elif re.match(r'\t\.(section|data|rodata|comm|lcomm)', x):
+            raise SystemExit('%s: data inside the function' % name)
+        else:
+            (tabs[-1] if ro else code).append(x)
+    # labels that the table and the function share are global
+    shared = set(re.findall(r'\.L\w+', ' '.join(sum(tabs, []))))
+    new = lambda m: ('%s_%s' % (name, m[0][1:])) if m[0] in shared else '.L%s_%s' % (tag, m[0][2:])   # noqa: E731
+    ren = lambda t: re.sub(r'\.L\w+', new, '\n'.join(t)) + '\n'   # noqa: E731
+    out = []
+    for t in [code] + tabs:
+        t = [x for x in t if not (t is not code and x.startswith('\t.align'))]
+        out.append(''.join('\t.global %s\n' % new([x[:-1]]) for x in t if x[:-1] in shared and x[-1] == ':') + ren(t))
+    return out[0], out[1:]
 
 
 def sources():
@@ -173,10 +234,18 @@ def emit(ver):
         for n, (code, rel) in functions(s[:-2] + '.o').items():
             if n in ver.off and compare(ver, n, code, rel)[0]:
                 f = os.path.join(out, n + '.inc')
-                open(f, 'w').write(fragment(asm, n, tag))
+                text, tabs = fragment(asm, n, tag)
+                open(f, 'w').write(text)
                 index[ver.off[n]] = [len(code), n, os.path.relpath(f, TOP), tag]
+                found = [(4 * len(r[3]), off) for r, off in tables(ver, n, rel)]
+                if len(found) != len(tabs):
+                    raise SystemExit('%s: %d switch tables, %d used' % (n, len(tabs), len(found)))
+                for k, (t, (size, off)) in enumerate(zip(tabs, found)):
+                    f = os.path.join(out, '%s.tab%d.inc' % (n, k))
+                    open(f, 'w').write(t)
+                    index[off] = [size, None, os.path.relpath(f, TOP), tag]
     json.dump(index, open(os.path.join(out, 'index.json'), 'w'), indent=0)
-    print('%s: %d functions, %d bytes from C' % (ver.v, len(index), sum(x[0] for x in index.values())))
+    print('%s: %d functions, %d bytes from C' % (ver.v, sum(x[1] is not None for x in index.values()), sum(x[0] for x in index.values())))
 
 
 def listing(b, base):

@@ -1,37 +1,63 @@
 # RAM variables: <address> <name>
+0x02001804 gRsprQueue                   # 3 x 0x108: s32 count, entries, next free tile (+0x104); sprite frames to upload
+0x02001B1C gPalSlots                    # 3 x 0x50: s32 count, OBJ palettes of the frame (+8), slots used (+0x48); pal_slot_get
 0x02001C0C gRaceParams                  # race parameters read by race_setup_import (mode, racer count, characters, course)
 0x02001C60 gRaceResults                 # places and lap marks from race_results_export; +0x160 how the race ended
 0x02001DCC gPlayerPads                  # 12 bytes per player: held, pressed, steering, pitch (act_player, pad_read_steer)
+0x02001E2C gAreaMinX                    # s32 24.8, smallest x of the play area; hits_find_play_area
+0x02001E30 gAreaMaxX                    # s32 24.8
+0x02001E34 gAreaSizeX                   # s32 24.8, max - min; the 32 grid columns of grid_span_mask divide it
+0x02001E38 gAreaMinZ                    # s32 24.8
+0x02001E3C gAreaMaxZ                    # s32 24.8
+0x02001E40 gAreaSizeZ                   # s32 24.8
+0x02001E44 gRaceVblankSkip              # s32, 1 while race_main is outside its frame loop, 0 inside; no reader found
+0x02001E48 gRaceTickVblank              # u32, gRaceVblankCount at the start of the current tick; race_main waits for the next vblank only if it has not changed
 0x02001E4C gRngA                        # generator state of rng_a_*
 0x02001E54 gRngB                        # generator state of rng_b_* (computer racers)
 0x02001E5C gRngC                        # generator state of rng_c_*, unused
 0x02001E64 gRaceRegs                    # H-blank DMA and BG register values of renderer A
+0x02001EB8 gLevelTileAnims              # {s32 frame, s32 timer}[5], animated tiles of the level; level_anim_tiles_update
+0x02001EE0 gRaceRegsB                   # level pieces of renderer B, the counterpart of gRaceRegs; race_setup_ovl_b
 0x02001F08 gFrameCount                  # DKP 2003 0x02004348, vote 5.87 of 14 uses
 0x02001F0C gRacerObjects                # DKP 2003 0x0200434C, vote 21.54 of 57 uses
 0x02001F2C gCamera                      # DKP 2003 0x0200436C, vote 7.01 of 20 uses
+0x02001F30 gCameraSpare                 # pointer to gObjects[9], set by obj_reset_all, no reader found
 0x02001F34 gObjProcessList              # DKP 2003 0x02004374, vote 2.54 of 5 uses
 0x02001F38 gObjStaticHitList            # DKP 2003 0x02004378, vote 2.77 of 4 uses
 0x02001F3C gObjVectorHitList            # DKP 2003 0x0200437C, vote 2.77 of 4 uses
 0x02001F40 gObjDrawList                 # DKP 2003 0x02004380, vote 1.51 of 5 uses
 0x02001F44 gObjDrawList2                # DKP 2003 0x02004384, vote 1.66 of 5 uses
+0x02001F48 gObjUnusedList               # cleared by obj_reset_all with the object lists, no other use found
+0x02001F4C gObjects                     # 256 objects of 0xA4 bytes; 0-7 the racers, 8 the camera, 9 pointed to by gCameraSpare
 0x0200C34C gObjFreeList                 # DKP 2003 0x0201838C, vote 1.37 of 3 uses
+0x0200C350 gObjCount                    # objects in use, 10 after obj_reset_all
 0x0200C354 gObjDeleteList               # DKP 2003 0x02018394, vote 1.54 of 3 uses
 0x0200C554 gObjDeleteCount              # DKP 2003 0x02018594, vote 1.54 of 3 uses
 0x0200C558 gParticles                   # DKP 2003 0x020185AC, vote 2.62 of 5 uses
 0x0200C55C gParticleFreeList            # DKP 2003 0x02018E2C, vote 1.18 of 3 uses
 0x0200C560 gParticleReservedCount       # free particles of slots 0-27, particle_new_reserved
 0x0200C562 gParticleFreeCount           # DKP 2003 0x02018DAC, vote 0.96 of 3 uses
+0x0200C564 gRsprBuffer1                 # pointer, 0x800 bytes from spr_init; obj_draw_all, rspr_upload_frames
+0x0200C568 gRsprBuffer2                 # pointer, 0x1000 bytes from spr_init; obj_draw_all, rspr_upload_frames
+0x0200C56C gRsprCache1                  # 0x80 bytes cleared by spr_init; rspr_queue_frame
+0x0200C5EC gRsprFirstTile               # s32 0x2C, first OBJ tile the frame queue may use; spr_init
+0x0200C5F0 gRsprCache2                  # 0x40 bytes cleared by spr_init; rspr_queue_frame
+0x0200C630 gRsprCache3                  # 0x40 bytes cleared by spr_init; rspr_queue_frame
 0x0200C670 gSprites                     # DKP 2003 0x02018F34, vote 34.92 of 77 uses
 0x0200DE70 gSpriteNext                  # DKP 2003 0x0201A734, vote 8.73 of 24 uses
 0x0200DF70 gSpriteFreeHead              # DKP 2003 0x0201AA44, vote 0.89 of 3 uses
 0x0200DF74 gSpriteFreeCount             # DKP 2003 0x0201AA48, vote 1.18 of 3 uses
 0x0200DF78 gAnims                       # DKP 2003 0x0201AA4C, vote 8.34 of 17 uses
 0x0200EF78 gFadeBrightness              # 0 black, 16 normal, 32 white; pal_commit
+0x0200EF7C gObjPalFade                  # s32 0-16, share of the backdrop colour mixed into the OBJ palettes; pal_commit, act_hud_credits
 0x0200EF80 gPalDirty                    # DKP 2003 0x0201BAF0, vote 2.43 of 6 uses
+0x0200EF84 gPalSlotCache1               # 0x10 bytes cleared by pal_init; pal_slot_get
+0x0200EF94 gPalSlotCache2               # 0x10 bytes cleared by pal_init; pal_slot_get
 0x0200EFA4 gPalBuffer                   # DKP 2003 0x0201BB18, vote 1.58 of 4 uses
 0x0200F1A4 gFadeLevel                   # gFadeBrightness << 8, fade_update
 0x0200F1A8 gFadeStep                    # added per frame, 0 = no fade
 0x0200F1AC gFadeMode                    # 0 to black, 1 to normal, 2 to white
+0x0200F1B0 gRacerPulse                  # 8 x 0xEC: phase and speed of the invincibility pulse, 16 colours and their distances to the bright palette, the palette shown; racer_pal_pulse_update
 0x0200F910 gGhostRle                    # two 0x14-byte run-length coder states
 0x0200F938 gGhostData                   # two 0x2A30-byte recordings of keys
 0x02014D98 gGhostRecIndex               # buffer being recorded
@@ -43,6 +69,11 @@
 0x02014E98 gCamPath                     # DKP 2003 0x020219F0, vote 3.12 of 6 uses
 0x02015218 gCamPathCount                # DKP 2003 0x02021D70, vote 4.41 of 8 uses
 0x0201521C gCamPathRead                 # DKP 2003 0x02021D74, vote 1.58 of 2 uses
+0x02015220 gCamPathLoop                 # s32, 1 when the camera path is a closed loop; campan_start_seg
+0x02015224 gCamPathSpline               # s32[4][6], cubic coefficients of the segment for angle and position; campan_start_seg
+0x02015284 gCamPathSegment              # s32, current segment
+0x02015288 gCamPathTime                 # s32, ticks within the segment, counts by 2
+0x0201528C gCamPathStep                 # s32, reciprocal of the segment's length
 0x020152B4 gRacerData                   # DKP 2003 0x02021E18, vote 12.90 of 21 uses
 0x0201693C gAiPathNodes                 # DKP 2003 0x020234A0, vote 0.99 of 3 uses
 0x02016940 gAiPathLinks                 # after the 0x2C-byte nodes: links with weights, ai_choose_next_node
@@ -50,18 +81,36 @@
 0x02016946 gAiPathCount                 # DKP 2003 0x020234AA, vote 0.79 of 2 uses
 0x02016948 gAiRacers                    # DKP 2003 0x020234AC, vote 8.89 of 15 uses
 0x02017408 gCamPitch                    # DKP 2003 0x02023F6C, vote 1.31 of 3 uses
+0x0201740C gCamDistance                 # s32, set to 0xD00 by init_camera
 0x02017410 gSpectateTimer               # camera_spectate_update, 300 frames per racer
 0x02017414 gSpectateRacer               # racer the camera follows
+0x02017418 gLevelCheckpoints            # pointer to 12 byte records {s16 x, s16 y?, s16 z, s16 next...}; init_camera, act_camera
+0x0201741C gLevelCheckpointCount        # s32
+0x02017420 gMinimapX                    # s32, offset of the map, from the level header
+0x02017424 gMinimapY
+0x02017428 gMinimapScale
+0x0201742C gHudPlaceWidth               # s32, pixels, act_hud_position
+0x02017430 gHudClock                    # {u32 state, s32 previous state, s32 lap, s32 timer} of the time-trial clock
 0x02017440 gHudClockSprites             # s16, length of the longer label of the time-trial clock, init_hud_timetrial_clock
+0x02017444 gHudCoins                    # {s32 state, s32 previous state, s32 timer} of the silver coin counter; act_hud_silvercoin
+0x02017450 gTrackNodes                  # pointer to the 16 byte nodes {s16 x, z, next, previous, s16 normal x, z, s32 distance} of the level's track line
+0x02017454 gTrackNodeCount              # s32
+0x02017458 gRaceMonitorTimers           # s32[2], set to 90 and 30 by init_race_monitor
+0x02017460 gFlybySfx                    # s32, id of the sound started by act_hud_flyby
+0x02017464 gFlybyTextWidth              # s32, width of the course name drawn last; act_hud_flyby
 0x02017468 gPauseState                  # 0 menu, 3 restart confirmed, 4 quit confirmed; act_pause
+0x02017474 gIntroPlaneZoom              # s32 0..255; introplane_zoom
 0x02017478 gGameSetup                   # DKP 2003 0x0202D74C, vote 36.09 of 87 uses
 0x0201761C gPlayerKeysHeld              # u16 per player, race_input_update
 0x02017624 gPlayerKeysPressed           # u16 per player, race_input_update
 0x0201762C gPlayerRacePhase             # s32 per player, race phase received from it (gGameSetup+0x24), act_race_monitor
 0x0201763C gLocalPlayerIndex            # DKP 2003 0x0202DE58, vote 25.77 of 61 uses
 0x02017640 gRacePlayerCount             # 1 or the number of linked players, race_input_init
+0x02017644 gInputPressed                # u16, buttons read this frame before the exchange over the link; race_input_update
+0x02017646 gInputHeld                   # u16
 0x02017648 gRaceInputDelay              # ticks during which the keys read as 0, race_input_init sets 10
 0x0201764C gPausePlayer                 # who paused, pause_player_set
+0x02017650 gPlayerRaceTicks             # s32 per player, gRaceTicks of each console
 0x02017660 gSoundVolume                 # DKP 2003 0x0202DEA8, vote 4.00 of 4 uses
 0x02017674 gMusicJingleOn               # DKP 2003 0x0202DEBC, vote 2.07 of 4 uses
 0x02017678 gMusicJingleTimer            # DKP 2003 0x0202DEC0, vote 2.07 of 4 uses
@@ -71,48 +120,72 @@
 0x02017B90 gSfxPendingList              # DKP 2003 0x0202E38C, vote 2.40 of 8 uses
 0x02017B94 gSfxRequestsUsed             # bit mask of the 16 records
 0x02017B98 gSfxNextHandle               # handle of the next request, gamesfx_play
+0x02017B9C gVoiceQueue                  # 8 speech samples that wait for the voice; gamesfx_play_voice
+0x02017C1C gVoiceQueueHead              # s32
+0x02017C20 gVoiceQueueCount             # s32
 0x02017C24 gGamesfxVoice                # handle of the character voice playing, gamesfx_play_voice
 0x02017C28 gGamesfxHold                 # DKP 2003 0x0202E424, vote 2.22 of 5 uses
+0x02017C2C gVoiceLastCharacter          # s32, who spoke last, -1 none
+0x02017C30 gVoiceRepeatTimer            # s32, frames until gVoiceLastCharacter may speak again
 0x02017C44 gPlayerBossAi                # DKP 2003 0x0202E810, vote 7.82 of 9 uses
 0x02017E58 gBossAi                      # DKP 2003 0x0202EA14, vote 6.51 of 10 uses
 0x02018048 gRedZingerBuzzOwner          # DKP 2003 0x0202EC04, vote 2.03 of 4 uses
 0x02018050 gBlueZingerBuzzOwner         # DKP 2003 0x0202EC0C, vote 1.83 of 4 uses
 0x02018084 gItemOdds                    # DKP 2003 0x0202EC44, vote 1.06 of 2 uses
 0x02018088 gBossItemOdds                # DKP 2003 0x0202EC48, vote 1.41 of 2 uses
+0x02018438 gCurrentSong                 # what music_current returned in the last vcount interrupt
 0x0201843C gIntrHandlers                # table of 14 interrupt handlers (AgbMain)
+0x02018476 gSaveBusy                    # u16, 1 while the EEPROM is being used, save_irq_off
 0x02018478 gMusicPauseCount             # vcount_intr
 0x0201847A gVblankFlag                  # vblank_signal / vblank_wait
+0x0201847C gIntrUnk7C                   # u32, only cleared by intr_init
+0x02018480 gVoicePeaks                  # u8[5], audio_voice_peak_stats
+0x02018488 gVoicePeakCount              # audio_voice_peak_stats
 0x0201848C gKeysHeld                    # u16, keys_read
 0x0201848E gKeysPressed                 # u16, keys_read
 0x02018490 gSoftResetLock               # u8, keys_read; cleared before a race
 0x020184AA gLinkKeysHeld                # u16 per player, link_keys_exchange
 0x020184B2 gLinkKeysPressed             # u16 per player, link_keys_exchange
 0x020184C0 gLinkMode                    # u8, 1 = multiplayer; tested by is_unlocked and the state handlers
+0x020184C1 gLinkVblankResult            # u8, 1 when link_vblank of the last race vblank returned non-zero; race_vblank_common
 0x020184C4 gFrameCounter                # frame_wait
 0x020184C8 gVblankCounter               # vblank_intr
 0x020184CC gTextBlocks                  # 4 x 0xC {u16 first, u16 last, block, pointer}
 0x020184FC gRandSync                    # rand_sync_*
 0x02018500 gRandSyncUnk                 # second word of gRandSync, always 0
 0x02018504 gHeap                        # 0x23000 bytes, heap_init
+0x0203B4FC gHeapLast                    # last header of the heap
 0x0203B504 gHeapBlockCount              # heap_alloc / mem_free
 0x0203B508 gScroll                      # scroll_*
+0x0203B54C gFeLayout                    # felayout_load
+0x0203B55C gFeLayoutRecord              # record of the object being created, copied to +0x2C by feobj_create
+0x0203B560 gUnkB560                     # u16, only cleared by globals_reset
+0x0203B564 gUnkB564                     # s32, only cleared by globals_reset
+0x0203B56C gFeObjNextId                 # feobj_create
 0x0203B574 gFeObjHead                   # feobj_*
 0x0203B578 gFeObjTail                   # feobj_*
 0x0203B580 gPalBgShadow                 # pointer, pal_bg_upload
+0x0203B584 gPalBgSource                 # pointer, palette that pal_bg_scale starts from: gPalBgShadow or a step of a fade
 0x0203B588 gPalObjShadow                # pointer, pal_obj_upload
+0x0203B58C gPalObjOut                   # pointer, OBJ palettes after fading, copied to palette RAM
+0x0203B590 gPalBgOut                    # pointer, BG palettes after fading, copied to palette RAM
 0x0203B594 gPalBgDirty                  # u16 mask
 0x0203B596 gPalObjIds                   # u16[16], pal_obj_ref
 0x0203B5B6 gPalObjRefs                  # u8[16], pal_obj_ref
 0x0203B5C6 gPalObjFlags                 # u8[16]
 0x0203B5D8 gPalFade                     # pointer, palfade_step
+0x0203B5DC gPalBgChanged                # u8, set by palfade_apply, makes brightness_update rebuild the BG palette
 0x0203B5DD gPalNoFade                   # bitset, 21 bytes
 0x0203B5F4 gSaveStatus                  # 1 = ok (emulator); 1, 3, 4, 6 -> defaults
 0x0203B5F8 gSaveBuf                     # pointer to the 0x1D4-byte image
+0x0203B5FC gUnkB5FC                     # s32, only cleared by globals_reset
+0x0203B600 gUnkB600                     # s32, only cleared by globals_reset
 0x0203B604 gSprBlinkCounter             # u8, spr_blink_update
 0x0203B605 gOamAffineCount              # u8, next matrix; 1 after oam_flush (matrix 0 stays free)
 0x0203B606 gLinkSafeDma                 # u8, link mode: no DMA in vblank
 0x0203B608 gSprCount                    # u16, spr_system_init
 0x0203B60C gSprArray                    # pointer, 0x34 bytes per sprite
+0x0203B610 gSprUsedCount                # sprites in use, spr_create_p / spr_free_p
 0x0203B614 gObjTileBitmapMode           # u8
 0x0203B618 gObjTileMap                  # u32[32], one bit per OBJ tile
 0x0203B698 gTileDmaQueue                # pointer
@@ -135,18 +208,23 @@
 0x0203B7A6 gTextHeight                  # s16, text_measure
 0x0203B7A8 gTextChars                   # u16, text_measure
 0x0203B7AA gLanguage                    # s8
+0x0203B7AC gTextTick                    # u32, counts letters of textobj_update, sound on every second
 0x0203B7B0 gTextWindow                  # pointer, win_open
 0x0203B7B4 gTextIcons                   # pointer
 0x0203B7B8 gBgSystem                    # pointer, 0x170 bytes: 4 layers x 0x54 at +0x18
 0x0203B7BC gCoursePage                  # s16, 0x1F + course when a course is shown, else -1 (emulator)
 0x0203B7BE gCurrentPage                 # s16, open page id (emulator, all states)
 0x0203B7C4 gHdmaSlots                   # 3 x 0x24
+0x0203B83C gHdmaNullReg
 0x0203B850 gWipe                        # wipe_*
 0x0203B870 gCodec1Code                  # pointer, RAM copy of the decoder 0x08000270
 0x0203B874 gCodec1State                 # pointer, 0x1224 bytes
+0x0203B878 gHuffFreqs                   # pointer, 0x808 bytes, symbol counts of the static Huffman codec
 0x0203B87C gHuffTree                    # static Huffman tree, huff_build_tree
+0x0203B880 gHuffFunc                    # pointer, RAM copy of huff_decode8 / huff_decode16
 0x0203B884 gLink                        # pointer, 0xF8 bytes
 0x0203B88C gLinkLobby                   # link_lobby_open
+0x0203C770 gLinkGameUnk                 # s32, only cleared by link_start_wrapper
 0x0203C774 gNextMode                    # -1 none, 0 intro, 1 front end, 2 race, 3 legal
 0x0203C778 gCurrentMode                 # game_main_loop
 0x0203C77C gPreviousMode                # game_main_loop
@@ -193,7 +271,12 @@
 0x0203CB78 gCubeWipe                    # pointer, 0x334 bytes, 0 when idle
 0x0203CB7C gLegal                       # pointer
 0x0203CB80 gScene                       # pointer, only used by scene_main_old
+0x0203CB84 gPauseAllowed                # u8, pause_toggle does nothing while it is 0
+0x0203CB85 gWorldPaused                 # u8, pause_update
 0x0203CB88 gPauseMenu                   # only used by scene_main_old
+0x0203CB8C gPauseDelay                  # s32, the pause menu does not open or close while it is not 0
+0x0203CB90 gPauseStoppedFx              # s32, sound handle, -1 none
+0x0203CB94 gPauseMenuOpen               # u8, pause_update
 0x0203CBA8 gIntro                       # pointer, 0x1D4 bytes
 0x0203CBBC gAudioSong                   # DKP 2003 0x03005A78, vote 2.44 of 4 uses
 0x0203CBC0 gAudioPendingSong            # DKP 2003 0x03005A7C, vote 1.41 of 2 uses
@@ -206,6 +289,10 @@
 0x0203CDD8 gAudioMusicVolume            # DKP 2003 0x030078C4, vote 1.45 of 2 uses
 0x0203CDDC gAudioSfxVolume              # DKP 2003 0x030078C8, vote 1.15 of 2 uses
 0x0203CDE4 gAudioMusicPaused            # DKP 2003 0x0202F018, vote 2.45 of 4 uses
+0x0203CDF0 gHdmaUnk0                    # s32, cleared by race_setup_ovl_a and _b
+0x0203CDF4 gHdmaUnk1                    # s32, cleared by race_setup_ovl_a and _b
+0x0203CDF8 gHdmaUnk2                    # s32, cleared by race_setup_ovl_a and _b
+0x03003E2C gOverlayStart                # where the code of the active renderer goes (ovl_a or ovl_b)
 0x03004FB8 gShowBuffer                  # 0/1, buffer the vblank code uploads from (pal_flush, rspr_upload_frames)
 0x03004FBC gDrawBuffer                  # 0/1, buffer the race code fills (rspr_queue_frame, pal_slot_get)
 0x03004FC0 gRaceFlags                   # race flags: see notes
@@ -213,9 +300,11 @@
 0x03004FC8 gRaceTicks                   # race clock in ticks
 0x03004FCC gRaceKeysPressed             # keys of all players combined
 0x03004FCE gRaceKeysHeld                # keys of all players combined
+0x03005104 gLinkIntrCode                # RAM copy of link_transfer_intr
 0x030064E4 gAudioSfxHandles             # DKP 2003 0x030063FC, vote 1.15 of 2 uses
 0x030064F4 gAudioSfxTimers              # DKP 2003 0x030063EC, vote 1.71 of 2 uses
 0x03006504 gAudioSfxVoices              # DKP 2003 0x0300632C, vote 6.24 of 10 uses
 0x030065A4 gAudioVoices                 # DKP 2003 0x02003020, vote 2.96 of 4 uses
 0x03007224 gAudioMixBuf                 # DKP 2003 0x03005F8C, vote 1.09 of 2 uses
 0x03007764 gAudioBufFlip                # DKP 2003 0x03005A74, vote 1.79 of 3 uses
+0x030078C8 gNibbleTable                 # 16 entries, each nibble twice, nibble_table_init

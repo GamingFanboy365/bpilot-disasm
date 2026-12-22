@@ -1,0 +1,436 @@
+#ifndef FRONTEND_H
+#define FRONTEND_H
+
+#include "types.h"
+
+struct Racer {
+    s8 character;
+    s8 unk1;
+    s8 slot;
+    u8 unk3;
+    s8 unk4;
+    u8 unk5[0xB];
+};
+
+/* What is being played: set by the menus, read by the race set-up */
+struct GameMode {
+    s32 mode;                   /* 1 GP, 2 quick race, 4 time trial, 8 jiggy, 0x100 dogfight */
+    s32 feReturn;
+    s32 state;
+    u32 gameType;
+    u32 gpClass;                /* 0x10 */
+    u32 timeTrialClass;
+    u32 jiggyClass;
+    s32 cup;
+    s32 track;                  /* 0x20 */
+    s32 unk24;
+    s32 unk28;
+    s8 chosenChars[4];
+    struct Racer racers[8];     /* 0x30 */
+    u8 points[8];               /* 0xB0 */
+    u8 jiggyPages;              /* 0xB8 */
+    u8 notes;
+    u8 unkBA[2];
+    s32 raceTime;               /* 0xBC */
+    s32 bestRaceTime;
+    s32 raceTime2;              /* 0xC4 */
+    s32 lapTimes[3];
+    s32 lapCount;
+    u8 localPlace;              /* 0xD8 */
+    u8 unkD9;
+    s16 trophy;
+    u8 myLinkId;
+    u8 playerCount;
+    s16 racerCount;
+    s32 startPage;              /* 0xE0 */
+    u8 linkUnlockFlags[9];
+    u8 unkED;
+    s16 unkEE;
+    u8 unkF0[4];
+    u16 unkF4;
+    s16 unkF6;
+    u16 unkF8;
+    u8 creditsShift;
+    u8 creditsShiftChange;
+};
+
+struct Save {
+    u8 initialised;
+    u8 loaded;
+    u8 unlockFlags[22];
+    s32 defaultName[3];         /* 0x18: letter numbers */
+    u8 noticeFlags;
+    u8 unk25;
+    s16 sfxVolume;
+    s16 musicVolume;
+    u8 unk2A[2];
+    u32 randSeed;               /* 0x2C */
+    u32 randSeedLink;
+    u8 trophies[10];            /* 0x34 */
+    u8 trophyPlaces[10];
+#ifdef VERSION_PROTO
+    u8 rosettePlaces[9];
+    u8 jiggies[33];
+#else
+    u8 rosettePlaces[10];
+    u8 jiggies[32];             /* 0x52: course * 2 + class, like the records */
+#endif
+    u16 cheatoPages;            /* 0x72 */
+    s32 raceRecords[32];     /* 0x74 */
+    u8 raceRecordNames[16 * 2 * 3];
+    s32 lapRecords[32];      /* 0x154 */
+    u8 lapRecordNames[16 * 2 * 3];
+    s32 highestCourse;          /* 0x234 */
+    u32 linkHighestCourse[4];
+    u8 cheatoVisit;             /* 0x248 */
+    u8 unk249[3];
+    struct Racer racers[8];     /* 0x24C */
+    u8 unk2CC;
+    u8 unk2CD[3];
+    s32 unk2D0;
+    s32 unk2D4;
+    u8 courseOrder[16];         /* 0x2D8 */
+    u8 unk2E8[8];
+    s32 unk2F0;
+};
+
+/* A sprite of a menu with its position */
+struct FeItem {
+    s32 sprite;
+    s32 x;
+    s32 y;
+    u32 flags;
+    s32 slideFrom;              /* 0 none, 1 below, 2 above, 3 right, 4 left */
+    s32 slideDelay;
+};
+
+/* A text on a panel */
+struct FeButton {
+    struct FeItem text;
+    struct FeItem panel;
+};
+
+struct FeResultRow {
+    struct FeItem name;
+    struct FeItem panel;
+    struct FeItem icon;
+};
+
+struct FePos {
+    s32 x;
+    s32 y;
+};
+
+struct ShopEntry {
+    s32 item;
+    s32 price;
+    s32 sold;
+};
+
+/* An object of the front end's own list (feobj_*.c), positions in 1/256 pixel */
+struct Counter;
+
+/* Offsets of the usa build; the prototype has less in it */
+struct Fe {
+    u8 unk0[4];
+    u16 brightness;
+    u8 unk6[0xD8 - 6];
+    s32 nextState;              /* 0xD8 */
+    s32 unkDC;
+    s32 phase;
+    u32 step;
+    u8 unkE8[8];
+    s32 slideTimer;             /* 0xF0 */
+    s32 slideX;
+    s32 slideY;
+    s32 unkFC;
+    s32 unk100;
+    s32 unk104;
+    s32 unk108;
+#ifdef VERSION_PROTO
+    u8 unk10C[4];
+#else
+    u8 unk10C[8];
+#endif
+    s32 action[4];              /* 0x114: 1 up, 2 down, 3 left, 4 right, 5 A, 6 START, 7 B, 8 SELECT */
+    u8 unk124;
+    u8 unk125[3];
+    struct FePos scroll[4];     /* 0x128 */
+    u8 unk148[4];
+    s32 wipeActive;             /* 0x14C */
+    s32 wipePos;
+    s32 wipeOpen;
+    s32 blend;                  /* 0x158 */
+    s32 bgFade;
+    u32 background;             /* 0x160 */
+    s32 nextBackground;
+    s32 unk168;
+    s32 soundCue;               /* 0x16C */
+    s32 unk170;
+    struct FeItem courseRecords[7];     /* 0x174 */
+    struct FeItem cupRecords[4];        /* 0x21C */
+    u8 newRaceRecord;           /* 0x27C */
+    u8 newLapRecord;
+    u8 newJiggies;
+    u8 bestLap;
+    struct FeItem unk280;
+    u8 unk298[4];
+    struct Counter *counter;     /* 0x29C */
+    u8 unk2A0[8];
+    s32 unk2A8;
+#ifdef VERSION_PROTO
+    u8 unk2AC[0x33C - 0x2A8];
+#else
+    u8 unk2AC[0x33C - 0x2AC];
+#endif
+    s32 windowFlags;            /* 0x33C */
+    void *windows[2];           /* 0x340 */
+    u8 unk348[0xC];
+    struct FeButton title;      /* 0x354 */
+    s32 titleShown;
+    u8 footerShown;             /* 0x388 */
+    u8 unk389[0x394 - 0x389];
+    struct FeButton footer;     /* 0x394 */
+    u8 unk3C4[4];
+    struct FeButton options[5]; /* 0x3C8 */
+    u8 unk4B8[0x60C - 0x4B8];
+    s32 unk60C;
+    u8 unk610[0x898 - 0x610];
+    struct FeItem charCursors[4];       /* 0x898 */
+    struct FeItem charName;     /* 0x8F8 */
+    u8 unk910[0xB10 - 0x910];
+    struct FeButton classIcons[4];      /* 0xB10 */
+    struct FeButton className;  /* 0xBD0 */
+    struct FeItem classCursor;  /* 0xC00 */
+    u8 unkC18[0xC4C - 0xC18];
+    struct FeItem cups[4][3];   /* 0xC4C */
+    u8 unkD6C[0xDA4 - 0xD6C];
+    s32 cupOpponentShown;       /* 0xDA4 */
+    struct FeButton cupTrophy;  /* 0xDA8 */
+    struct FeItem cupOpponent;  /* 0xDD8 */
+    u8 unkDF0[0xE08 - 0xDF0];
+    s32 cupOpponentLoop;        /* 0xE08 */
+    s32 cupOpponentSpeed;
+    u8 unkE10[4];
+    s32 unkE14;
+#ifdef VERSION_PROTO
+    u8 unkE18[0xE48 - 0xE1C];
+#else
+    u8 unkE18[0xE48 - 0xE18];
+#endif
+    struct FeButton battleMaps[4];      /* 0xE48 */
+    u8 unkF08[0x1034 - 0xF08];
+    struct ShopEntry *shopEntry;        /* 0x1034 */
+#ifdef VERSION_PROTO
+    u8 unk1038[0x1150 - 0x103C];
+#else
+    u8 unk1038[0x1150 - 0x1038];
+#endif
+    s32 nameLetters[3];         /* 0x1150 */
+#ifdef VERSION_PROTO
+    u8 unk115C[0x11A8 - 0x1160];
+#else
+    u8 unk115C[0x11A8 - 0x115C];
+#endif
+    s32 unk11A8;
+    s32 unk11AC;
+    u8 unk11B0[0x11CC - 0x11B0];
+    struct FeButton modes[6];   /* 0x11CC */
+    struct FeButton modeName;   /* 0x12EC */
+    u8 unk131C[4];
+    s32 modeCount;              /* 0x1320 */
+    s32 returnState;            /* 0x1324 */
+    struct FeResultRow resultRows[8];   /* 0x1328 */
+    u8 unk1568[0x15B0 - 0x1568];
+    struct FeButton resultPoints[8];    /* 0x15B0 */
+    u8 unk1730[0x1760 - 0x1730];
+    struct FeItem resultPlayers[4];     /* 0x1760 */
+    u8 unk17C0[4];
+    s32 unk17C4;
+    u8 unk17C8[0x17EC - 0x17C8];
+#ifndef VERSION_PROTO
+    u8 resultPlaces[8];         /* 0x17EC: row of each racer */
+    u8 unk17F4[4];
+#endif
+    struct FeItem winRacers[3]; /* 0x17F8 */
+#ifdef VERSION_PROTO
+    u8 unk1840[0x1F1C - 0x184C];
+#else
+    u8 unk1840[0x1F1C - 0x1840];
+#endif
+    struct {
+        u8 unk0[2];
+        u8 ids[4];
+    } battleMapList;            /* 0x1F1C */
+#ifdef VERSION_PROTO
+    u8 unk1F24[0x2483 - 0x1F00];
+    u8 unk2511;
+#else
+    u8 unk1F24[0x1FE4 - 0x1F24];
+    u8 pagesWon;                /* 0x1FE4 */
+    u8 unk1FE5[0x2511 - 0x1FE5];
+    u8 unk2511;
+    u8 unk2512;
+#endif
+    struct FeItem shopRows[4][3];       /* 0x2514 */
+    struct FeItem shopPanel;    /* 0x2634 */
+    u8 unk264C;
+#ifdef VERSION_PROTO
+    struct ShopEntry shopList[20];
+#else
+    struct ShopEntry shopList[21];      /* 0x2650 */
+#endif
+    u8 shopCount;               /* 0x274C */
+    s8 shopFirst;
+    u16 pagesBefore;            /* 0x274E */
+    struct FeItem shopArrowUp;  /* 0x2750 */
+    struct FeItem shopArrowDown;
+#ifdef VERSION_PROTO
+    u8 unk2780[0x27E0 - 0x2784];
+#else
+    u8 unk2780[0x27E0 - 0x2780];
+#endif
+    s32 autosaveStep;           /* 0x27E0 */
+    struct FeButton autosaveText;
+    u8 unk2814[0x28C4 - 0x2814];
+};
+
+/* gFeStates */
+struct FeState {
+    s32 (*update)(void);
+    s32 backState;
+};
+
+struct BgSystem {
+    u8 unk0[6];
+    s16 page;
+};
+
+/* The flags from 0x98 on have the number one lower in the prototype */
+#ifdef VERSION_PROTO
+#define UNLOCK_ID(n) ((n) - 1)
+#define STEP_LEAVE 10          /* Fe.step: the page ends */
+#else
+#define UNLOCK_ID(n) (n)
+#define STEP_LEAVE 11
+#endif
+
+extern struct GameMode gGameMode;
+extern struct Save gSave;
+extern struct Fe *gFe;
+extern struct BgSystem *gBgSystem;
+extern u8 gLinkMode;
+extern u8 gLinkSafeDma;
+extern s32 gNextMode;
+extern s16 gCoursePage;
+extern s16 gCurrentPage;
+extern u32 gFrameCounter;
+extern s16 gTextWidth;
+extern s16 gTextHeight;
+extern const struct FeState gFeStates[73];
+
+/* fe_*.c, records.c, shop.c */
+extern u32 fe_get_mode_class(void);
+extern void race_points_clear(void);
+extern s32 wrap_range(s32 value, s32 lo, s32 hi);
+extern void fe_page_load(s32 page);
+extern void fe_bg_scroll_reset(void);
+extern void fe_bg_blend_apply(void);
+extern void fe_bg_blend_init(void);
+extern void fe_goto_state(s32 state);
+extern s32 fe_window_wipe(void);
+extern s32 fe_cube_wipe_update(void);
+extern void fe_item_draw(struct FeItem *item);
+extern void fe_item_draw2(struct FeButton *item);
+extern s32 track_name_text_get(s32 track);
+extern void fe_time_sprite(struct FeItem *item, s32 kind);
+extern void stats_name_text(struct FeItem *item, s32 lap);
+extern s32 save_store_safe(void);
+extern s32 tt_wins_count(s32 cup);
+extern s32 tt_lap_wins_count(s32 cup);
+extern s32 jc_wins_count(s32 cup);
+extern void stats_cup_text(struct FeItem *item, u32 kind);
+extern s32 autosave_screen_update(void);
+extern void selection_reset(void);
+extern void game_state_reset(s32 keepMode);
+extern void local_place_get(void);
+extern struct Counter *counter_pay(s32 type, s32 amount, s32 stay);
+extern s32 gp_result_speech_get(void);
+extern void trophy_store(s32 trophy);
+extern void grand_prix_gold_check(void);
+extern void results_order_sort(void);
+extern void fe_item_draw3(struct FeResultRow *item);
+extern s32 all_times_beaten(s32 bottles);
+extern void shop_row_create(s32 row);
+extern s32 shop_item_text_get(void);
+
+/* Shared screens */
+extern s32 results_update(void);
+extern s32 name_entry_update(s32 nextState);
+extern s32 speech_update(s32 speech, s32 nextState, s32 leaveKind);
+extern s32 rosette_page_update(s32 nextState, s32 rosette);
+extern s32 win_page_update(s32 page, s32 nextState, s32 a2, s32 a3);
+extern s32 charsel_update(s32 nextState, s32 leaveKind);
+extern s32 classsel_update(u32 *choice, s32 nextState, s32 leaveKind);
+extern s32 cupsel_update(s32 nextState, s32 leaveKind);
+extern s32 tracksel_update(s32 nextState, s32 leaveKind);
+extern s32 confirm_update(s32 title, s32 question, s32 yesState, s32 noState);
+extern s32 race_start(s32 nextState);
+
+/* Save data */
+extern s32 is_unlocked(s32 flag);
+extern void unlock_flag_set(s32 flag);
+extern s32 save_store(void);
+extern void save_defaults(void);
+extern void save_unpack(void);
+extern void save_pack(void);
+
+/* Framework */
+extern s32 rand(s32 n);
+extern s32 rand_range(s32 lo, s32 hi);
+extern u32 rand_sync_get(void);
+extern void rand_sync_seed(u32 seed);
+extern void *mem_alloc(s32 size, u8 flags);
+extern s32 mem_free(void *p);
+/* The original returns nothing: with the usual s32 the order of the argument loads differs */
+extern void sprintf(char *dst, const char *fmt, ...);
+extern s32 time_to_frames(const void *time);
+extern s16 text_sprite_create(s32 text, s32 flags);
+extern s16 text_sprite_create_line(s32 text, s32 line, s32 flags);
+extern s16 text_sprite_create_str(const char *str, s32 flags);
+extern void text_sprite_wave_on(s16 sprite);
+extern void text_sprite_wave_off(s16 sprite);
+extern s32 spr_create(s16 resource);
+extern void spr_free(s32 sprite);
+extern void spr_free_byte(s8 *sprite);
+extern struct Sprite *spr_ptr(s32 sprite);
+extern void spr_set_layer(s32 sprite, s32 layer, s32 a2);
+extern void spr_set_pos(s32 sprite, s32 x, s32 y, u32 flags);
+extern void spr_set_scale(s32 sprite, s32 x, s32 y, s32 a3);
+extern void spr_set_palette(s32 sprite, s32 palette);
+extern void spr_set_anim(s32 sprite, s32 anim, s32 a2);
+extern void spr_anim_pingpong(s32 sprite, s32 speed);
+extern s32 spr_res_is_compressed(s32 resource);
+extern s32 spr_res_is_loaded(s32 resource);
+extern void spr_res_load(s32 resource);
+extern void spr_res_set_shared(s32 resource);
+extern s32 panel_sprite_width(s32 resource);
+extern s16 panel_sprite_by_width(s32 width);
+extern s16 panel_sprite_by_width_2(s32 width);
+extern void blend_lerp(s32 a0, s32 a1, s32 a2, s32 a3, s32 t);
+extern void blend_set_mode(s32 mode);
+extern void blend_set_first(s32 a0, s32 a1);
+extern void blend_set_second(s32 a0, s32 a1);
+extern void bg_free(void);
+extern void pal_bg_set_brightness(s32 brightness, u16 mask);
+extern void pal_obj_set_brightness(s32 brightness);
+extern void pal_obj_mark_dirty(void);
+extern void scroll_set_target(s32 a0, s32 a1);
+extern void scroll_set_mode(s32 mode);
+extern void scroll_start(s32 a0);
+extern void win_erase(void *window);
+extern void win_close(void);
+extern void wipe_start(s32 shape, s32 direction);
+extern s32 wipe_update(void);
+
+#endif
