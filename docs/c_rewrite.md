@@ -89,6 +89,9 @@ Things that decide a match with GCC 3.4:
 * `S * 2 + a * 2`, `S + S + a * 2` and `step = S * 2; step += a * 2` all compile differently, as do `x = a; x -= b + c` and `x = a - (b + c)`.
 * A macro used twice that shares a local of the function gives other registers and stack slots than an inline function called twice (`act_player`).
 * An empty `case 7: break;` drops out of the jump table; a case that calls an empty static inline keeps its entry.
+* Two `volatile` accesses never swap. If the ROM has them in the other order, one is not volatile.
+* Calls of functions declared `const` let the addresses of globals be loaded again at each use, so one declaration can decide a whole function: `ram_atan2` is `const` for some files and not for others.
+* `if (a != 0) X; else if (b) Y; else X;` differs from `if (a == 0 && b) Y; else X;`.
 * In ARM code, registers and stack slots follow the declaration order of the variables when nothing else decides.
 * A store that is kept although a later one overwrites it means `volatile`.
 * `width * row` and `row * width` give different operand orders.

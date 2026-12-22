@@ -13,9 +13,11 @@ extern struct VoxelBgSystem *gBgSystem;
 #define SHARED_TILES_MAX 10
 #define SPRITE_GFX_MAX 40
 
-extern u8 gObjShapeWidths[12];      /* copies in RAM */
-extern u8 gObjShapeHeights[12];
-extern void (*gOamScaledFunc)(void);
+extern s8 gObjShapeWidths[12];      /* copies in RAM */
+extern s8 gObjShapeHeights[12];
+extern void (*gOamScaledFunc)(struct Sprite *spr, struct SpritePart *part, u32 attr01, u16 attr2, s32 x, s32 y, s32 count);
+extern const u16 gSpriteScaleReciprocals[];
+extern const s16 gSinTable256[];
 extern u8 sprite_draw_affine_tiles[];
 extern u8 gOamScaledCodeEnd[];
 
@@ -855,7 +857,7 @@ void oam_shadow_flush(void)
     gOamWritePtr = gOamShadow;
 }
 
-s32 oam_affine_alloc(u16 pa, u16 pb, u16 pc, u16 pd)
+s32 oam_affine_alloc(s16 pa, s16 pb, s16 pc, s16 pd)
 {
     u16 *p;
 
@@ -1406,7 +1408,7 @@ void sprite_oam_plain(struct Sprite *spr, struct SpriteAnim *anim, struct Sprite
 
             x -= part->x;
             y += part->y;
-            px = x - (s8)gObjShapeWidths[part->shape];
+            px = x - gObjShapeWidths[part->shape];
             attr01 = (part->shape & 12) << 12 | attr0 | (y & 0xFF);
             attr1 = (part->shape & 3) << 14 | 0x1000;
             attr1 |= px & mask;
@@ -1428,7 +1430,7 @@ void sprite_oam_plain(struct Sprite *spr, struct SpriteAnim *anim, struct Sprite
 
             x += part->x;
             y -= part->y;
-            py = y - (s8)gObjShapeHeights[part->shape];
+            py = y - gObjShapeHeights[part->shape];
             attr01 = (part->shape & 12) << 12 | attr0 | py;
             attr1 = (part->shape & 3) << 14;
             attr1 |= vFlip;
@@ -1452,8 +1454,8 @@ void sprite_oam_plain(struct Sprite *spr, struct SpriteAnim *anim, struct Sprite
 
             x -= part->x;
             y -= part->y;
-            px = x - (s8)gObjShapeWidths[part->shape];
-            py = y - (s8)gObjShapeHeights[part->shape];
+            px = x - gObjShapeWidths[part->shape];
+            py = y - gObjShapeHeights[part->shape];
             attr01 = (part->shape & 12) << 12 | attr0 | py;
             attr1 = (part->shape & 3) << 14 | bothFlips;
             px &= mask;
@@ -1574,6 +1576,330 @@ void sprite_draw_all(void)
                 sprite_queue_tiles(spr, anim, frame);
         }
         spr->flags = (spr->flags | SPRF_DELETE) & ~(SPRF_REDRAW | SPRF_NEW_TILES | 0x40000);
+    }
+}
+
+void sprite_oam_scaled(struct Sprite *spr, struct SpriteAnim *anim, struct SpriteFrame *frame, u16 attr0, u16 attr2)
+{
+    struct SpritePart *part = sprite_frame_parts_ptr(anim, frame);
+    s32 count = sprite_frame_part_count(frame);
+    u16 affine;
+    s32 tile, x, y;
+    s16 scaleX, scaleY;
+
+    if (gOamWritePtr + count * 2 >= gOamShadowEnd)
+        return;
+    if (spr->flags & SPRF_SHARED) {
+        tile = gSharedTiles[spr->sharedIndex].tile;
+        if (spr->flags & SPRF_MULTI) {
+            struct SpriteAnim *a = SPR_ANIM(spr->data, spr->anim);
+            s32 n = spr->frame >> 8;
+            struct SpriteFrame *f = &a->frames[n];
+            u8 *first = (u8 *)a + a->frames[0].tiles;
+            u8 *p;
+            s32 i;
+
+            if (spr->flags & SPRF_TILES_RAW) {
+                p = first;
+                for (i = 0; i < n; i++)
+                    p += *(u32 *)((u8 *)a + a->frames[i].tiles) >> 8;
+            } else {
+                p = (u8 *)a + f->tiles;
+            }
+            tile += (u32)(p - first) >> 5;
+        }
+    } else {
+        tile = spr->tile;
+    }
+    attr2 += tile;
+    sprite_screen_pos(spr, &x, &y);
+    spr->oamX = x;
+    spr->oamY = y;
+    spr->oam = (u16 *)((u32 *)0x07000000 + (gOamWritePtr - gOamShadow));
+    spr->oamCount = count;
+    x <<= 8;
+    y <<= 8;
+    scaleX = gSpriteScaleReciprocals[spr->scaleX + 9];
+    scaleY = gSpriteScaleReciprocals[spr->scaleY + 9];
+    if (spr->flags & 1)
+        scaleX = -scaleX;
+    if (spr->flags & 2)
+        scaleY = -scaleY;
+    affine = oam_affine_alloc(scaleX, 0, 0, scaleY) << 9;
+    attr0 |= 0x100;
+    if (gOamScaledFunc) {
+        gOamScaledFunc(spr, part, attr0 | affine << 16, attr2, x, y, count);
+        return;
+    }
+    switch (spr->flags & 3) {
+    case 0:
+        do {
+            u32 attr01, attr1;
+            u16 ox;
+            u8 oy;
+
+            x += part->x * spr->scaleX;
+            y += part->y * spr->scaleY;
+            ox = (x - (0x100 - spr->scaleX) * (gObjShapeWidths[part->shape] / 2)) >> 8;
+            oy = (y - (0x100 - spr->scaleY) * (gObjShapeHeights[part->shape] / 2)) >> 8;
+            attr01 = (part->shape & 12) << 12 | attr0 | oy;
+            attr1 = (part->shape & 3) << 14 | affine;
+            attr1 |= ox & 0x1FF;
+            attr1 <<= 16;
+            attr01 |= attr1;
+            ((struct OamEntry *)gOamWritePtr)->attr01 = attr01;
+            *(u16 *)&gOamWritePtr[1] = attr2;
+            gOamWritePtr += 2;
+            attr2 += part->tileCount;
+            part++;
+        } while (--count);
+        break;
+    case 1:
+        do {
+            u32 attr01, attr1;
+            u8 shape;
+            s16 ox;
+            u8 oy;
+
+            x -= part->x * spr->scaleX;
+            y += part->y * spr->scaleY;
+            shape = part->shape;
+            ox = (x >> 8) - gObjShapeWidths[shape] + ((0x100 - spr->scaleX) * (gObjShapeWidths[shape] / 2) >> 8);
+            oy = (y - (0x100 - spr->scaleY) * (gObjShapeHeights[shape] / 2)) >> 8;
+            attr01 = (shape & 12) << 12 | attr0 | oy;
+            attr1 = (shape & 3) << 14 | affine;
+            ox &= 0x1FF;
+            attr1 |= ox;
+            attr1 <<= 16;
+            attr01 |= attr1;
+            ((struct OamEntry *)gOamWritePtr)->attr01 = attr01;
+            *(u16 *)&gOamWritePtr[1] = attr2;
+            gOamWritePtr += 2;
+            attr2 += part->tileCount;
+            part++;
+        } while (--count);
+        break;
+    case 2:
+        do {
+            u32 attr01, attr1;
+            u8 shape;
+            u16 ox;
+            u8 oy;
+
+            x += part->x * spr->scaleX;
+            y -= part->y * spr->scaleY;
+            shape = part->shape;
+            ox = (x - (0x100 - spr->scaleX) * (gObjShapeWidths[shape] / 2)) >> 8;
+            oy = (y >> 8) - gObjShapeHeights[shape] + ((0x100 - spr->scaleY) * (gObjShapeHeights[shape] / 2) >> 8);
+            attr01 = (shape & 12) << 12 | attr0 | oy;
+            attr1 = (shape & 3) << 14 | affine;
+            attr1 |= ox & 0x1FF;
+            attr1 <<= 16;
+            attr01 |= attr1;
+            ((struct OamEntry *)gOamWritePtr)->attr01 = attr01;
+            *(u16 *)&gOamWritePtr[1] = attr2;
+            gOamWritePtr += 2;
+            attr2 += part->tileCount;
+            part++;
+        } while (--count);
+        break;
+    case 3:
+        do {
+            u32 attr01, attr1;
+            u8 shape;
+            s16 ox;
+            u8 oy;
+
+            x -= part->x * spr->scaleX;
+            y -= part->y * spr->scaleY;
+            shape = part->shape;
+            ox = (x >> 8) - gObjShapeWidths[shape] + ((0x100 - spr->scaleX) * (gObjShapeWidths[shape] / 2) >> 8);
+            oy = (y >> 8) - gObjShapeHeights[shape] + ((0x100 - spr->scaleY) * (gObjShapeHeights[shape] / 2) >> 8);
+            attr01 = (shape & 12) << 12 | attr0 | oy;
+            attr1 = (shape & 3) << 14 | affine;
+            ox &= 0x1FF;
+            attr1 |= ox;
+            attr1 <<= 16;
+            attr01 |= attr1;
+            ((struct OamEntry *)gOamWritePtr)->attr01 = attr01;
+            *(u16 *)&gOamWritePtr[1] = attr2;
+            gOamWritePtr += 2;
+            attr2 += part->tileCount;
+            part++;
+        } while (--count);
+        break;
+    }
+}
+
+void sprite_oam_rotated(struct Sprite *spr, struct SpriteAnim *anim, struct SpriteFrame *frame, u16 attr0, u16 attr2)
+{
+    struct SpritePart *part = sprite_frame_parts_ptr(anim, frame);
+    s32 count = sprite_frame_part_count(frame);
+    u16 affine;
+    s32 tile;
+    u8 *first;
+    s32 x, y;
+    s16 scaleX, scaleY;
+    s16 sin, cos;
+    u8 angle;
+    s32 cx, cy, ox;
+    u8 shape;
+    s32 rx, ry, cosX, cosY, sinX, sinY;
+
+    if (gOamWritePtr + count * 2 >= gOamShadowEnd)
+        return;
+    if (spr->flags & SPRF_SHARED) {
+        tile = gSharedTiles[spr->sharedIndex].tile;
+        if (spr->flags & SPRF_MULTI) {
+            struct SpriteAnim *a = SPR_ANIM(spr->data, spr->anim);
+            s32 n = spr->frame >> 8;
+            struct SpriteFrame *f = &a->frames[n];
+            u8 *p;
+            s32 i;
+
+            first = (u8 *)a + a->frames[0].tiles;
+            if (spr->flags & SPRF_TILES_RAW) {
+                p = first;
+                for (i = 0; i < n; i++)
+                    p += *(u32 *)((u8 *)a + a->frames[i].tiles) >> 8;
+            } else {
+                p = (u8 *)a + f->tiles;
+            }
+            tile += (u32)(p - first) >> 5;
+        }
+    } else {
+        tile = spr->tile;
+    }
+    attr2 += tile;
+    if (spr->flags & SPRF_BG_RELATIVE) {
+        x = (spr->x >> 8) - gBgSystem->screenX;
+        y = (spr->y >> 8) - gBgSystem->screenY;
+    } else {
+        x = spr->x;
+        y = spr->y;
+    }
+    spr->oamX = x;
+    spr->oamY = y;
+    spr->oam = (u16 *)((u32 *)0x07000000 + (gOamWritePtr - gOamShadow));
+    spr->oamCount = count;
+    angle = spr->angle;
+    scaleX = gSpriteScaleReciprocals[spr->scaleX + 9];
+    scaleY = gSpriteScaleReciprocals[spr->scaleY + 9];
+    if (spr->flags & 1)
+        scaleX = -scaleX;
+    if (spr->flags & 2)
+        scaleY = -scaleY;
+    sin = gSinTable256[angle];
+    cos = gSinTable256[(u8)(angle + 0x40)];
+    affine = oam_affine_alloc(cos * scaleX >> 8, sin * scaleX >> 8, -sin * scaleY >> 8, cos * scaleY >> 8) << 9;
+    attr0 |= 0x300;
+    rx = 0;
+    ry = 0;
+    cosX = cos * spr->scaleX;
+    cosY = cos * spr->scaleY;
+    sinX = sin * spr->scaleX;
+    sinY = sin * spr->scaleY;
+    switch (spr->flags & 3) {
+    case 0:
+        do {
+            u32 attr01, attr1;
+
+            rx += part->x;
+            ry += part->y;
+            shape = part->shape;
+            cx = rx + (gObjShapeWidths[shape] >> 1);
+            cy = ry + (gObjShapeHeights[shape] >> 1);
+            ox = ((cx * cosX - cy * sinY) >> 16) - gObjShapeWidths[shape];
+            cy = ((cy * cosY + cx * sinX) >> 16) - gObjShapeHeights[shape];
+            ox += x;
+            cy += y;
+            attr01 = (shape & 12) << 12 | attr0 | (cy & 0xFF);
+            attr1 = (shape & 3) << 14 | affine | (ox & 0x1FF);
+            attr1 <<= 16;
+            attr01 |= attr1;
+            ((struct OamEntry *)gOamWritePtr)->attr01 = attr01;
+            *(u16 *)&gOamWritePtr[1] = attr2;
+            gOamWritePtr += 2;
+            attr2 += part->tileCount;
+            part++;
+        } while (--count);
+        break;
+    case 1:
+        do {
+            u32 attr01, attr1;
+
+            rx -= part->x;
+            ry += part->y;
+            shape = part->shape;
+            cx = rx + (gObjShapeWidths[shape] >> 1);
+            cy = ry + (gObjShapeHeights[shape] >> 1);
+            cx -= gObjShapeWidths[shape];
+            ox = ((cx * cosX - cy * sinY) >> 16) - gObjShapeWidths[shape];
+            cy = ((cy * cosY + cx * sinX) >> 16) - gObjShapeHeights[shape];
+            ox += x;
+            cy += y;
+            attr01 = (shape & 12) << 12 | attr0 | (cy & 0xFF);
+            attr1 = (shape & 3) << 14 | affine | (ox & 0x1FF);
+            attr1 <<= 16;
+            attr01 |= attr1;
+            ((struct OamEntry *)gOamWritePtr)->attr01 = attr01;
+            *(u16 *)&gOamWritePtr[1] = attr2;
+            gOamWritePtr += 2;
+            attr2 += part->tileCount;
+            part++;
+        } while (--count);
+        break;
+    case 2:
+        do {
+            u32 attr01, attr1;
+
+            rx += part->x;
+            ry -= part->y;
+            shape = part->shape;
+            cx = rx + (gObjShapeWidths[shape] >> 1);
+            cy = ry + (gObjShapeHeights[shape] >> 1);
+            cy -= gObjShapeHeights[shape];
+            ox = ((cx * cosX - cy * sinY) >> 16) - gObjShapeWidths[shape];
+            cy = ((cy * cosY + cx * sinX) >> 16) - gObjShapeHeights[shape];
+            ox += x;
+            cy += y;
+            attr01 = (shape & 12) << 12 | attr0 | (cy & 0xFF);
+            attr1 = (shape & 3) << 14 | affine | (ox & 0x1FF);
+            attr1 <<= 16;
+            attr01 |= attr1;
+            ((struct OamEntry *)gOamWritePtr)->attr01 = attr01;
+            *(u16 *)&gOamWritePtr[1] = attr2;
+            gOamWritePtr += 2;
+            attr2 += part->tileCount;
+            part++;
+        } while (--count);
+        break;
+    case 3:
+        do {
+            u32 attr01, attr1;
+
+            rx -= part->x;
+            ry -= part->y;
+            shape = part->shape;
+            cx = rx + (gObjShapeWidths[shape] >> 1);
+            cy = ry + (gObjShapeHeights[shape] >> 1);
+            cx -= gObjShapeWidths[shape];
+            cy -= gObjShapeHeights[shape];
+            ox = ((cx * cosX - cy * sinY) >> 16) - gObjShapeWidths[shape];
+            cy = ((cy * cosY + cx * sinX) >> 16) - gObjShapeHeights[shape];
+            ox += x;
+            cy += y;
+            attr01 = (shape & 12) << 12 | attr0 | (cy & 0xFF);
+            attr1 = (shape & 3) << 14 | affine | (ox & 0x1FF);
+            attr1 <<= 16;
+            attr01 |= attr1;
+            ((struct OamEntry *)gOamWritePtr)->attr01 = attr01;
+            *(u16 *)&gOamWritePtr[1] = attr2;
+            gOamWritePtr += 2;
+            attr2 += part->tileCount;
+            part++;
+        } while (--count);
+        break;
     }
 }
 

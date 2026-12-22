@@ -7,10 +7,10 @@ A matching disassembly of four builds of *Banjo-Pilot* (Rare, Game Boy Advance).
 <!-- progress -->
 | Build | Rebuilt | Code decoded | Functions named | Data identified | **Understood overall** | **Written in C** |
 |---|---|---|---|---|---|---|
-| **USA** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **65.1%** (1187) |
-| **Europe** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **65.2%** (1187) |
-| **Prototype, Sep 29, 2004** | 100% ✔ | 100.0% | 100.0% (1367 / 1367) | 99.9% | `███████████████████░` **99.9%** | **61.2%** (1125) |
-| **Voxel prototype** | 100% ✔ | 100.0% | 100.0% (1226 / 1226) | 99.9% | `███████████████████░` **99.9%** | **65.2%** (1015) |
+| **USA** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **66.6%** (1191) |
+| **Europe** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **66.7%** (1191) |
+| **Prototype, Sep 29, 2004** | 100% ✔ | 100.0% | 100.0% (1367 / 1367) | 99.9% | `███████████████████░` **99.9%** | **62.6%** (1128) |
+| **Voxel prototype** | 100% ✔ | 100.0% | 100.0% (1226 / 1226) | 99.9% | `███████████████████░` **99.9%** | **66.6%** (1017) |
 <!-- /progress -->
 
 "Rebuilt" and "understood" are different things: every build is reproduced exactly. "Understood" means that functions have a name and data has a known type; it is not a rewrite in C, which has its own column. Names marked as similar or same place in `config/<build>/symbols.txt` are less certain. [PROGRESS.md](PROGRESS.md) has the details and what each column means.

@@ -400,7 +400,7 @@ extern s32 sin_fx(s32 angle) MATH_CODE;
 extern s32 cos_fx(s32 angle) MATH_CODE;
 extern u32 ram_divide(u32 num, u32 denom) MATH_CODE;
 extern s32 isqrt(s32 x) MATH_CODE;
-extern s16 ram_atan2(s32 x, s32 y) MATH_CODE;
+extern s16 ram_atan2(s32 x, s32 y) IWRAM_CODE;
 extern s16 angle_diff_iwram(u16 a, u16 b) MATH_CODE;
 
 static inline s32 absolute(s32 x)

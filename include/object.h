@@ -184,13 +184,18 @@ struct CameraData {
 #define CLASS_BATTLE_COMPUTER 0x35
 
 /* Settings of the race, from the front end */
+enum RaceMode {
+    RACE_MODE_KEEP,             /* as set before */
+    RACE_MODE_1, RACE_MODE_2, RACE_MODE_3, RACE_MODE_4, RACE_MODE_5, RACE_MODE_6
+};
+
 struct RaceParams {
     /* 00 */ s32 course;
     /* 04 */ s32 racerCount;
     /* 08 */ s32 character[8];
     /* 28 */ s32 startPlace[8];
     /* 48 */ s32 unk48[2];
-    /* 50 */ s32 mode;          /* 0 as set before */
+    /* 50 */ enum RaceMode mode;
 };
 
 static inline s32 bit_get(u32 flags, s32 bit)
@@ -209,7 +214,7 @@ extern struct Object *gRacerObjects[8];
 extern struct RaceParams gRaceParams;
 extern s32 gLocalPlayerIndex;
 extern s32 gRacePlayerCount;
-extern vu32 gFrameCount;
+extern u32 gFrameCount;
 
 extern struct Object *gObjProcessList;
 extern struct Object *gObjDrawList;

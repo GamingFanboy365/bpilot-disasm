@@ -139,7 +139,7 @@ extern void pal_obj_unref(s32 slot);
 extern void pal_nofade_clear_all(void);
 
 void oam_shadow_flush(void);
-s32 oam_affine_alloc(u16 pa, u16 pb, u16 pc, u16 pd);
+s32 oam_affine_alloc(s16 pa, s16 pb, s16 pc, s16 pd);
 void tile_dma_queue(const void *src, s32 tile, s32 size, s32 flags);
 void sprite_queue_tiles(struct Sprite *spr, struct SpriteAnim *anim, struct SpriteFrame *frame);
 void sprite_oam_plain(struct Sprite *spr, struct SpriteAnim *anim, struct SpriteFrame *frame, u16 attr0, u16 attr2);

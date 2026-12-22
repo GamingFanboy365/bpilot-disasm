@@ -1,5 +1,6 @@
 /* The planes flown by the players: the walls of the track */
 #include "racer.h"
+/* (matches better with ram_atan2 declared MATH_CODE, but camera_follow_vblank does not match then) */
 
 static inline s32 point_line_distance(s32 x, s32 z, s32 lineX, s32 lineZ, s32 dirX, s32 dirZ)
 {
