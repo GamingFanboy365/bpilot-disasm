@@ -104,7 +104,7 @@ void globals_reset(void)
     gDebugText->count = 0;
     gLocalPlayerObj = NULL;
     gLocalPlayerStruct = NULL;
-    for (i = 0; i < 8; i++)
+    for (i = 0; (u32)i < 8; i++)
         gPlayerObjects[i] = NULL;
     gCamera[0] = 0;
     gCamera[1] = 0;

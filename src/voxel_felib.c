@@ -20,41 +20,6 @@ extern void pal_bg_load(s32 palette);
 extern s32 text_copy(char *dst, s32 text);
 extern void strcat_w(char *dst, s32 length, const char *src, s32 a3);
 
-void fe_item_draw(struct FeItem *item)
-{
-    s32 x, y, time;
-
-    if (gMenuState->slideTimer && item->slideFrom) {
-        time = gMenuState->slideTimer - item->slideDelay;
-        if (time < 0)
-            time = 0;
-        x = time * gMenuState->slideX;
-        y = time * gMenuState->slideY;
-        switch (item->slideFrom) {
-        case 1:
-            x = item->x;
-            y += item->y;
-            break;
-        case 2:
-            x = item->x;
-            y = item->y - y;
-            break;
-        case 4:
-            x = item->x - x;
-            y = item->y;
-            break;
-        case 3:
-            x += item->x;
-            y = item->y;
-            break;
-        }
-    } else {
-        x = item->x;
-        y = item->y;
-    }
-    sprite_draw_at(item->sprite, x << 8, y << 8, item->flags | 0x80);
-}
-
 void fe_item_draw4(struct FeItem *items)
 {
     fe_item_draw(&items[0]);
@@ -99,7 +64,7 @@ s32 fe_slide_in(void)
     return 0;
 }
 
-s32 fe_slide_out(u32 time)
+s32 fe_slide_out(u32 time, s32 unused)
 {
     if (gMenuState->slideTimer >= time) {
         gMenuState->ready = 1;

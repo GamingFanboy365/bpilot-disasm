@@ -7,7 +7,7 @@ extern s32 (*gAtan2Func)(s32 y, s32 x);
 extern s32 gViewX;
 extern struct { s32 x, z, height, pitch, yaw; } gView;
 
-extern void stub_080009FC(void);
+extern void camera_update_follow(void);
 extern void sin_cos_lerp(s32 angle, s32 *sin, s32 *cos);
 extern s32 sqrt_abs(s32 x);
 extern s32 level_get_camera_speed(s32 level);
@@ -19,46 +19,6 @@ void camera_reset(void)
     gCamera.unk98 = 0xFFFF;
 }
 
-void camera_update(void)
-{
-    s32 dz, dx, sin, cos, dist, b;
-    s32 angle;
-
-    gCamera.oldPos.x = gCamera.pos.x;
-    gCamera.oldPos.y = gCamera.pos.y;
-    gCamera.oldPos.z = gCamera.pos.z;
-    switch (gCamera.mode) {
-    case 2:
-        stub_080009FC();
-        break;
-    case 4:
-        camera_update_path();
-        break;
-    }
-    dx = gCamera.pos.x - gCamera.oldPos.x;
-    dz = gCamera.pos.z - gCamera.oldPos.z;
-    if (dx == 0 && dz == 0) {
-        gCamera.moveDist = 0;
-    } else {
-        angle = camera_angle_to(dx, dz);
-        sin_cos_lerp(angle, &sin, &cos);
-        dist = sin * dx;
-        if (dist < 0)
-            dist = -dist;
-        b = cos * dz;
-        if (b < 0)
-            b = -b;
-        dist = (dist + b) >> 8;
-        gCamera.moveAngle = angle;
-        gCamera.moveDist = dist;
-    }
-    gView.x = gCamera.pos.x;
-    gView.height = gCamera.pos.y;
-    gView.z = gCamera.pos.z;
-    gView.yaw = gCamera.yaw << 8;
-    gView.pitch = gCamera.pitch;
-}
-
 u16 camera_angle_to(s32 dx, s32 dz)
 {
     if ((dx < 0 ? -dx : dx) > 0x4000 || (dz < 0 ? -dz : dz) > 0x4000) {
@@ -66,37 +26,6 @@ u16 camera_angle_to(s32 dx, s32 dz)
         dz >>= 4;
     }
     return gAtan2Func(-dz, dx);
-}
-
-void camera_update_path(void)
-{
-    s32 x, y, z, tx, ty, tz, dx, dy, dz;
-
-    if (gCamera.init == 1) {
-        gCamera.node = 0;
-        gCamera.nodeFrac = 0;
-    } else {
-        gCamera.nodeFrac += level_get_camera_speed(gRaceLevel);
-        gCamera.node += gCamera.nodeFrac >> 8;
-        gCamera.nodeFrac &= 0xFF;
-    }
-    x = camera_path_eval(0);
-    y = camera_path_eval(1);
-    z = camera_path_eval(2);
-    tx = camera_path_eval(3);
-    ty = camera_path_eval(4);
-    tz = camera_path_eval(5);
-    dx = x - tx;
-    dy = y - ty;
-    dz = z - tz;
-    dx *= dx;
-    dz *= dz;
-    dx += dz;
-    gCamera.pitch = (gAtan2Func(dy, sqrt_abs(dx)) & 0xFFFF) - 0x4000;
-    gCamera.pos.x = x;
-    gCamera.pos.y = y;
-    gCamera.pos.z = z;
-    gCamera.yaw = camera_angle_to(tx - x, tz - z);
 }
 
 s32 camera_path_eval(u32 component)
@@ -236,5 +165,86 @@ void camera_set_mode2(s32 mode)
 void camera_set_init_flag(s32 init)
 {
     gCamera.init = init;
+}
+
+/* Moves the wanted offsets by the largest correction that the corners of the screen ask for */
+void camera2d_push_out(s32 x, s32 y, s32 *offX, s32 *offY)
+{
+    s32 dx0, dy0, dx1, dy1, dx2, dy2, dx3, dy3;
+    s32 hits, moveX, moveY;
+
+    gCamera.blocked[0] = 0;
+    gCamera.blocked[1] = 0;
+    gCamera.blocked[2] = 0;
+    gCamera.blocked[3] = 0;
+    hits = 0;
+    dx0 = *offX;
+    dy0 = *offY;
+    if (camera2d_push_out_stub(x, y, &dx0, &dy0)) {
+        gCamera.blocked[0] = 1;
+        hits++;
+    }
+    dx1 = *offX + 0xF000;
+    dy1 = *offY;
+    if (camera2d_push_out_stub(x + 0xF000, y, &dx1, &dy1)) {
+        gCamera.blocked[1] = 1;
+        hits++;
+    }
+    dx2 = *offX;
+    dy2 = *offY + 0xA000;
+    if (camera2d_push_out_stub(x, y + 0xA000, &dx2, &dy2)) {
+        gCamera.blocked[2] = 1;
+        hits++;
+    }
+    dx3 = *offX + 0xF000;
+    dy3 = *offY + 0xA000;
+    if (camera2d_push_out_stub(x + 0xF000, y + 0xA000, &dx3, &dy3)) {
+        gCamera.blocked[3] = 1;
+        hits++;
+    }
+    if (hits != 0) {
+        moveX = 0;
+        moveY = 0;
+        if (dx0 >= 0 && dx1 >= 0 && dx2 >= 0 && dx3 >= 0) {
+            if (dx0 > moveX)
+                moveX = dx0;
+            if (dx1 > moveX)
+                moveX = dx1;
+            if (dx2 > moveX)
+                moveX = dx2;
+            if (dx3 > moveX)
+                moveX = dx3;
+        } else if (dx0 <= 0 && dx1 <= 0 && dx2 <= 0 && dx3 <= 0) {
+            if (dx0 < moveX)
+                moveX = dx0;
+            if (dx1 < moveX)
+                moveX = dx1;
+            if (dx2 < moveX)
+                moveX = dx2;
+            if (dx3 < moveX)
+                moveX = dx3;
+        }
+        if (dy0 >= 0 && dy1 >= 0 && dy2 >= 0 && dy3 >= 0) {
+            if (dy0 > moveY)
+                moveY = dy0;
+            if (dy1 > moveY)
+                moveY = dy1;
+            if (dy2 > moveY)
+                moveY = dy2;
+            if (dy3 > moveY)
+                moveY = dy3;
+        } else if (dy0 <= 0 && dy1 <= 0 && dy2 <= 0 && dy3 <= 0) {
+            if (dy0 < moveY)
+                moveY = dy0;
+            if (dy1 < moveY)
+                moveY = dy1;
+            if (dy2 < moveY)
+                moveY = dy2;
+            if (dy3 < moveY)
+                moveY = dy3;
+        }
+        *offX += moveX;
+        *offY += moveY;
+    }
 }
 #endif

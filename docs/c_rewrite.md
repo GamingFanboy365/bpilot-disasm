@@ -66,6 +66,7 @@ Things that decide a match with GCC 3.4:
 * `volatile` on a key variable swaps the operands of `tst`.
 * A separate counter (`n = count; ... n++`) instead of `count + i` changes the register allocation of the whole function.
 * The order of local arrays decides their places on the stack.
+* GCC 2.9 (voxel): `x & (1 << n)` rather than `x >> n & 1`; `extern const` data stays in registers across calls; one `return` among `break`s stops the merging of the ends.
 * In ARM code, registers and stack slots follow the declaration order of the variables when nothing else decides.
 * A store that is kept although a later one overwrites it means `volatile`.
 * `width * row` and `row * width` give different operand orders.

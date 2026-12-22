@@ -16,7 +16,7 @@ extern void save_flags_clear(void);
 
 void save_defaults(void)
 {
-    s32 i, j;
+    s32 i, j, n;
     u8 swap;
 
     save_flags_clear();
@@ -44,18 +44,18 @@ void save_defaults(void)
     for (i = 0; i < 10; i++)
         gSaveData.trophyPlaces[i] = i;
     for (i = 0; i < 10; i++) {
-        j = rand(10);
+        n = rand(10);
         swap = gSaveData.trophyPlaces[i];
-        gSaveData.trophyPlaces[i] = gSaveData.trophyPlaces[j];
-        gSaveData.trophyPlaces[j] = swap;
+        gSaveData.trophyPlaces[i] = gSaveData.trophyPlaces[n];
+        gSaveData.trophyPlaces[n] = swap;
     }
     for (i = 0; i < 9; i++)
         gSaveData.rosettePlaces[i] = i;
     for (i = 0; i < 9; i++) {
-        j = rand(9);
+        n = rand(9);
         swap = gSaveData.rosettePlaces[i];
-        gSaveData.rosettePlaces[i] = gSaveData.rosettePlaces[j];
-        gSaveData.rosettePlaces[j] = swap;
+        gSaveData.rosettePlaces[i] = gSaveData.rosettePlaces[n];
+        gSaveData.rosettePlaces[n] = swap;
     }
     for (i = 0; i < 9; i++)
         save_flag_clear(0x64 + i);

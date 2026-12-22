@@ -23,7 +23,7 @@ Sprite viewer (271 sprites): R + D-pad changes the sprite, Up / Down the animati
 In a race:
 
 * Hold **SELECT** to fly freely and through walls with the D-pad; with R as well, change height and strafe (`debug_free_move`, `0x0803F874`).
-* On the pause menu, **L** wins the race at once (`0x080377B2`); in a Grand Prix the next race follows. It may need a few taps, since a press counts for one frame only and the race loop is slower than that. **R** sets result 2, whose effect in a Grand Prix was not tested.
+* On the pause menu, **L** wins the race at once (`0x080377B2`); in a Grand Prix the next race follows. It may need a few taps, since a press counts for one frame only and the race loop is slower than that. **R** loses it: in a Grand Prix the player is put last with 0 points (tested).
 * A + B + SELECT + START resets *(code)*.
 
 ## Levels

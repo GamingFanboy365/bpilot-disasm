@@ -4,6 +4,7 @@
 #include "voxel_util.h"
 #include "voxel_camera.h"
 #include "voxel_object.h"
+#include "voxel_sprite.h"
 
 struct RaceStateHead {
     u8 unk0[0x18];
@@ -154,26 +155,6 @@ void collider_register(struct Collider *c)
         gColliders->sweeps[i].up = 1;
         gColliders->count1++;
         break;
-    }
-}
-
-/* Only the list of class 4 is sorted, and only when asked for class 3 */
-void colliders_sort_x(s32 class)
-{
-    struct Collider *a, *b;
-    s32 i, j;
-
-    if (class == 3) {
-        for (i = 0; i < 40 && gColliders->list4[i]; i++) {
-            for (j = i + 1; j < 40 && gColliders->list4[j]; j++) {
-                a = gColliders->list4[j];
-                b = gColliders->list4[i];
-                if (a->x < b->x) {
-                    gColliders->list4[i] = a;
-                    gColliders->list4[j] = b;
-                }
-            }
-        }
     }
 }
 
@@ -594,5 +575,26 @@ void obj_multiseq_loop(struct Object *obj, s32 speed)
 s32 obj_multiseq_once(struct Object *obj, s32 speed)
 {
     return piece_multiseq_once(obj->pieces, speed);
+}
+s32 obj_anim_frame_count(struct Object *obj)
+{
+    u8 *p = (u8 *)asset_get_ptr(1, obj->pieces->res);
+    u32 type = *p >> 4;
+    struct SpriteRes *res = NULL;
+    struct SpriteAnim *anim;
+
+    switch (type) {
+    case 1:
+    case 2:
+    case 3:
+        res = sprite_gfx_get(obj->pieces->res);
+        break;
+    case 0:
+    case 4:
+        res = (struct SpriteRes *)(p + 4);
+        break;
+    }
+    anim = SPR_ANIM(res, obj->pieces->anim);
+    return anim->frameCount;
 }
 #endif

@@ -36,7 +36,6 @@ extern void frame_wait(void), pal_bg_upload(void), pal_obj_upload(void), bg_upda
 extern void oam_commit_cpu(void), oam_dma_commit(void), oam_shadow_flush(void);
 extern void stub_joypad_update(void), camera2d_update(void), sprite_draw_all(void);
 extern void brightness_update(void *fade);
-extern s32 fe_slide_in(void), fe_slide_out(u32 time, s32 unused);
 extern void fe_slide_setup(s32 time, s32 x, s32 y);
 extern s32 fe_bg_crossfade_update(void);
 extern void fe_cube_wipe_draw(void);
@@ -78,8 +77,12 @@ void frontend_main(void)
         if (gMenuState->wipeActive) {
             s32 pos = gMenuState->wipePos;
 
-            if (pos < 0x10000)
-                REG16(0x04000040) = pos < 0 ? 0xFF : pos | 0xFF;
+            if (pos < 0x10000) {
+                if (pos < 0)
+                    REG16(0x04000040) = 0xFF;
+                else
+                    REG16(0x04000040) = pos | 0xFF;
+            }
         }
         stub_joypad_update();
         if (gLinkActive && link_player_count())
@@ -105,7 +108,7 @@ void frontend_main(void)
 
 void fe_init(void)
 {
-    s32 i;
+    s32 i, j;
 
     gMenuState->nextState = gGameMode.state;
     gMenuState->unk18 = 0;
@@ -128,17 +131,17 @@ void fe_init(void)
     gMenuState->wipeOpen = 0;
     gMenuState->wipeStarted = 0;
     gMenuState->unk11C0 = 0;
-    gMenuState->unkE74 = 1;
+    gMenuState->cupOpponentShown = 1;
     gMenuState->unk2A8 = 0;
     gMenuState->unk2AC = 0;
     gMenuState->autosaveStep = 0;
     gMenuState->returnState = -1;
-    for (i = 0; i < 4; i++)
-        gMenuState->action[i] = 0;
-    for (i = 0; i < 9; i++)
-        gMenuState->rosetteLoops[i] = 1;
-    for (i = 0; i < 10; i++)
-        gMenuState->trophyLoops[i] = 1;
+    for (j = 0; j < 4; j++)
+        gMenuState->action[j] = 0;
+    for (j = 0; j < 9; j++)
+        gMenuState->rosetteLoops[j] = 1;
+    for (j = 0; j < 10; j++)
+        gMenuState->trophyLoops[j] = 1;
     gMenuState->windows[1] = NULL;
     gMenuState->windows[0] = NULL;
     if (sprite_gfx_is_compressed(0x7E) && !sprite_gfx_is_loaded(0x7E))
@@ -152,7 +155,7 @@ void fe_init(void)
 /* Turns the keys of a player into a menu action; held directions repeat */
 void menu_read_input(s32 player, s32 linked)
 {
-    u16 pressed, held;
+    u32 pressed, held;
 
     if (linked) {
         pressed = gLinkKeys.playerPressed[player];

@@ -31,45 +31,6 @@ void sfx3d_init(void)
     gRaceState->sfxOn = 1;
 }
 
-/* id -1: a new sound; otherwise the voice with that id gets the new values, if it still plays */
-s32 sfx3d_request(s32 id, s32 x, s32 z, s32 angle, s32 speed, s32 sound, s32 volume, s32 pitch)
-{
-    s32 i;
-    struct RaceState *race = gRaceState;
-    struct Sfx3dRequest *requests = race->sfxRequests;
-    struct Sfx3dRequest *r;
-    s32 n = race->sfxRequestCount;
-    struct Sfx3dVoice *v;
-
-    if (id != -1) {
-        v = race->sfxVoices;
-        for (i = 0; i < 4; i++, v++) {
-            if (v->r.id == id) {
-                r = &v->r;
-                r->x = x;
-                r->z = z;
-                r->angle = angle;
-                r->speed = speed;
-                r->sound = sound;
-                r->volume = volume;
-                r->pitch = pitch;
-                return id;
-            }
-        }
-    }
-    r = &race->sfxRequests[n];
-    r->id = gRaceState->sfxNextId;
-    r->x = x;
-    r->z = z;
-    r->angle = angle;
-    r->speed = speed;
-    r->sound = sound;
-    r->volume = volume;
-    r->pitch = pitch;
-    gRaceState->sfxRequestCount++;
-    return gRaceState->sfxNextId++;
-}
-
 void sfx3d_stop(s32 id)
 {
     s32 i;
@@ -89,23 +50,4 @@ u16 sfx3d_angle(s32 dx, s32 dz)
     return gAtan2Func(-dz, dx);
 }
 
-/* Falls to 0 at the given distance from the middle of the screen */
-s32 sfx_volume_from_view(s32 x, s32 y, s32 volume, s32 range)
-{
-    s32 dist, dx, dy;
-
-    x -= 0x7800;
-    dx = (gCamera.viewX - x) >> 8;
-    y -= 0x5000;
-    dy = (gCamera.viewY - y) >> 8;
-    dist = vec2_length_approx(dx, dy);
-    if (dist > range)
-        dist = range;
-    dist = volume * (range - dist);
-    if (!range)
-        dist = 0;
-    else
-        dist = div(range, dist);
-    return dist;
-}
 #endif

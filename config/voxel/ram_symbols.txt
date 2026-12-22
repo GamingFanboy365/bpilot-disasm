@@ -16,6 +16,7 @@
 0x03000160             gEepromSavedIme                  # IME before eeprom_timer_start
 0x03000170             gSharedTilesCount                # entries used in gSharedTiles
 0x03000178             gObjHiddenList                   # objects that are not drawn this frame
+0x0300017C gUnk_0300017C                # u16, cleared by globals_reset
 0x03000180             gFrameCount                      # ++ in 0x080018A0
 0x03000184             gMusicPauseCount                 # nested music pauses
 0x03000188             gMemFillFunc                     # RAM copy of the fill routine
@@ -46,6 +47,7 @@
 0x03000294             gOamWritePtr                     # next free entry
 0x03000298             gObjWorldTail                    # last world object
 0x030002A0             gSelectedLevel                   # s16, 0-54, shown by the debug level select
+0x030002A4 gUnk_030002A4                # cleared by globals_reset
 0x030002B0             gPalObjIds                       # u16[16] palette number of each OBJ palette, 0xFFFF free
 0x030002D0             gObjPriority                     # default OBJ priority given to sprites
 0x030002D4             gSprites                         # ptr to array of 0x34-byte sprites
@@ -57,6 +59,7 @@
 0x030003D4             gLinkUnlockFlags                 # 7 bytes, link_flags_or
 0x030003F0             gPalObjFlags                     # u8[16]: 1 scale, 2 no fade, 4 upload
 0x03000400             gPalObjBuffer                    # unscaled OBJ palettes
+0x03000404 gUnk_03000404                # cleared by globals_reset
 0x03000410             gIrqHandlers                     # 14 pointers
 0x03000448             gTextWindow                      # 0xC bytes, win_open
 0x0300044C             gLocalPlayerStruct               # +0x50 of gLocalPlayerObj, set beside it
@@ -70,6 +73,7 @@
 0x03000488             gTileDmaCount                    # entries in gTileDmaList
 0x0300048C             gTextWidth                       # text_measure
 0x03000490             gObjSerial                       # number given to each new object
+0x03000494 gUnk_03000494                # cleared by globals_reset
 0x03000498             gLinkActive                      # byte
 0x0300049C             gMainMode                        # game_loop
 0x030004A0             gSaveBusy                        # set during a save access
@@ -93,6 +97,7 @@
 0x03000820             gLanguage                        # s8, language index for text bank, set to 0 at boot
 0x03000824             gObjDrawList                     # objects to draw, chained at +0x38
 0x03000828             gSdivFunc                        # division routine in RAM
+0x0300082C gScanlinesUsed               # shown as DMA time by the sprite viewer
 0x03000830             gPalBgShadow                     # BG palette to upload
 0x03000834             gTextChars                       # number of characters of the text sprite in work (text_create_per_char)
 0x03000838 gPalBgSource
@@ -139,6 +144,7 @@
 0x03001080             gLinkIrqHandlers                 # u32[14] used while the link is on
 0x030010B8             gLink                            # ptr, magic 0xC0DEF00D
 0x030010C0             gPalCycleTimer                   # adds gPalCycleSpeed, 0x100 = one step
+0x030010C4 gVoxelAsset1A                # asset of level field 0x1A, never read
 0x030010C8             gPalCycleSpeed                   # level field +0x1C: rotates BG colours 0xE0-0xEF
 0x030010CC             gVoxelLargeMap                   # 0 512x512 (boss), 1 1024x1024 (track)
 0x030010D0             gVoxelViewDistance               # voxel_set_view_distance

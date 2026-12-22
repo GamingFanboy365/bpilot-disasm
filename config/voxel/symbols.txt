@@ -44,8 +44,7 @@
 0x08000960             camera_set_pos                   # stores x,y,z at gCamera+0x44/+0x48/+0x4C
 0x08000970             camera_path_wrap                 # wraps node index into 0..gCamera+0x88
 0x080009A4             camera_path_catmull              # (p0,p1,p2,p3,t): t^3, t^2 terms with weights -1/3/-3/1, 2/-5/4/-1, result >> 1
-0x080009FC             stub_080009FC                    # bx lr; called for camera mode 2
-0x08000A04             camera_update_follow             # target object gCamera+0xC (type 2 or 0xA): follow/fixed/look-at by mode +4; bl to 0x08011A38 for collision
+0x080009FC             camera_update_follow             # target object gCamera+0xC (type 2 or 0xA): follow/fixed/look-at by mode +4; bl to 0x08011A38 for collision
 0x08000D68             camera_set_xy                    # stores r0,r1 to 0x03000960+0x28/+0x2C
 0x08000D74             camera_set_target                # stores object at gCamera+0xC
 0x08000D80             camera2d_start                   # sets gCamera+0, runs 0x08000DD8 with init flag 1, then flag 2
@@ -867,7 +866,7 @@
 0x08035E30             speech_text_update               # text pages through 0x0800B600, START skips
 0x08035F8C             save_store_safe                  # save_store with DMA slots stopped before and restored after (usa save_store_safe)
 0x08035FCC             save_store                       # save_pack and EEPROM write (usa, exact)
-0x08035FEC             save_load_or_init                # reads the EEPROM; status 1, 3, 4, 7, 8 -> save_defaults and store
+0x08035FEC             save_load_or_init                # reads the EEPROM; status 1, 3, 4, 6 -> save_defaults and store
 0x0803603C             save_pack                        # gSaveData to the EEPROM image at [0x0300025C]
 0x08036354             save_unpack                      # EEPROM image to gSaveData, language included
 0x08036664             race_state_init                  # allocates gRaceState (0x3D8), key buffers set to 0xFFFF, state 1
@@ -1229,6 +1228,8 @@
 0x08013358 huff_adaptive_code_end
 0x080151F0 gLinkIntrCode                # ARM interrupt code that link_init copies to RAM
 0x08015568 gLinkTransferCodeEnd         # its end
+0x08016960 gVoxelBossCodeSize           # bytes of voxel_draw_boss_arm and what it calls
+0x080174A0 gVoxelTrackCodeSize          # bytes of voxel_draw_track_arm and what it calls
 
 0x08027E70 pal_888_to_555               # (src u32 0x00RRGGBB, dst u16, count): packs to 15-bit colour; no caller
 0x08027EA0 pal_555_to_888               # (src u16, dst u32, count): the reverse; no caller
@@ -1266,6 +1267,18 @@
 0x08043E74             gLinkUnlockIdsCopy16             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x08043F4C             gLinkUnlockIdsCopy17             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x08044024             gLinkUnlockIdsCopy18             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x080440FC gStrSprNum                   # labels of the sprite viewer (debug_menu_update)
+0x08044108 gStrAnim
+0x08044110 gStrFrame
+0x08044118 gStrSpd
+0x08044120 gStrBanks
+0x08044128 gStrScale
+0x08044130 gStrDma
+0x08044138 gStrXoff
+0x08044140 gStrYoff
+0x08044148 gStrLevel                    # "LEVEL:"
+0x08044150 gStrSpriteViewer             # "SPRITE VIEWER"
+0x08044160 gFmtLevel                    # "%d  %s" (debug_menu_draw)
 0x08044168             gLinkUnlockIdsCopy19             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x08044240             gLinkUnlockIdsCopy20             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x08044318             gLinkUnlockIdsCopy21             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
@@ -1415,7 +1428,11 @@
 0x08051200 gFmtOutOf16                  # "%d/16" of the course heading
 0x08051208 gFmtOutOf4                   # "%.1d / 4"
 0x08051214 gFmtOutOf24                  # "%.1d / 24"
+0x08051220 gFmtShopPrice                # "%d": price of a shop item (shop_row_create)
 0x0805122C             gStrUnderscore                   # [4] "_": empty letter of the name entry (name_entry_letters_draw)
+0x08051238 gLinkNamePlane               # name compared by the lobby (state_53_link_setup)
+0x08051244 gLinkNameFlags               # name of the transfer of the unlock flags
+0x0805124C gLinkNameSeeds               # name of the transfer of gSaveData.randSeedLinkLink
 0x08051254             gLinkUnlockIdsCopy42             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x0805132C             gLinkUnlockIdsCopy43             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x08051404             gLinkUnlockIdsCopy44             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
@@ -1460,6 +1477,7 @@
 0x08052548             gCheatoPageBob                   # [56] s32[14] by animation frame: height added to the flying Cheato page (cheato_page_fly)
 0x08052580             gLinkUnlockIdsCopy60             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x08052658             gLinkUnlockIdsCopy61             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08052730 gFmtCounter                  # "%i" of the counter objects
 0x08052734             gLinkUnlockIdsCopy62             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x0805280C             gLinkUnlockIdsCopy63             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x080528E4             gLinkUnlockIdsCopy64             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
@@ -1489,8 +1507,10 @@
 0x08DA6668 gPageRecords                 # records of the pages, 0x64 bytes each
 0x08DA6B7C gFirstLevel                  # s32, number of the first level (13)
 0x08DA6B80 gLevelRecords                # records of the levels, 0x24 bytes each
+0x08DA7168 gLevelCount                  # after gLevelRecords: number of levels behind gFirstLevel
 0x08DA716C gNameLetters                 # strings of the letters of the record names
 0x08DA7208             gTargetRaceTimes                 # [256] {s32 minutes, s32 seconds}[16 courses][2 classes]: race times to beat, also the default records (save_defaults, tt_race_record_is_default, tt_all_times_beaten, stats_cup_text)
 0x08DA7308             gTargetLapTimes                  # [256] {s32 minutes, s32 seconds}[16 courses][2 classes]: lap times to beat and default lap records (save_defaults, tt_lap_record_is_default)
 0x08DA7408             gRareRaceTimes                   # [256] {s32 minutes, s32 seconds}[16 courses][2 classes]: Rare's race times, used once flag 0x58 is set; speech_update puts them in the records (speech_update, tt_all_times_beaten)
 0x08DA7508             gRareLapTimes                    # [256] {s32 minutes, s32 seconds}[16 courses][2 classes]: Rare's lap times, the same way
+0x08ED2F1C gFonts                       # fonts of the front end by number

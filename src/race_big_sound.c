@@ -25,3 +25,43 @@ s32 sfx_doppler(struct Object *listener, struct Object *source, s32 pitch)
         speed = 0;
     return speed;
 }
+
+/* Which plane is near enough to the player for an engine sound */
+void act_sfx(struct Object *obj)
+{
+    struct Object *player, *nearest, *racer;
+    s32 i, distance, d, dx, dy, dz;
+
+    if (gGameSetup.phase == 7) {
+        player = gRacerObjects[gLocalPlayerIndex];
+        distance = 0x800;
+        nearest = NULL;
+        for (i = 0; i < gGameSetup.racerCount; i++) {
+            if (i != gLocalPlayerIndex) {
+                racer = gRacerObjects[i];
+                dx = (racer->x - player->x) >> 8;
+                dy = (racer->y - player->y) >> 8;
+                dz = (racer->z - player->z) >> 8;
+                d = dx * dx + dy * dy + dz * dz;
+                if (d < distance) {
+                    nearest = racer;
+                    distance = d;
+                }
+            }
+        }
+        if (nearest != NULL) {
+            RACER_INFO(nearest)->distance = distance;
+            RACER_INFO(nearest)->isAudible = 1;
+        }
+    } else if (((struct CameraData *)gCamera->data)->mode == 4) {
+        player = gRacerObjects[gLocalPlayerIndex];
+        dx = (player->x - gCamera->x) >> 8;
+        dy = (player->y - gCamera->y) >> 8;
+        dz = (player->z - gCamera->z) >> 8;
+        d = dx * dx + dy * dy + dz * dz;
+        if (d <= 0xFFFF) {
+            RACER_INFO(player)->distance = d;
+            RACER_INFO(player)->isAudible = 1;
+        }
+    }
+}

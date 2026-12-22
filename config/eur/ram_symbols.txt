@@ -17,6 +17,7 @@
 0x02001E5C gRngC                        # usa 0x02001E5C
 0x02001E64 gRaceRegs                    # usa 0x02001E64
 0x02001EB8 gLevelTileAnims
+0x02001EE0 gRaceRegsB                   # renderer B: maps, colours and scroll positions, as in usa
 0x02001F08 gFrameCount                  # usa 0x02001F08
 0x02001F0C gRacerObjects                # usa 0x02001F0C
 0x02001F2C gCamera                      # usa 0x02001F2C
@@ -93,6 +94,11 @@
 0x02017430 gHudClock
 0x02017440 gHudClockSprites             # usa 0x02017440
 0x02017444 gHudCoins
+0x02017450 gTrackNodes
+0x02017454 gTrackNodeCount
+0x02017458 gRaceMonitorTimers
+0x02017460 gFlybySfx
+0x02017464 gFlybyTextWidth
 0x02017468 gPauseState                  # usa 0x02017468
 0x02017474 gIntroPlaneZoom
 0x02017478 gGameSetup                   # usa 0x02017478
@@ -270,6 +276,9 @@
 0x0203CDD8 gAudioMusicVolume            # usa 0x0203CDD8
 0x0203CDDC gAudioSfxVolume              # usa 0x0203CDDC
 0x0203CDE4 gAudioMusicPaused            # usa 0x0203CDE4
+0x0203CDF0 gHdmaUnk0                    # s32[1], map column of the horizon in the last frame, one per view
+0x0203CDF4 gHdmaUnk1                    # s32[1], the same for the second layer
+0x0203CDF8 gHdmaUnk2                    # s32[1]
 0x03004FB8 gShowBuffer                  # usa 0x03004FB8
 0x03004FBC gDrawBuffer                  # usa 0x03004FBC
 0x03004FC0 gRaceFlags                   # usa 0x03004FC0

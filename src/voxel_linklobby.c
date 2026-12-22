@@ -303,11 +303,6 @@ checked:
         gLinkLobby->unk48 = count;
 }
 
-s32 link_lobby_player_joined(s32 player)
-{
-    return gLinkLobby->joined & (1 << player);
-}
-
 s32 link_lobby_is_full_enough(void)
 {
     s32 enough = 0;
@@ -315,82 +310,6 @@ s32 link_lobby_is_full_enough(void)
     if (gLinkLobby->playerCount >= gLinkLobby->minPlayers)
         enough = 1;
     return enough;
-}
-
-void link_lobby_draw(void)
-{
-    s32 i;
-
-    if (!link_lobby_player_joined(link_my_id())) {
-        s32 y;
-
-        /* only the own icon, swaying in the middle */
-        gLinkLobby->unk46 = -1;
-        if (gLinkLobby->scale[0] <= 0xFF) {
-            gLinkLobby->scale[0] += 0x10;
-            if (gLinkLobby->scale[0] > 0x100)
-                gLinkLobby->scale[0] = 0x100;
-        }
-        y = (gSinTable256[(u8)(gVblankCount * 4 + 0x40)] * 3 >> 7);
-        sprite_set_scale(gLinkLobby->icons[0], gLinkLobby->scale[0], gLinkLobby->scale[0], 0);
-        sprite_set_scale(gLinkLobby->numbers[0], gLinkLobby->scale[0], gLinkLobby->scale[0], 0);
-        sprite_draw_at(gLinkLobby->icons[0], 120, y + 65, 0);
-        sprite_draw_at(gLinkLobby->numbers[0], 120, y + 63, 0);
-        sprite_draw_at(gLinkLobby->icons[1], 120, y + 65, 0x40);
-        sprite_draw_at(gLinkLobby->numbers[1], 120, y + 63, 0x40);
-        sprite_draw_at(gLinkLobby->icons[2], 120, y + 65, 0x40);
-        sprite_draw_at(gLinkLobby->numbers[2], 120, y + 63, 0x40);
-        sprite_draw_at(gLinkLobby->icons[3], 120, y + 65, 0x40);
-        sprite_draw_at(gLinkLobby->numbers[3], 120, y + 63, 0x40);
-        sprite_draw_at(gLinkLobby->dots[0], 0, 0, 0x40);
-        sprite_draw_at(gLinkLobby->dots[1], 0, 0, 0x40);
-        sprite_draw_at(gLinkLobby->dots[2], 0, 0, 0x40);
-        return;
-    }
-    for (i = 0; i < LINK_PLAYERS; i++) {
-        s32 flags = 0;
-        s32 x = gLinkLobby->iconX[i];
-        s32 y = gLinkLobby->iconY[i];
-
-        link_my_id();
-        if (link_lobby_player_joined(i)) {
-            if (gLinkLobby->scale[i] <= 0xFF) {
-                gLinkLobby->scale[i] += 0x10;
-                if (gLinkLobby->scale[i] > 0x100)
-                    gLinkLobby->scale[i] = 0x100;
-            }
-        } else {
-            if (gLinkLobby->scale[i] > 0x10)
-                gLinkLobby->scale[i] -= 0x10;
-            if (gLinkLobby->scale[i] <= 0x10) {
-                gLinkLobby->scale[i] = 0x10;
-                flags = 0x40;
-            }
-        }
-        sprite_set_scale(gLinkLobby->icons[i], gLinkLobby->scale[i], gLinkLobby->scale[i], 0);
-        sprite_set_scale(gLinkLobby->numbers[i], gLinkLobby->scale[i], gLinkLobby->scale[i], 0);
-        sprite_draw_at(gLinkLobby->icons[i], x, y, flags);
-        sprite_draw_at(gLinkLobby->numbers[i], x, y - 2, flags);
-        switch (gLinkLobby->playerCount) {
-        case 1:
-            break;
-        case 2:
-            sprite_draw_at(gLinkLobby->dots[0], gLinkLobby->dotsX, 32, 0);
-            sprite_draw_at(gLinkLobby->dots[1], gLinkLobby->dotsX, 32, 0x40);
-            sprite_draw_at(gLinkLobby->dots[2], gLinkLobby->dotsX, 32, 0x40);
-            break;
-        case 3:
-            sprite_draw_at(gLinkLobby->dots[0], gLinkLobby->dotsX, 32, 0);
-            sprite_draw_at(gLinkLobby->dots[1], gLinkLobby->dotsX, 32, 0);
-            sprite_draw_at(gLinkLobby->dots[2], gLinkLobby->dotsX, 32, 0x40);
-            break;
-        case 4:
-            sprite_draw_at(gLinkLobby->dots[0], gLinkLobby->dotsX, 32, 0);
-            sprite_draw_at(gLinkLobby->dots[1], gLinkLobby->dotsX, 32, 0);
-            sprite_draw_at(gLinkLobby->dots[2], gLinkLobby->dotsX, 32, 0);
-            break;
-        }
-    }
 }
 
 void link_lobby_check_start(void)

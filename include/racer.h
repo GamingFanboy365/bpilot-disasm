@@ -59,7 +59,9 @@ struct RacerInfo {
     /* 6E */ s16 boostCount;
     /* 70 */ s16 unk70[2];
     /* 74 */ s16 score;
-    /* 76 */ u8 unk76[6];
+    /* 76 */ s16 unk76[2];      /* [0]: node of the track */
+    /* 7A */ s8 unk7A;          /* place at the end in the upper bits */
+    /* 7B */ s8 lap;            /* from 1 */
     /* 7C */ u8 isGhost;
     /* 7D */ u8 unk7D[7];
     /* 84 */ s32 unk84;

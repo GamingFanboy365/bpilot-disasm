@@ -891,6 +891,13 @@ def main():
     g.version = os.path.basename(outdir)
     if len(sys.argv) > 5:       # functions compiled from C, written by cbuild.py
         g.cfuncs = {int(k): v for k, v in json.load(open(sys.argv[5])).items()}
+        # data that only the C refers to by its start needs a label too
+        used = set()
+        for v in g.cfuncs.values():
+            used.update(re.findall(r'\b[A-Za-z_]\w+', open(v[2]).read()))
+        for o, n in g.names.items():
+            if n in used and o >= g.code_end and o not in g.dlabel and o not in g.funcs:
+                g.dlabel[o] = n
     g.generate(outdir)
 
 

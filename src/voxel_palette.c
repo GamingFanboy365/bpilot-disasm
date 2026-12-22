@@ -472,8 +472,6 @@ void pal_bg_upload(void)
     u16 *src = gPalBgShadow;
     u16 *dst;
 
-
-
     src += 0x100;
     dst = (u16 *)PLTT;
     dst += 0x100;
@@ -664,5 +662,10 @@ void palfade_start_steps(s32 id, s32 steps)
     gPalFade->rowMask = 0xFFFF;
     gPalFade->applied = -1;
     gPalFade->progress = 0;
+}
+void pal_bg_set_data(const u16 *data)
+{
+    gMemCopyFunc(data, gPalBgBuffer, 0x200);
+    gPalBgSource = gPalBgBuffer;
 }
 #endif

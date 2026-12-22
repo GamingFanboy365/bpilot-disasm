@@ -138,6 +138,12 @@ void pal_copy_bright(const u32 *src, u32 *dst, s32 count, s32 level)
 }
 
 /* the palettes of the frame to be shown */
+#ifdef VERSION_PROTO
+#define OBJ_FADE gObjPalFade    /* sprites fade on their own */
+#else
+#define OBJ_FADE gFadeBrightness
+#endif
+
 void pal_flush(void)
 {
     struct PalSlots *slots = &gPalSlots[gShowBuffer];
@@ -170,7 +176,7 @@ void pal_flush(void)
     }
     gPalDirty = 0;
     for (i = 0; i < slots->count; i++)
-        pal_copy_bright((const u32 *)slots->palettes[i], (u32 *)(PLTT + 0x200 + i * 32), 16, gFadeBrightness);
+        pal_copy_bright((const u32 *)slots->palettes[i], (u32 *)(PLTT + 0x200 + i * 32), 16, OBJ_FADE);
 }
 
 /* OBJ palette number for a palette, entered into a binary tree by address */

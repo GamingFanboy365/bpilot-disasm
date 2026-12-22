@@ -157,12 +157,12 @@ struct GameSetup {
     /* 18C */ s32 clock;
     /* 190 */ s32 coins;          /* silver coins taken; bit 5: the counter is out of date */
     /* 194 */ s32 letters;       /* KONG letters taken, a bit each */
+#ifdef VERSION_PROTO
+    s32 unk200;
+#endif
     /* 198 */ u16 unk198;       /* two times of the record */
     /* 19A */ u16 unk19A;
     /* 19C */ s32 unk19C;
-#ifdef VERSION_PROTO
-    s32 unk208;
-#endif
     /* 1A0 */ u8 raceNumber;    /* "RACE n/m" */
     /* 1A1 */ u8 raceCount;
 };

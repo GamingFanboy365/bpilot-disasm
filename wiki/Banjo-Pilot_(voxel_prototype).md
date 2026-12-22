@@ -11,7 +11,7 @@ Spiral Mountain, Treasure Trove Cove, Chilly Chasm, Clanker's River, Lava Jetty,
 == Debug features ==
 * '''Level select and sprite viewer''': press L in the menus. Hold R and press left or right to choose, A to start.
 * '''Free movement''': hold SELECT during a race.
-* '''Instant win''': pause and press L (may take a few tries).
+* '''Instant win''': pause and press L (may take a few tries). Pressing R instead loses the race: the player finishes last.
 
 The level select includes ''Trev Test Zone'', a playable version of Spiral Mountain with other colours. The credits name Trevor Attwood as lead programmer.
 

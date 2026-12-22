@@ -36,29 +36,6 @@ void joylog_write(struct JoyLog *log, u16 keys)
         log->writePos -= log->size;
 }
 
-void joylog_read(struct JoyLog *log, u16 *pressed, u16 *held)
-{
-    *pressed = 0;
-    *held = 0;
-    if (log->first == 1) {
-        log->first = 0;
-    } else {
-        s32 pos = log->readPos - 1;
-        s16 old;
-        s16 keys;
-
-        while (pos < 0)
-            pos += log->size;
-        old = joylog_unpack(log->data[pos]);
-        keys = joylog_unpack(log->data[log->readPos]);
-        *pressed = keys & ~old;
-        *held = keys;
-    }
-    log->readPos++;
-    if (log->readPos >= log->size)
-        log->readPos -= log->size;
-}
-
 void joylog_rewind(struct JoyLog *log, s32 frames)
 {
     if (log->count < frames)
@@ -71,12 +48,6 @@ void joylog_rewind(struct JoyLog *log, s32 frames)
         log->first = 1;
     else
         log->first = 0;
-}
-
-/* Without SELECT and START */
-u8 joylog_pack(u16 keys)
-{
-    return (keys & 3) | ((keys & 0xFFF3) >> 2);
 }
 
 s16 joylog_unpack(u8 packed)

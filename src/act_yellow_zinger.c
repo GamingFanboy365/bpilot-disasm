@@ -107,14 +107,99 @@ void init_yellow_zinger(struct Object *obj)
     YELLOW_ZINGER(obj)->hits = 3;
 }
 
+void act_yellow_zinger(struct Object *obj)
+{
+    s32 sprite = obj->sprite;
+    struct Object *racer;
+
+    switch (YELLOW_ZINGER(obj)->state) {
+    case 0:
+        gSprites[sprite].scale += 4;
+        if (gSprites[sprite].scale < 0x28) {
+            racer = gRacerObjects[YELLOW_ZINGER(obj)->owner];
+            obj->speedX = racer->speedX;
+            obj->speedY = SPEED(racer)->y;
+            obj->speedZ = SPEED(racer)->z;
+        } else {
+            YELLOW_ZINGER(obj)->state = 1;
+            YELLOW_ZINGER(obj)->timer = 20;
+            obj->speedX = 0;
+            obj->speedY = 0;
+            obj->speedZ = 0;
+            obj->prevX = obj->unk84 = obj->x;
+            obj->prevY = obj->unk88 = obj->y;
+            obj->prevZ = obj->unk8C = obj->z;
+            YELLOW_ZINGER(obj)->x = obj->x;
+            YELLOW_ZINGER(obj)->y = obj->y;
+            YELLOW_ZINGER(obj)->z = obj->z;
+            obj_set_hitbox(obj, 0x500, 0, 0, 0x400);
+            obj_add_vector_hit(obj);
+            if (YELLOW_ZINGER(obj)->owner == gLocalPlayerIndex && gGameSetup.phase == 7)
+                gamesfx_play(0x89, 127, 0x10000, 1, 10, 0);
+            else
+                gamesfx_play_at(obj->x, obj->y, obj->z, 0x89, 127, 0x10000, 2, 10, 0);
+        }
+        break;
+    case 1:
+        if (YELLOW_ZINGER(obj)->wobble <= 0xFF)
+            YELLOW_ZINGER(obj)->wobble += 8;
+        YELLOW_ZINGER(obj)->angle += 2;
+        if (obj->y + obj->speedY < 600)
+            obj->speedY = 600 - obj->y;
+        if (YELLOW_ZINGER(obj)->timer) {
+            s32 timer = YELLOW_ZINGER(obj)->timer - 2;
+
+            if (timer == 0)
+                OBJ_TOUCHED(obj) = NULL;
+            YELLOW_ZINGER(obj)->timer = timer;
+        }
+        if (YELLOW_ZINGER(obj)->unk50) {
+            YELLOW_ZINGER(obj)->unk50 -= 2;
+            if (YELLOW_ZINGER(obj)->unk50 <= 0)
+                destroy_yellow_zinger(obj, NULL);
+        }
+        break;
+    case 2:
+        gSprites[sprite].scale += 8;
+        if (gAnims[gSprites[sprite].anim & 0x7FFF].flags & 1) {
+            obj_free(obj);
+            return;
+        }
+        break;
+    }
+    obj->unk84 = obj->x;
+    obj->unk88 = obj->y;
+    obj->unk8C = obj->z;
+    obj->prevX = obj->x;
+    obj->prevY = obj->y;
+    obj->prevZ = obj->z;
+    obj->x += obj->speedX;
+    obj->y += obj->speedY;
+    obj->z += obj->speedZ;
+    obj_update_sweep_box(obj);
+    spr_set_shadow_size(sprite);
+    if (YELLOW_ZINGER(obj)->state == 1 && gGameSetup.phase == 7) {
+        YELLOW_ZINGER(obj)->gridX = grid_span_mask_veneer(obj->x - 0x5000, obj->x + 0x5000, gAreaMinX, gAreaSizeX);
+        YELLOW_ZINGER(obj)->gridZ = grid_span_mask_veneer(obj->z - 0x5000, obj->z + 0x5000, gAreaMinZ, gAreaSizeZ);
+    }
+}
+
+#ifdef VERSION_PROTO
+#define SFX_HIT 0xB5
+#define HIT_VOLUME 127
+#else
+#define SFX_HIT 0x135
+#define HIT_VOLUME 150
+#endif
+
 void react_yellow_zinger(struct Object *obj, struct Object *other)
 {
     if (other->class == CLASS_PLAYER || other->class == CLASS_COMPUTER) {
         destroy_yellow_zinger(obj, other);
         if (RACER_INFO(other)->index == gLocalPlayerIndex && gGameSetup.phase == 7)
-            gamesfx_play(0x135, 150, 0x10000, 1, 10, 0);
+            gamesfx_play(SFX_HIT, HIT_VOLUME, 0x10000, 1, 10, 0);
         else
-            gamesfx_play_at(obj->x, obj->y, obj->z, 0x135, 150, 0x10000, 2, 10, 0);
+            gamesfx_play_at(obj->x, obj->y, obj->z, SFX_HIT, HIT_VOLUME, 0x10000, 2, 10, 0);
         return;
     }
     if (other->class == 0x2B) {

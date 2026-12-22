@@ -10,18 +10,46 @@ struct Racer {
     s8 slot;
     u8 unk3;
     s8 unk4;
-    u8 unk5[0xB];
+    u8 unk5[3];
+    s32 finished;               /* 8 */
+    s32 behind;                 /* 0xC: time behind the winner */
+};
+
+/* An enum and not an s32: classsel_update needs GCC to know that it is another type */
+enum PlaneClass {
+    PLANE_CLASS_1,
+    PLANE_CLASS_2,
+    PLANE_CLASS_3,
+    PLANE_CLASS_4
+};
+
+/* The same here: state_01_mode_select, fe_init */
+enum RaceReturn {
+    RETURN_NONE,
+    RETURN_WON,
+    RETURN_LOST,
+    RETURN_QUIT
+};
+
+/* Rows of the mode select page; the link page has the first four */
+enum GameType {
+    GAME_TYPE_0,
+    GAME_TYPE_1,
+    GAME_TYPE_2,
+    GAME_TYPE_3,
+    GAME_TYPE_4,
+    GAME_TYPE_5
 };
 
 /* What is being played: set by the menus, read by the race set-up */
 struct GameMode {
     s32 mode;                   /* 1 GP, 2 quick race, 4 time trial, 8 jiggy, 0x100 dogfight */
-    s32 feReturn;
+    enum RaceReturn feReturn;
     s32 state;
-    u32 gameType;
-    u32 gpClass;                /* 0x10 */
-    u32 timeTrialClass;
-    u32 jiggyClass;
+    enum GameType gameType;
+    enum PlaneClass gpClass;    /* 0x10 */
+    enum PlaneClass timeTrialClass;
+    enum PlaneClass jiggyClass;
     s32 cup;
     s32 track;                  /* 0x20 */
     s32 unk24;
@@ -151,6 +179,12 @@ enum FeStep {
 };
 
 /* Offsets of the usa build; the prototype has less in it */
+struct CupRow {
+    struct FeItem pad;
+    struct FeItem panel;
+    struct FeItem name;
+};
+
 struct Fe {
     u8 unk0[4];
     u16 brightness;
@@ -175,7 +209,7 @@ struct Fe {
     s32 unk104;
     s32 unk108;
     u8 unk10C[8];
-    s32 action[4];              /* 0x114: 1 up, 2 down, 3 left, 4 right, 5 A, 6 START, 7 B, 8 SELECT */
+    u32 action[4];              /* 0x114: 1 up, 2 down, 3 left, 4 right, 5 A, 6 START, 7 B, 8 SELECT */
     u8 unk124;
     u8 unk125[3];
     struct FePos scroll[4];     /* 0x128 */
@@ -197,23 +231,25 @@ struct Fe {
     u8 newJiggies;
     u8 bestLap;
     struct FeItem unk280;
-    u8 unk298[4];
+    s8 blinkTimer;              /* 0x298 */
+    u8 unk299[3];
     struct Counter *counter;     /* 0x29C */
     u8 unk2A0[8];
     s32 unk2A8;
 #ifdef VERSION_PROTO
     s32 wipeStarted;            /* set by wipe_start_full */
-    u8 unk2AC[0x33C - 0x2AC];
-#else
-    u8 unk2AC[0x33C - 0x2AC];
 #endif
+    struct FeItem modeNotices[6];       /* 0x2AC */
     s32 windowFlags;            /* 0x33C */
     void *windows[2];           /* 0x340 */
-    u8 unk348[0xC];
+    u8 unk348[4];
+    s32 titleCursors[2];        /* 0x34C: left and right of the chosen row */
     struct FeButton title;      /* 0x354 */
     s32 titleShown;
     u8 footerShown;             /* 0x388 */
-    u8 unk389[0x394 - 0x389];
+    u8 unk389[3];
+    s32 unk38C;
+    s32 unk390;
     struct FeButton footer;     /* 0x394 */
     u32 optionChoice;           /* 0x3C4 */
     struct FeButton options[5]; /* 0x3C8 */
@@ -233,29 +269,31 @@ struct Fe {
     struct FeButton classIcons[4];      /* 0xB10 */
     struct FeButton className;  /* 0xBD0 */
     struct FeItem classCursor;  /* 0xC00 */
-    u8 unkC18[0xC4C - 0xC18];
-    struct FeItem cups[4][3];   /* 0xC4C */
-    u8 unkD6C[0xDA4 - 0xD6C];
+    s32 classChanged;           /* 0xC18 */
+    struct CupRow cupRows[4];   /* 0xC1C */
+    struct FeItem cupBadges[4]; /* 0xD3C: won */
+    s16 cupScales[4];           /* 0xD9C */
     s32 cupOpponentShown;       /* 0xDA4 */
-    struct FeButton cupTrophy;  /* 0xDA8 */
-    struct FeItem cupOpponent;  /* 0xDD8 */
-    u8 unkDF0[0xE08 - 0xDF0];
+    struct FeButton cupPictures[2];     /* 0xDA8: trophy or emblem, opponent */
     s32 cupOpponentLoop;        /* 0xE08 */
     s32 cupOpponentSpeed;
     u8 unkE10[4];
+#ifndef VERSION_PROTO
     s32 unkE14;
-#ifdef VERSION_PROTO
-    u8 unkE18[0xE48 - 0xE1C];
-#else
-    u8 unkE18[0xE48 - 0xE18];
 #endif
+    struct FeButton trackTitle; /* 0xE18: cup name on track select */
     struct FeButton battleMaps[4];      /* 0xE48 */
-    u8 unkF08[0x1034 - 0xF08];
+    struct FeButton trackJiggies[6];    /* 0xF08 */
+    u8 unk1028[0x1034 - 0x1028];
     struct ShopEntry *shopEntry;        /* 0x1034 */
+    u8 unk1038[0x1050 - 0x1038];
+    struct FeItem titlePicture; /* 0x1050 */
+    struct FeButton titleRows[3];
+    s32 titleChoice;            /* 0x10F8 */
 #ifdef VERSION_PROTO
-    u8 unk1038[0x1150 - 0x103C];
+    u8 unk10FC[0x1150 - 0x1100];
 #else
-    u8 unk1038[0x1150 - 0x1038];
+    u8 unk10FC[0x1150 - 0x10FC];
 #endif
     s32 nameLetters[3];         /* 0x1150 */
 #ifdef VERSION_PROTO
@@ -268,7 +306,7 @@ struct Fe {
     u8 unk11B0[0x11CC - 0x11B0];
     struct FeButton modes[6];   /* 0x11CC */
     struct FeButton modeName;   /* 0x12EC */
-    u8 unk131C[4];
+    s32 previousMode;           /* 0x131C */
     s32 modeCount;              /* 0x1320 */
     s32 returnState;            /* 0x1324 */
     struct FeResultRow resultRows[8];   /* 0x1328 */
@@ -281,23 +319,30 @@ struct Fe {
     u8 unk17C8[0x17EC - 0x17C8];
 #ifndef VERSION_PROTO
     u8 resultPlaces[8];         /* 0x17EC: row of each racer */
-    u8 unk17F4[4];
+    s8 winChars[4];             /* 0x17F4: characters of the first three */
 #endif
     struct FeItem winRacers[3]; /* 0x17F8 */
-#ifdef VERSION_PROTO
-    u8 unk1840[0x1DE4 - 0x184C];
-#else
-    u8 unk1840[0x1DE4 - 0x1840];
+    struct FeItem confetti[35]; /* 0x1840: on the win page */
+    struct FePos confettiSpeeds[35];    /* 0x1B88 */
+    s32 confettiAnimSpeeds[35]; /* 0x1CA0 */
+    s32 winTimer;               /* 0x1D2C */
+#ifndef VERSION_PROTO
+    s32 cheerWait[3];           /* 0x1D30 */
 #endif
+    u8 unk1D3C[0x1DE4 - 0x1D3C];
     s32 unk1DE4;
     u8 unk1DE8[0x1DFC - 0x1DE8];
     struct FeResultRow finalRows[4];    /* 0x1DFC */
     struct {
-        u8 unk0[2];
+        u8 unk0[1];
+        u8 count;
         u8 ids[4];
     } battleMapList;            /* 0x1F1C */
 #ifdef VERSION_PROTO
-    u8 unk1F24[0x1FE4 - 0x1F24];
+    struct FeItem lapNames[3];  /* 0x1F24: the time sheet */
+    struct FeItem lapTimes[3];
+    struct FeItem totalName;    /* 0x1FB4 */
+    struct FeItem totalTime;
     u8 pagesWon;
     s16 mapPicture;             /* 0x1FE6 */
     s32 resultWait;
@@ -305,10 +350,16 @@ struct Fe {
     struct FeButton placeName;  /* 0x1FF0 */
     struct FeItem placeIcon;
     struct FeButton placeNumber;        /* 0x2038 */
-    u8 unk2068[0x2483 - 0x2044];
+    u8 rosetteLoops[9];         /* 0x2068, 0x2044 here */
+    u8 unk204D[0x2128 - 0x204D];
+    u8 trophyLoops[10];
+    u8 unk2132[0x2483 - 0x2132];
     u8 unk2511;
 #else
-    u8 unk1F24[0x1FE4 - 0x1F24];
+    struct FeItem lapNames[3];  /* 0x1F24: the time sheet */
+    struct FeItem lapTimes[3];
+    struct FeItem totalName;    /* 0x1FB4 */
+    struct FeItem totalTime;
     u8 pagesWon;                /* 0x1FE4 */
     s16 mapPicture;             /* 0x1FE6 */
     s32 resultWait;
@@ -316,7 +367,10 @@ struct Fe {
     struct FeButton placeName;  /* 0x1FF0 */
     struct FeItem placeIcon;
     struct FeButton placeNumber;        /* 0x2038 */
-    u8 unk2068[0x2511 - 0x2068];
+    u8 rosetteLoops[10];        /* 0x2068 */
+    u8 unk2072[0x2164 - 0x2072];
+    u8 trophyLoops[10];         /* 0x2164 */
+    u8 unk216E[0x2511 - 0x216E];
     u8 unk2511;
     u8 unk2512;
 #endif
@@ -340,7 +394,13 @@ struct Fe {
     struct FeButton autosaveText;
 #ifndef VERSION_PROTO
     struct FeItem autosavePanel2;       /* 0x2814: Europe, for the second line in French */
-    u8 unk282C[0x28C4 - 0x282C];
+    s32 galleryPage;            /* 0x282C */
+    struct FeItem galleryLeft;  /* 0x2830: arrows */
+    struct FeItem galleryRight; /* 0x2848 */
+    struct FeButton galleryNumber;      /* 0x2860 */
+    struct FeItem gallerySprites[2];    /* 0x2890 */
+    u8 gallerySpriteCount;      /* 0x28C0 */
+    u8 galleryBitmap;           /* 0x28C1: the page is a picture in mode 4 */
 #endif
 };
 
@@ -415,7 +475,7 @@ extern s32 speech_update(s32 speech, s32 nextState, s32 leaveKind);
 extern s32 rosette_page_update(s32 nextState, s32 rosette);
 extern s32 win_page_update(s32 page, s32 nextState, s32 a2, s32 a3);
 extern s32 charsel_update(s32 nextState, s32 leaveKind);
-extern s32 classsel_update(u32 *choice, s32 nextState, s32 leaveKind);
+extern s32 classsel_update(enum PlaneClass *choice, s32 nextState, s32 leaveKind);
 extern s32 cupsel_update(s32 nextState, s32 leaveKind);
 extern s32 tracksel_update(s32 nextState, s32 leaveKind);
 extern s32 confirm_update(s32 title, s32 question, s32 yesState, s32 noState);

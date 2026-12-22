@@ -67,7 +67,7 @@ extern struct BossAi gBossAi;
 
 extern const struct AiPathNode *gCompBossPathNodes;
 extern const struct AiPathLink *gCompBossPathLinks;
-extern u16 gCompBossPathHeader;
+extern s16 gCompBossPathHeader;
 extern s16 gCompBossPathCount;
 extern const s32 gBossDamageFactor[8];
 

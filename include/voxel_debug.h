@@ -15,6 +15,9 @@ struct DebugText {
     /* 08 */ u8 count;
     /* 0A */ u16 tile;
     /* 0C */ u8 off;
+    /* 10 */ u8 unk10[0x14];
+    /* 24 */ void *unk24;       /* 0x40 bytes */
+    /* 28 */ u8 unk28[0x34];
 };
 
 extern struct DebugText *gDebugText;

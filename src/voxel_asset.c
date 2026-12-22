@@ -133,27 +133,6 @@ void asset_load_to(void *dst, s32 type, s32 index, u32 *sizeOut)
         *sizeOut = size;
 }
 
-void *asset_load(s32 type, s32 index, s32 memflags, u32 *sizeOut)
-{
-    u32 *asset = asset_get_ptr(type, index);
-    u32 size = ASSET_SIZE(asset);
-    void *data;
-
-    size = ALIGN4(size);
-    data = NULL;
-    switch (ASSET_COMPRESSION(asset)) {
-    case COMP_NONE:
-    case COMP_NONE2:
-        data = heap_alloc(size + 4, memflags);
-        CpuSet(asset + 1, data, (size / 4 & 0x1FFFFF) | CPU_32BIT);
-        break;
-    UNPACK_CASES
-    }
-    if (sizeOut)
-        *sizeOut = size;
-    return data;
-}
-
 /* A resource that is not compressed stays in the ROM */
 void *asset_load_or_ptr(s32 type, s32 index, s32 memflags, u32 *sizeOut)
 {
@@ -193,28 +172,6 @@ void *asset_palette_load(s32 id, u32 *row, u32 *size)
     }
     *row = r;
     return asset_load_or_ptr(ASSET_PALETTE, index, 0, size);
-}
-
-void text_blocks_clear(void)
-{
-    s32 i;
-
-    for (i = 0; i < 4; i++) {
-        gTextBlocks[i].id = -1;
-        gTextBlocks[i].data = NULL;
-        gTextBlocks[i].last = 0;
-        gTextBlocks[i].first = -1;
-    }
-}
-
-void text_blocks_free(void)
-{
-    s32 i;
-
-    for (i = 0; i < 4; i++)
-        if (gTextBlocks[i].id != -1)
-            mem_free_checked(gTextBlocks[i].data);
-    text_blocks_clear();
 }
 
 /* The block with a text; there is always a free place */
@@ -262,22 +219,6 @@ void text_block_load(s32 id, s32 memflags)
     UNPACK_CASES
     }
     block->data = data;
-}
-
-void text_block_unload(s32 id)
-{
-    s32 i;
-
-    for (i = 0; i < 4; i++) {
-        if (gTextBlocks[i].id == id) {
-            mem_free_checked(gTextBlocks[i].data);
-            gTextBlocks[i].id = -1;
-            gTextBlocks[i].data = NULL;
-            gTextBlocks[i].last = 0;
-            gTextBlocks[i].first = -1;
-            break;
-        }
-    }
 }
 
 /* The block must be loaded. Texts from 10000 are the same in all languages */

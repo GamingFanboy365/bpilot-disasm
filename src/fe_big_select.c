@@ -28,18 +28,18 @@ void cupsel_highlight_update(s32 cup)
     struct FeButton *trophy;
     s32 class, n;
 
-    text_sprite_wave_off(gFe->cups[cup][0].sprite);
+    text_sprite_wave_off(gFe->cupRows[cup].name.sprite);
     if (gFe->cupOpponentShown) {
         class = 0;
         if (fe_get_mode_class() == 1)
             class = 1;
-        boss = &gFe->cupOpponent;
+        boss = &gFe->cupPictures[1].text;
         if (spr_res_is_compressed(gCharSelectSprites[gBossBySlot[gGameMode.cup * 2 + class]])
             && !spr_res_is_loaded(gCharSelectSprites[gBossBySlot[gGameMode.cup * 2 + class]]))
             spr_res_load(gCharSelectSprites[gBossBySlot[gGameMode.cup * 2 + class]]);
         boss->sprite = spr_create(gCharSelectSprites[gBossBySlot[gGameMode.cup * 2 + class]]);
         spr_set_layer(boss->sprite, 25, 1);
-        trophy = &gFe->cupTrophy;
+        trophy = &gFe->cupPictures[0];
         if (is_unlocked(gCupTrophyFlags[gGameMode.cup * 2 + fe_get_mode_class()])) {
             n = gGpCupPairs[gGameMode.cup * 2 + gGameMode.gpClass];
             if (spr_res_is_compressed(gTrophyItems[n].sprite) && !spr_res_is_loaded(gTrophyItems[n].sprite))

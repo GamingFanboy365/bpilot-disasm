@@ -18,7 +18,7 @@ extern s32 snd_is_playing(s32 handle);
 
 const struct Speech *speech_get(s32 id)
 {
-    return &gSpeeches[id];
+    return &gSpeeches[id - 1];     /* they count from 1 */
 }
 
 void wipe_start_full(s32 shape, s32 direction)

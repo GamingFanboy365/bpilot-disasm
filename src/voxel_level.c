@@ -128,4 +128,59 @@ void class_unlock(s32 class)
             save_flag_set(0xA9);
     }
 }
+
+/* flags: the modes an object is for; level: page or level number of the race */
+s32 level_obj_in_mode(s32 flags, s32 mode)
+{
+    s32 mask = 0;
+
+    switch (mode) {
+    case 0x16 ... 0x2C:
+    case 0x2E ... 0x33:
+        mask = 0xFF7F;
+        break;
+    case 0x3B:
+    case 0x3D:
+        mask = 0x5D;
+        break;
+    case 3 ... 6:
+    case 0x15:
+    case 0x2D:
+        mask = 0xFF1F;
+        break;
+    case 0x14:
+    case 0x35:
+        mask = 0xFF5F;
+        break;
+    case 0x13:
+        mask = 8;
+        break;
+    case 0x34:
+        mask = gLinkActive && gSaveData.randSeed == 0 ? 2 : 0x53;
+        break;
+    case 0x3F ... 0x44:
+    case 0x48:
+        mask = 2;
+        break;
+    }
+    return mask & flags;
+}
+
+/* Always 0; made for another flag */
+s32 level_obj_mode_flag4(s32 flags, s32 mode)
+{
+    s32 mask = 0;
+
+    switch (mode) {
+    case 3 ... 6:
+    case 0x13 ... 0x35:
+    case 0x3B:
+    case 0x3D:
+    case 0x3F ... 0x44:
+    case 0x48:
+        mask = 0;
+        break;
+    }
+    return mask & flags;
+}
 #endif

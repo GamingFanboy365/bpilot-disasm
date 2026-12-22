@@ -28,13 +28,6 @@ struct LensFlare {
     s32 size[3];
 };
 
-void wipe_init(void)
-{
-    gWipe.shape = -1;
-    hdma_open(1, 2, &REG_WIN0H, 0, 1);
-    hdma_lock(1);
-}
-
 /* Starts a wipe, or turns the same one round */
 s32 wipe_start(s32 shape, s32 opening)
 {
@@ -451,5 +444,89 @@ s32 wipe_update(void)
         return 1;
     }
     return 0;
+}
+
+/* The lines of an interlaced wipe that this frame leaves out */
+static __inline__ s32 wipe_skips(struct Wipe *w, s32 y)
+{
+    if (w->interlaced)
+        return !((w->frames ^ y) & 1);
+    return 0;
+}
+
+/* The shape scaled around a free centre; clear: also the lines above and below it */
+void wipe_draw_at(struct Wipe *w, s32 x, s32 y, s32 scale, s32 window, s32 clear)
+{
+    s32 step, first, rows;
+    const s16 *edges;
+    s32 pos, line, row, row2, left, right;
+    s16 *p;
+
+    step = div(scale, 0x1000000);
+    first = w->edges[0];
+    edges = w->edges + 2;
+    rows = w->rows;
+    pos = first << 8;
+    p = (s16 *)&gHdmaSlots[1].draw[(y - 1) * 2 + window];
+    line = y - 1;
+    while (line >= 0) {
+        row = pos >> 8;
+        if (row < 0) {
+            if (clear) {
+                while (line-- >= 0) {
+                    *p = CLOSED;
+                    p -= 2;
+                }
+            }
+            break;
+        }
+        if (wipe_skips(w, line)) {
+            *p = CLOSED;
+        } else {
+            left = edges[row * 2];
+            right = edges[row * 2 + 1];
+            left = x + (scale * left >> 16);
+            right = x + (scale * right >> 16);
+            if (left < 0)
+                left = 0;
+            if (right > 240)
+                right = 240;
+            *p = left << 8 | right;
+        }
+        p -= 2;
+        pos -= step;
+        line--;
+    }
+    pos = first << 8;
+    p = (s16 *)&gHdmaSlots[1].draw[y * 2 + window];
+    line = y;
+    while (line < 160) {
+        row2 = pos >> 8;
+        if (row2 >= rows) {
+            if (clear) {
+                while (line++ < 160) {
+                    *p = CLOSED;
+                    p += 2;
+                }
+            }
+            break;
+        }
+        if (wipe_skips(w, line)) {
+            *p = CLOSED;
+        } else {
+            left = edges[row2 * 2];
+            right = edges[row2 * 2 + 1];
+            left = x + (scale * left >> 16);
+            right = x + (scale * right >> 16);
+            if (left < 0)
+                left = 0;
+            if (right > 240)
+                right = 240;
+            *p = left << 8 | right;
+        }
+        p += 2;
+        pos += step;
+        line++;
+    }
 }
 #endif

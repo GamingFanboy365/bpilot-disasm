@@ -92,6 +92,8 @@ struct Camera {
     s32 node;
     s32 nodeFrac;
     u16 unk98;
+    s16 spotCount;              /* cameras of the course */
+    struct CameraNode *spots;
 };
 
 #define CAM_BEHIND 1
@@ -106,7 +108,7 @@ struct CoursePoint1 {           /* 14 bytes */
     s16 id;
     s16 sub;
     u16 unkA;
-    u16 unkC;
+    u16 unkC;                   /* bits 0-9 type, 10-15 branch */
 } __attribute__((packed));
 
 struct CoursePoint2 {           /* 12 bytes */

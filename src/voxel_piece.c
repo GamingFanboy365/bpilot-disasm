@@ -146,23 +146,6 @@ s32 piece_anim_once_range(struct Piece *piece, s32 speed, s32 first, s32 last)
     return ended;
 }
 
-void piece_anim_loop(struct Piece *piece, s32 speed)
-{
-    s32 count, frames;
-
-    PIECE_COUNT_UPDATE(piece);
-    frames = piece->frameCount;
-    piece->frame += speed;
-    if (speed >= 0) {
-        count = frames;
-        while (piece->frame >= count << 8)
-            piece->frame -= count << 8;
-    } else {
-        while (piece->frame < 0)
-            piece->frame += frames << 8;
-    }
-}
-
 void piece_anim_loop_range(struct Piece *piece, s32 speed, s32 first, s32 last)
 {
     PIECE_COUNT_UPDATE(piece);
