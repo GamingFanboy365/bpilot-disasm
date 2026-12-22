@@ -1,4 +1,4 @@
-/* The 32 ghosts of Rare's own times, by course * 2 + class: recorded keys, run-length coded */
+/* The 32 ghosts of Rare's own times, by number: recorded keys, run-length coded */
 #include "types.h"
 
 extern const u8 gRareGhost0[0x1B0];

@@ -133,7 +133,11 @@ void fe_time_sprite(struct FeItem *item, s32 kind)
     case 5:
     case 6:
     case 7:
-        { s32 o = kind * 4 + 0xBC; time = *(s32*)((u8*)&gGameMode+o);};
+        {
+            s32 offset = kind * 4 + 0xBC;   /* from raceTime on: 3 to 5 the laps */
+
+            time = *(s32 *)((u8 *)&gGameMode + offset);
+        }
         break;
     default:
         time = -1;

@@ -25,6 +25,7 @@ extern u32 gFrameCounter;
 extern s32 rand(s32 n);
 extern s32 rand_range(s32 lo, s32 hi);
 extern s32 snd_play(s32 sound, s32 volume, s32 pitch);
+extern s32 snd_is_playing(s32 handle);
 extern void audio_halt_fx(s32 handle);
 extern void speech_box_place(struct SpeechBox *box);
 extern void spr_free_p(struct Sprite *spr);
@@ -36,8 +37,10 @@ s32 speech_box_update(struct SpeechBox *box, s32 fadeIn, s32 fadeOut)
     struct TextBox *dialog = box->dialog;
     s32 level;
     s32 done;
+#ifndef VERSION_PROTO
     s32 sound;
     s32 lo, hi;
+#endif
     u16 keys;
 
     dialog->changed = 0;
@@ -86,6 +89,27 @@ s32 speech_box_update(struct SpeechBox *box, s32 fadeIn, s32 fadeOut)
             done = 1;
         }
         /* reads from address 1 when the text is gone */
+#ifdef VERSION_PROTO
+        if (!dialog->text->pageDone && !snd_is_playing(box->voice)) {
+            switch (box->speaker) {
+            case 0:
+                box->voice = snd_play(rand(3) + 0x10F, 200, 0xC000);
+                break;
+            case 1:
+                box->voice = snd_play(rand(4) + 0x112, 200, 0x10000);
+                break;
+            case 3:
+                box->voice = snd_play(rand(2) + 0x122, 200, 0x10000);
+                break;
+            case 2:
+                box->voice = snd_play(rand(4) + 0x125, 200, 0x10000);
+                break;
+            default:
+                box->voice = -1;
+                break;
+            }
+        }
+#else
         if (!dialog->text->pageDone) {
             if (box->voiceDelay) {
                 box->voiceDelay--;
@@ -134,6 +158,7 @@ s32 speech_box_update(struct SpeechBox *box, s32 fadeIn, s32 fadeOut)
                 box->voice = snd_play(sound, 200, rand_range(lo, hi));
             }
         }
+#endif
         if (done) {
             if (fadeOut) {
                 dialog->state = 2;

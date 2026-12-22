@@ -190,12 +190,4 @@ void player_boss_start_invincible(struct Object *obj);
 void racer_start_invincible(struct Object *obj);
 void comp_start_invincible(struct Object *obj);
 
-/* gGameSetup.unk14 as one number: changes the speed of the zingers */
-struct WeaponSetup {
-    s16 mode;
-    s16 unk2[9];
-    s16 unk14;
-};
-#define RACE_KIND (((struct WeaponSetup *)&gGameSetup)->unk14)
-
 #endif

@@ -130,7 +130,11 @@ void boss_on_hit(struct Object *obj, struct Object *other)
 {
     s32 i, damage;
 
+#ifdef VERSION_PROTO
+    gamesfx_play_at(obj->x, obj->y, obj->z, 0xDF, 127, 0x10000, 2, 4, 0);
+#else
     gamesfx_play_at(obj->x, obj->y, obj->z, 0xDF, 63, 0x10000, 2, 4, 0);
+#endif
     if (RACER_INFO(obj)->flags & 0x1000)
         return;
     racer_flash_palette(obj);

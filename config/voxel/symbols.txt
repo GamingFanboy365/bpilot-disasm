@@ -1240,6 +1240,10 @@
 0x08042EEC             gLinkUnlockIdsCopy04             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x08042FC4             gLinkUnlockIdsCopy05             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x0804309C             gLinkUnlockIdsCopy06             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x08043174 gFmtTimeHMS                  # format strings of format_time
+0x08043184 gFmtTimeTwoFields
+0x08043190 gFmtTimeMSC
+0x080431A0 gFmtTimeMSCPadded
 0x080431B0             gLinkUnlockIdsCopy07             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x08043288             gLinkUnlockIdsCopy08             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x08043360             gLinkUnlockIdsCopy09             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it

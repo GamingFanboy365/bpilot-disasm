@@ -1650,6 +1650,8 @@ ovl_b:0x03003F8C       race_draw_view_b                 # usa, exact
 0x086F214C             gTextIconTable                   # [144] usa 0x08716E88, same bytes
 0x086F21DC             gTextSpriteSizes                 # [452] usa 0x08716F18, other contents
 0x086F23A0             gLinkErrorNames                  # [88] usa 0x087170DC, same bytes
+0x086F23D4 gLinkRecordKeys2Data         # u16 *[4], buffers of 2 halfwords
+0x086F23E4 gLinkRecordKeys1Data         # u16 *[4], buffers of 2 halfwords
 0x086F23F8             gFeObjTypes                      # [100] usa 0x08717134, other contents
 0x086F245C             gFirstCoursePage                 # [4] usa 0x08717198, same bytes
 0x086F2460             gFePages                         # usa 0x0871719C

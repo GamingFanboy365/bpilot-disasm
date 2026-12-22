@@ -1,4 +1,4 @@
-/* Intro: a racer that flies past; the box of a speech */
+/* Intro: a racer that flies past */
 #include "frontend.h"
 
 struct Bounce {

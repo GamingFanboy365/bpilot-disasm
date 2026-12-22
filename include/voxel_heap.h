@@ -27,7 +27,7 @@ extern void *mem_alloc(s32 size, u8 flags);
 extern void *heap_alloc_block(s32 size, u8 flags);
 extern s32 heap_free(void *p);
 extern s32 mem_free_checked(void *p);
-extern void heap_check(void);
+extern void heap_check(s32 unk0, s32 unk1, s32 what);
 extern s32 heap_largest_free(s32 flags);
 
 #endif

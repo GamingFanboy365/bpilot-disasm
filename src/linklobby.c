@@ -34,7 +34,11 @@ struct LinkLobby {
     /* 6C */ s32 bottom;
     /* 70 */ s32 unk70[4];
     /* 80 */ s16 sprite;
+#ifdef VERSION_PROTO
+    u8 name[0x46];
+#else
     /* 82 */ u8 name[0x5A];
+#endif
 };
 
 #define KEY_A 1
