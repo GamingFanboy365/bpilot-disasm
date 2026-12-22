@@ -369,7 +369,7 @@ static inline void plane_spin(struct Object *obj, struct Racer *racer)
 
     fall = (racer->stuntSpeed << 1) + (racer->stuntAccel << 1);
     racer->stuntSpeed += racer->stuntAccel << 1;
-    if (racer->minY >= obj->y + fall) {
+    if (obj->y + fall <= racer->minY) {
         step = racer->minY - obj->y;
         vy = -racer->stuntSpeed;
         racer->stuntSpeed = 100;
