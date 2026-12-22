@@ -139,9 +139,9 @@ void fe_init(void)
     for (j = 0; j < 4; j++)
         gMenuState->action[j] = 0;
     for (j = 0; j < 9; j++)
-        gMenuState->rosetteLoops[j] = 1;
+        gMenuState->rosetteOn[j] = 1;
     for (j = 0; j < 10; j++)
-        gMenuState->trophyLoops[j] = 1;
+        gMenuState->trophyOn[j] = 1;
     gMenuState->windows[1] = NULL;
     gMenuState->windows[0] = NULL;
     if (sprite_gfx_is_compressed(0x7E) && !sprite_gfx_is_loaded(0x7E))

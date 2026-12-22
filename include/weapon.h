@@ -98,7 +98,8 @@ struct RedZinger {
     /* 08 */ s32 owner;         /* racer who fired it */
     /* 0C */ s32 victim;
     /* 10 */ s32 speed;
-    /* 14 */ s32 unk14[2];
+    /* 14 */ s32 maxSpeed;
+    /* 18 */ s32 accel;
     /* 1C */ s32 unk1C;         /* 0x800: silent */
     /* 20 */ s32 flySfx;        /* handles */
     /* 24 */ s32 sfx2;
@@ -106,6 +107,8 @@ struct RedZinger {
     /* 2C */ s32 buzzSfx;
     /* 30 */ s32 distance;      /* 0x10000: silent */
     /* 34 */ s32 id;
+    /* 38 */ u32 gridX;
+    /* 3C */ u32 gridZ;
 };
 #define RED_ZINGER(obj) ((struct RedZinger *)(obj)->data)
 
@@ -116,7 +119,8 @@ struct BlueZinger {
     /* 08 */ s32 owner;
     /* 0C */ s32 victim;
     /* 10 */ s32 speed;
-    /* 14 */ s32 unk14[2];
+    /* 14 */ s32 maxSpeed;
+    /* 18 */ s32 accel;
     /* 1C */ s32 unk1C;
     /* 20 */ s32 unk20;
     /* 24 */ s32 flySfx;
@@ -126,6 +130,8 @@ struct BlueZinger {
     /* 34 */ s32 buzzSfx;
     /* 38 */ s32 distance;
     /* 3C */ s32 id;
+    /* 40 */ u32 gridX;
+    /* 44 */ u32 gridZ;
 };
 #define BLUE_ZINGER(obj) ((struct BlueZinger *)(obj)->data)
 

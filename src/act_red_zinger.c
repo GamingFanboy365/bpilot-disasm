@@ -153,14 +153,14 @@ s32 weapon_fire_red_zinger(struct Object *obj)
             RED_ZINGER(zinger)->state = 0;
             RED_ZINGER(zinger)->timer = 150;
         }
-        RED_ZINGER(zinger)->unk14[0] = 0x708;
-        RED_ZINGER(zinger)->unk14[1] = 10;
+        RED_ZINGER(zinger)->maxSpeed = 0x708;
+        RED_ZINGER(zinger)->accel = 10;
         if (RACE_KIND == 4) {
-            RED_ZINGER(zinger)->unk14[0] = 0x825;
-            RED_ZINGER(zinger)->unk14[1] = 14;
+            RED_ZINGER(zinger)->maxSpeed = 0x825;
+            RED_ZINGER(zinger)->accel = 14;
         } else if (gGameSetup.mode == 3) {
-            RED_ZINGER(zinger)->unk14[0] = 0x62C;
-            RED_ZINGER(zinger)->unk14[1] = 4;
+            RED_ZINGER(zinger)->maxSpeed = 0x62C;
+            RED_ZINGER(zinger)->accel = 4;
         }
         if (index == gLocalPlayerIndex && gGameSetup.phase == 7)
             RED_ZINGER(zinger)->flySfx = gamesfx_play_cb(red_zinger_sfx_cb2, NULL, zinger, 0xC9, 180, 0x10000, 1, 10, 0);

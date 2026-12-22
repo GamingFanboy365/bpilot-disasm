@@ -22,6 +22,10 @@ The assembler of the time filled alignment inside a file with zeros. A `mov r8, 
 
 Most of the code that is copied to IWRAM is C as well, from the same GCC 3.4 with `-O2 -marm -mthumb-interwork`. Files named `src/iwram_*.c` are compiled that way. They define `IWRAM_CODE` and `MATH_CODE` as empty before the headers, because their calls to each other are near.
 
+### Searching for the last registers
+
+`tools/permute.py` prepares a function for [decomp-permuter](https://github.com/simonlindholm/decomp-permuter), which tries small random changes and keeps those closer to the ROM. That program has its own licence (MIT) and is not part of this repository; the head of `permute.py` says where to put it. Take its results as a hint and write them as sensible C: a match that nobody would have written like that is worth little.
+
 ### Hand-written assembly
 
 About 15.7 KB of the USA release's code (5%) never was C and stays assembly, so the share written in C cannot reach 100%:
@@ -71,6 +75,12 @@ Things that decide a match with GCC 3.4:
 * `blo`/`bhs` in a `switch` means the value is an enum or unsigned.
 * A `done` flag tested after the `switch` matches where an early `return` does not.
 * `cc1 -da` writes a `.bbro` dump that explains the order of blocks.
+* `if (A) f; else if (B) f;` puts the block out of line; `if (A || B) f;` keeps it in line. An explicit `continue` also moves code out of line.
+* Stores repeated in both branches of an `if` are merged late and give other registers than one store behind it.
+* `smull` into two registers that are not neighbours cannot come from a `long long` product of this compiler: the source had an inline assembly macro there. It is the only inline assembly allowed in `src/`.
+* Fields with an enum type have their own alias set, which changes the order of loads and stores.
+* `volatile` on a global decides which side of `a |= b` is loaded first.
+* Two tests of neighbouring bytes become one halfword compare.
 * In ARM code, registers and stack slots follow the declaration order of the variables when nothing else decides.
 * A store that is kept although a later one overwrites it means `volatile`.
 * `width * row` and `row * width` give different operand orders.
@@ -97,3 +107,6 @@ Seen while reading the code; none of them was looked for on the screen.
 * `init_comp_player` has no speed table for game modes 1, 3 and above 4, and reads the factor from address 0. Whether computer racers appear in such a mode was not checked.
 * `fe_time_sprite` with kind 1 (the lap record) makes a text sprite from the empty buffer and then overwrites its number, so that sprite is never freed there.
 * `race_draw_view_b` starts the second ground layer at one line but computes its distance and position for another.
+* `gamesfx_update` gives the end callback of a request that timed out the argument of the last voice instead of the request's own.
+* `obj_draw_all` skips a part of an enlarged sprite that lies above the screen without going on to the next part, so the rest of that sprite is lost too.
+* `obj_check_hits` collects contacts in an array of ten without checking its end.

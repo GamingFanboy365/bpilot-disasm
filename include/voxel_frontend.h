@@ -38,7 +38,7 @@ struct GameMode {
     /* DC */ s32 lapCount;
     /* E0 */ u8 localPlace;
     /* E1 */ u8 unkE1;
-    /* E2 */ s16 trophy;       /* 0x16 best ... 0x19: metal of the cup just flown */
+    /* E2 */ u16 trophy;       /* 0x16 best ... 0x19: metal of the cup just flown */
     /* E4 */ u8 myLinkId;
     /* E5 */ u8 playerCount;
     /* E6 */ s16 racerCount;
@@ -196,7 +196,7 @@ struct Fe {
     /* 01D0 */ s8 blink;            /* negative: hidden */
     /* 01D1 */ u8 unk1D1[3];
     /* 01D4 */ s32 counter;     /* Cheato pages being paid */
-    /* 01D8 */ s32 unk1D8;
+    /* 01D8 */ u8 paletteWait;
     /* 01DC */ s32 wipeStarted; /* set by wipe_start_full */
     /* 01E0 */ struct FeItem modeNew[5];
     /* 0258 */ s32 windowFlags;
@@ -275,16 +275,28 @@ struct Fe {
     /* 1700 */ struct FeButton resultPoints[8];
     /* 1880 */ u8 unk1880[0x34];
     /* 18B4 */ s32 resultsWindow;
-    /* 18B8 */ u8 unk18B8[0x19B4 - 0x18B8];
+    /* 18B8 */ u8 unk18B8[0x18DC - 0x18B8];
+    /* 18DC */ struct FeItem rosettePicture;    /* trophy or rosette just won */
+    /* 18F4 */ u16 rosetteColours[0x20];
+    /* 1934 */ s32 rosette;             /* trophy or rosette number */
+    /* 1938 */ u8 rosetteShown;         /* a rosette, not a trophy */
+    /* 193C */ struct FeButton rosetteText;
+    /* 196C */ struct FeButton flyer;   /* character and plane going round the picture */
+    /* 199C */ u32 flyerStep;           /* 0 to the right behind, 1 waits, 2 to the left in front, 3 waits */
+    /* 19A0 */ s32 flyerWait;
+    /* 19A4 */ u8 flyerRoll;
+    /* 19A8 */ s32 flyerSound;
+    /* 19AC */ s32 flyerVolume;
+    /* 19B0 */ s32 flyerPitch;
     /* 19B4 */ struct FeItem lapNames[3];
     /* 19FC */ struct FeItem lapTimes[3];
     /* 1A44 */ struct FeItem totalName;
     /* 1A5C */ struct FeItem totalTime;
     /* 1A74 */ u8 pagesWon;
     /* 1A76 */ s16 multiFace;
-    /* 1A78 */ u8 rosetteLoops[9];
+    /* 1A78 */ u8 rosetteOn[9];
     /* 1A84 */ struct FeItem rosettes[9];
-    /* 1B5C */ u8 trophyLoops[10];
+    /* 1B5C */ u8 trophyOn[10];
     /* 1B68 */ struct FeItem trophies[10];
     /* 1C58 */ struct FeItem sparkles[10][2];
     /* 1E38 */ u8 sparkleBack[10][2];
