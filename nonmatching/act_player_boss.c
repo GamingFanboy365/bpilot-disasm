@@ -4,8 +4,7 @@
    Still open: six values that the compiler shares (gcse) get other slots (ROM: &obj->data 0x14,
    pad->steer 0x18, sprite angles 0x1c, -accel of bank, nose and turn 0x20, 0x24, 0x28). It makes
    them in the order of its hash table, whose size comes from the number of instructions at that
-   point (717 buckets now, the order of the ROM needs 683-693 or 737-745). Scratch registers and,
-   through merged tails, the order of the cold blocks follow from this. */
+   point. Scratch registers and the order of some blocks differ as well. */
 /* The plane of a player who flies as the boss */
 #include "object.h"
 #include "racer.h"
@@ -776,15 +775,7 @@ static inline void boss_fall(struct Object *obj, struct Pb *boss)
     s32 y, angle;
     struct Object *smoke;
 
-    if (boss->fallTimer < 80) {
-        if (boss->fallTimer == 0)
-            gamesfx_play_at(obj->x, obj->y, obj->z, gCharVoices[gGameSetup.character[RACER_INFO(obj)->index]][9], 127, 0x10000, 1, 10, 0);
-        boss->fallTimer++;
-        if (boss->fallTimer == 80) {
-            boss->fallSpeed = 0;
-            boss->fallAccel = -1;
-        }
-    } else {
+    if (boss->fallTimer >= 80) {
         y = boss->pathPosY + (boss->fallAccel + boss->fallSpeed) * 2;
         if (y <= -3000) {
             boss->fallAccel = 0;
@@ -796,6 +787,14 @@ static inline void boss_fall(struct Object *obj, struct Pb *boss)
         boss->pathPosY = y;
         boss_set_nose(&boss->fallNose, boss->fallSpeed * -100);
         boss->nose -= angle_diff_iwram(boss->nose, boss->fallNose) >> 3;
+    } else {
+        if (boss->fallTimer == 0)
+            gamesfx_play_at(obj->x, obj->y, obj->z, gCharVoices[gGameSetup.character[RACER_INFO(obj)->index]][9], 127, 0x10000, 1, 10, 0);
+        boss->fallTimer++;
+        if (boss->fallTimer == 80) {
+            boss->fallSpeed = 0;
+            boss->fallAccel = -1;
+        }
     }
     if ((gRaceTicks & 3) == 0) {
         smoke = obj_new(0x3E);
@@ -971,14 +970,14 @@ void act_player_boss(struct Object *obj)
     sin = (s16)sin_fx(angle);
     boss->x += sin * step >> 12;
     boss->z += cos * step >> 12;
-    if (accel >= 0) {
-        sin = (s16)sin_fx((s16)(boss->dashTimer << 9));
-        boss->dashY -= sin * 300 >> 12;
-        boss->dashNose = sin * 0x2000 >> 12;
-    } else {
+    if (accel < 0) {
         sin = (s16)sin_fx((s16)(boss->dashTimer << 9));
         boss->dashY += sin * 300 >> 12;
         boss->dashNose = sin * -0x2000 >> 12;
+    } else {
+        sin = (s16)sin_fx((s16)(boss->dashTimer << 9));
+        boss->dashY -= sin * 300 >> 12;
+        boss->dashNose = sin * 0x2000 >> 12;
     }
 }
         } else if (RACER_INFO(obj)->state == 2) {
