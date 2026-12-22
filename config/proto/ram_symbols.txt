@@ -10,6 +10,7 @@
 0x02001E38 gAreaMinZ
 0x02001E3C gAreaMaxZ
 0x02001E40 gAreaSizeZ
+0x02001E48 gRaceTickVblank              # u32, gRaceVblankCount at the start of the current tick; race_main
 0x02001E50 gRngA                        # usa 0x02001E4C
 0x02001E58 gRngB                        # usa 0x02001E54
 0x02001E60 gRngC                        # usa 0x02001E5C

@@ -10,6 +10,8 @@
 0x02001E38 gAreaMinZ
 0x02001E3C gAreaMaxZ
 0x02001E40 gAreaSizeZ
+0x02001E44 gRaceVblankSkip              # as usa
+0x02001E48 gRaceTickVblank              # as usa
 0x02001E4C gRngA                        # usa 0x02001E4C
 0x02001E54 gRngB                        # usa 0x02001E54
 0x02001E5C gRngC                        # usa 0x02001E5C

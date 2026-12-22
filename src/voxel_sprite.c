@@ -1,0 +1,1164 @@
+/* Sprites: pool, draw list, creation, animation, OAM and OBJ tiles */
+#ifdef VERSION_VOXEL
+#include "voxel_system.h"
+#include "voxel_sprite.h"
+#include "voxel_camera.h"
+
+#define DMA_COPY32 0x84000000
+#define OBJ_TILE(n) ((void *)(OBJ_VRAM + (n) * 32))
+#define SPRITE_MAX 64
+#define SHARED_TILES_MAX 10
+#define SPRITE_GFX_MAX 40
+
+extern u8 gObjShapeWidths[12];      /* copies in RAM */
+extern u8 gObjShapeHeights[12];
+extern void (*gOamScaledFunc)(void);
+extern u8 sprite_draw_affine_tiles[];
+extern u8 gOamScaledCodeEnd[];
+
+extern s16 gRaceLevel;
+
+extern s32 level_is_playable(s32 level);
+extern s32 vcount_line_phase(s32 y);
+extern void hud_tile_queue_add(const void *src, s32 tile, s32 size, s32 phase);
+extern void LZ77UnCompVram(const void *src, void *dst);
+extern void RLUnCompVram(const void *src, void *dst);
+
+void sprite_screen_pos(struct Sprite *spr, s32 *x, s32 *y)
+{
+    if (spr->flags & SPRF_BG_RELATIVE) {
+        *x = (spr->x >> 8) - gBgSystem->screenX;
+        *y = (spr->y >> 8) - gBgSystem->screenY;
+    } else {
+        *x = spr->x;
+        *y = spr->y;
+    }
+}
+
+void sprite_priority_default_init(void)
+{
+    gObjPriority = 1;
+    if (level_is_playable(gRaceLevel))
+        gObjPriority = 0;
+}
+
+void sprite_pool_push(struct Sprite *spr)
+{
+    spr->next = gSpriteFreeList;
+    gSpriteFreeList = spr;
+}
+
+void sprite_pool_init(void)
+{
+    struct Sprite *p;
+    u32 n;
+
+    gSpriteFreeList = NULL;
+    p = gSprites;
+    for (n = gSpriteCount; n--; p++)
+        sprite_pool_push(p);
+}
+
+s32 sprite_pool_count(void)
+{
+    s32 n = 0;
+    struct Sprite *p = gSpriteFreeList;
+
+    while (p) {
+        p = p->next;
+        n++;
+    }
+    return n;
+}
+
+struct Sprite *sprite_pool_pop(void)
+{
+    struct Sprite *p = gSpriteFreeList;
+
+    if (p) {
+        gSpriteFreeList = p->next;
+        return p;
+    }
+    return NULL;
+}
+
+void sprite_system_reset(void)
+{
+    s32 i;
+
+    for (i = 0; i < 16; i++) {
+        gPalObjIds[i] = -1;
+        gPalObjFlags[i] = 0;
+        gPalObjRefs[i] = 0;
+    }
+    pal_nofade_clear_all();
+}
+
+void sprite_set_pos_flags_p(struct Sprite *spr, s32 x, s32 y, u32 flags)
+{
+    spr->x = x;
+    spr->y = y;
+    spr->flags &= ~SPRF_DELETE;
+    if ((spr->flags ^ flags) & 0xFF)
+        spr->flags |= SPRF_REDRAW;
+    spr->flags = (spr->flags & ~0xFF) | flags;
+}
+
+void sprite_draw_at(s32 id, s32 x, s32 y, u32 flags)
+{
+    sprite_set_pos_flags_p(&gSprites[id], x, y, flags);
+}
+
+void sprite_list_insert_after(struct Sprite *spr, struct Sprite *at)
+{
+    s32 layer = spr->layer;
+    struct Sprite *p;
+
+    do {
+        p = at->next;
+        if (!p) {
+            spr->next = NULL;
+            at->next = spr;
+            spr->prev = at;
+            return;
+        }
+        at = p;
+    } while (layer >= p->layer);
+    spr->next = p;
+    spr->prev = p->prev;
+    p->prev = spr;
+    spr->prev->next = spr;
+}
+
+void sprite_list_insert_before(struct Sprite *spr, struct Sprite *at)
+{
+    s32 layer = spr->layer;
+    struct Sprite *p;
+
+    do {
+        p = at->prev;
+        if (!p) {
+            spr->prev = NULL;
+            at->prev = spr;
+            spr->next = at;
+            gSpriteDrawList = spr;
+            return;
+        }
+        at = p;
+    } while (layer <= p->layer);
+    spr->prev = p;
+    spr->next = p->next;
+    p->next = spr;
+    spr->next->prev = spr;
+}
+
+void sprite_list_remove(struct Sprite *spr)
+{
+    if (spr->prev)
+        spr->prev->next = spr->next;
+    if (spr->next)
+        spr->next->prev = spr->prev;
+    if (gSpriteDrawList == spr)
+        gSpriteDrawList = spr->next;
+    spr->prev = NULL;
+    spr->next = NULL;
+}
+
+void sprite_set_scale_p(struct Sprite *spr, s32 sx, s32 sy, s32 angle)
+{
+    if (spr->scaleX != sx || spr->scaleY != sy || spr->angle != angle) {
+        spr->flags |= SPRF_REDRAW;
+        spr->scaleX = sx;
+        spr->scaleY = sy;
+        spr->angle = angle;
+    }
+}
+
+void sprite_set_scale(s32 id, s32 sx, s32 sy, s32 angle)
+{
+    sprite_set_scale_p(&gSprites[id], sx, sy, angle);
+}
+
+void sprite_update_palette(struct Sprite *spr)
+{
+    s8 slot = spr->palSlot;
+    s32 old, slotNew;
+
+    if (spr->newPalette != gPalObjIds[slot]) {
+        old = gPalObjIds[slot];
+        pal_obj_unref(slot);
+        slotNew = pal_obj_ref(spr->newPalette);
+        if (slotNew == -1) {
+            pal_obj_ref(old);
+            return;
+        }
+        spr->palSlot = slotNew;
+        spr->newPalette = -1;
+    } else {
+        spr->newPalette = -1;
+    }
+}
+
+s32 sprite_get_frame_count(s32 id)
+{
+    struct Sprite *spr = &gSprites[id];
+    struct SpriteRes *data = sprite_res_get(spr->res);
+    struct SpriteAnim *anim = SPR_ANIM(data, spr->anim);
+
+    return anim->frameCount;
+}
+
+void sprite_free_p(struct Sprite *spr)
+{
+    if (spr->res != -1) {
+        gSpritesInUse--;
+        if (spr->flags & SPRF_SHARED)
+            shared_tiles_unref(spr->res);
+        pal_obj_unref(spr->palSlot);
+        if (spr->tile != -1 && !(spr->flags & (SPRF_SHARED_TILES | SPRF_SHARED)))
+            objtile_free(spr->tile, spr->data->tileCount);
+        if (spr->flags & SPRF_OWN_DATA)
+            heap_free(spr->data);
+        sprite_list_remove(spr);
+        sprite_pool_push(spr);
+        spr->data = NULL;
+        spr->res = -1;
+        spr->oam = NULL;
+    }
+}
+
+void sprite_free_compressed(void)
+{
+    struct Sprite *spr = gSprites;
+    s32 i;
+
+    for (i = 0; i < gSpriteCount; i++) {
+        if (spr->res != -1 && sprite_gfx_is_compressed(spr->res))
+            sprite_free_p(spr);
+        spr++;
+    }
+    for (i = 0; i < 40; i++) {
+        if (gSpriteGfxList[i].id != -1) {
+            if (gSpriteGfxList[i].data)
+                heap_free(gSpriteGfxList[i].data);
+            gSpriteGfxList[i].id = -1;
+            gSpriteGfxCount--;
+        }
+    }
+}
+
+void sprite_destroy(s32 id)
+{
+    if (id >= 0 && id < SPRITE_MAX)
+        sprite_free_p(&gSprites[id]);
+}
+
+void sprite_free_byte(s8 *id)
+{
+    if (*id != -1) {
+        sprite_free_p(&gSprites[*id]);
+        *id = -1;
+    }
+}
+
+void sprite_free_all(void)
+{
+    struct Sprite *spr = gSprites;
+    s32 i;
+
+    for (i = 0; i < gSpriteCount; i++) {
+        if (spr->res != -1)
+            sprite_free_p(spr);
+        spr++;
+    }
+}
+
+struct Sprite *sprite_create_custom_p(struct SpriteRes *data)
+{
+    struct Sprite *spr = sprite_pool_pop();
+    s32 tile;
+
+    if (spr == NULL)
+        return NULL;
+    spr->res = -1;
+    spr->tile = -1;
+    tile = objtile_alloc(data->tileCount);
+    if (tile == -1) {
+        sprite_pool_push(spr);
+        return NULL;
+    }
+    spr->tile = tile;
+    spr->palSlot = pal_obj_ref(data->palette);
+    if (spr->palSlot == -1) {
+        objtile_free(spr->tile, data->tileCount);
+        sprite_pool_push(spr);
+        return NULL;
+    }
+    spr->res = 0;
+    spr->data = data;
+    spr->x = 80;
+    spr->y = 80;
+    spr->newPalette = -1;
+    spr->anim = 0;
+    spr->frame = 0;
+    spr->flags = SPRF_REDRAW | SPRF_NEW_TILES | SPRF_OWN_DATA;
+    spr->angle = 0;
+    spr->scaleX = 0x100;
+    spr->scaleY = 0x100;
+    spr->layer = -1;
+    spr->priority = gObjPriority;
+    spr->prev = NULL;
+    spr->next = NULL;
+    gSpritesInUse++;
+    return spr;
+}
+
+s32 sprite_create_custom(struct SpriteRes *data)
+{
+    struct Sprite *spr = sprite_create_custom_p(data);
+
+    if (!spr)
+        return -1;
+    return sprite_index(spr);
+}
+
+s32 sprite_create_sized(s16 res, s32 palette)
+{
+    struct Sprite *spr = sprite_create_p(res, palette);
+
+    if (!spr)
+        return -1;
+    return sprite_index(spr);
+}
+
+s32 sprite_create(s16 res)
+{
+    struct Sprite *spr = sprite_create_p(res, -1);
+
+    if (!spr)
+        return -1;
+    return sprite_index(spr);
+}
+
+struct Sprite *sprite_create_ptr(s16 res)
+{
+    return sprite_create_p(res, -1);
+}
+
+void sprite_set_layer_p(struct Sprite *spr, s32 layer, s32 priority)
+{
+    s32 old;
+
+    if (spr->priority != priority) {
+        spr->flags |= SPRF_REDRAW;
+        spr->priority = priority;
+    }
+    old = spr->layer;
+    if (old != layer) {
+        spr->layer = layer;
+        sprite_list_sort(spr, old);
+    }
+}
+
+void sprite_set_layer(s32 id, s32 layer, s32 priority)
+{
+    sprite_set_layer_p(&gSprites[id], layer, priority);
+}
+
+void sprite_set_anim_p(struct Sprite *spr, s32 anim, s32 frame)
+{
+    if (spr->frame >> 8 != frame >> 8 || spr->anim != anim)
+        spr->flags |= SPRF_REDRAW | SPRF_NEW_TILES;
+    spr->anim = anim;
+    spr->frame = frame;
+}
+
+void sprite_set_anim(s32 id, s32 anim, s32 frame)
+{
+    sprite_set_anim_p(&gSprites[id], anim, frame);
+}
+
+void sprite_set_frame_p(struct Sprite *spr, s32 frame)
+{
+    if (spr->frame >> 8 != frame >> 8)
+        spr->flags |= SPRF_REDRAW | SPRF_NEW_TILES;
+    spr->frame = frame;
+}
+
+void sprite_set_frame(s32 id, s32 frame)
+{
+    sprite_set_frame_p(&gSprites[id], frame);
+}
+
+void sprite_set_palette_p(struct Sprite *spr, s32 palette)
+{
+    if (palette == -1)
+        return;
+    if (spr->palSlot == -1) {
+        spr->flags |= SPRF_REDRAW;
+        spr->newPalette = palette;
+    } else if (palette != gPalObjIds[spr->palSlot]) {
+        spr->flags |= SPRF_REDRAW;
+        spr->newPalette = palette;
+    }
+}
+
+void sprite_set_palette(s32 id, s32 palette)
+{
+    sprite_set_palette_p(&gSprites[id], palette);
+}
+
+/* First OBJ tile of the current frame */
+s32 sprite_get_tile_p(struct Sprite *spr)
+{
+    s32 tile;
+
+    if (spr->flags & SPRF_SHARED) {
+        tile = gSharedTiles[spr->sharedIndex].tile;
+        if (spr->flags & SPRF_MULTI) {
+            struct SpriteAnim *anim = SPR_ANIM(spr->data, spr->anim);
+            s32 n = spr->frame >> 8;
+            struct SpriteFrame *frame = &anim->frames[n];
+            u8 *base = (u8 *)anim + anim->frames[0].tiles;
+            u8 *p;
+
+            if (spr->flags & SPRF_TILES_RAW) {
+                s32 i;
+
+                p = base;
+                for (i = 0; i < n; i++) {
+                    u32 *src = (u32 *)((u8 *)anim + anim->frames[i].tiles);
+
+                    p += *src >> 8;
+                }
+            } else {
+                p = (u8 *)anim + frame->tiles;
+            }
+            tile += (u32)(p - base) / 32;
+        }
+    } else {
+        tile = spr->tile;
+    }
+    return tile;
+}
+
+/* Allocates everything of the sprite system; the scaled drawing runs from RAM */
+void sprite_system_init(s32 count)
+{
+    s32 i;
+    s32 size;
+
+    sprite_priority_default_init();
+    gSpriteCount = count;
+    gSprites = heap_alloc(gSpriteCount * sizeof(struct Sprite), MEM_IWRAM);
+    gSpriteDrawList = NULL;
+    for (i = 0; i < 12; i++) {
+        gObjShapeWidths[i] = gObjShapeWidthsInit[i];
+        gObjShapeHeights[i] = gObjShapeHeightsInit[i];
+    }
+    for (i = 0; i < gSpriteCount; i++) {
+        gSprites[i].res = -1;
+        gSprites[i].data = NULL;
+    }
+    for (i = 0; i < SPRITE_RES_TOTAL; i++)
+        gSpriteSharedFlags[i] = 0;
+    gTileDmaCount = 0;
+    gTileDmaList = heap_alloc(64 * sizeof(struct TileDma), 0);
+    gOamShadow = heap_alloc(128 * sizeof(struct OamEntry), MEM_IWRAM);
+    gOamWritePtr = gOamShadow;
+    gOamShadowEnd = gOamShadow + 128;
+    size = gOamScaledCodeEnd - sprite_draw_affine_tiles;
+    gOamScaledFunc = heap_alloc(size, MEM_IWRAM);
+    if (gOamScaledFunc)
+        CpuSet(sprite_draw_affine_tiles, gOamScaledFunc, ((size / 4) & 0x1FFFFF) | CPU_32BIT);
+    oam_shadow_flush();
+    gSpritesInUse = 0;
+    objtile_map_clear();
+    sprite_gfx_list_init();
+    shared_tiles_init();
+    sprite_pool_init();
+}
+
+s32 sprite_anim_once(s32 id, s32 speed)
+{
+    struct Sprite *spr = &gSprites[id];
+    s32 old = spr->frame >> 8;
+    struct SpriteAnim *anim = SPR_ANIM(spr->data, spr->anim);
+    s32 count = anim->frameCount;
+    s32 ended = 0;
+
+    if (count > 0) {
+        spr->frame += speed;
+        if (speed > 0) {
+            if (spr->frame >= count << 8) {
+                spr->frame = (count - 1) << 8;
+                ended = 1;
+            }
+        } else if (spr->frame < 0) {
+            spr->frame = 0;
+            ended = 1;
+        }
+    }
+    if (old != spr->frame >> 8) {
+        spr->flags |= SPRF_REDRAW;
+        spr->flags |= SPRF_NEW_TILES;
+    }
+    return ended;
+}
+
+s32 sprite_anim_once_range(s32 id, s32 speed, s32 first, s32 last)
+{
+    struct Sprite *spr = &gSprites[id];
+    s32 old = spr->frame >> 8;
+    struct SpriteAnim *anim = SPR_ANIM(spr->data, spr->anim);
+    s32 count = anim->frameCount;
+    s32 ended;
+
+    last++;
+    ended = 0;
+    if (count > 0) {
+        spr->frame += speed;
+        if (speed > 0) {
+            if (spr->frame >= last << 8) {
+                spr->frame = (last - 1) << 8;
+                ended = 1;
+            }
+        } else if (spr->frame < first << 8) {
+            spr->frame = first << 8;
+            ended = 1;
+        }
+    }
+    if (old != spr->frame >> 8) {
+        spr->flags |= SPRF_REDRAW;
+        spr->flags |= SPRF_NEW_TILES;
+    }
+    return ended;
+}
+
+void sprite_step_anim(s32 id, s32 speed)
+{
+    struct Sprite *spr = &gSprites[id];
+    s32 old = spr->frame >> 8;
+    struct SpriteAnim *anim = SPR_ANIM(spr->data, spr->anim);
+    s32 count = anim->frameCount;
+
+    if (count > 0) {
+        spr->frame += speed;
+        if (speed > 0) {
+            while (spr->frame >= count << 8)
+                spr->frame -= count << 8;
+        } else {
+            while (spr->frame < 0)
+                spr->frame += count << 8;
+        }
+    }
+    if (old != spr->frame >> 8) {
+        spr->flags |= SPRF_REDRAW;
+        spr->flags |= SPRF_NEW_TILES;
+    }
+}
+
+void sprite_anim_loop_range(s32 id, s32 speed, s32 first, s32 last)
+{
+    struct Sprite *spr = &gSprites[id];
+    s32 old = spr->frame >> 8;
+    struct SpriteAnim *anim = SPR_ANIM(spr->data, spr->anim);
+    s32 count = anim->frameCount;
+
+    if (count > 0) {
+        spr->frame += speed;
+        if (speed > 0) {
+            while (spr->frame >> 8 > last)
+                spr->frame -= (last - first + 1) << 8;
+        } else {
+            while (spr->frame >> 8 > first)
+                spr->frame += (last - first + 1) << 8;
+        }
+    }
+    if (old != spr->frame >> 8) {
+        spr->flags |= SPRF_REDRAW;
+        spr->flags |= SPRF_NEW_TILES;
+    }
+}
+
+void sprite_anim_pingpong(s32 id, s32 speed)
+{
+    struct Sprite *spr = &gSprites[id];
+    s32 old = spr->frame >> 8;
+    struct SpriteAnim *anim = SPR_ANIM(spr->data, spr->anim);
+    s32 count = anim->frameCount;
+
+    if (spr->flags & SPRF_BACKWARDS)
+        speed = -speed;
+    if (count > 0) {
+        spr->frame += speed;
+        if (speed > 0) {
+            if (spr->frame >= count << 8) {
+                spr->frame = ((count - 1) << 8) - speed;
+                spr->flags ^= SPRF_BACKWARDS;
+            }
+        } else if (spr->frame < 0) {
+            spr->frame = 0x100 - speed;
+            spr->flags ^= SPRF_BACKWARDS;
+        }
+    }
+    if (old != spr->frame >> 8) {
+        spr->flags |= SPRF_REDRAW;
+        spr->flags |= SPRF_NEW_TILES;
+    }
+}
+
+void sprite_anim_pingpong_range(s32 id, s32 speed, s32 first, s32 last)
+{
+    struct Sprite *spr = &gSprites[id];
+    s32 old = spr->frame >> 8;
+    struct SpriteAnim *anim = SPR_ANIM(spr->data, spr->anim);
+    s32 count = anim->frameCount;
+
+    if (spr->flags & SPRF_BACKWARDS)
+        speed = -speed;
+    last++;
+    if (count > 0) {
+        spr->frame += speed;
+        if (speed > 0) {
+            if (spr->frame >= last << 8) {
+                spr->frame = ((last - 1) << 8) - speed;
+                spr->flags ^= SPRF_BACKWARDS;
+            }
+        } else if (spr->frame < first << 8) {
+            spr->frame = ((first + 1) << 8) - speed;
+            spr->flags ^= SPRF_BACKWARDS;
+        }
+    }
+    if (old != spr->frame >> 8) {
+        spr->flags |= SPRF_REDRAW;
+        spr->flags |= SPRF_NEW_TILES;
+    }
+}
+
+/* Hides the OAM entries of blinking sprites by an 8-frame counter */
+void sprite_flicker_update(void)
+{
+    struct Sprite *spr;
+    u32 hide;
+    u16 *oam;
+    u32 n, attr;
+    u32 flags;
+
+    hide = gSpriteFlicker & 1 ? 0x10 : 8;
+    if (gSpriteFlicker & 4)
+        hide = 0x20;
+    gSpriteFlicker++;
+    for (spr = gSpriteDrawList; spr; spr = spr->next) {
+        flags = spr->flags;
+        if (flags & SPRF_BLINK_MASK) {
+            if (flags & hide) {
+                oam = spr->oam;
+                if (oam) {
+                    for (n = spr->oamCount; n--; oam += 4)
+                        {
+                        attr = *oam & ~0x300;
+                        attr |= 0x200;
+                        *oam = attr;
+                    }
+                }
+            } else {
+                oam = spr->oam;
+                if (oam) {
+                    for (n = spr->oamCount; n--; oam += 4) {
+                        attr = *oam & ~0x300;
+                        if (flags & SPRF_AFFINE)
+                            attr |= flags & SPRF_DOUBLE_SIZE ? 0x300 : 0x100;
+                        *oam = attr;
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct Sprite *sprite_ptr(s32 id)
+{
+    return &gSprites[id];
+}
+
+s32 sprite_index(struct Sprite *spr)
+{
+    return (u32)((u8 *)spr - (u8 *)gSprites) / sizeof(struct Sprite);
+}
+
+void oam_add_entry(u16 attr0, u16 attr1, u16 attr2)
+{
+    u32 *p = (u32 *)gOamWritePtr;
+
+    p[0] = attr0 | attr1 << 16;
+    *(u16 *)&p[1] = attr2;
+    gOamWritePtr++;
+}
+
+struct SpriteRes *sprite_gfx_get(s32 id)
+{
+    s32 i;
+
+    for (i = 0; i < 40; i++)
+        if (gSpriteGfxList[i].id == id)
+            return gSpriteGfxList[i].data;
+    return 0;
+}
+
+/* Compressed resources must have been loaded, the others stay in the ROM */
+struct SpriteRes *sprite_res_get(s32 id)
+{
+    u8 *p = (u8 *)asset_get_ptr(ASSET_SPRITE, id);
+    u32 type = *p >> 4;
+
+    if (type == 1 || type == 2 || type == 3 || type == 5 || type == 6)
+        return sprite_gfx_get(id);
+    return (struct SpriteRes *)(p + 4);
+}
+
+void *sprite_res_frame_tiles(s32 id, s32 anim, s32 frame)
+{
+    struct SpriteRes *data = (struct SpriteRes *)((u8 *)asset_get_ptr(ASSET_SPRITE, id) + 4);
+    struct SpriteAnim *a = SPR_ANIM(data, anim);
+
+    return (void *)(a->frames[frame].tiles + (u32)a);
+}
+
+s32 sprite_res_frame_count(s32 id, s32 anim)
+{
+    struct SpriteRes *data = sprite_res_get(id);
+    struct SpriteAnim *a = SPR_ANIM(data, anim);
+
+    return a->frameCount;
+}
+
+s32 sprite_res_anim_count(s32 id)
+{
+    return sprite_res_get(id)->animCount;
+}
+
+void sprite_res_set_shared(s32 id)
+{
+    gSpriteSharedFlags[id] |= 1;
+}
+
+s32 sprite_gfx_is_loaded(s32 id)
+{
+    s32 n = 0;
+    s32 i = 0;
+
+    while (n < gSpriteGfxCount) {
+        if (gSpriteGfxList[i].id != -1) {
+            if (gSpriteGfxList[i].id == id)
+                return 1;
+            n++;
+        }
+        i++;
+    }
+    return 0;
+}
+
+void sprite_gfx_load(s32 id)
+{
+    s32 i;
+    u32 size;
+
+    for (i = 0; gSpriteGfxList[i].id != -1; i++)
+        if (gSpriteGfxList[i].id == id)
+            return;
+    gSpriteGfxList[i].id = id;
+    gSpriteGfxList[i].data = asset_load(1, id, 0, &size);
+    gSpriteGfxCount++;
+}
+
+void sprite_gfx_unload(s32 id)
+{
+    s32 i;
+
+    for (i = 0; i < 40; i++) {
+        if (gSpriteGfxList[i].id == id) {
+            if (gSpriteGfxList[i].data)
+                heap_free(gSpriteGfxList[i].data);
+            gSpriteGfxList[i].id = -1;
+            gSpriteGfxCount--;
+            break;
+        }
+    }
+}
+
+/* Resource with one empty frame: header, animation, pieces */
+struct SpriteRes *sprite_res_build(s32 pieces, u8 flags)
+{
+    struct SpriteRes *data = heap_alloc(pieces * 4 + 0x20, flags);
+    struct SpriteAnim *anim;
+
+    data->animCount = 1;
+    data->tileCount = 0;
+    data->anims[0] = 0xC;
+    anim = SPR_ANIM(data, 0);
+    anim->frameCount = 1;
+    anim->tileCount = -1;
+    anim->frames[0].pieces = 0x14;
+    anim->frames[0].pieceCount = pieces;
+    anim->frames[0].tileSize = 0;
+    anim->frames[1].pieces = pieces * 4 + 0x14;
+    return data;
+}
+
+s32 obj_shape_from_size(s16 w, s16 h)
+{
+    s32 i;
+
+    for (i = 0; i < 12; i++)
+        if (w == gObjShapeWidthsInit[i] && h == gObjShapeHeightsInit[i])
+            return i;
+    return -1;
+}
+
+s32 tiles_for_size(s32 w, s32 h)
+{
+    return w * h / 64;
+}
+
+void sprite_part_set(struct SpritePart *piece, s32 x, s32 y, s16 w, s16 h)
+{
+    piece->x = x;
+    piece->y = y;
+    piece->shape = obj_shape_from_size(w, h);
+    piece->tileCount = w * h / 64;
+}
+
+s32 sprite_frame_part_count(struct SpriteFrame *frame)
+{
+    return frame->pieceCount;
+}
+
+struct SpritePart *sprite_frame_parts_ptr(struct SpriteAnim *anim, struct SpriteFrame *frame)
+{
+    return (struct SpritePart *)((u8 *)anim + frame->pieces);
+}
+
+struct SpriteAnim *sprite_res_anim_ptr(struct SpriteRes *data, s32 anim)
+{
+    return SPR_ANIM(data, anim);
+}
+
+struct SpriteFrame *sprite_anim_frame_ptr(struct SpriteAnim *anim, s32 frame)
+{
+    return &anim->frames[frame];
+}
+
+s32 shared_tiles_get_tile(s32 res)
+{
+    s32 i;
+
+    for (i = 0; i < 10; i++)
+        if (gSharedTiles[i].res == res)
+            return gSharedTiles[i].tile;
+    return -1;
+}
+
+s32 sprite_shared_frame_tile(s32 res, s32 anim, s32 frame)
+{
+    struct SpriteRes *data = sprite_res_get(res);
+    s32 tile = shared_tiles_get_tile(res);
+    struct SpriteAnim *a = sprite_res_anim_ptr(data, anim);
+    struct SpriteFrame *f = sprite_anim_frame_ptr(a, frame);
+
+    return tile + (u32)(f->tiles - a->frames[0].tiles) / 32;
+}
+
+s32 shared_tiles_find(s32 res)
+{
+    struct SharedTiles *p = gSharedTiles;
+    s32 i = 0;
+
+    while (p->res != res) {
+        p++;
+        i++;
+        if (i >= SHARED_TILES_MAX)
+            return -1;
+    }
+    return i;
+}
+
+void shared_tiles_unref(s32 res)
+{
+    struct SharedTiles *p = &gSharedTiles[shared_tiles_find(res)];
+
+    if (p && --p->refs == 0) {
+        objtile_free(p->tile, p->count);
+        p->res = -1;
+        p->refs = 0;
+        gSharedTilesCount--;
+    }
+}
+
+/* Large blocks go to the end, so that small ones do not split it */
+s32 objtile_alloc(s32 count)
+{
+    if (count <= 96)
+        return objtile_alloc_low(count);
+    return objtile_alloc_high(count);
+}
+
+/* Hides the entries that are left and starts again */
+void oam_shadow_flush(void)
+{
+    struct OamEntry *p = gOamWritePtr;
+
+    while (p < gOamShadowEnd) {
+        p->attr01 = 0x200;
+        p->attr2 = 0;
+        p++;
+    }
+    gOamAffineCount = 1;
+    gOamWritePtr = gOamShadow;
+}
+
+s32 oam_affine_alloc(u16 pa, u16 pb, u16 pc, u16 pd)
+{
+    u16 *p;
+
+    if (gOamAffineCount > 31)
+        gOamAffineCount = 31;
+    p = (u16 *)((u8 *)gOamShadow + (gOamAffineCount * 32 + 6));
+    p[0] = pa;
+    p[4] = pb;
+    p[8] = pc;
+    p[12] = pd;
+    gOamAffineCount++;
+    return gOamAffineCount - 1;
+}
+
+void oam_dma_commit(void)
+{
+    s32 i;
+
+    REG_DMA3->src = gOamShadow;
+    REG_DMA3->dst = (void *)OAM;
+    REG_DMA3->cnt = DMA_COPY32 | 0x400 / 4;
+    REG_DMA3->cnt;
+    for (i = 0; i < gTileDmaCount; i++) {
+        const u8 *src = gTileDmaList[i].src;
+        s32 tile = gTileDmaList[i].tile;
+        s32 size = gTileDmaList[i].size;
+
+        if (gTileDmaList[i].flags & 1) {
+            switch ((u32)*src >> 4) {
+            case 0:
+                REG_DMA3->src = src + 4;
+                REG_DMA3->dst = OBJ_TILE(tile);
+                REG_DMA3->cnt = DMA_COPY32 | size / 4;
+                REG_DMA3->cnt;
+                break;
+            case 1:
+                LZ77UnCompVram(src, OBJ_TILE(tile));
+                break;
+            case 3:
+                RLUnCompVram(src, OBJ_TILE(tile));
+                break;
+            }
+        } else {
+            REG_DMA3->src = src;
+            REG_DMA3->dst = OBJ_TILE(tile);
+            REG_DMA3->cnt = DMA_COPY32 | size / 4;
+            REG_DMA3->cnt;
+        }
+    }
+    gTileDmaCount = 0;
+}
+
+void oam_commit_cpu(void)
+{
+    s32 i;
+
+    gMemCopyFunc(gOamShadow, (void *)OAM, 0x400);
+    for (i = 0; i < gTileDmaCount; i++) {
+        const u8 *src = gTileDmaList[i].src;
+        s32 tile = gTileDmaList[i].tile;
+        s32 size = gTileDmaList[i].size;
+
+        if (gTileDmaList[i].flags & 1) {
+            switch ((u32)*src >> 4) {
+            case 0:
+                gMemCopyFunc(src + 4, OBJ_TILE(tile), size);
+                break;
+            case 1:
+                LZ77UnCompVram(src, OBJ_TILE(tile));
+                break;
+            case 3:
+                RLUnCompVram(src, OBJ_TILE(tile));
+                break;
+            }
+        } else {
+            gMemCopyFunc(src, OBJ_TILE(tile), size);
+        }
+    }
+    gTileDmaCount = 0;
+}
+
+/* Queues the tiles of a frame */
+void sprite_queue_tiles(struct Sprite *spr, struct SpriteAnim *cur, struct SpriteFrame *curFrame)
+{
+    s32 tile;
+    s32 count;
+    s32 *src;
+
+    if (spr->flags & SPRF_SHARED) {
+        tile = gSharedTiles[spr->sharedIndex].tile;
+        if (spr->flags & SPRF_MULTI) {
+            struct SpriteAnim *anim = SPR_ANIM(spr->data, spr->anim);
+            s32 n = spr->frame >> 8;
+            struct SpriteFrame *frame = &anim->frames[n];
+            u8 *base = (u8 *)anim + anim->frames[0].tiles;
+            u8 *p;
+
+            if (spr->flags & SPRF_TILES_RAW) {
+                s32 i;
+
+                p = base;
+                for (i = 0; i < n; i++) {
+                    u32 *head = (u32 *)((u8 *)anim + anim->frames[i].tiles);
+
+                    p += *head >> 8;
+                }
+            } else {
+                p = (u8 *)anim + frame->tiles;
+            }
+            tile += (u32)(p - base) / 32;
+        }
+    } else {
+        tile = spr->tile;
+    }
+    src = (s32 *)((u8 *)cur + curFrame->tiles);
+    if (spr->flags & SPRF_TILES_RAW) {
+        count = *src;
+        count >>= 8;
+        tile_dma_queue(src, tile, count, 1);
+    } else {
+        count = curFrame->tileSize;
+        if (spr->flags & SPRF_SHARED_TILES)
+            hud_tile_queue_add(src, tile, count, vcount_line_phase(spr->y));
+        else
+            tile_dma_queue(src, tile, count, 0);
+    }
+}
+
+void shared_tiles_init(void)
+{
+    s32 i;
+
+    gSharedTiles = heap_alloc(SHARED_TILES_MAX * sizeof(struct SharedTiles), MEM_CLEAR);
+    for (i = 0; i < SHARED_TILES_MAX; i++)
+        gSharedTiles[i].res = -1;
+    gSharedTilesCount = 0;
+}
+
+void sprite_gfx_list_init(void)
+{
+    s32 i;
+
+    gSpriteGfxList = heap_alloc(SPRITE_GFX_MAX * sizeof(struct SpriteGfx), MEM_CLEAR);
+    for (i = 0; i < SPRITE_GFX_MAX; i++)
+        gSpriteGfxList[i].id = -1;
+    gSpriteGfxCount = 0;
+}
+
+s32 sprite_create_no_tiles(s16 res, s32 tile)
+{
+    struct Sprite *spr = sprite_create_no_tiles_p(res, tile);
+
+    if (!spr)
+        return -1;
+    return sprite_index(spr);
+}
+
+/* Moves the sprite to its place in the draw list after a change of the layer */
+void sprite_list_sort(struct Sprite *spr, u16 oldLayer)
+{
+    struct Sprite *at = gSpriteDrawList;
+
+    if (!at) {
+        spr->prev = NULL;
+        spr->next = NULL;
+        gSpriteDrawList = spr;
+    } else if (!spr->prev && !spr->next) {
+        if (spr != at) {
+            if (spr->layer >= at->layer)
+                sprite_list_insert_after(spr, at);
+            else
+                sprite_list_insert_before(spr, at);
+        }
+    } else if (spr->layer < oldLayer) {
+        at = spr->prev;
+        if (at && at->layer > spr->layer) {
+            sprite_list_remove(spr);
+            sprite_list_insert_before(spr, at);
+        }
+    } else {
+        at = spr->next;
+        if (at && at->layer < spr->layer) {
+            sprite_list_remove(spr);
+            sprite_list_insert_after(spr, at);
+        }
+    }
+}
+
+/* The compressed sprites are type 1-3, 5 and 6 */
+s32 sprite_gfx_is_compressed(s32 id)
+{
+    switch (*(u8 *)asset_get_ptr(ASSET_SPRITE, id) >> 4) {
+    case 1:
+    case 2:
+    case 3:
+    case 5:
+    case 6:
+        return 1;
+    case 0:
+    case 4:
+    default:
+        return 0;
+    }
+}
+
+struct Sprite *sprite_create_no_tiles_p(s16 res, s32 tile)
+{
+    struct SpriteRes *data = sprite_res_get(res);
+    struct Sprite *spr = sprite_pool_pop();
+
+    if (spr) {
+        spr->res = -1;
+        spr->flags = 0;
+        spr->tile = tile;
+        spr->palSlot = pal_obj_ref(data->palette);
+        if (spr->palSlot != -1) {
+            spr->res = res;
+            spr->data = data;
+            spr->x = 80;
+            spr->y = 80;
+            spr->newPalette = -1;
+            spr->anim = 0;
+            spr->frame = 0;
+            spr->flags |= SPRF_REDRAW;
+            spr->flags |= SPRF_NEW_TILES;
+            spr->flags |= SPRF_NO_TILES | SPRF_SHARED_TILES;
+            spr->angle = 0;
+            spr->scaleX = 0x100;
+            spr->scaleY = 0x100;
+            spr->layer = -1;
+            spr->priority = gObjPriority;
+            spr->oam = NULL;
+            spr->prev = NULL;
+            spr->next = NULL;
+            gSpritesInUse++;
+            return spr;
+        }
+        objtile_free(spr->tile, data->tileCount);
+        sprite_pool_push(spr);
+    }
+    return NULL;
+}
+
+#endif

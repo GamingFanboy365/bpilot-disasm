@@ -1,32 +1,9 @@
 #ifndef VOXEL_OBJECT_H
 #define VOXEL_OBJECT_H
 
-#include "types.h"
+#include "voxel_piece.h"
 
 struct Object;
-
-/* A sprite of an object or of a menu; an object can have several */
-struct Piece {
-    /* 00 */ s8 unk0;
-    /* 01 */ s8 unk1;
-    /* 02 */ u8 anim;
-    /* 03 */ u8 unk3;
-    /* 04 */ u16 frame;         /* 8.8 */
-    /* 06 */ u16 unk6;
-    /* 08 */ s16 scaleX;        /* 0x100: full size */
-    /* 0A */ s16 scaleY;
-    /* 0C */ s32 unkC;
-    /* 10 */ s32 unk10;
-    /* 14 */ s32 unk14;
-    /* 18 */ s16 depth;
-    /* 1A */ s16 sprite;
-    /* 1C */ s32 unk1C;
-    /* 20 */ s32 unk20;
-    /* 24 */ s32 unk24;
-    /* 28 */ s32 flip;
-    /* 2C */ struct SpriteSlot *slot;
-    /* 30 */ struct Piece *next;
-};
 
 struct Collider {
     /* 00 */ u8 active;

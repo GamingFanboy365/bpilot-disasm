@@ -47,9 +47,10 @@ struct GameMode {
     u8 linkUnlockFlags[9];
     u8 unkED;
     s16 unkEE;
-    u8 unkF0[4];
+    s16 unkF0;
+    s16 unkF2;
     u16 unkF4;
-    s16 unkF6;
+    u16 unkF6;
     u16 unkF8;
     u8 creditsShift;
     u8 creditsShiftChange;
@@ -153,16 +154,19 @@ enum FeStep {
 struct Fe {
     u8 unk0[4];
     u16 brightness;
-    u8 unk6[0xD8 - 6];
+    u8 unk6[0x14 - 6];
+    s16 bgTint;                 /* 0x14: the last 16 colours of background 3, 0 first set, 0x100 second */
+    u16 bgColors[16][3];
+    u16 bgColors2[16][3];       /* 0x76 */
+    u8 unkD6[2];
     s32 nextState;              /* 0xD8 */
     s32 unkDC;
-    s32 phase;
+    u32 phase;
     enum FeStep step;
-#ifdef VERSION_PROTO
+#ifndef VERSION_PROTO
     u8 unkE8[4];
-#else
-    u8 unkE8[8];
 #endif
+    s32 stepNew;                /* 0xEC: the step has just begun */
     s32 slideTimer;             /* 0xF0 */
     s32 slideX;
     s32 slideY;
@@ -211,11 +215,17 @@ struct Fe {
     u8 footerShown;             /* 0x388 */
     u8 unk389[0x394 - 0x389];
     struct FeButton footer;     /* 0x394 */
-    u8 unk3C4[4];
+    u32 optionChoice;           /* 0x3C4 */
     struct FeButton options[5]; /* 0x3C8 */
     struct FeButton languageName;       /* 0x4B8 */
-    u8 unk4E8[0x60C - 0x4E8];
-    s32 unk60C;
+    struct FeButton musicBar;   /* 0x4E8 */
+    struct FeButton sfxBar;
+    struct FeButton playerName; /* 0x548 */
+    s32 optionShown;            /* 0x578: row that has the light panel, -1 none */
+    struct FeButton confirmText;        /* 0x57C */
+    struct FeButton confirmYes;
+    struct FeButton confirmNo;
+    s32 unk60C;                 /* confirm_update: YES is chosen */
     u8 unk610[0x898 - 0x610];
     struct FeItem charCursors[4];       /* 0x898 */
     struct FeItem charName;     /* 0x8F8 */
@@ -275,21 +285,38 @@ struct Fe {
 #endif
     struct FeItem winRacers[3]; /* 0x17F8 */
 #ifdef VERSION_PROTO
-    u8 unk1840[0x1F1C - 0x184C];
+    u8 unk1840[0x1DE4 - 0x184C];
 #else
-    u8 unk1840[0x1F1C - 0x1840];
+    u8 unk1840[0x1DE4 - 0x1840];
 #endif
+    s32 unk1DE4;
+    u8 unk1DE8[0x1DFC - 0x1DE8];
+    struct FeResultRow finalRows[4];    /* 0x1DFC */
     struct {
         u8 unk0[2];
         u8 ids[4];
     } battleMapList;            /* 0x1F1C */
 #ifdef VERSION_PROTO
-    u8 unk1F24[0x2483 - 0x1F00];
+    u8 unk1F24[0x1FE4 - 0x1F24];
+    u8 pagesWon;
+    s16 mapPicture;             /* 0x1FE6 */
+    s32 resultWait;
+    u8 resultPlace;             /* 0x1FEC: place shown now */
+    struct FeButton placeName;  /* 0x1FF0 */
+    struct FeItem placeIcon;
+    struct FeButton placeNumber;        /* 0x2038 */
+    u8 unk2068[0x2483 - 0x2044];
     u8 unk2511;
 #else
     u8 unk1F24[0x1FE4 - 0x1F24];
     u8 pagesWon;                /* 0x1FE4 */
-    u8 unk1FE5[0x2511 - 0x1FE5];
+    s16 mapPicture;             /* 0x1FE6 */
+    s32 resultWait;
+    u8 resultPlace;             /* 0x1FEC: place shown now */
+    struct FeButton placeName;  /* 0x1FF0 */
+    struct FeItem placeIcon;
+    struct FeButton placeNumber;        /* 0x2038 */
+    u8 unk2068[0x2511 - 0x2068];
     u8 unk2511;
     u8 unk2512;
 #endif
@@ -302,15 +329,19 @@ struct Fe {
     u16 pagesBefore;            /* 0x274E */
     struct FeItem shopArrowUp;  /* 0x2750 */
     struct FeItem shopArrowDown;
-#ifdef VERSION_PROTO
-    u8 unk2780[0x27E0 - 0x2784];
-#else
-    u8 unk2780[0x27E0 - 0x2780];
+    s32 linkXfer[10];           /* 0x2780: struct LinkXfer */
+    u8 linkFlags[4][12];        /* 0x27A8 */
+    s32 linkWait;
+#ifndef VERSION_PROTO
+    u8 linkBusy;                /* 0x27DC */
+    u8 unk27DD[3];
 #endif
     s32 autosaveStep;           /* 0x27E0 */
     struct FeButton autosaveText;
+#ifndef VERSION_PROTO
     struct FeItem autosavePanel2;       /* 0x2814: Europe, for the second line in French */
     u8 unk282C[0x28C4 - 0x282C];
+#endif
 };
 
 /* gFeStates */

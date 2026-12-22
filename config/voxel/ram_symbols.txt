@@ -6,6 +6,7 @@
 0x03000018             gObjShapeWidths                  # OBJ width by size and shape
 0x03000028             gObjShapeHeights                 # OBJ height by size and shape
 0x03000038             gSpriteSharedFlags               # u8[0x10F] by sprite number, sprite_res_set_shared
+0x03000148 gHdmaUnused                  # only cleared, hdma_reset
 0x0300014C             gLinkLobby                       # 0xC4-byte lobby or error box state
 0x03000150             gVoxelDrawFunc                   # heap copy of the renderer, set in 0x08015630
 0x03000154             gEepromTimerNum                  # SetEepromTimerIntr argument 0-3, selects the IE bit
@@ -75,6 +76,7 @@
 0x030004A4             gRaceState                       # heap ptr: +0x18 paused, +0x1C state
 0x030004A8             gSpriteGfxList                   # 40 entries of 8 bytes
 0x030004AC gVblanksSinceFrame           # u16, counted by vblank_handler
+0x030004B4 gTextTick                    # counts the letters shown
 0x030004C0             gSaveData                        # flags at +2
 0x030007B8             gOamAffineCount                  # affine sets used this frame
 0x030007C0             gMemCopyFunc                     # RAM copy of the copy routine

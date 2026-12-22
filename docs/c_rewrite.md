@@ -22,6 +22,18 @@ The assembler of the time filled alignment inside a file with zeros. A `mov r8, 
 
 Most of the code that is copied to IWRAM is C as well, from the same GCC 3.4 with `-O2 -marm -mthumb-interwork`. Files named `src/iwram_*.c` are compiled that way. They define `IWRAM_CODE` and `MATH_CODE` as empty before the headers, because their calls to each other are near.
 
+### Hand-written assembly
+
+About 15.7 KB of the USA release's code (5%) never was C and stays assembly, so the share written in C cannot reach 100%:
+
+* the audio library, `0x08000E78`-`0x080027A0` and its ARM part: functions share literal pools, build return addresses with `mov r0, pc`, `adds r0, #7`, `mov lr, r0`, and start on 2-byte boundaries
+* the maths at `0x03000000`-`0x03000748`: `cos_fx` runs on into `sin_fx`, `ram_divide` jumps with `add pc`
+* `fixmul*`, `mul_hi`, `rng_below`, which switch to ARM and back inside one function
+* `dma_channel_abort`, `hdma_slot_start`, `link_checksum`, `link_transfer_intr`, and the palette loops `pal_888_to_555`, `pal_555_to_888`, `pal_888_scale_to_555`, `pal_scale_rgb`, `pal_obj_find_arm`
+* BIOS calls, the EEPROM library and libgcc, `0x08042414`-`0x080429FC` (some of it C, but not Rare's)
+
+The start-up code, the Huffman decoder and a few others below `0x08000E78` have not been examined.
+
 ## Working on a function
 
 ```
@@ -54,6 +66,9 @@ Things that decide a match with GCC 3.4:
 * `volatile` on a key variable swaps the operands of `tst`.
 * A separate counter (`n = count; ... n++`) instead of `count + i` changes the register allocation of the whole function.
 * The order of local arrays decides their places on the stack.
+* In ARM code, registers and stack slots follow the declaration order of the variables when nothing else decides.
+* A store that is kept although a later one overwrites it means `volatile`.
+* `width * row` and `row * width` give different operand orders.
 * A store through a `u8 *` makes the compiler load global pointers again, which shows the order of the statements.
 * The compiler removes calls to an empty function of the same file, so if the ROM calls one, it was in another file.
 * `sprintf` is the game's own and returns nothing: declare it `extern void sprintf(char *dst, const char *fmt, ...);`. The compiler warns about it; that is fine.
@@ -76,3 +91,4 @@ Seen while reading the code; none of them was looked for on the screen.
 * `sfx_request_insert` writes through a null pointer when a request goes to the front of the list. The address is in the BIOS, so the write is lost and nothing happens.
 * `init_comp_player` has no speed table for game modes 1, 3 and above 4, and reads the factor from address 0. Whether computer racers appear in such a mode was not checked.
 * `fe_time_sprite` with kind 1 (the lap record) makes a text sprite from the empty buffer and then overwrites its number, so that sprite is never freed there.
+* `race_draw_view_b` starts the second ground layer at one line but computes its distance and position for another.

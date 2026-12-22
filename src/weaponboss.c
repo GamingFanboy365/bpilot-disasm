@@ -142,6 +142,52 @@ void bossweapon_reset(void)
     gBossShotCount = 0;
 }
 
+void weaponboss_fire(struct Object *obj)
+{
+    struct Object *shot;
+    const struct BossInfo *info;
+    struct BossShot *data;
+    s32 x, y, z, dx, dz, sin, cos, angle, column, speed;
+
+    if (gBossShotCount >= 20)
+        return;
+    shot = obj_new(0x38);
+    if (!shot)
+        return;
+    angle = obj->pitch;
+    cos = (s16)cos_fx(angle);
+    sin = (s16)sin_fx(angle);
+    dx = 1000 * sin >> 12;
+    dz = 1000 * cos >> 12;
+    x = POS(obj)->x - dx;
+    y = POS(obj)->y;
+    z = POS(obj)->z - dz;
+    shot->x = x;
+    shot->y = y;
+    shot->z = z;
+    info = char_info(gGameSetup.character[RACER_ITEMS(obj)->index]);
+    BOSS_SHOT(shot)->kind = info->shotKind;
+    obj_initialise(shot, 0);
+    *(struct Object **)&shot->unk90 = obj;
+    BOSS_SHOT(shot)->racer = RACER_ITEMS(obj)->index;
+    column = -1;
+    switch (RACE_KIND) {
+    case 0:
+        column = 0;
+        break;
+    case 1:
+        column = 1;
+        break;
+    }
+    speed = gBossShotSpeed[info->shotKind * 3 + column] * 2;
+    data = BOSS_SHOT(shot);
+    data->speedX = speed * (s16)sin_fx(RACER_ITEMS(obj)->heading) >> 12;
+    data->speedZ = speed * (s16)cos_fx(RACER_ITEMS(obj)->heading) >> 12;
+    data->cos = (s16)cos_fx(RACER_ITEMS(obj)->heading);
+    data->sin = -(s16)sin_fx(RACER_ITEMS(obj)->heading);
+    gBossShotCount++;
+}
+
 s32 bossweapon_sfx_pitch_cb(struct Object *obj)
 {
     s32 kind;

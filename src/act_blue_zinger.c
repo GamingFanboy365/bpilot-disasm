@@ -86,6 +86,68 @@ void destroy_blue_zinger(struct Object *obj, struct Object *other)
 
 extern void blue_zinger_set_velocity(struct Object *obj);
 
+s32 weapon_fire_blue_zinger(struct Object *obj)
+{
+    s32 index = RACER_INFO(obj)->index;
+    s32 leader = gGameSetup.unk40[1];
+    s32 state;
+    s32 fired = 0;
+    struct Object *zinger;
+
+    if (index == leader) {
+        state = 0;
+        fired = 1;
+    } else {
+        struct Object *target = gRacerObjects[leader];
+
+        if (RACER_INFO(target)->score - RACER_INFO(obj)->score > 0) {
+            state = 1;
+            fired = 1;
+        } else {
+            s32 angle = ram_atan2(target->x - obj->x, target->z - obj->z);
+
+            if (obj->pitch - angle >= -0x3000 && obj->pitch - angle <= 0x3000) {
+                state = 2;
+                fired = 1;
+            } else if (obj->class == 1) {
+                state = 0;
+                fired = 1;
+            }
+        }
+    }
+    if (fired) {
+        zinger = obj_new(0x17);
+        zinger->x = obj->x + SPEED(obj)->x * 2;
+        zinger->y = obj->y;
+        zinger->z = obj->z + SPEED(obj)->z * 2;
+        zinger->pitch = obj->pitch;
+        BLUE_ZINGER(zinger)->unk20 = *(u16 *)RACER_INFO(obj)->unk76;
+        obj_initialise(zinger, 0);
+        BLUE_ZINGER(zinger)->owner = index;
+        OBJ_TOUCHED(zinger) = obj;
+        BLUE_ZINGER(zinger)->speed = obj->unk50;
+        BLUE_ZINGER(zinger)->unk30 = RACER_INFO(obj)->score;
+        BLUE_ZINGER(zinger)->state = state;
+        BLUE_ZINGER(zinger)->timer = 150;
+        if (state == 2)
+            BLUE_ZINGER(zinger)->victim = leader;
+        else
+            BLUE_ZINGER(zinger)->victim = -1;
+        BLUE_ZINGER(zinger)->unk14[0] = 0x898;
+        BLUE_ZINGER(zinger)->unk14[1] = 10;
+        if (RACE_KIND == 4) {
+            BLUE_ZINGER(zinger)->unk14[0] = 0x684;
+            BLUE_ZINGER(zinger)->unk14[1] = 14;
+        }
+        if (index == gLocalPlayerIndex && gGameSetup.phase == 7)
+            BLUE_ZINGER(zinger)->flySfx = gamesfx_play_cb(blue_zinger_sfx_cb2, NULL, zinger, 0xFB, 180, 0x10000, 1, 10, 0);
+        BLUE_ZINGER(zinger)->id = gBlueZingerNextId++;
+        if (gBlueZingerNextId < 0)
+            gBlueZingerNextId = 0;
+    }
+    return fired;
+}
+
 void init_blue_zinger(struct Object *obj)
 {
     obj->flags = 1;

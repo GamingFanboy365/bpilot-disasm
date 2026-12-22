@@ -22,6 +22,12 @@ extern struct PalSlots gPalSlots[3];
 extern u8 gPalSlotCache1[16];
 extern u8 gPalSlotCache2[16];
 extern s32 gFadeBrightness;
+#ifdef VERSION_PROTO
+extern s32 gObjPalFade;
+#define OBJ_BRIGHTNESS gObjPalFade
+#else
+#define OBJ_BRIGHTNESS gFadeBrightness
+#endif
 extern u32 gPalDirty;           /* a bit for each 16 colours */
 extern u16 gPalBuffer[];
 
@@ -139,6 +145,10 @@ void pal_flush(void)
     const u32 *src;
     s32 i;
 
+#ifdef VERSION_PROTO
+    if (!race_flag_get(RACE_FADING))
+        gObjPalFade = gFadeBrightness;
+#endif
     if (gPalDirty) {
         src = (const u32 *)gPalBuffer;
         dst = (u32 *)PLTT;

@@ -10,6 +10,21 @@
 extern s32 sin_fx(s32 angle) __attribute__((long_call, const));
 extern s32 cos_fx(s32 angle) __attribute__((long_call, const));
 
+extern s16 ram_atan2(s32 x, s32 y) __attribute__((long_call, const));
+
+/* GameSetup.unk14 as a s16: which kind of race it is, 4 makes the zingers faster */
+#define RACE_KIND gGameSetup.character[8]
+
+/* Position and speed of an object as a vector. With the plain fields the compiler sees that a store to
+   another object cannot change them, and loads them earlier than the ROM does. */
+struct Vec {
+    s32 x;
+    s32 y;
+    s32 z;
+};
+#define POS(obj) ((struct Vec *)&(obj)->x)
+#define SPEED(obj) ((struct Vec *)&(obj)->speedX)
+
 /* RacerItems.item */
 #define ITEM_NONE 0
 #define ITEM_YELLOW_ZINGER 1
@@ -159,7 +174,7 @@ extern s32 gBossShotSfxOwner;
 extern s32 gBossShotCount;
 extern const s32 gBossWeaponSprites[8];
 extern const s32 gBossWeaponSprites2[8];
-extern const s32 gBossShotSpeed[8 * 3];
+extern s32 gBossShotSpeed[8 * 3];     /* not const: that decides the order of the loads */
 extern const s32 gBossShotPitch[8];
 extern const s32 gBossShotVolume[8];
 extern const s32 gBossShotSounds[8];

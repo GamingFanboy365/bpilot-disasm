@@ -28,7 +28,7 @@ extern s16 gTextHeight;
 
 s32 text_length(s32 text);
 s32 text_line_length(s32 text, s32 line);
-void text_copy(char *dst, s32 text);
+s32 text_copy(char *dst, s32 text);
 void strcat_w(char *dst, s32 dstWide, const char *src, s32 srcWide);
 s32 strlen_w(const char *str, s32 wide);
 s32 hud_char_width(u32 font, u8 c);

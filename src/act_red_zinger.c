@@ -84,6 +84,93 @@ void destroy_red_zinger(struct Object *obj, struct Object *other)
     RED_ZINGER(obj)->state = 3;
 }
 
+/* The racer straightest ahead; more than 45 degrees away does not count */
+#define FIND_TARGET() \
+    best = 0xB50; \
+    for (i = 0; i < gGameSetup.racerCount; i++) { \
+        cos = (s16)cos_fx((s16)(ram_atan2(gRacerObjects[i]->x - obj->x, gRacerObjects[i]->z - obj->z) - obj->pitch)); \
+        if (cos > best) { \
+            best = cos; \
+            target = i; \
+        } \
+    }
+
+s32 weapon_fire_red_zinger(struct Object *obj)
+{
+    s32 best;
+    s32 i;
+    s32 cos;
+    s32 target;
+    s32 index = RACER_INFO(obj)->index;
+    s32 place;
+    s32 fired;
+    struct Object *zinger;
+
+    target = -1;
+    fired = 0;
+
+    if (obj->class == CLASS_PLAYER) {
+        if (gGameSetup.mode == 6) {
+            FIND_TARGET();
+        } else {
+            place = gGameSetup.unk30[index];
+            if (place > 0) {
+                FIND_TARGET();
+            }
+        }
+        fired = 1;
+    } else if (CLASS_COMPUTER == obj->class) {
+        place = gGameSetup.unk30[index];
+        if (place > 0) {
+            FIND_TARGET();
+            if (-1 != target)
+                fired = 1;
+        }
+    } else if (CLASS_BATTLE_PLAYER == obj->class) {
+        if (RACER_INFO(obj)->state == 1) {
+            fired = 1;
+            target = 1;
+        } else if (RACER_INFO(obj)->state == 3) {
+            fired = 1;
+        }
+    }
+    if (fired) {
+        zinger = obj_new(0x16);
+        zinger->x = obj->x + SPEED(obj)->x * 2;
+        zinger->y = obj->y;
+        zinger->z = obj->z + SPEED(obj)->z * 2;
+        zinger->pitch = obj->pitch;
+        zinger->yaw = obj->yaw;
+        RED_ZINGER(zinger)->owner = index;
+        OBJ_TOUCHED(zinger) = obj;
+        RED_ZINGER(zinger)->victim = target;
+        RED_ZINGER(zinger)->speed = obj->unk50;
+        obj_initialise(zinger, 0);
+        if (target != -1) {
+            RED_ZINGER(zinger)->state = 1;
+            RED_ZINGER(zinger)->timer = 150;
+        } else {
+            RED_ZINGER(zinger)->state = 0;
+            RED_ZINGER(zinger)->timer = 150;
+        }
+        RED_ZINGER(zinger)->unk14[0] = 0x708;
+        RED_ZINGER(zinger)->unk14[1] = 10;
+        if (RACE_KIND == 4) {
+            RED_ZINGER(zinger)->unk14[0] = 0x825;
+            RED_ZINGER(zinger)->unk14[1] = 14;
+        } else if (gGameSetup.mode == 3) {
+            RED_ZINGER(zinger)->unk14[0] = 0x62C;
+            RED_ZINGER(zinger)->unk14[1] = 4;
+        }
+        if (index == gLocalPlayerIndex && gGameSetup.phase == 7)
+            RED_ZINGER(zinger)->flySfx = gamesfx_play_cb(red_zinger_sfx_cb2, NULL, zinger, 0xC9, 180, 0x10000, 1, 10, 0);
+        RED_ZINGER(zinger)->id = gRedZingerNextId++;
+        if (gRedZingerNextId < 0)
+            gRedZingerNextId = 0;
+    }
+    return fired;
+}
+
 void init_red_zinger(struct Object *obj)
 {
     s32 speed;

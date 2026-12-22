@@ -4,9 +4,21 @@
 #include "types.h"
 
 struct VoxelBgLayer {
-    u8 unk0[0x2A];
+    s32 baseTile;               /* first tile of the layer in its character block */
+    u16 *map;                   /* width and height in blocks, then the block numbers */
+    u16 *blocks;                /* 4 x 4 tiles each */
+    s32 blockX;
+    s32 blockY;
+    s32 tileX;
+    s32 tileY;
+    s32 mapX;
+    s32 mapY;
+    s32 row;
+    u16 charBlock;
     u16 flags;
-    u8 unk2C[4];
+    u8 size;
+    u8 priority;
+    u8 screenBlock;
     u16 scrollRate;             /* 0x100: moves with the camera */
     s32 offsetX;
     s32 offsetY;
@@ -19,13 +31,16 @@ struct VoxelBgLayer {
 };
 
 struct VoxelBgSystem {
-    u8 unk0[0xC];
+    void *unk0;
+    s8 mode;
+    u16 page;
+    u16 palette;
     s32 width;                  /* pixels */
     s32 height;
     s8 mainLayer;               /* -1: none */
     struct VoxelBgLayer layers[4];
-    s32 mainX;                  /* scroll of the main layer */
-    s32 mainY;
+    s32 screenX;                 /* scroll of the main layer */
+    s32 screenY;
 };
 
 /* flags of a layer */

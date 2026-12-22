@@ -1227,6 +1227,8 @@
 0x030031D0             audio_ev_release_voice           # a mixer step, same code as usa 0x080017AC
 0x030033A4             div64_32_shifted                 # ARM: signed r0:r1 / r2; same code as usa 0x08001980
 0x08013358 huff_adaptive_code_end
+0x080151F0 gLinkIntrCode                # ARM interrupt code that link_init copies to RAM
+0x08015568 gLinkTransferCodeEnd         # its end
 
 0x08027E70 pal_888_to_555               # (src u32 0x00RRGGBB, dst u16, count): packs to 15-bit colour; no caller
 0x08027EA0 pal_555_to_888               # (src u16, dst u32, count): the reverse; no caller
@@ -1235,6 +1237,7 @@
 0x080174B0             gVoxReciprocalTable              # u32[16384]: 2^32 / n
 0x080274B0             gVoxSineTable                    # u16[513]: 2048 * sin, a quarter turn
 0x08027DF4 gObjSortCodeEnd              # end of the code that obj_system_init copies
+0x0802823C gOamScaledCodeEnd            # end of the code of sprite_draw_affine_tiles that sprite_system_init copies
 0x08042C64             gLinkUnlockIdsCopy01             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x08042D3C             gLinkUnlockIdsCopy02             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x08042E14             gLinkUnlockIdsCopy03             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
@@ -1273,7 +1276,20 @@
 0x08044750             gLinkUnlockIdsCopy26             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x08044828             gLinkUnlockIdsCopy27             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x08044900             gLinkUnlockIdsCopy28             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
+0x080449D8 gWipeShape14
+0x08044C58 gWipeShapeFlare
+0x08044DA4 gWipeShapeLines
+0x080458EC gWipeShapeHold
+0x08045F64 gWipeShape9
+0x08046BEC gWipeShape6
+0x08047534 gWipeShape7
 0x08048394 gWipeShapePulse
+0x08049594 gWipeShape8
+0x0804A42C gWipeShape5
+0x0804B07C gWipeShape4
+0x0804BFDC gWipeShape3
+0x0804CEF4 gWipeShape2
+0x0804DA6C gWipeShape1                  # edges of the wipe shapes, wipe_start
 0x0804E974             gLinkUnlockIdsCopy29             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x0804EA4C             gLinkUnlockIdsCopy30             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x0804EB24             gLinkUnlockIdsCopy31             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
@@ -1396,6 +1412,9 @@
 0x08050FB8             gMenuStates                      # [472] {pointer to handler, s32 menu state to go back to}[59] by menu state (frontend_update, fe_goto_state)
 0x08051190             gTitlePanelSprites               # [56] s32 sprite id[14] by width / 16, 13 for anything wider: panel behind page titles (title_panel_sprite_by_width)
 0x080511C8             gPanelSprites                    # [56] s32 sprite id[14] by width / 16, 13 for anything wider: panel behind menu texts (panel_sprite_by_width)
+0x08051200 gFmtOutOf16                  # "%d/16" of the course heading
+0x08051208 gFmtOutOf4                   # "%.1d / 4"
+0x08051214 gFmtOutOf24                  # "%.1d / 24"
 0x0805122C             gStrUnderscore                   # [4] "_": empty letter of the name entry (name_entry_letters_draw)
 0x08051254             gLinkUnlockIdsCopy42             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
 0x0805132C             gLinkUnlockIdsCopy43             # [216] unread duplicate of gLinkUnlockIds (0x043D9C), u32[54]: a static table in a shared header, compiled into every source file that includes it
@@ -1462,8 +1481,15 @@
 0x080531D4 gAssetBanks                  # u32[11], offset of the bank of each asset type
 0x08053200 gAssetData                   # the offsets in gAssetBanks and in the banks are relative to this
 0x08DA59E4             gFormatPowers                    # [20] s32[5], 100000 down to 10, by digit: %d of str_format (fmt_put_int)
+0x08DA59F8 gSinTable256                 # sine, 256 steps, s16
+0x08DA5BF8 gTextIconTable               # 9 button symbols of the texts, 16 bytes each
+0x08DA5C88 gTextSpriteSizes             # 28 sprite sizes for whole texts, 16 bytes each
 0x08DA5E48             gColliderShapeCount              # [4] s32 54, the number of records in gColliderShapes; not read [likely, from the equal count and its place before the object class table]
 0x08DA5E4C gObjClasses                  # 0x1C bytes per class: sprite, collider kind, init, update, free, record size, object size
+0x08DA6668 gPageRecords                 # records of the pages, 0x64 bytes each
+0x08DA6B7C gFirstLevel                  # s32, number of the first level (13)
+0x08DA6B80 gLevelRecords                # records of the levels, 0x24 bytes each
+0x08DA716C gNameLetters                 # strings of the letters of the record names
 0x08DA7208             gTargetRaceTimes                 # [256] {s32 minutes, s32 seconds}[16 courses][2 classes]: race times to beat, also the default records (save_defaults, tt_race_record_is_default, tt_all_times_beaten, stats_cup_text)
 0x08DA7308             gTargetLapTimes                  # [256] {s32 minutes, s32 seconds}[16 courses][2 classes]: lap times to beat and default lap records (save_defaults, tt_lap_record_is_default)
 0x08DA7408             gRareRaceTimes                   # [256] {s32 minutes, s32 seconds}[16 courses][2 classes]: Rare's race times, used once flag 0x58 is set; speech_update puts them in the records (speech_update, tt_all_times_beaten)

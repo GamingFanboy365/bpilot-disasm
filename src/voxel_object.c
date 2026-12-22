@@ -1,8 +1,6 @@
 /* Objects of the voxel prototype: lists, collisions, creation, update and drawing */
 #ifdef VERSION_VOXEL
 #include "voxel_system.h"
-#include "voxel_heap.h"
-#include "voxel_asset.h"
 #include "voxel_util.h"
 #include "voxel_camera.h"
 #include "voxel_object.h"
@@ -22,22 +20,6 @@ extern u32 gObjSortCodeEnd[];
 extern struct { s32 x, z, height, pitch, yaw; } gView;
 
 extern s32 level_is_playable_thunk(s32 level);
-extern void piece_add(struct Piece **head, s32 sprite, s32 unk);
-extern void piece_destroy(struct Piece **head, struct Piece *p);
-extern void piece_free_sprite(struct Piece *p);
-extern void piece_list_free_sprites(struct Piece *p);
-extern void piece_draw(struct Piece *p, s32 x, s32 y, s32 priority);
-extern void piece_draw_clipped(struct Piece *p, s32 x, s32 y, s32 priority);
-extern s32 piece_anim_once(struct Piece *p, s32 speed);
-extern s32 piece_anim_once_range(struct Piece *p, s32 speed, s32 first, s32 last);
-extern void piece_anim_loop(struct Piece *p, s32 speed);
-extern void piece_anim_loop_range(struct Piece *p, s32 speed, s32 first, s32 last);
-extern void piece_anim_pingpong(struct Piece *p, s32 speed);
-extern void piece_anim_pingpong_range(struct Piece *p, s32 speed, s32 first, s32 last);
-extern void piece_seq_loop(struct Piece *p, s32 speed);
-extern s32 piece_seq_once(struct Piece *p, s32 speed);
-extern void piece_multiseq_loop(struct Piece *p, s32 speed);
-extern s32 piece_multiseq_once(struct Piece *p, s32 speed);
 
 void obj_list_append(struct Object **head, struct Object **tail, struct Object *obj)
 {
