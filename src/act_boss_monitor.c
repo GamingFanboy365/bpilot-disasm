@@ -44,13 +44,13 @@ void act_boss_monitor(struct Object *obj)
     player = gRacerObjects[0];
     boss = gRacerObjects[1];
     if (RACER_INFO(player)->state == 2 || RACER_INFO(player)->state == 3) {
-        gGameSetup.unk40[1] = RACER_INFO(player)->index;
-        gGameSetup.unk40[2] = RACER_INFO(boss)->index;
+        gGameSetup.ranking.order[0] = RACER_INFO(player)->index;
+        gGameSetup.ranking.order[1] = RACER_INFO(boss)->index;
         gGameSetup.unk30[RACER_INFO(player)->index] = 0;
         gGameSetup.unk30[RACER_INFO(boss)->index] = 1;
     } else if (RACER_INFO(player)->state == 1 || RACER_INFO(player)->state == 4) {
-        gGameSetup.unk40[1] = RACER_INFO(boss)->index;
-        gGameSetup.unk40[2] = RACER_INFO(player)->index;
+        gGameSetup.ranking.order[0] = RACER_INFO(boss)->index;
+        gGameSetup.ranking.order[1] = RACER_INFO(player)->index;
         gGameSetup.unk30[RACER_INFO(player)->index] = 1;
         gGameSetup.unk30[RACER_INFO(boss)->index] = 0;
     }

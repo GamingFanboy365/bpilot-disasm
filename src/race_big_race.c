@@ -201,14 +201,14 @@ void act_race_monitor(struct Object *obj)
         }
     }
     for (i = 0; i < gGameSetup.racerCount; i++)
-        gGameSetup.unk40[i + 1] = order[i];
+        gGameSetup.ranking.order[i] = order[i];
     for (i = 0; i < gGameSetup.racerCount; i++) {
         racer = gRacerObjects[order[i]];
         info = racer->data;
         gGameSetup.unk30[info->racer] = i;
         if (info->unk7A_0 && !info->unk7A_4 && info->lap == 4) {
-            gGameSetup.place[info->racer] = gGameSetup.unk40[0];
-            gGameSetup.unk40[0]++;
+            gGameSetup.place[info->racer] = gGameSetup.ranking.finished;
+            gGameSetup.ranking.finished++;
             info->unk7A_4 = 1;
             if (info->racer == gLocalPlayerIndex) {
                 camera_race_start(4);

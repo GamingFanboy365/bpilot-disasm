@@ -140,7 +140,7 @@ void race_setup_import(void)
         break;
     }
     gGameSetup.racerCount = gRaceParams.racerCount;
-    gGameSetup.unk40[0] = 0;
+    gGameSetup.ranking.finished = 0;
     for (i = 0; i < 8; i++) {
         gGameSetup.character[i] = gRaceParams.character[i];
         gGameSetup.startPlace[i] = gRaceParams.startPlace[i];

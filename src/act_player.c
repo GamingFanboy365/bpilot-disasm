@@ -17,7 +17,7 @@ s32 racer_item_level(struct Object *obj)
     if (gGameSetup.mode == 5) {
         level = gGameSetup.unk30[RACER_INFO(obj)->index];
         if (level) {
-            level += (RACER_INFO(gRacerObjects[gGameSetup.unk40[1]])->score - RACER_INFO(obj)->score) >> 1;
+            level += (RACER_INFO(gRacerObjects[gGameSetup.ranking.order[0]])->score - RACER_INFO(obj)->score) >> 1;
             if (level > 7)
                 level = 7;
         }

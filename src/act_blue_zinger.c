@@ -99,7 +99,7 @@ extern void blue_zinger_set_velocity(struct Object *obj);
 s32 weapon_fire_blue_zinger(struct Object *obj)
 {
     s32 index = RACER_INFO(obj)->index;
-    s32 leader = gGameSetup.unk40[1];
+    s32 leader = gGameSetup.ranking.order[0];
     s32 state;
     s32 fired = 0;
     struct Object *zinger;

@@ -83,4 +83,20 @@ extern s32 (*gIsqrtFunc)(s32 square);
 extern s32 div(s32 divisor, s32 dividend);
 
 /* Distance of a point from a line through another point */
+
+s32 point_line_distance(s32 x, s32 y, s32 lineX, s32 lineY, s32 dirX, s32 dirY)
+{
+    s32 t, square;
+    s32 scale;
+    s32 nx;
+    s32 ny;
+
+    t = dirX * dirX;
+    scale = t + dirY * dirY;
+    scale = div(gIsqrtFunc(abs(scale << 8)), 0x1000000);
+    nx = dirX * scale >> 8;
+    ny = dirY * scale >> 8;
+    return (-(ny * x) + nx * y + ny * lineX - nx * lineY) >> 12;
+}
+
 #endif

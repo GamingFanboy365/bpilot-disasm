@@ -38,7 +38,7 @@ extern void destroy_blue_zinger(struct Object *obj, s32 unk);
 /* Not 0 when it is level with the racer it is after */
 s32 racemonitorBlueZingerProgress(struct Object *obj)
 {
-    s32 target = gGameSetup.unk40[1];
+    s32 target = gGameSetup.ranking.order[0];
     struct ZingerData *data = obj->data;
     s32 reached = 0;
     s32 distance;

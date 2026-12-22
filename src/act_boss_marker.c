@@ -67,15 +67,15 @@ void boss_get_pos(s32 *x, s32 *z)
     *z = gBossAi.z;
 }
 
-/* It weaves faster the higher the speed */
-void boss_monitor_set_speed(struct Object *obj, s32 speed)
+/* Keeps the champion about 0x3800 from the player: ahead it speeds up when the player is near, behind when far */
+void boss_monitor_set_speed(struct Object *obj, s32 distance)
 {
     struct BossAi *ai = &gBossAi;
 
     if (RACER_INFO(obj)->state == 3)
-        ai->weave = (0x3800 - speed) >> 3;
+        ai->weave = (0x3800 - distance) >> 3;
     else if (RACER_INFO(obj)->state == 1)
-        ai->weave = (speed - 0x3800) >> 3;
+        ai->weave = (distance - 0x3800) >> 3;
     else
         ai->weave = 0;
 }

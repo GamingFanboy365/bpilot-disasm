@@ -1225,6 +1225,7 @@
 
 0x030031D0             audio_ev_release_voice           # a mixer step, same code as usa 0x080017AC
 0x030033A4             div64_32_shifted                 # ARM: signed r0:r1 / r2; same code as usa 0x08001980
+0x08006444 debug_text_null              # empty function (bx lr), no call; needs a function entry, else debug_text_draw seems to be 220 bytes
 0x08008CF4 sprite_res_is_shared         # tiles of this resource are shared (bit 0 of gSpriteSharedFlags[res]); no call; needs a function entry in the config, else shared_tiles_find seems to be 76 bytes
 0x08013358 huff_adaptive_code_end
 0x080151BC link_keys_new_get            # u16 at gJoyHeld+0x26 of the player of this id; no call; needs a function entry

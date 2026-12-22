@@ -23,6 +23,25 @@ The player and the champion shoot at each other. Each has an energy bar, and the
 | 8 || Grunty Gallop || [[Gruntilda (Banjo-Pilot)|Gruntilda]] || Broomstick Cup || 25
 |}
 
+== Energy ==
+Each champion takes less damage than the one before. The table shows how many hits of one kind empty the energy bar.
+
+{| class="wikitable"
+! Champion !! Ice Eggs or Fire Eggs !! Mumbo's Head !! Bullets
+|-
+| Kazooie || 14 || 8 || 41
+|-
+| Humba Wumba, Banjo, Bottles, Jolly Roger || 16 || 10 || 46
+|-
+| Mumbo Jumbo || 18 || 11 || 54
+|-
+| Klungo || 20 || 12 || 58
+|-
+| Gruntilda || 20 || 12 || 59
+|}
+
+The player's energy lasts for six of the champion's big shots; the seventh ends the fight.
+
 == Technical details ==
 ''Addresses are for the USA release (SHA-1 <code>58551d404c46b14ce3611dbfb70848e05bec2dac</code>).''
 

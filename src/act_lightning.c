@@ -82,7 +82,7 @@ void act_lightning(struct Object *obj)
     } else {
         victim = NULL;
         for (i = 0; i < gGameSetup.racerCount; i++) {
-            racer = gRacerObjects[gGameSetup.unk40[i + 1]];
+            racer = gRacerObjects[gGameSetup.ranking.order[i]];
             if (RACER_INFO(racer)->index != LIGHTNING(obj)->owner && !(RACER_INFO(racer)->flags & 0x1000)) {
                 if (racer->class == CLASS_PLAYER) {
                     hit = player_hit_spin(racer, LIGHTNING(obj)->owner, 0, 1);

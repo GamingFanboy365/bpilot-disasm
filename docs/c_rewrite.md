@@ -92,6 +92,8 @@ Things that decide a match with GCC 3.4:
 * Two `volatile` accesses never swap. If the ROM has them in the other order, one is not volatile.
 * Calls of functions declared `const` let the addresses of globals be loaded again at each use, so one declaration can decide a whole function: `ram_atan2` is `const` for some files and not for others.
 * `if (a != 0) X; else if (b) Y; else X;` differs from `if (a == 0 && b) Y; else X;`.
+* Whether one access goes through the global (`gBossAi.x`) or through a pointer can decide the registers of a whole large function (`act_comp_boss`).
+* `(a << 1) + (b << 1)` stays as it is, `a * 2 + b * 2` becomes `(a + b) * 2`.
 * In ARM code, registers and stack slots follow the declaration order of the variables when nothing else decides.
 * A store that is kept although a later one overwrites it means `volatile`.
 * `width * row` and `row * width` give different operand orders.

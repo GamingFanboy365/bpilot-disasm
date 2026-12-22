@@ -4,8 +4,8 @@
 #include "act_player_boss.h"
 #include "boss.h"
 
-/* The energy lost to a pellet */
-#define PELLET_DAMAGE 0x2666
+/* The energy lost to a shot of the boss */
+#define BOSS_SHOT_DAMAGE 0x2666
 
 extern s32 weaponbossAllocate(struct Object *obj);
 extern void player_boss_on_hit(struct Object *obj, struct Object *other);
@@ -42,13 +42,13 @@ void react_player_boss(struct Object *obj, struct Object *other)
             gPlayerBossAi.unk14 = 0;
             gPlayerBossAi.unk84[25] = -5;
             RACER_INFO(obj)->flags |= 0x80;
-            RACER_INFO(obj)->unk84 -= PELLET_DAMAGE;     /* BOSS_HEALTH */
+            RACER_INFO(obj)->unk84 -= BOSS_SHOT_DAMAGE;     /* BOSS_HEALTH */
         }
 #else
         items = RACER_ITEMS(obj);
         flags = items->flags;
         if (!(flags & 0x1000)) {
-            BOSS_HEALTH(obj) -= PELLET_DAMAGE;
+            BOSS_HEALTH(obj) -= BOSS_SHOT_DAMAGE;
             if (BOSS_HEALTH(obj) <= 0) {
                 struct PlayerBoss *boss = &gPlayerBossAi;
 

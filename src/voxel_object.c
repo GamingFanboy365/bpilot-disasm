@@ -598,4 +598,57 @@ s32 obj_anim_frame_count(struct Object *obj)
     return anim->frameCount;
 }
 
+/* Only the list of class 4 is sorted, and only when asked for class 3 */
+void colliders_sort_x(s32 class)
+{
+    struct Collider *a, *b;
+    s32 i, j;
+
+    if (class == 3) {
+        for (i = 0; i < 40 && gColliders->list4[i]; i++) {
+            for (j = i + 1; j < 40 && gColliders->list4[j]; j++) {
+                if (gColliders->list4[j]->x < gColliders->list4[i]->x) {
+                    b = gColliders->list4[i];
+                    gColliders->list4[i] = gColliders->list4[j];
+                    gColliders->list4[j] = b;
+                }
+            }
+        }
+    }
+}
+
+/* Position on the screen of a point in the course; FALSE if it is behind the camera or too far */
+s32 world_to_screen(s32 x, s32 y, s32 z, s32 *sx, s32 *sy)
+{
+    s32 m[3][4];
+    s32 d[3];
+    s32 v[3];
+    s32 sin, cos;
+    s32 scale;
+
+    sin_cos_lerp(gView.yaw >> 8, &sin, &cos);
+    m[0][0] = cos;
+    m[0][2] = sin;
+    m[2][0] = -sin;
+    m[2][2] = cos;
+    d[0] = x - gView.x;
+    d[1] = y - gView.height;
+    d[2] = z - gView.z;
+    v[0] = (m[0][0] * d[0] + m[0][2] * d[2]) >> 8;
+    v[1] = d[1];
+    v[2] = (m[2][0] * d[0] + m[2][2] * d[2]) >> 8;
+    z = -v[2];
+    if (z < 0x100 || z > 0x10000)
+        return 0;
+    scale = div(z >> 4, 0x100000);
+    x = ((v[0] * scale) >> 8) * 210 >> 16;
+    y = ((v[1] * scale) >> 8) * 256;
+    y >>= 18;
+    x += 120;
+    y = 80 - y;
+    *sx = x;
+    *sy = y;
+    return 1;
+}
+
 #endif

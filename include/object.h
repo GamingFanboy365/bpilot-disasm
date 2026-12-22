@@ -147,7 +147,10 @@ struct GameSetup {
     /* 028 */ u8 unk28[8];
     /* 030 */ u8 unk30[8];
     /* 038 */ u8 place[8];
-    /* 040 */ u8 unk40[2];
+    /* 040 */ struct {
+        u8 finished : 8;        /* racers in the goal */
+        u8 order[3];            /* who is first, second... now; goes on behind this array */
+    } ranking;
     /* 044 */ s32 unk44[2];
     /* 04C */ struct {
         s32 unk0;

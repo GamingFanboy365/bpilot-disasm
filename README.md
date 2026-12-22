@@ -9,8 +9,8 @@ A matching disassembly of four builds of *Banjo-Pilot* (Rare, Game Boy Advance).
 |---|---|---|---|---|---|---|
 | **USA** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **66.6%** (1191) |
 | **Europe** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **66.7%** (1191) |
-| **Prototype, Sep 29, 2004** | 100% ✔ | 100.0% | 100.0% (1367 / 1367) | 99.9% | `███████████████████░` **99.9%** | **62.6%** (1128) |
-| **Voxel prototype** | 100% ✔ | 100.0% | 100.0% (1226 / 1226) | 99.9% | `███████████████████░` **99.9%** | **66.6%** (1017) |
+| **Prototype, Sep 29, 2004** | 100% ✔ | 100.0% | 100.0% (1367 / 1367) | 99.9% | `███████████████████░` **99.9%** | **63.1%** (1130) |
+| **Voxel prototype** | 100% ✔ | 100.0% | 100.0% (1226 / 1226) | 99.9% | `███████████████████░` **99.9%** | **66.8%** (1020) |
 <!-- /progress -->
 
 "Rebuilt" and "understood" are different things: every build is reproduced exactly. "Understood" means that functions have a name and data has a known type; it is not a rewrite in C, which has its own column. Names marked as similar or same place in `config/<build>/symbols.txt` are less certain. [PROGRESS.md](PROGRESS.md) has the details and what each column means.
@@ -49,6 +49,7 @@ The assembly is written to `generated/<build>/asm` from your ROM. ROMs, assembly
 * [The voxel prototype](docs/voxel_prototype.md) and its debug menu
 * [Front end, save data and framework](docs/frontend.md)
 * [How the planes fly](docs/flight_model.md)
+* [The champion fights](docs/boss_fights.md)
 * [Data formats and memory map](docs/data_formats.md)
 * [Rewriting the game in C](docs/c_rewrite.md)
 * [Wiki articles](wiki/README.md)

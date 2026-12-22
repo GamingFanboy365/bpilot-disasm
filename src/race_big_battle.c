@@ -40,7 +40,7 @@ void act_battle_monitor(struct Object *obj)
         }
         sort_scores_order(scores, order);
         for (i = 0; i < gGameSetup.racerCount; i++)
-            gGameSetup.unk40[i + 1] = order[i];
+            gGameSetup.ranking.order[i] = order[i];
         for (i = 0; i < gGameSetup.racerCount; i++)
             gGameSetup.unk30[order[i]] = i;
         left = 0;
