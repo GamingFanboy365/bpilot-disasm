@@ -68,7 +68,7 @@ s32 speech_box_update(struct SpeechBox *box, s32 fadeIn, s32 fadeOut)
             keys = gKeysHeld.playerPressed[0];
         else
             keys = gKeysHeld.pressed;
-        if (textobj_update(dialog->text, keys, 0)) {
+        if (TEXTOBJ_UPDATE(dialog->text, keys, 0)) {
             dialog->text = NULL;
             done = 1;
         } else if (dialog->text->spr == NULL) {

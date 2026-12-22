@@ -12,13 +12,6 @@ struct Vec3 {
     s32 z;
 };
 
-struct Checkpoint {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 unk6[3];
-};
-
 extern s32 gCamPitch;
 extern s32 gCamDistance;
 extern const struct Checkpoint *gLevelCheckpoints;
@@ -79,3 +72,133 @@ void camera_follow_vblank(void)
 #define KEY_BIT_L 9
 
 /* debug control of the camera, never called */
+
+void cam_path_add_point(struct Object *camera)
+{
+    struct Vec3 pos, angle;
+
+    if (bit_get(gRaceKeysPressed, KEY_BIT_SELECT) && cam_path_start()) {
+        cam_path_close_loop();
+        CAMERA(camera)->mode = 1;
+    }
+    if (bit_get(gRaceKeysPressed, KEY_BIT_L)) {
+        pos.x = camera->x;
+        pos.y = camera->y;
+        pos.z = camera->z;
+        angle.x = camera->yaw;
+        angle.y = camera->pitch;
+        angle.z = camera->roll;
+        cam_path_append(&pos, &angle);
+    }
+    if (bit_get(gRaceKeysHeld, KEY_BIT_A)) {
+        if (bit_get(gRaceKeysHeld, KEY_BIT_UP))
+            camera->y += 0x100;
+        if (bit_get(gRaceKeysHeld, KEY_BIT_DOWN))
+            camera->y -= 0x100;
+        if (bit_get(gRaceKeysHeld, KEY_BIT_LEFT)) {
+            camera->x += (s16)cos_fx(camera->pitch) >> 2;
+            camera->z -= (s16)sin_fx(camera->pitch) >> 2;
+        }
+        if (bit_get(gRaceKeysHeld, KEY_BIT_RIGHT)) {
+            camera->x -= (s16)cos_fx(camera->pitch) >> 2;
+            camera->z += (s16)sin_fx(camera->pitch) >> 2;
+        }
+    } else if (bit_get(gRaceKeysHeld, KEY_BIT_B)) {
+        if (bit_get(gRaceKeysHeld, KEY_BIT_UP)) {
+            camera->yaw += 0x80;
+            if (camera->yaw > 0x2000)
+                camera->yaw = 0x2000;
+        }
+        if (bit_get(gRaceKeysHeld, KEY_BIT_DOWN)) {
+            camera->yaw -= 0x80;
+            if (camera->yaw < -0x2000)
+                camera->yaw = -0x2000;
+        }
+        if (bit_get(gRaceKeysHeld, KEY_BIT_LEFT))
+            camera->pitch += 0x200;
+        if (bit_get(gRaceKeysHeld, KEY_BIT_RIGHT))
+            camera->pitch -= 0x200;
+    } else {
+        if (bit_get(gRaceKeysHeld, KEY_BIT_UP)) {
+            camera->x += (s16)sin_fx(camera->pitch) >> 2;
+            camera->z += (s16)cos_fx(camera->pitch) >> 2;
+        }
+        if (bit_get(gRaceKeysHeld, KEY_BIT_DOWN)) {
+            camera->x -= (s16)sin_fx(camera->pitch) >> 2;
+            camera->z -= (s16)cos_fx(camera->pitch) >> 2;
+        }
+        if (bit_get(gRaceKeysHeld, KEY_BIT_LEFT))
+            camera->pitch += 0x200;
+        if (bit_get(gRaceKeysHeld, KEY_BIT_RIGHT))
+            camera->pitch -= 0x200;
+    }
+    if (bit_get(gRaceKeysPressed, KEY_BIT_R))
+        cam_path_count_down_stub();
+}
+
+void camera_race_start(s32 phase)
+{
+    struct Object *camera, *racer;
+    struct Vec3 pos, angle;
+    const void *path;
+    s32 i;
+
+    switch (phase) {
+    case 0:
+        CAMERA(gCamera)->mode = 0;
+        break;
+    case 1:
+        if (gGameSetup.sky == 1 || gGameSetup.sky == 4)
+            path = gLevelHeaders[gGameSetup.level].unk44[5];
+        else if (gGameSetup.sky == 0 || gGameSetup.sky == 3)
+            path = gLevelHeaders[gGameSetup.level].unk44[4];
+        else
+            path = gLevelHeaders[gGameSetup.level].unk44[4];
+        cam_path_load(path);
+        CAMERA(gCamera)->mode = 1;
+        break;
+    case 2:
+        camera = gCamera;
+        camera->yaw = 0;
+        camera->pitch = gRacerObjects[gLocalPlayerIndex]->pitch;
+        camera->roll = 0;
+        CAMERA(camera)->unk0 = 0;
+        for (i = 0; i < 12; i++)
+            camera_chase(camera, gRacerObjects[gLocalPlayerIndex]);
+        CAMERA(camera)->unk8 |= 1;
+        CAMERA(camera)->mode = 1;
+        cam_path_clear();
+        for (i = 0; i < 9; i++)
+            cam_path_append(&gRaceStartCamLook[i], &gRaceStartCamPos[i]);
+        racer = gRacerObjects[gLocalPlayerIndex];
+        pos.x = (((s16)cos_fx(racer->pitch) * (camera->x - racer->x)) >> 12)
+              - (((s16)sin_fx(racer->pitch) * (camera->z - racer->z)) >> 12);
+        pos.y = camera->y - racer->y;
+        pos.z = (((s16)cos_fx(racer->pitch) * (camera->z - racer->z)) >> 12)
+              + (((s16)sin_fx(racer->pitch) * (camera->x - racer->x)) >> 12);
+        angle.x = camera->yaw;
+        angle.y = angle.z = 0;
+        cam_path_append(&pos, &angle);
+        cam_path_append(&pos, &angle);
+        CAMERA(camera)->mode = 2;
+        cam_path_start();
+        break;
+    case 3:
+        CAMERA(gCamera)->mode = 3;
+        break;
+    case 4:
+        CAMERA(gCamera)->mode = 4;
+        break;
+    case 5:
+        CAMERA(gCamera)->mode = 5;
+        break;
+    case 6:
+        CAMERA(gCamera)->mode = 6;
+        break;
+    case 7:
+        CAMERA(gCamera)->mode = 7;
+        gSpectateRacer = gLocalPlayerIndex;
+        gSpectateTimer = 240;
+        break;
+    }
+}

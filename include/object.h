@@ -106,7 +106,7 @@ struct Sprite {
     /* 0C */ u16 scaleY;
     /* 0E */ u16 unkE;
     /* 10 */ const u16 *palette;
-    /* 14 */ const void *gfx;
+    /* 14 */ const u8 *gfx;
 };
 
 struct SpriteInfo {
@@ -133,7 +133,10 @@ struct GameSetup {
     /* 004 */ s16 character[8];
     /* 014 */ u8 unk14[2];
     /* 016 */ s8 startPlace[8];
-    /* 01E */ u16 course;
+#ifdef VERSION_PROTO
+    u8 unk1E[0x62];
+#endif
+    /* 01E */ u16 course;       /* from here on 0x64 more in the prototype */
     /* 020 */ s16 level;
     /* 022 */ s16 racerCount;
     /* 024 */ s32 phase;
@@ -146,12 +149,18 @@ struct GameSetup {
         s32 unk0;
         s32 lapMarks[9];
     } racer[8];
+#ifdef VERSION_PROTO
+    s32 unk1F0;
+#endif
     /* 18C */ s32 clock;
     /* 190 */ s32 coins;          /* silver coins taken; bit 5: the counter is out of date */
     /* 194 */ s32 letters;       /* KONG letters taken, a bit each */
     /* 198 */ u16 unk198;       /* two times of the record */
     /* 19A */ u16 unk19A;
     /* 19C */ s32 unk19C;
+#ifdef VERSION_PROTO
+    s32 unk208;
+#endif
     /* 1A0 */ u8 raceNumber;    /* "RACE n/m" */
     /* 1A1 */ u8 raceCount;
 };
@@ -172,8 +181,12 @@ struct CameraData {
 
 /* Settings of the race, from the front end */
 struct RaceParams {
-    /* 00 */ s32 unk0[2];
+    /* 00 */ s32 course;
+    /* 04 */ s32 racerCount;
     /* 08 */ s32 character[8];
+    /* 28 */ s32 startPlace[8];
+    /* 48 */ s32 unk48[2];
+    /* 50 */ s32 mode;          /* 0 as set before */
 };
 
 static inline s32 bit_get(u32 flags, s32 bit)
@@ -227,7 +240,9 @@ extern void obj_update_sweep_box(struct Object *obj) IWRAM_CODE;
 s32 spr_get_info(s32 count);
 void spr_free_chain(s32 sprite);
 
-extern s32 sin_fx(s32 angle) IWRAM_CODE;
-extern s32 cos_fx(s32 angle) IWRAM_CODE;
+/* no side effects: the compiler may move the calls */
+#define MATH_CODE __attribute__((long_call, const))
+extern s32 sin_fx(s32 angle) MATH_CODE;
+extern s32 cos_fx(s32 angle) MATH_CODE;
 
 #endif

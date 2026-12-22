@@ -4,6 +4,11 @@
 /* Items of the racers and the objects they fire */
 #include "types.h"
 #include "object.h"
+#include "gamesfx.h"
+
+/* No side effects: the compiler may move and merge the calls */
+extern s32 sin_fx(s32 angle) __attribute__((long_call, const));
+extern s32 cos_fx(s32 angle) __attribute__((long_call, const));
 
 /* RacerItems.item */
 #define ITEM_NONE 0
@@ -70,6 +75,74 @@ struct BossShot {
 };
 #define BOSS_SHOT(obj) ((struct BossShot *)(obj)->data)
 
+/* Object.data of a red zinger */
+struct RedZinger {
+    /* 00 */ s32 state;         /* 1 has caught a computer racer, 2 a player, 3 explodes */
+    /* 04 */ s32 timer;
+    /* 08 */ s32 owner;         /* racer who fired it */
+    /* 0C */ s32 victim;
+    /* 10 */ s32 speed;
+    /* 14 */ s32 unk14[2];
+    /* 1C */ s32 unk1C;         /* 0x800: silent */
+    /* 20 */ s32 flySfx;        /* handles */
+    /* 24 */ s32 sfx2;
+    /* 28 */ s32 catchSfx;
+    /* 2C */ s32 buzzSfx;
+    /* 30 */ s32 distance;      /* 0x10000: silent */
+    /* 34 */ s32 id;
+};
+#define RED_ZINGER(obj) ((struct RedZinger *)(obj)->data)
+
+/* Object.data of a blue zinger */
+struct BlueZinger {
+    /* 00 */ s32 state;         /* 4 explodes */
+    /* 04 */ s32 timer;
+    /* 08 */ s32 owner;
+    /* 0C */ s32 victim;
+    /* 10 */ s32 speed;
+    /* 14 */ s32 unk14[2];
+    /* 1C */ s32 unk1C;
+    /* 20 */ s32 unk20;
+    /* 24 */ s32 flySfx;
+    /* 28 */ s32 sfx2;
+    /* 2C */ s32 catchSfx;
+    /* 30 */ s32 unk30;
+    /* 34 */ s32 buzzSfx;
+    /* 38 */ s32 distance;
+    /* 3C */ s32 id;
+};
+#define BLUE_ZINGER(obj) ((struct BlueZinger *)(obj)->data)
+
+/* Object.data of a yellow zinger */
+struct YellowZinger {
+    /* 00 */ s32 state;         /* 2 explodes */
+    /* 04 */ s32 timer;
+    /* 08 */ s32 owner;
+    /* 0C */ s32 angle;
+    /* 10 */ s32 x;             /* centre of the wobbling path */
+    /* 14 */ s32 y;
+    /* 18 */ s32 z;
+    /* 1C */ s32 radius[3];
+    /* 28 */ s32 frequency[3];
+    /* 34 */ s32 wobble;
+    /* 38 */ s32 buzzSfx;
+    /* 3C */ s32 distance;
+    /* 40 */ s32 id;
+    /* 44 */ u32 gridX;
+    /* 48 */ u32 gridZ;
+    /* 4C */ s32 hits;          /* pellets it still takes */
+    /* 50 */ s32 unk50;
+};
+#define YELLOW_ZINGER(obj) ((struct YellowZinger *)(obj)->data)
+
+extern s32 gRedZingerNextId;
+extern s32 gRedZingerBuzzOwner;     /* id of the zinger heard, -1 none */
+extern s32 gBlueZingerNextId;
+extern s32 gBlueZingerBuzzOwner;
+extern struct Object *gYellowZingers[10];   /* oldest first */
+extern s32 gYellowZingerCount;
+extern s32 gYellowZingerNextId;
+
 /* Chances of the items in percent, [item * 8 + item level of the racer] */
 typedef s32 ItemOdds[ITEM_KINDS * 8];
 
@@ -95,13 +168,13 @@ extern const s32 gBossShotHitVolume[8];
 extern const s32 gBossShotHitPitch[8];
 extern const s32 gBossShotHitSounds[8];
 
+void destroy_red_zinger(struct Object *obj, struct Object *other);
+void destroy_blue_zinger(struct Object *obj, struct Object *other);
+void destroy_yellow_zinger(struct Object *obj, struct Object *other);
 void yellow_zinger_reset(void);
 void red_zinger_buzz_reset(void);
 void blue_zinger_buzz_reset(void);
 void bossweapon_reset(void);
-
-extern void gamesfx_stop(s32 *handle);
-extern s32 sfx_doppler(struct Object *listener, struct Object *source, s32 pitch);
 
 s32 weapon_launch(struct Object *obj);
 s32 weapon_fire_red_zinger(struct Object *obj);

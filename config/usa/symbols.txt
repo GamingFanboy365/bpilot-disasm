@@ -69,6 +69,7 @@ ovl_a:0x03004134       race_draw_view_a                 # renderer A: from the c
 0x08000930             hdma_slot_start                  # aborts the channel, sets it up for H-blank copies (0xA260) and copies the first line by hand
 0x08000980             spr_build_oam_parts              # turns a frame's 4-byte part list into OAM entries: scaled positions, 4 loops for no/h/v/both flips
 0x08000C00             oam_shadow_put                   # appends attr0/1 and attr2 at the write pointer 0x0203B6A4
+0x08000C1C spr_build_oam_parts_end      # first byte after the code that is copied to RAM
 0x08000C20             feobj_cull_list                  # walks a linked list (+0x38), tests x,y against 4 linear bounds, calls back for those inside, splits it into visible and culled lists; copied by feobj_init
 0x08000D34 feobj_cull_list_end          # end of the code copied by feobj_init
 0x08000DF0             pal_scale_rgb                    # (src,dst,n,b,r?,g): scales each 5-bit channel by its own factor / 256

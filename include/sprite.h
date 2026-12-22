@@ -36,6 +36,15 @@ struct SprData {
     u32 anims[1];               /* offsets from the resource */
 };
 
+/* Sizes that the prototype has smaller */
+#ifdef VERSION_PROTO
+#define SPRITE_MAX 70
+#define SPR_RES_TOTAL 0xB1
+#else
+#define SPRITE_MAX 80
+#define SPR_RES_TOTAL 0xBD
+#endif
+
 #define SPR_ANIM(data, n) ((struct SprAnim *)((u8 *)(data) + (data)->anims[n]))
 
 struct OamEntry {
@@ -54,6 +63,7 @@ struct OamEntry {
 #define SPRF_REDRAW 0x4000
 #define SPRF_NEW_TILES 0x8000
 #define SPRF_SHARED_TILES 0x10000
+#define SPRF_MULTI 0x200000     /* shared tiles of more than one frame */
 #define SPRF_AFFINE 0x80000
 #define SPRF_DOUBLE_SIZE 0x100000
 
@@ -114,11 +124,11 @@ extern struct OamEntry *gOamShadow;
 extern struct OamEntry *gOamNext;
 extern struct OamEntry *gOamEnd;
 extern struct TileDma *gTileDmaList;
-extern s32 gTileDmaQueue;
+extern s32 gTileDmaCount;
 extern u32 gObjTileMap[32];
 extern u8 gObjTileBitmapMode;
 extern s32 gSprDefaultPriority;
-extern u8 gSprResShared[0xBD];
+extern u8 gSprResShared[SPR_RES_TOTAL];
 extern s16 gPalObjIds[16];
 extern u8 gPalObjRefs[16];
 extern u8 gPalObjFlags[16];
@@ -170,6 +180,8 @@ struct SprFrame *spr_anim_frame_ptr(struct SprAnim *anim, s32 frame);
 
 /* sprite.c */
 s32 spr_index(struct Sprite *spr);
+s32 spr_frame_tile(struct Sprite *spr);
+void spr_system_init(s32 count);
 void spr_default_priority_init(void);
 void spr_pool_push(struct Sprite *spr);
 void spr_pool_init(void);

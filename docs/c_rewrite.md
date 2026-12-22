@@ -39,7 +39,10 @@ Things that decide a match with GCC 3.4:
 * `>> 1` and `/ 2` differ for signed numbers: division by a constant power of two rounds towards zero (`blt`/`adds`).
 * **Tables.** The game often uses flat arrays, `[course * 2 + class]`, rather than two dimensions.
 * **Return types of others.** Declaring a called function with or without a return value changes the order in which its arguments are loaded.
+* `sin_fx`, `cos_fx`, `ram_divide` and `isqrt` are declared `__attribute__((long_call, const))`; without `const` the branches around them come out in another order (`player_hit`, `comp_hit`). `ram_atan2` is not `const`.
 * `return a >= b;` gives `movs #0`, `cmp`, `movs #1`; an `if` with two returns does not.
+* Variables declared inside each block instead of at the top of the function can decide everything (`win_draw_frame`).
+* The order in which fields are stored matters; trying the orders by script works well (`piece_init`).
 * A store through a `u8 *` makes the compiler load global pointers again, which shows the order of the statements.
 * The compiler removes calls to an empty function of the same file, so if the ROM calls one, it was in another file.
 * `sprintf` is the game's own and returns nothing: declare it `extern void sprintf(char *dst, const char *fmt, ...);`. The compiler warns about it; that is fine.
@@ -58,3 +61,4 @@ Seen while reading the code; none of them was looked for on the screen.
 * `name_entry_default` tests the three letters for 0, -1 and -1; three times -1 was probably meant.
 * `save_erase`, which nothing calls, passes the address of the buffer pointer instead of the buffer.
 * `wipe_hold_update_to` loads a scale in its case 2 and never uses it.
+* `text_icon_place` never counts up the slot it looks at, so with more than four icons it writes past the end of the array.

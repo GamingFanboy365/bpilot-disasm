@@ -66,7 +66,7 @@
 0x0300047C             gPalObjShadow                    # OBJ palettes to upload
 0x03000480             gTextWavePhase                   # text_sprite_wave_on
 0x03000484             gHeapBlockCount                  # blocks in the heap list
-0x03000488             gTileDmaCount                    # entries in gTileDmaQueue
+0x03000488             gTileDmaCount                    # entries in gTileDmaList
 0x0300048C             gTextWidth                       # text_measure
 0x03000490             gObjSerial                       # number given to each new object
 0x03000498             gLinkActive                      # byte
@@ -78,7 +78,7 @@
 0x030007B8             gOamAffineCount                  # affine sets used this frame
 0x030007C0             gMemCopyFunc                     # RAM copy of the copy routine
 0x030007C4             gSpriteGfxCount                  # entries in gSpriteGfxList
-0x030007C8             gTileDmaQueue                    # 12-byte entries, OBJ tiles to upload
+0x030007C8             gTileDmaList                     # 12-byte entries, OBJ tiles to upload
 0x030007CC             gSpriteCount                     # size of the sprite pool
 0x030007D0             gPalFade                         # state of the palette fade
 0x030007E0             gJoyHeld                         # u16

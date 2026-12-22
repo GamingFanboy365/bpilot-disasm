@@ -75,6 +75,8 @@
 0x02015288 gCamPathTime                 # s32, ticks within the segment, counts by 2
 0x0201528C gCamPathStep                 # s32, reciprocal of the segment's length
 0x020152B4 gRacerData                   # DKP 2003 0x02021E18, vote 12.90 of 21 uses
+0x020162F4 gAutopilotPointCount         # s32, points of the level's autopilot path; player_touch_booster_autopilot
+0x020162F8 gAutopilotPoints             # pointer to its 12 byte points {s16 x, y, z, ...}
 0x020162FC gTrackEdgeCells              # {u32 x, u32 z}[100], grid cells touched by each edge of the track's first list; playerInit, player_track_edges
 0x0201661C gTrackEdgeCells2             # {u32 x, u32 z}[100], the same for the second list
 0x0201693C gAiPathNodes                 # DKP 2003 0x020234A0, vote 0.99 of 3 uses
@@ -129,10 +131,27 @@
 0x02017C28 gGamesfxHold                 # DKP 2003 0x0202E424, vote 2.22 of 5 uses
 0x02017C2C gVoiceLastCharacter          # s32, who spoke last, -1 none
 0x02017C30 gVoiceRepeatTimer            # s32, frames until gVoiceLastCharacter may speak again
+0x02017C34 gBoosterBlueNext             # s32, id of the blue booster that is on, -1 none; booster_blue_set
+0x02017C38 gBoosterBlueOwner            # s32, racer it was switched on for
+0x02017C3C gBoosterAutopilotNext        # s32, the same for the autopilot boosters
+0x02017C40 gBoosterAutopilotOwner       # s32
 0x02017C44 gPlayerBossAi                # DKP 2003 0x0202E810, vote 7.82 of 9 uses
+0x02017E4C gBossPathNodes               # nodes of the boss's flight paths; ai_boss_init_2
+0x02017E50 gBossPathLinks
+0x02017E54 gBossPathHeader              # u16, first node
+0x02017E56 gBossPathCount               # s16
 0x02017E58 gBossAi                      # DKP 2003 0x0202EA14, vote 6.51 of 10 uses
+0x02018038 gCompBossPathNodes           # const struct AiPathNode *, path of the boss
+0x0201803C gCompBossPathLinks           # const struct AiPathLink *, after the nodes
+0x02018040 gCompBossPathHeader          # u16, first word of the path
+0x02018042 gCompBossPathCount           # s16, nodes in the path
+0x02018044 gRedZingerNextId             # s32, number of the next red zinger
 0x02018048 gRedZingerBuzzOwner          # DKP 2003 0x0202EC04, vote 2.03 of 4 uses
+0x0201804C gBlueZingerNextId            # s32, number of the next blue zinger
 0x02018050 gBlueZingerBuzzOwner         # DKP 2003 0x0202EC0C, vote 1.83 of 4 uses
+0x02018054 gYellowZingers               # struct Object *[10], the yellow zingers in the race, oldest first
+0x0201807C gYellowZingerCount           # s32
+0x02018080 gYellowZingerNextId          # s32, number of the next yellow zinger
 0x02018084 gItemOdds                    # DKP 2003 0x0202EC44, vote 1.06 of 2 uses
 0x02018088 gBossItemOdds                # DKP 2003 0x0202EC48, vote 1.41 of 2 uses
 0x0201808C gBossShotNextId              # s32, number of the next shot, init_bossweapon
@@ -193,7 +212,7 @@
 0x0203B610 gSprUsedCount                # sprites in use, spr_create_p / spr_free_p
 0x0203B614 gObjTileBitmapMode           # u8
 0x0203B618 gObjTileMap                  # u32[32], one bit per OBJ tile
-0x0203B698 gTileDmaQueue                # pointer
+0x0203B698 gTileDmaCount                # entries in gTileDmaList
 0x0203B69C gTileDmaList                 # pointer, 0x300 bytes, entries of the queue; tile_dma_queue, oam_dma_commit
 0x0203B6A0 gOamShadow                   # pointer
 0x0203B6A4 gOamNext                     # pointer into gOamShadow, next free entry

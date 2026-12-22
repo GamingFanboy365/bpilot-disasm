@@ -210,7 +210,7 @@ s32 link_error_box_update(void)
         gLinkLobby->text->x = x;
         gLinkLobby->text->y = y;
     }
-    if (textobj_update(gLinkLobby->text, keys, 1)) {
+    if (TEXTOBJ_UPDATE(gLinkLobby->text, keys, 1)) {
         gLinkLobby->text = NULL;
     } else if (!gLinkLobby->text->spr) {
         text_center_in_box(gLinkLobby->text->pos, gLinkLobby->text->font, gLinkLobby->left, gLinkLobby->top,

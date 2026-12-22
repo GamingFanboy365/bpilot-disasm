@@ -1,36 +1,57 @@
 # RAM variables: <address> <name>
+0x02001804 gRsprQueue
+0x02001B1C gPalSlots
 0x02001C60 gRaceResults                 # state_63_link_error, as in usa
 0x02001DCC gPlayerPads                  # usa 0x02001DCC, 12 bytes per player: held, pressed, steering, pitch
+0x02001E2C gAreaMinX
+0x02001E34 gAreaSizeX
+0x02001E38 gAreaMinZ
+0x02001E40 gAreaSizeZ
 0x02001E50 gRngA                        # usa 0x02001E4C
 0x02001E58 gRngB                        # usa 0x02001E54
 0x02001E60 gRngC                        # usa 0x02001E5C
 0x02001E68 gRaceRegs                    # usa 0x02001E64
+0x02001EBC gLevelTileAnims
 0x02001F0C gFrameCount                  # usa 0x02001F08
 0x02001F10 gRacerObjects                # usa 0x02001F0C
 0x02001F30 gCamera                      # usa 0x02001F2C
+0x02001F34 gCameraSpare
 0x02001F38 gObjProcessList              # usa 0x02001F34
 0x02001F3C gObjStaticHitList            # usa 0x02001F38
 0x02001F40 gObjVectorHitList            # usa 0x02001F3C
 0x02001F44 gObjDrawList                 # usa 0x02001F40
 0x02001F48 gObjDrawList2                # usa 0x02001F44
+0x02001F4C gObjUnusedList
+0x02001F50 gObjects
 0x0200C350 gObjFreeList                 # usa 0x0200C34C
+0x0200C354 gObjCount
 0x0200C358 gObjDeleteList               # usa 0x0200C354
 0x0200C558 gObjDeleteCount              # usa 0x0200C554
 0x0200C55C gParticles                   # usa 0x0200C558
 0x0200C560 gParticleFreeList            # usa 0x0200C55C
 0x0200C564 gParticleReservedCount       # usa 0x0200C560
 0x0200C566 gParticleFreeCount           # usa 0x0200C562
+0x0200C568 gRsprBuffer1
+0x0200C56C gRsprBuffer2
+0x0200C570 gRsprCache1
+0x0200C5F0 gRsprFirstTile
+0x0200C5F4 gRsprCache2
+0x0200C634 gRsprCache3
 0x0200C674 gSprites                     # usa 0x0200C670
 0x0200DE74 gSpriteNext                  # usa 0x0200DE70
 0x0200DF74 gSpriteFreeHead              # usa 0x0200DF70
 0x0200DF78 gSpriteFreeCount             # usa 0x0200DF74
 0x0200DF7C gAnims                       # usa 0x0200DF78
 0x0200EF7C gFadeBrightness              # usa 0x0200EF78
+0x0200EF80 gObjPalFade
 0x0200EF84 gPalDirty                    # usa 0x0200EF80
+0x0200EF88 gPalSlotCache1
+0x0200EF98 gPalSlotCache2
 0x0200EFA8 gPalBuffer                   # usa 0x0200EFA4
 0x0200F1A8 gFadeLevel                   # usa 0x0200F1A4
 0x0200F1AC gFadeStep                    # usa 0x0200F1A8
 0x0200F1B0 gFadeMode                    # usa 0x0200F1AC
+0x0200F1B4 gRacerPulse
 0x0200F914 gGhostRle                    # usa 0x0200F910
 0x0200F93C gGhostData                   # usa 0x0200F938
 0x02014D9C gGhostRecIndex               # usa 0x02014D98
@@ -42,29 +63,76 @@
 0x02014E9C gCamPath                     # usa 0x02014E98
 0x0201521C gCamPathCount                # usa 0x02015218
 0x02015220 gCamPathRead                 # usa 0x0201521C
+0x02015224 gCamPathLoop
+0x02015228 gCamPathSpline
+0x02015288 gCamPathSegment
+0x0201528C gCamPathTime
+0x02015290 gCamPathStep
 0x020152B8 gRacerData                   # 8 x 0x204 bytes, usa 0x020152B4 (0x208 bytes each); state of the planes flown by players
+0x020162D8 gAutopilotPointCount         # as in usa
+0x020162DC gAutopilotPoints             # as in usa
+0x020162E0 gTrackEdgeCells              # as in usa
+0x02016600 gTrackEdgeCells2             # as in usa
 0x02016920 gAiPathNodes                 # usa 0x0201693C
 0x02016924 gAiPathLinks                 # usa 0x02016940
 0x02016928 gAiPathHeader                # usa 0x02016944
 0x0201692A gAiPathCount                 # usa 0x02016946, s16 number of path nodes
 0x0201692C gAiRacers                    # usa 0x02016948
 0x020173EC gCamPitch                    # usa 0x02017408
+0x020173F0 gCamDistance                 # as in usa
+0x020173F4 gLevelCheckpoints            # as in usa
+0x0201740C gHudClock
 0x0201741C gHudClockSprites             # usa 0x02017440
+0x02017420 gHudCoins
 0x02017444 gPauseState                  # usa 0x02017468
+0x02017450 gIntroPlaneZoom
 0x02017454 gGameSetup                   # usa 0x02017478
+0x02017664 gPlayerKeysHeld
+0x0201766C gPlayerKeysPressed
+0x02017674 gPlayerRacePhase
 0x02017684 gLocalPlayerIndex            # usa 0x0201763C
+0x02017688 gRacePlayerCount
+0x0201768C gInputPressed
+0x0201768E gInputHeld
+0x02017690 gRaceInputDelay
+0x02017694 gPausePlayer
 0x02017698 gSoundVolume                 # usa 0x02017660
 0x020176AC gMusicJingleOn               # usa 0x02017674
 0x020176B0 gMusicJingleTimer            # usa 0x02017678
 0x020176B4 gMusicResumeSong             # usa 0x0201767C
+0x020176B8 gSfxVoices
+0x02017778 gSfxRequests
 0x02017B78 gSfxPendingList              # usa 0x02017B90
 0x02017B7C gSfxRequestsUsed             # usa 0x02017B94
+0x02017B80 gSfxNextHandle
+0x02017B84 gVoiceQueue
+0x02017C04 gVoiceQueueHead
+0x02017C08 gVoiceQueueCount
 0x02017C0C gGamesfxVoice                # usa 0x02017C24
 0x02017C10 gGamesfxHold                 # usa 0x02017C28
+0x02017C14 gVoiceLastCharacter
+0x02017C18 gVoiceRepeatTimer
+0x02017C1C gBoosterBlueNext
+0x02017C20 gBoosterBlueOwner
+0x02017C24 gBoosterAutopilotNext
+0x02017C28 gBoosterAutopilotOwner
 0x02017C2C gPlayerBossAi                # usa 0x02017C44
+0x02017E24 gBossPathNodes
+0x02017E28 gBossPathLinks
+0x02017E2C gBossPathHeader
+0x02017E2E gBossPathCount
 0x02017E30 gBossAi                      # usa 0x02017E58
+0x02018010 gCompBossPathNodes
+0x02018014 gCompBossPathLinks
+0x02018018 gCompBossPathHeader
+0x0201801A gCompBossPathCount
+0x0201801C gRedZingerNextId
 0x02018020 gRedZingerBuzzOwner          # usa 0x02018048
+0x02018024 gBlueZingerNextId
 0x02018028 gBlueZingerBuzzOwner         # usa 0x02018050
+0x0201802C gYellowZingers
+0x02018054 gYellowZingerCount
+0x02018058 gYellowZingerNextId
 0x0201805C gItemOdds                    # usa 0x02018084
 0x02018060 gBossItemOdds                # usa 0x02018088
 0x02018064 gBossShotNextId
@@ -118,9 +186,10 @@
 0x0203B5DE gLinkSafeDma                 # usa 0x0203B606
 0x0203B5E0 gSprCount                    # usa 0x0203B608
 0x0203B5E4 gSprArray                    # usa 0x0203B60C
+0x0203B5E8 gSprUsedCount
 0x0203B5EC gObjTileBitmapMode           # usa 0x0203B614
 0x0203B5F0 gObjTileMap                  # usa 0x0203B618
-0x0203B670 gTileDmaQueue                # usa 0x0203B698
+0x0203B670 gTileDmaCount                # usa 0x0203B698
 0x0203B674 gTileDmaList                 # usa 0x0203B69C
 0x0203B678 gOamShadow                   # usa 0x0203B6A0
 0x0203B67C gOamNext                     # usa 0x0203B6A4
@@ -140,6 +209,7 @@
 0x0203B772 gTextHeight                  # usa 0x0203B7A6
 0x0203B774 gTextChars                   # usa 0x0203B7A8
 0x0203B776 gLanguage                    # usa 0x0203B7AA
+0x0203B778 gTextTick
 0x0203B77C gTextWindow                  # usa 0x0203B7B0
 0x0203B780 gTextIcons                   # usa 0x0203B7B4
 0x0203B784 gBgSystem                    # usa 0x0203B7B8
@@ -188,6 +258,7 @@
 0x03004FD4 gShowBuffer                  # usa 0x03004FB8
 0x03004FD8 gDrawBuffer                  # usa 0x03004FBC
 0x03004FDC gRaceFlags                   # usa 0x03004FC0
+0x03004FE0 gRaceVblankCount
 0x03004FE4 gRaceTicks                   # usa 0x03004FC8
 0x03004FE8 gRaceKeysPressed             # usa 0x03004FCC
 0x03004FEA gRaceKeysHeld                # usa 0x03004FCE

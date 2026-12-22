@@ -1284,6 +1284,7 @@
 0x03003D78             mem_copy32                       # usa, exact
 0x03003DD4             iwram_fill16                     # usa, exact
 0x080005F8 huff_adaptive_code_end
+0x08000C1C spr_build_oam_parts_end
 0x08000D34 feobj_cull_list_end
 ovl_a:0x03003E48       ground_map_draw_rect             # usa, exact
 ovl_a:0x03003F50       horizon_columns_update_a         # usa, exact
@@ -1568,6 +1569,10 @@ ovl_b:0x03003F8C       race_draw_view_b                 # usa, exact
 0x080694A4             gObjHalfWidths                   # [12] usa 0x0806B90C, same bytes
 0x08103460             gHorizonBlocks                   # usa 0x08108888
 0x0810A680             gGroundBlocks                    # usa 0x0810FAA8
+0x0827A5C0 gCoinDigitsGfx
+0x08281B20 gCoinIconGfx
+0x08289840 gCoinDigitsPalette
+0x082898A0 gCoinIconPalette
 0x082898E0             gSpriteTable                     # usa 0x0828E0F0
 0x0828A400             gObjClassTable                   # usa 0x0828ED60
 0x0828AC18             gLevelHeaders

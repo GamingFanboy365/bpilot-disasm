@@ -290,9 +290,16 @@ def main():
     files = rest or sources()
     good = total = 0
     for p in files:
-        fs, warn = build(ver, p)
+        try:
+            fs, warn = build(ver, p)
+        except (SystemExit, subprocess.CalledProcessError) as e:
+            print('%-32s DOES NOT COMPILE\n%s' % (os.path.relpath(p, TOP), e))
+            total += 1
+            continue
         if warn:
             print(warn, file=sys.stderr)
+        if len(files) > 1:
+            print('-- ' + os.path.basename(p))
         for n, (code, rel) in fs.items():
             if n not in ver.off:
                 print('%-32s not in this build' % n)

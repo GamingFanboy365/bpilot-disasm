@@ -134,3 +134,29 @@ void weaponManager(struct Object *obj)
 done:
     RACER_ITEMS(obj)->flags &= ~ITEMF_USE;
 }
+
+/* A balloon gives an item by chance; 1 if the racer had none */
+s32 weaponAllocate(struct Object *obj)
+{
+    s32 result = 0;
+
+    if (gGameSetup.mode != 1 && !RACER_ITEMS(obj)->item && !(RACER_ITEMS(obj)->flags & ITEMF_SPINNING)) {
+        s32 item = 0;
+        s32 level = racer_item_level(obj);
+        u32 value = rng_b_u16();
+        u32 total = 0;
+        s32 i;
+
+        for (i = 0; i <= 8; i++) {
+            total += (u32)(gItemOdds[i * 8 + level] * 0x28F5C) >> 8;
+            if (value < total) {
+                item = i;
+                i = 9;
+            }
+        }
+        RACER_ITEMS(obj)->flags |= ITEMF_CHANGED;
+        RACER_ITEMS(obj)->item = item;
+        result = 1;
+    }
+    return result;
+}

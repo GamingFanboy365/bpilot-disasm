@@ -36,7 +36,8 @@ struct RacerData {
     /* 66 */ s16 flashTimer;
     /* 68 */ u8 unk68[4];
     /* 6C */ u16 letters;      /* KONG letters taken; bit 4: a letter is on its way, bit 5: it has arrived */
-    /* 6E */ u8 unk6E[6];
+    /* 6E */ u16 boosterChain; /* blue boosters touched in a row */
+    /* 70 */ s32 unk70;
     /* 74 */ s16 progress;      /* track nodes passed */
     /* 76 */ s16 trackNode;
     /* 78 */ u8 unk78;

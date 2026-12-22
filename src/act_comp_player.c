@@ -62,3 +62,30 @@ void comp_finish(struct Object *obj)
     gamesfx_stop(&RACER_INFO(obj)->engineSfx);
     RACER_INFO(obj)->flags |= RACER_FINISHED;
 }
+
+s32 comp_hit(struct Object *obj, s32 attacker, s32 spin)
+{
+    struct AiRacer *ai = &gAiRacers[RACER_INFO(obj)->index];
+    s32 hit = 0;
+    s32 gravity, time;
+
+    if (!(RACER_INFO(obj)->flags & (RACER_HIT | RACER_HIT_SPIN | RACER_INVINCIBLE))) {
+        if (!spin) {
+            RACER_INFO(obj)->flags |= RACER_HIT;
+            ai->unkB8 = 0;
+        } else {
+            RACER_INFO(obj)->flags |= RACER_HIT_SPIN;
+            gravity = -10;
+            time = (ai->minY - obj->y) * gravity;
+            time = sdiv(isqrt(time * 2) << 8, 10);
+            ai->unk118 = sdiv(0x1800000, time);
+            if (rng_b_u16() & 1)
+                ai->unk118 = -ai->unk118;
+        }
+        ai->engineState = 3;
+        hit = 1;
+    }
+    if (ai->boostState)
+        ai->boostState = 3;
+    return hit;
+}

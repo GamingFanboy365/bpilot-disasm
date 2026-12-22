@@ -5,7 +5,13 @@
 #include "types.h"
 
 #define HUD_FLAGS (1 << OBJ_SCREEN | 1)
+#ifndef VERSION_PROTO
 #define HUD_SPRITE_FLAGS (1 << OBJ_SCREEN | 1 << OBJ_SPRITE | 1)
+#define FONT_BIG 3
+#else
+#define HUD_SPRITE_FLAGS HUD_FLAGS
+#define FONT_BIG 2
+#endif
 
 /* Object.data of a message shown for some time */
 struct HudTimerData {

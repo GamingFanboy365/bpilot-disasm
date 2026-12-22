@@ -3,6 +3,8 @@
 #include "main.h"
 #include "game.h"
 #include "animation.h"
+#include "gamesfx.h"
+#include "act_race_monitor.h"
 #include "act_hud.h"
 
 #define FONT_BIG 3
@@ -41,7 +43,6 @@ extern void *memcpy(void *dst, const void *src, unsigned long size);
 extern const char gStrHudLapDigit[3] __attribute__((aligned(4)));
 extern const char gStrSpace[];
 
-extern s32 gamesfx_play(s32 sfx, s32 volume, s32 pitch, s32 loop, s32 a, s32 b);
 void act_hud_credits(struct Object *obj);
 
 void init_hud_wrongway(struct Object *obj)

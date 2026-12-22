@@ -38,7 +38,7 @@ struct PulseColor {
 /* A palette going back and forth between two sets of colours, 6.10 fixed point */
 struct RacerPulse {
     /* 00 */ s32 unk0;
-    /* 04 */ u32 phase;
+    /* 04 */ s32 phase;
     /* 08 */ s32 speed;
     /* 0C */ struct PulseColor colors[16];
     /* CC */ u16 palette[16];

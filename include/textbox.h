@@ -151,7 +151,13 @@ s32 textobj_next_page(struct TextObj *obj);
 struct TextObj *textobj_create_str(const u8 *str, u32 font, s32 x, s32 y);
 struct TextObj *textobj_create(s32 text, s32 x, s32 y, u32 font);
 void textobj_finish(struct TextObj *obj, struct Font *font);
+#ifdef VERSION_PROTO            /* no typing sound yet */
+s32 textobj_update(struct TextObj *obj, u16 keys);
+#define TEXTOBJ_UPDATE(obj, keys, sound) textobj_update(obj, keys)
+#else
 s32 textobj_update(struct TextObj *obj, u16 keys, s32 sound);
+#define TEXTOBJ_UPDATE(obj, keys, sound) textobj_update(obj, keys, sound)
+#endif
 void text_center_in_box(const u8 *str, u32 font, s32 left, s32 top, s32 right, s32 bottom, s32 *x, s32 *y);
 struct WinFrame *speech_bubble_place(const u8 *str, s32 *x, s32 *y, s8 speaker, u32 font);
 const struct TextSpriteSize *text_find_sprite_size(s32 width, s32 height);
@@ -183,6 +189,5 @@ extern void spr_set_anim(s16 id, s32 anim, s32 frame);
 extern s32 spr_anim_once(s32 id, s32 speed);
 extern void spr_anim_loop(s32 id, s32 speed);
 extern void spr_anim_pingpong(s32 id, s32 speed);
-extern s32 spr_frame_tile(struct Sprite *spr);
 
 #endif

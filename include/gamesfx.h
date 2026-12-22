@@ -31,7 +31,9 @@ struct SfxRequest {
     /* 34 */ s32 (*pitchCallback)(void *arg);
     /* 38 */ void (*endCallback)(void *arg);
     /* 3C */ void *arg;
+#ifndef VERSION_PROTO
     /* 40 */ s32 mutesMusic;
+#endif
 };
 
 struct SfxVoice {
@@ -47,7 +49,9 @@ struct SfxVoice {
     /* 24 */ s32 (*pitchCallback)(void *arg);
     /* 28 */ void (*endCallback)(void *arg);
     /* 2C */ void *arg;
+#ifndef VERSION_PROTO
     /* 30 */ s32 mutesMusic;
+#endif
 };
 
 extern volatile struct SoundVolume gSoundVolume;
@@ -76,6 +80,8 @@ s32 sfx_volume_get(void);
 
 void sound_volume_apply(void);
 void music_play_if_changed(s32 song);
+void music_play_jingle(s32 song, s32 timer);
+void music_set_resume_song(s32 song);
 void music_request(s32 song, s32 force);
 
 s32 gamesfx_play(s32 sfx, s32 volume, s32 pitch, s32 priority, s32 timeout, s32 flags);

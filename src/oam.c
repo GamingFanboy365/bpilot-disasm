@@ -47,14 +47,14 @@ s32 oam_affine_add(u16 pa, u16 pb, u16 pc, u16 pd)
 
 void tile_dma_queue(const void *src, s32 tile, s32 size, s32 flags)
 {
-    if (gTileDmaQueue < 64) {
-        struct TileDma *p = &gTileDmaList[gTileDmaQueue];
+    if (gTileDmaCount < 64) {
+        struct TileDma *p = &gTileDmaList[gTileDmaCount];
 
         p->flags = flags;
         p->src = src;
         p->size = size;
         p->tile = tile;
-        gTileDmaQueue++;
+        gTileDmaCount++;
     }
 }
 
@@ -66,7 +66,7 @@ void oam_dma_commit(void)
     REG_DMA3->dst = (void *)OAM;
     REG_DMA3->cnt = DMA_COPY32 | 0x400 / 4;
     REG_DMA3->cnt;
-    for (i = 0; i < gTileDmaQueue; i++) {
+    for (i = 0; i < gTileDmaCount; i++) {
         const u8 *src = gTileDmaList[i].src;
         s32 tile = gTileDmaList[i].tile;
         s32 size = gTileDmaList[i].size;
@@ -93,7 +93,7 @@ void oam_dma_commit(void)
             REG_DMA3->cnt;
         }
     }
-    gTileDmaQueue = 0;
+    gTileDmaCount = 0;
 }
 
 void oam_commit_cpu(void)
@@ -101,7 +101,7 @@ void oam_commit_cpu(void)
     s32 i;
 
     CpuSet(gOamShadow, (void *)OAM, CPU_32BIT | 0x400 / 4);
-    for (i = 0; i < gTileDmaQueue; i++) {
+    for (i = 0; i < gTileDmaCount; i++) {
         const u8 *src = gTileDmaList[i].src;
         s32 tile = gTileDmaList[i].tile;
         s32 size = gTileDmaList[i].size;
@@ -122,5 +122,49 @@ void oam_commit_cpu(void)
             CpuSet(src, OBJ_TILE(tile), size >> 1);
         }
     }
-    gTileDmaQueue = 0;
+    gTileDmaCount = 0;
+}
+
+/* Queues the tiles of a frame */
+void spr_queue_tiles(struct Sprite *spr, struct SprAnim *cur, struct SprFrame *curFrame)
+{
+    s32 tile;
+    s32 count;
+    s32 *src;
+
+    if (spr->flags & SPRF_SHARED) {
+        tile = gSharedTiles[spr->sharedIndex].tile;
+        if (spr->flags & SPRF_MULTI) {
+            struct SprAnim *anim = SPR_ANIM(spr->data, spr->anim);
+            s32 n = spr->frame >> 8;
+            struct SprFrame *frame = &anim->frames[n];
+            u8 *base = (u8 *)anim + anim->frames[0].tiles;
+            u8 *p;
+
+            if (spr->flags & SPRF_TILES_RAW) {
+                s32 i;
+
+                p = base;
+                for (i = 0; i < n; i++) {
+                    u32 *head = (u32 *)((u8 *)anim + anim->frames[i].tiles);
+
+                    p += *head >> 8;
+                }
+            } else {
+                p = (u8 *)anim + frame->tiles;
+            }
+            tile += (u32)(p - base) / 32;
+        }
+    } else {
+        tile = spr->tile;
+    }
+    src = (s32 *)((u8 *)cur + curFrame->tiles);
+    if (!(spr->flags & SPRF_TILES_RAW)) {
+        count = curFrame->tileSize;
+        if (!(spr->flags & SPRF_SHARED_TILES))
+            tile_dma_queue(src, tile, count, 0);
+    } else {
+        count = *src;
+        tile_dma_queue(src, tile, count >> 8, 1);
+    }
 }
