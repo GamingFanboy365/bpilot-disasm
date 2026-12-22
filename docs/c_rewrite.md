@@ -9,6 +9,7 @@ The functions in `src/` compile to exactly the bytes of the ROM. `make c` builds
 | USA, Europe, September 2004 prototype | GCC 3.4.0 to 3.4.3, built for Windows | `-O2 -mthumb -mthumb-interwork` |
 | Voxel prototype | GCC 2.9 as in Nintendo's development kit (`agbcc`) | `-O2 -mthumb-interwork` |
 | Nintendo's EEPROM library, every build | the same GCC 2.9 | `-O -mthumb-interwork`; voxel prototype also `-fprologue-bugfix` |
+| `__muldi3` (USA, Europe, September 2004 prototype) | the same GCC 2.9 | `-O2 -mthumb-interwork` |
 
 So the compiler was changed between the voxel prototype and the September 2004 build. The same C often matches in both: `text_block_unload` gives 52 bytes with the one and 76 with the other, both identical to the ROMs.
 
@@ -39,7 +40,7 @@ About 15.7 KB of the USA release's code (5%) never was C and stays assembly, so 
 * the maths at `0x03000000`-`0x03000748`: `cos_fx` runs on into `sin_fx`, `ram_divide` jumps with `add pc`
 * `fixmul*`, `mul_hi`, `rng_below`, which switch to ARM and back inside one function
 * `dma_channel_abort`, `hdma_slot_start`, `link_checksum`, `link_transfer_intr`, and the palette loops `pal_888_to_555`, `pal_555_to_888`, `pal_888_scale_to_555`, `pal_scale_rgb`, `pal_obj_find_arm`
-* BIOS calls and libgcc, `0x08042414`-`0x080429FC` without the EEPROM library, which is C (`src/lib_eeprom.c`). `__muldi3` was C too, but does not match yet
+* BIOS calls and libgcc, `0x08042414`-`0x080429FC`, apart from the EEPROM library (`src/lib_eeprom.c`) and `__muldi3` (`src/lib_muldi3.c`), which are C
 
 * the start-up code and most of what lies below `0x08000E78`: the Huffman decoders (`huff_decode8`, `huff_decode16`, `huff_adaptive_*`), which save registers no compiler saves; `spr_build_oam_parts`, four copies of one loop with a table inside the code; `feobj_cull_list`; `rand`, `cos_lerp`, `cpu_prefetch_test`
 

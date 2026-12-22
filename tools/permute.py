@@ -47,6 +47,12 @@ def main():
     name = lambda f: os.path.join(out, f)   # noqa: E731
     subprocess.run([cbuild.PREFIX + 'gcc', '-E', '-P', '-undef', '-nostdinc', '-I', os.path.join(TOP, 'include'),
                     '-DVERSION_' + version.upper(), path, '-o', name('base.c')], check=True)
+    # (the permuter stops at one declaration of several pointers to const: one line for each)
+    with open(name('base.c')) as f:
+        source = re.sub(r'(?m)^( +)(const (?:struct \w+|\w+)) (\*[^;()=]+,[^;()=]+);$',
+                        lambda m: '\n'.join('%s%s %s;' % (m[1], m[2], x.strip()) for x in m[3].split(',')), f.read())
+    with open(name('base.c'), 'w') as f:
+        f.write(source)
     with open(name('target.s'), 'w') as f:
         f.write('\t.include "asm/macros.inc"\n\t.syntax unified\n\t.text\n\t.align 2\n\t.global %s\n%s\t.type %s, %%function\n%s'
                 % (function, '\t.arm\n' if arm else '\t.thumb\n\t.thumb_func\n', function, target(version, function)))

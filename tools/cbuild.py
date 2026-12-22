@@ -10,7 +10,7 @@ Compile C with the game's compiler and compare it with a ROM.
 Every function is placed at the address its name has in
 config/<version>/symbols.txt and compared byte for byte, pools included.
 Files named src/iwram_*.c are compiled to ARM code, all others to Thumb code.
-Files named src/lib_*.c are Nintendo's library, compiled with the old compiler for every build.
+Files named src/lib_*.c are Nintendo's and the compiler's libraries, compiled with the old compiler for every build.
 CC1 and CFLAGS can be set in the environment to try another compiler, NAMES to a
 file of extra names (lines of <version> <address> <name>).
 """
@@ -87,7 +87,7 @@ class Version:
 def compile_c(path, version, out):
     cc1, flags = GCC34_ARM if is_arm(path) else CC[version]
     if os.path.basename(path).startswith('lib_'):
-        cc1, flags = AGBCC[0], LIB[version == 'voxel']
+        cc1, flags = AGBCC[0], AGBCC[1] if 'muldi3' in path else LIB[version == 'voxel']
     cc1 = os.environ.get('CC1', os.path.join(TOP, 'build', 'gcc', cc1))
     if not os.path.exists(cc1):
         raise SystemExit('%s is missing: run tools/setup_compiler.sh' % cc1)
