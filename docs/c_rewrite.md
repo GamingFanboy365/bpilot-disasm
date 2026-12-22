@@ -94,6 +94,9 @@ Things that decide a match with GCC 3.4:
 * `if (a != 0) X; else if (b) Y; else X;` differs from `if (a == 0 && b) Y; else X;`.
 * Whether one access goes through the global (`gBossAi.x`) or through a pointer can decide the registers of a whole large function (`act_comp_boss`).
 * `(a << 1) + (b << 1)` stays as it is, `a * 2 + b * 2` becomes `(a + b) * 2`.
+* A variable updated in place keeps one register across blocks, two variables do not. A temporary inside a block is allocated apart from one of the whole function.
+* Block layout follows GCC's guesses: a `continue` counts as 56% taken, a pointer comparison 81%, `x > 0` 79%.
+* `switch` instead of `if ... else if` stops a spilled value from being carried into the cases.
 * In ARM code, registers and stack slots follow the declaration order of the variables when nothing else decides.
 * A store that is kept although a later one overwrites it means `volatile`.
 * `width * row` and `row * width` give different operand orders.

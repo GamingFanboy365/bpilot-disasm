@@ -413,4 +413,5 @@ void cup_records_draw(void)
     fe_item_draw(&gMenuState->cupRecords[2]);
     fe_item_draw(&gMenuState->cupRecords[3]);
 }
+
 #endif

@@ -1,11 +1,24 @@
 /* Cameras of the voxel prototype: race, path and flat backgrounds */
 #ifdef VERSION_VOXEL
+#include "gba.h"
 #include "voxel_object.h"
 #include "voxel_race.h"
 #include "voxel_camera.h"
 #include "voxel_track.h"
 
+#define KEY_A 1
+#define KEY_UP 0x40
+#define KEY_DOWN 0x80
+
 extern s16 gRaceLevel;
+extern struct VoxelBgSystem *gBgSystem;
+extern struct RaceMode gGameMode;
+extern u8 gLinkActive;
+extern void player_get_keys(s32 input, s32 *count, u16 **held, u16 **pressed);
+extern void camera_set_pos(s32 x, s32 y, s32 z);
+extern void camera_set_target(struct Object *obj);
+extern void camera_set_mode2(s32 mode);
+extern void camera_start(s32 mode);
 extern s32 (*gAtan2Func)(s32 y, s32 x);
 extern s32 gViewX;
 extern struct { s32 x, z, height, pitch, yaw; } gView;
@@ -20,7 +33,7 @@ extern void *heap_alloc(s32 size, u8 flags);
 void camera_reset(void)
 {
     gCamera.target = NULL;
-    gCamera.unk98 = 0xFFFF;
+    gCamera.spot = -1;
 }
 
 u16 camera_angle_to(s32 dx, s32 dz)
@@ -499,4 +512,199 @@ void camera2d_push_out(s32 x, s32 y, s32 *offX, s32 *offY)
         *offY += moveY;
     }
 }
+/* The size of a speed must be between low and high */
+#define CLAMP_SPEED(speed, low, high) \
+    if (speed >= 0) { \
+        if (speed < low) \
+            speed = low; \
+        if (speed > high) \
+            speed = high; \
+    } else { \
+        if (speed > -low) \
+            speed = -low; \
+        if (speed < -high) \
+            speed = -high; \
+    }
+
+#define ACCELERATE(speed, wanted, up, down) \
+    if (wanted >= 0) { \
+        speed += up; \
+        if (speed > wanted) \
+            speed = wanted; \
+    } else { \
+        speed -= down; \
+        if (speed < wanted) \
+            speed = wanted; \
+    }
+
+#define STOP_AT_EDGES() \
+    if (gCamera.speedX >= 0) { \
+        if ((gCamera.viewX >> 8) + 240 > gBgSystem->width) \
+            gCamera.speedX = 0; \
+    } else { \
+        if (gCamera.viewX < 0) \
+            gCamera.speedX = 0; \
+    } \
+    if (gCamera.speedY >= 0) { \
+        if ((gCamera.viewY >> 8) + 160 > gBgSystem->height) \
+            gCamera.speedY = 0; \
+    } else { \
+        if (gCamera.viewY < 0) \
+            gCamera.speedY = 0; \
+    }
+
+void camera2d_update(void)
+{
+    s32 wantX, wantY;
+    s32 x, y, halfHeight, i;
+    u32 mode;
+
+    gCamera.oldViewX = gCamera.viewX;
+    gCamera.oldViewY = gCamera.viewY;
+    switch (gCamera.mode) {
+    case 2:
+    case 3:
+        if (gCamera.follow != 5 && gCamera.follow != 7) {
+            gCamera.centreX = gCamera.target->x;
+            gCamera.centreY = gCamera.target->y;
+        }
+        break;
+    }
+    mode = gCamera.mode;
+    halfHeight = 80;
+    if (mode == 3)
+        halfHeight = 98;
+    x = gCamera.centreX >> 8;
+    y = gCamera.centreY >> 8;
+    switch (gCamera.mode) {
+    case 1:
+    case 2:
+    case 3: {
+        s32 dx, dy, speedX, speedY;
+        s32 rate = 0x20;
+        s32 accel = 0x40;
+        s32 maxX = 0x580;
+        s32 maxY = 0x600;
+        s32 offX, offY, leftX, leftY;
+
+        if (gCamera.follow == 7)
+            halfHeight = 80;
+        offX = gCamera.offsetX;
+        offY = gCamera.offsetY;
+        x -= 120;
+        x += offX;
+        wantX = x << 8;
+        wantY = (y - halfHeight + offY) << 8;
+        if ((wantX >> 8) + 240 >= gBgSystem->width)
+            wantX = (gBgSystem->width - 240) << 8;
+        if ((wantY >> 8) + 160 >= gBgSystem->height)
+            wantY = (gBgSystem->height - 160) << 8;
+        if (wantX < 0)
+            wantX = 0;
+        if (wantY < 0)
+            wantY = 0;
+        if (gCamera.init == 1) {
+            gCamera.viewX = wantX;
+            gCamera.viewY = wantY;
+            gCamera.oldViewX = wantX;
+            gCamera.oldViewY = wantY;
+            gCamera.speedX = 0;
+            gCamera.speedY = 0;
+        } else {
+            camera2d_push_out(gCamera.wantedX, gCamera.wantedY, &wantX, &wantY);
+        }
+        gCamera.wantedX = wantX;
+        gCamera.wantedY = wantY;
+        dx = (wantX - gCamera.viewX) >> 8;
+        dy = (wantY - gCamera.viewY) >> 8;
+        speedX = dx * rate;
+        speedY = dy * rate;
+        CLAMP_SPEED(speedX, 20, maxX);
+        CLAMP_SPEED(speedY, 20, maxY);
+        ACCELERATE(gCamera.speedX, speedX, 0x40, accel);
+        ACCELERATE(gCamera.speedY, speedY, 0x40, accel);
+        STOP_AT_EDGES();
+        if (gCamera.follow == 6) {
+            gCamera.speedX = 0;
+            gCamera.speedY = 0;
+        } else if (gCamera.init == 2) {
+            gCamera.viewX += gCamera.speedX;
+            gCamera.viewY += gCamera.speedY;
+            leftX = (wantX - gCamera.viewX) ^ dx;
+            leftY = ((wantY - gCamera.viewY) >> 8) ^ dy;
+            if (leftX < 0)
+                gCamera.viewX = wantX;
+            if (leftY < 0)
+                gCamera.viewY = wantY;
+        } else {
+            gCamera.viewX = wantX;
+            gCamera.viewY = wantY;
+        }
+        break;
+    }
+    case 5: {
+        s32 dx, dy, speedX, speedY, leftX, leftY;
+        s32 toX, toY;
+        s32 stopped = 0;
+
+        toX = (x - 120) << 8;
+        toY = (y - halfHeight) << 8;
+        if (gCamera.init == 1) {
+            gCamera.viewX = toX;
+            gCamera.viewY = toY;
+            gCamera.speedX = stopped;
+            gCamera.speedY = stopped;
+        }
+        dx = (toX - gCamera.viewX) >> 8;
+        dy = (toY - gCamera.viewY) >> 8;
+        speedX = dx * 16;
+        speedY = dy * 16;
+        CLAMP_SPEED(speedX, 16, 0x400);
+        CLAMP_SPEED(speedY, 16, 0x400);
+        ACCELERATE(gCamera.speedX, speedX, 16, 16);
+        ACCELERATE(gCamera.speedY, speedY, 16, 16);
+        STOP_AT_EDGES();
+        gCamera.viewX += gCamera.speedX;
+        gCamera.viewY += gCamera.speedY;
+        leftX = (toX - gCamera.viewX) ^ dx;
+        leftY = ((toY - gCamera.viewY) >> 8) ^ dy;
+        if (leftX < 0)
+            gCamera.viewX = toX;
+        if (leftY < 0)
+            gCamera.viewY = toY;
+        break;
+    }
+    }
+    if ((gCamera.viewX >> 8) + 240 >= gBgSystem->width)
+        gCamera.viewX = (gBgSystem->width - 240) << 8;
+    if ((gCamera.viewY >> 8) + 160 >= gBgSystem->height)
+        gCamera.viewY = (gBgSystem->height - 160) << 8;
+    if (gCamera.viewX < 0)
+        gCamera.viewX = 0;
+    if (gCamera.viewY < 0)
+        gCamera.viewY = 0;
+    for (i = 0; i < 4; i++) {
+        struct VoxelBgLayer *layer = &gBgSystem->layers[i];
+
+        if (!(layer->flags & BGL_NONE)) {
+            layer->scrollX = gCamera.viewX * layer->scrollRate >> 16;
+            layer->scrollY = gCamera.viewY * layer->scrollRate >> 16;
+            layer->scrollX += layer->offsetX + (layer->moveX >> 8);
+            layer->scrollY += layer->offsetY + (layer->moveY >> 8);
+            if (gCamera.init == 1) {
+                layer->shownX = layer->scrollX + 0x100;
+                layer->shownY = layer->scrollY;
+                layer->flags |= BGL_REDRAW;
+            }
+        }
+    }
+    if (gBgSystem->mainLayer == -1) {
+        gBgSystem->screenX = 0;
+        gBgSystem->screenY = 0;
+    } else {
+        gBgSystem->screenX = gBgSystem->layers[gBgSystem->mainLayer].scrollX;
+        gBgSystem->screenY = gBgSystem->layers[gBgSystem->mainLayer].scrollY;
+    }
+}
+
 #endif

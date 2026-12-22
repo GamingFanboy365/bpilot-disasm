@@ -669,4 +669,5 @@ void race_flyby_key_skip(void)
         }
     }
 }
+
 #endif

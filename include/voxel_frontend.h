@@ -172,7 +172,7 @@ struct Fe {
     /* 0034 */ s32 actionWait[4];
     /* 0044 */ u8 repeat;       /* frames until a held key counts again */
     /* 0048 */ s32 heldSide;    /* LEFT or RIGHT is held */
-    /* 004C */ s32 action[4];   /* 1 up, 2 down, 3 left, 4 right, 5 A, 6 START, 7 B, 8 SELECT */
+    /* 004C */ u32 action[4];   /* 1 up, 2 down, 3 left, 4 right, 5 A, 6 START, 7 B, 8 SELECT */
     /* 005C */ u8 phaseNew;
     /* 0060 */ struct FePos scroll[4];
     /* 0080 */ s32 ready;       /* the slide is over */
@@ -229,12 +229,12 @@ struct Fe {
     /* 0720 */ struct FeButton characters[9];
     /* 08D0 */ struct FeItem charCursors[4];
     /* 0930 */ struct FeButton charName;
-    /* 0960 */ u8 unk960[0x10];
+    /* 0960 */ s32 charChanged[4];
     /* 0970 */ struct FeItem ratingBox;
     /* 0988 */ s32 ratingBoxY;          /* where the box is moving to */
     /* 098C */ struct FeItem ratings[3][6];
     /* 0B3C */ struct FeItem ratingHint;
-    /* 0B54 */ s32 charChosen[4];
+    /* 0B54 */ u32 charChosen[4];           /* 1 its animation plays, 2 done */
     /* 0B64 */ struct FeButton classIcons[4];
     /* 0C24 */ struct FeButton className;
     /* 0C54 */ struct FeItem classCursor;
@@ -246,8 +246,7 @@ struct Fe {
     /* 0D4C */ struct FeResultRow cups[4];
     /* 0E6C */ s16 cupScale[4];
     /* 0E74 */ s32 cupOpponentShown;
-    /* 0E78 */ struct FeButton cupTrophy;
-    /* 0EA8 */ struct FeButton cupOpponent;
+    /* 0E78 */ struct FeButton cupPictures[2];      /* the trophy or emblem, the boss */
     /* 0ED8 */ s32 cupOpponentLoop;
     /* 0EDC */ s32 cupOpponentSpeed;
     /* 0EE0 */ s32 unkEE0;
@@ -273,9 +272,11 @@ struct Fe {
     /* 1478 */ struct FeResultRow resultRows[8];
     /* 16B8 */ u8 unk16B8[0x48];
     /* 1700 */ struct FeButton resultPoints[8];
-    /* 1880 */ u8 unk1880[0x34];
+    /* 1880 */ u8 unk1880[0x30];
+    /* 18B0 */ s32 resultPart;          /* 0 times, 1 points of the race, 2 of the cup, 3 over */
     /* 18B4 */ s32 resultsWindow;
-    /* 18B8 */ u8 unk18B8[0x18DC - 0x18B8];
+    /* 18B8 */ u8 unk18B8[0x18D8 - 0x18B8];
+    /* 18D8 */ s32 cupFinished;
     /* 18DC */ struct FeItem rosettePicture;    /* trophy or rosette just won */
     /* 18F4 */ u16 rosetteColours[0x20];
     /* 1934 */ s32 rosette;             /* trophy or rosette number */
@@ -303,10 +304,10 @@ struct Fe {
     /* 1E4C */ struct FeItem walker;    /* 24.8; sprite 0xCA of the trophy page */
     /* 1E64 */ u32 walkerStep;          /* 0 walks, 1 turns, 2 turns back */
     /* 1E68 */ s32 walkerTarget;
-    /* 1E6C */ u8 unk1E6C[4];
+    /* 1E6C */ u8 shopAsking;           /* BUY or CANCEL? */
     /* 1E70 */ struct FeItem shopRows[4][3];
     /* 1F90 */ struct FeItem shopPanel;
-    /* 1FA8 */ u8 unk1FA8[4];
+    /* 1FA8 */ s8 shopRow;              /* of the cursor, 0-3 */
     /* 1FAC */ struct ShopEntry shopList[22];
     /* 20B4 */ u8 shopCount;
     /* 20B5 */ s8 shopFirst;

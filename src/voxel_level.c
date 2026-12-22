@@ -201,4 +201,5 @@ s32 level_obj_mode_flag4(s32 flags, s32 mode)
     }
     return mask & flags;
 }
+
 #endif

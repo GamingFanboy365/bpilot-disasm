@@ -718,4 +718,5 @@ s32 state_17_save_found(void)
     }
     return ret;
 }
+
 #endif

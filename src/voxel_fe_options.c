@@ -363,4 +363,5 @@ s32 state_55_options(void)
     }
     return ret;
 }
+
 #endif

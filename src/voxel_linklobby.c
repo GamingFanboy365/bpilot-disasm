@@ -486,4 +486,14 @@ void link_lobby_draw(void)
         }
     }
 }
+u16 link_keys_new_get(s32 *player)
+{
+    return gLinkKeys.playerPressed[*player];
+}
+
+u16 link_keys_get(s32 *player)
+{
+    return gLinkKeys.playerHeld[*player];
+}
+
 #endif

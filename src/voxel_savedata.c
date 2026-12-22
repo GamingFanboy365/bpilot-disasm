@@ -184,4 +184,5 @@ void save_unpack(void)
     for (i = 0; i < 16; i++)
         gSaveData.courseOrder[i] = image->courseOrder[i];
 }
+
 #endif

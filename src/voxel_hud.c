@@ -727,4 +727,5 @@ void hud_wrong_way_update(void)
         }
     }
 }
+
 #endif

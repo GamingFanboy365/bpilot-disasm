@@ -368,4 +368,5 @@ void fe_bg_scroll_update(void)
         gBgSystem->layers[i].y = gMenuState->scroll[i].y;
     }
 }
+
 #endif

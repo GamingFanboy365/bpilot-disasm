@@ -466,4 +466,5 @@ void fe_item_draw(struct FeItem *item)
     }
     sprite_draw_at(item->sprite, pos.x << 8, pos.y << 8, item->flags | 0x80);
 }
+
 #endif

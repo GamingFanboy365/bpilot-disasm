@@ -135,4 +135,5 @@ void globals_reset(void)
     pause_init();
     camera_reset();
 }
+
 #endif

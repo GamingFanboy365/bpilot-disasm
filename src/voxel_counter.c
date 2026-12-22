@@ -188,4 +188,5 @@ void counter_state_slide_out(struct Counter *obj)
     if (obj->x > 0x10DFF)
         obj_kill(obj);
 }
+
 #endif

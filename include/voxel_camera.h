@@ -45,11 +45,22 @@ struct VoxelBgSystem {
 
 /* flags of a layer */
 #define BGL_REDRAW 0x20
+#define BGL_TEXT 0x100           /* no data */
 #define BGL_NONE 0x200
 
 struct CameraNode {
     s16 x, y, z;
     s16 targetX, targetY, targetZ;
+};
+
+/* A camera of the course, for a plane between these angles within the radius */
+struct CameraSpot {
+    s16 x;
+    s16 z;
+    s16 height;
+    s16 radius;
+    s16 angleFrom;
+    s16 angleTo;                /* the same: any angle */
 };
 
 struct CameraPos {
@@ -59,7 +70,7 @@ struct CameraPos {
 struct Object;
 
 struct Camera {
-    s32 mode;
+    u32 mode;
     u32 follow;                 /* CAM_ */
     s32 init;                   /* 1: jump to the target, 2: move there */
     struct Object *target;
@@ -91,9 +102,9 @@ struct Camera {
     struct CameraNode *path;
     s32 node;
     s32 nodeFrac;
-    u16 unk98;
+    s16 spot;                   /* the one in use, -1 none */
     s16 spotCount;              /* cameras of the course */
-    struct CameraNode *spots;
+    struct CameraSpot *spots;
 };
 
 #define CAM_BEHIND 1

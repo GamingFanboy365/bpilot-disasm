@@ -19,11 +19,11 @@ struct SpotRecord {
     u16 flags;
     s16 type;
     s16 x;
-    s16 y;
     s16 z;
-    s16 targetX;
-    s16 targetY;
-    s16 targetZ;
+    s16 height;
+    s16 radius;
+    s16 angleFrom;
+    s16 angleTo;
 };
 
 #define TYPE_CAMERA_SPOT 13
@@ -348,7 +348,7 @@ s32 gate_prev(s32 gate)
 void camera_spots_init(void)
 {
     s32 size, i, type, step;
-    struct CameraNode *spots, *spot;
+    struct CameraSpot *spots, *spot;
     struct SpotRecord *r;
 
     gCamera.spots = spots = spot = mem_alloc_largest(0, &size);
@@ -357,11 +357,11 @@ void camera_spots_init(void)
         step = gObjClasses[r->type].recordSize;
         if (r->type == TYPE_CAMERA_SPOT) {
             spot->x = r->x;
-            spot->y = r->y + r->targetX;
-            spot->z = r->z;
-            spot->targetX = r->targetX;
-            spot->targetY = r->targetY;
-            spot->targetZ = r->targetZ;
+            spot->z = r->z + r->radius;
+            spot->height = r->height;
+            spot->radius = r->radius;
+            spot->angleFrom = r->angleFrom;
+            spot->angleTo = r->angleTo;
             spot++;
             gCamera.spotCount++;
         }
@@ -375,5 +375,4 @@ void camera_spots_init(void)
     }
 }
 
-/* Way from a to b along the middle of the gates */
 #endif

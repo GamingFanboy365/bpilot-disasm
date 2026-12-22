@@ -1,0 +1,429 @@
+/* Collisions: the paths of the objects during a frame are cut at the first hit, then go on */
+#include "iwram.h"
+#include "object.h"
+#include "racer.h"
+
+#define RACER_HEAVY 0x800000    /* a hit does not move it */
+
+struct Vec3 {
+    s32 x;
+    s32 y;
+    s32 z;
+};
+
+struct Contact {
+    struct Object *a;
+    struct Object *b;
+    s32 time;                   /* of the way of this frame, 0x100 = all */
+    s32 type;                   /* 1 on the way, 2 at the end */
+};
+
+typedef void (*ReactFunc)(struct Object *obj, struct Object *other, s32 rest);
+
+
+#define CLAMP(x, limit) ((x) < -(limit) ? -(limit) : (x) > (limit) ? (limit) : (x))
+
+static inline s32 info_weight(struct RacerInfo *info)
+{
+    if (info->flags & RACER_HEAVY)
+        return 0x400;
+    return info->unk50;
+}
+
+static inline s32 is_weapon(struct Object *a)
+{
+    if (a->class != 0x15 && a->class != 0x16 && a->class != 0x17 && a->class != 0x2B && a->class != 0x2C)
+        return 1;
+    return 0;
+}
+
+static inline s32 clamp(s32 x, s32 min, s32 max)
+{
+    return x < min ? min : x > max ? max : x;
+}
+
+static inline s32 clamp2(s32 x, s32 min, s32 max)
+{
+    if (x < min)
+        return min;
+    if (x > max)
+        return max;
+    return x;
+}
+
+/* the plane of a ghost touches nobody */
+static inline s32 obj_is_ghost(struct Object *obj)
+{
+    return obj->class == CLASS_PLAYER && ((struct RacerInfo *)obj->data)->isGhost != 0;
+}
+
+/* the boxes around the two ways do not touch */
+static inline s32 box_misses(s32 minX, s32 minY, s32 minZ, s32 maxX, s32 maxY, s32 maxZ, struct Object *b)
+{
+    s32 minX2 = b->minX;
+    s32 minY2 = b->minY;
+    s32 minZ2 = b->minZ;
+    s32 maxX2 = b->maxX;
+    s32 maxY2 = b->maxY;
+    s32 maxZ2 = b->maxZ;
+    if (minX < minX2 && maxX < minX2)
+        return 1;
+    if (minX > maxX2 && maxX > maxX2)
+        return 1;
+    if (minY < minY2 && maxY < minY2)
+        return 1;
+    if (minY > maxY2 && maxY > maxY2)
+        return 1;
+    if (minZ < minZ2 && maxZ < minZ2)
+        return 1;
+    return minZ > maxZ2 && maxZ > maxZ2;
+}
+
+static inline s32 may_hit(struct Object *a, struct Object *b, s32 ignore)
+{
+    if (!((struct Object *)a->unk90[0] == b) && !((struct Object *)b->unk90[0] == a) && !ignore)
+        return 1;
+    return 0;
+}
+
+/* moving sphere against a sphere at rest */
+static inline s32 sweep_sphere(struct Object *a, struct Object *b, s32 *time)
+{
+    s32 dx = (a->unk84 - b->x) >> 4;
+    s32 dy = (a->unk88 - b->y) >> 4;
+    s32 dz = (a->unk8C - b->z) >> 4;
+    s32 vx = a->speedX >> 4;
+    s32 vy = a->speedY >> 4;
+    s32 vz = a->speedZ >> 4;
+    s32 dot = (vx * dx >> 4) + (vy * dy >> 4) + (vz * dz >> 4);
+    u32 r = (a->radius + b->radius) >> 4;
+    s32 disc = (dot * dot >> 4) - ((dx * dx >> 4) + (dy * dy >> 4) + (dz * dz >> 4) - (r * r >> 4));
+    u32 t;
+    s32 hit = 0;
+
+    if (disc >= 0) {
+        t = -dot - isqrt(disc << 4);
+        if (t <= 0x10) {
+            *time = t << 4;
+            hit = 1;
+        }
+    }
+    return hit;
+}
+
+/* moving sphere against a column that starts at the ground */
+static inline s32 sweep_column(struct Object *a, struct Object *b, s32 *time)
+{
+    s32 dx = a->unk84 - b->x;
+    s32 dz = a->unk8C - b->z;
+    s32 dot = (dx * a->speedX >> 8) + (dz * a->speedZ >> 8);
+    s32 hit = 0;
+    s32 r = a->radius + b->radius;
+    s32 c = (dx * dx >> 8) + (dz * dz >> 8) - (r * r >> 8);
+    u32 t = -dot - isqrt(((dot * dot >> 8) - c) << 8);
+
+    if (t <= 0x100) {
+        if (b->height >= a->unk88 + ((s32)t * a->speedY >> 8)) {
+            *time = t;
+            hit = 1;
+        }
+    }
+    return hit;
+}
+
+
+/* two moving spheres */
+static inline s32 sweep_spheres(struct Object *a, struct Object *b, s32 *time)
+{
+    s32 ax, ay, az, bx, by, bz, qa;
+    s32 t = 0;
+    s32 hit = 0;
+    s32 r, dx, dy, dz, qb, qc, disc;
+
+    r = a->radius + b->radius;
+    r = r * r >> 8;
+    ax = a->x - a->unk84;
+    ay = a->y - a->unk88;
+    az = a->z - a->unk8C;
+    bx = b->x - b->unk84;
+    by = b->y - b->unk88;
+    bz = b->z - b->unk8C;
+    qa = ((ax * ax >> 8) - (ax * bx >> 7) + (bx * bx >> 8))
+       + ((ay * ay >> 8) - (ay * by >> 7) + (by * by >> 8))
+       + ((az * az >> 8) - (az * bz >> 7) + (bz * bz >> 8));
+    if (qa != 0) {
+        dx = b->unk84 - a->unk84;
+        dy = b->unk88 - a->unk88;
+        dz = b->unk8C - a->unk8C;
+        qb = ((dx * bx >> 7) - (dx * ax >> 7)) + ((dy * by >> 7) - (dy * ay >> 7)) + ((dz * bz >> 7) - (dz * az >> 7));
+        qc = (dx * dx >> 8) + (dy * dy >> 8) + (dz * dz >> 8) - r;
+        disc = (qb * qb >> 8) - (qa * qc >> 6);
+        if (disc > 0) {
+            t = sdiv((-qb - isqrt(disc << 8)) << 8, qa * 2);
+            if (t >= 0 && t <= 0x100) {
+                if (t <= 0)
+                    t = 1;
+                hit = 1;
+            }
+        }
+    }
+    if (!hit) {
+    if (((b->x - a->x) * (b->x - a->x) + (b->y - a->y) * (b->y - a->y) + (b->z - a->z) * (b->z - a->z)) >> 8 <= r) {
+        hit = 2;
+        t = 0x100;
+    }
+    }
+    *time = t;
+    return hit;
+}
+
+#define OBJ_BUMP(obj, rest, impulse) do { \
+    s32 roll; \
+    struct RacerInfo *info; \
+    info = (obj)->data; \
+    roll = (s16)-info->unk58; \
+    cosR = (s16)cos_fx(roll); \
+    sinR = (s16)sin_fx(roll); \
+    tx = (((obj)->speedX * cosR >> 12) + ((obj)->speedZ * sinR >> 12)) >> 1; \
+    ty = (obj)->speedY >> 1; \
+    tz = (((obj)->speedZ * cosR >> 12) - ((obj)->speedX * sinR >> 12)) >> 1; \
+    if (tx < -400) \
+        (obj)->unk48 = -400; \
+    else if (tx > 400) \
+        (obj)->unk48 = 400; \
+    else \
+        (obj)->unk48 = tx; \
+    if (ty < -400) \
+        (obj)->unk4C = -400; \
+    else if (ty > 400) \
+        (obj)->unk4C = 400; \
+    else \
+        (obj)->unk4C = ty; \
+    if (tz < -2000) \
+        (obj)->unk50 = -2000; \
+    else if (tz > 2000) \
+        (obj)->unk50 = 2000; \
+    else \
+        (obj)->unk50 = tz; \
+    (obj)->x = (obj)->unk84 + ((obj)->speedX * rest >> 8); \
+    (obj)->y = (obj)->unk88 + ((obj)->speedY * rest >> 8); \
+    (obj)->z = (obj)->unk8C + ((obj)->speedZ * rest >> 8); \
+    obj_update_sweep_box(obj); \
+    info = (obj)->data; \
+    info->flags |= 0x10000; \
+    if (impulse < -200) \
+        info->flags |= 0x20000; \
+} while (0)
+
+void obj_check_hits(void)
+{
+    struct Contact contacts[10];
+    struct Vec3 normal;
+    struct Vec3 speed;
+    s32 time;
+    s32 rest, count, tries;
+    struct Object *a, *b;
+    struct Contact *contact;
+    s32 i, best, bestTime, ignore, ghost;
+    s32 cosR;
+    s32 sinR;
+    s32 tx;
+    s32 ty;
+    s32 tz;
+
+    tries = 0;
+    rest = 0x100;
+    while (rest > 0) {
+        count = 0;
+        for (a = gObjVectorHitList; a != NULL; a = a->vectorNext) {
+            s32 minX, minY, minZ, maxX, maxY, maxZ;
+
+if (!bit_get(a->flags, OBJ_DELETED)) {
+                minX = a->minX;
+                minY = a->minY;
+                minZ = a->minZ;
+                maxX = a->maxX;
+                maxY = a->maxY;
+                maxZ = a->maxZ;
+if (is_weapon(a)) {
+for (b = gObjStaticHitList; b != NULL; b = b->staticNext) {
+s32 staticTime;
+
+if (a->gridX & b->gridX) {
+if (a->gridZ & b->gridZ) {
+                            ignore = 0;
+                            if (a->class == CLASS_COMPUTER) {
+                                if (b->class == 0x18 || b->class == 4 || b->class == 0x1B || b->class == 0x2D || b->class == 0x2E)
+                                    ignore = 1;
+                            }
+                            if (a->class == CLASS_PLAYER && ((struct RacerInfo *)a->data)->isGhost) {
+                                if (b->class == 0x2D || b->class == 0x2E)
+                                    ignore = 1;
+                            }
+if (may_hit(a, b, ignore)) {
+if (box_misses(minX, minY, minZ, maxX, maxY, maxZ, b))
+continue;
+                                    s32 hit = 0;
+
+                                    if (b->flags & (1 << OBJ_HIT_SPHERE))
+                                        hit = sweep_sphere(a, b, &staticTime);
+                                    else if (b->flags & (1 << OBJ_HIT_COLUMN))
+                                        hit = sweep_column(a, b, &staticTime);
+                                    if (hit) {
+                                        contacts[count].a = a;
+                                        contacts[count].b = b;
+                                        contacts[count].time = staticTime;
+                                        count++;
+                                    }
+}
+}
+}
+}
+}
+for (b = a->vectorNext; b != NULL; b = b->vectorNext) {
+s32 hit;
+
+if (!bit_get(b->flags, OBJ_DELETED)) {
+if ((a->gridX & b->gridX) && (a->gridZ & b->gridZ)) {
+                        ignore = 0;
+                        if (a->class == 0x2B) {
+                            if (b->class == 0x2B || b->class == 0x16 || b->class == 0x17)
+                                ignore = 1;
+                            else if (b->class == CLASS_PLAYER && ((struct RacerInfo *)b->data)->isGhost)
+                                ignore = 1;
+                        } else if (a->class == 0x2C) {
+                            if (b->class == 0x2C || b->class == 0x15 || b->class == 0x16 || b->class == 0x17
+                             || b->class == CLASS_COMPUTER || b->class == CLASS_PLAYER)
+                                ignore = 1;
+                        } else if (a->class == CLASS_PLAYER || a->class == CLASS_COMPUTER) {
+                            if (b->class == 0x2C) {
+                                ignore = 1;
+                            } else if (b->class == CLASS_PLAYER) {
+                                if (((struct RacerInfo *)a->data)->isGhost != ((struct RacerInfo *)b->data)->isGhost)
+                                    ignore = 1;
+                            } else if (((struct RacerInfo *)a->data)->isGhost) {
+                                ignore = b->class == 0x2B;
+                            }
+                        }
+if (may_hit(a, b, ignore)) {
+if (box_misses(minX, minY, minZ, maxX, maxY, maxZ, b) > 0)
+continue;
+                                hit = sweep_spheres(a, b, &time);
+                                if (!hit)
+continue;
+
+                                    contacts[count].a = a;
+                                    contacts[count].b = b;
+                                    contacts[count].time = time;
+                                    contacts[count].type = hit;
+                                    count++;
+                                }
+}
+}
+}
+}
+}
+
+        best = -1;
+        bestTime = 0x100;
+        for (i = 0; i < count; i++) {
+            contact = &contacts[i];
+            if (contact->time <= bestTime) {
+                best = i;
+                bestTime = contact->time;
+            }
+        }
+        if (best == -1) {
+            rest = 0;
+        } else {
+            contact = &contacts[best];
+            rest = rest * (0x100 - contact->time) >> 8;
+            ghost = 0;
+            if (obj_is_ghost(contact->a) || obj_is_ghost(contact->b))
+                ghost = 1;
+            for (a = gObjVectorHitList; a != NULL; a = a->vectorNext) {
+                if (obj_is_ghost(a) == ghost) {
+s32 px, py, pz, t;
+
+t = contact->time;
+px = a->unk84 + (t * (a->x - a->unk84) >> 8);
+py = a->unk88 + (t * (a->y - a->unk88) >> 8);
+pz = a->unk8C + (t * (a->z - a->unk8C) >> 8);
+a->unk84 = px;
+a->unk88 = py;
+a->unk8C = pz;
+                }
+            }
+            a = contact->a;
+            b = contact->b;
+            if ((u32)(a->class - 1) <= 1 && (u32)(b->class - 1) <= 1) {
+                s32 type, dz, dot;
+                struct RacerInfo *infoA, *infoB;
+                s32 scale = rest;
+                s32 impulseB, bounce, weightA, weightB, inverse, impulse, impulseA;
+
+                type = contact->type;
+                normal.x = b->unk84 - a->unk84;
+                normal.y = b->unk88 - a->unk88;
+                dz = b->unk8C - a->unk8C;
+                if (type == 1) {
+                    inverse = ram_divide(0x10000, a->radius + b->radius);
+                    bounce = 0xCC;
+                } else {
+                    s32 dist = normal.x * normal.x + normal.y * normal.y + dz * dz;
+                    s32 r;
+
+                    inverse = sdiv(0x10000, isqrt(dist));
+                    r = a->radius + b->radius;
+                    bounce = 0x200;
+                    r = r * r >> 8;
+                    scale = 0x100 - sdiv(dist, r);
+                }
+                normal.y = normal.y * inverse >> 8;
+                normal.z = dz * inverse >> 8;
+                infoA = a->data;
+                normal.x = normal.x * inverse >> 8;
+                infoB = b->data;
+                weightA = info_weight(infoA);
+                weightB = info_weight(infoB);
+                speed.x = a->speedX - b->speedX;
+                speed.y = a->speedY - b->speedY;
+                speed.z = a->speedZ - b->speedZ;
+                dot = (speed.x * normal.x >> 8) + (speed.y * normal.y >> 8) + (speed.z * normal.z >> 8);
+                impulse = sdiv(dot * -(bounce + 0x100), weightA + weightB);
+                if (infoA->flags & RACER_BOOST)
+                    impulse >>= 2;
+                else if (infoB->flags & RACER_BOOST)
+                    impulse >>= 2;
+                impulseA = impulse * weightA >> 8;
+                impulseB = impulse * weightB >> 8;
+infoA = a->data;
+                if (!(infoA->flags & RACER_HEAVY)) {
+                    a->speedX += impulseA * normal.x >> 8;
+                    a->speedY += impulseA * normal.y >> 8;
+                    a->speedZ += impulseA * normal.z >> 8;
+                    OBJ_BUMP(a, scale, impulse);
+                }
+                infoB = b->data;
+                if (!(infoB->flags & RACER_HEAVY)) {
+                    b->speedX -= impulseB * normal.x >> 8;
+                    b->speedY -= impulseB * normal.y >> 8;
+                    b->speedZ -= impulseB * normal.z >> 8;
+                    OBJ_BUMP(b, scale, impulse);
+                }
+            }
+            if (bit_get(a->flags, OBJ_REACT))
+                ((ReactFunc)gObjClassTable[a->class].react)(a, b, rest);
+            if (bit_get(b->flags, OBJ_REACT))
+                ((ReactFunc)gObjClassTable[b->class].react)(b, a, rest);
+            if (++tries > 10) {
+                for (a = gObjVectorHitList; a != NULL; a = a->vectorNext) {
+                    a->x = a->prevX;
+                    a->y = a->prevY;
+                    a->z = a->prevZ;
+                }
+                rest = 0;
+            }
+        }
+    }
+}

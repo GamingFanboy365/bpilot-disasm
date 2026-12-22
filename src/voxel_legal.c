@@ -149,4 +149,5 @@ void legal_wait(void)
         gLegalScreenState->timer--;
     }
 }
+
 #endif

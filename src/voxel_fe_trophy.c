@@ -733,4 +733,5 @@ s32 state_52_trophy_page(void)
     trophy_page_sprite_patrol(gMenuState->walker);
     return 0;
 }
+
 #endif

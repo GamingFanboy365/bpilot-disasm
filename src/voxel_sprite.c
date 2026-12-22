@@ -1903,4 +1903,9 @@ void sprite_oam_rotated(struct Sprite *spr, struct SpriteAnim *anim, struct Spri
     }
 }
 
+s32 sprite_res_is_shared(s32 res)
+{
+    return gSpriteSharedFlags[res] & 1;
+}
+
 #endif

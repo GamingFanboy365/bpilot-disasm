@@ -1433,6 +1433,7 @@
 0x08051208 gFmtOutOf4                   # "%.1d / 4"
 0x08051214 gFmtOutOf24                  # "%.1d / 24"
 0x08051220 gFmtShopPrice                # "%d": price of a shop item (shop_row_create)
+0x08051224 gFmtTimeBehind               # "+%d:%d": time behind the winner (results_update)
 0x0805122C             gStrUnderscore                   # [4] "_": empty letter of the name entry (name_entry_letters_draw)
 0x08051230 gFmtRaceOf                   # "%d/%d"-like format: race number and number of races of the stored cup (state_17_save_found)
 0x08051238 gLinkNamePlane               # name compared by the lobby (state_53_link_setup)

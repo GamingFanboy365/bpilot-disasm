@@ -15,6 +15,27 @@ extern void iwram_copy16(const void *src, void *dst, s32 size);
 extern void iwram_fill16(u32 value, void *dst, s32 size);
 extern void mem_copy32(const void *src, void *dst, s32 size);
 
+/* the high word of a 64-bit product. This must have been inline assembly in the
+   original as well: its high and low words are in registers that are not neighbours, which the
+   compiler never does for a long long product. */
+static inline s32 mul_high(s32 a, s32 b)
+{
+    s32 lo, hi;
+
+    __asm__("smull %0, %1, %2, %3" : "=&r" (lo), "=&r" (hi) : "r" (a), "r" (b));
+    return hi;
+}
+
+/* signed division, rounded towards zero */
+static inline s32 divide(s32 a, s32 b)
+{
+    s32 q = ram_divide(a < 0 ? -a : a, b < 0 ? -b : b);
+
+    if ((a ^ b) < 0)
+        q = -q;
+    return q;
+}
+
 /* iwram_sprite.c */
 s32 rspr_unpack_frame_vram(const u16 *frame, s32 tile);
 void rspr_upload_frames(void);

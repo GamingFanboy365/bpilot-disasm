@@ -99,4 +99,5 @@ void timesheet_draw(void)
     }
     course_records_draw(1);
 }
+
 #endif

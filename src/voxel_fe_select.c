@@ -151,4 +151,5 @@ void confirm_draw(void)
     fe_item_draw2(&gMenuState->confirmYes);
     fe_item_draw2(&gMenuState->confirmNo);
 }
+
 #endif

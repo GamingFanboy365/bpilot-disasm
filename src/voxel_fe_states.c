@@ -809,4 +809,5 @@ s32 state_58_default_name(void)
 {
     return name_entry_update(0x37);
 }
+
 #endif

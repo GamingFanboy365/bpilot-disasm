@@ -534,7 +534,7 @@ static inline s32 boss_spin(struct Object *obj, struct Pb *boss)
         } else {
             boss->hitPhase = 0;
             boss->hitNose = 0;
-            move = low - obj->y;
+            move = obj->y - low;     /* sic, not low - y */
             boss->engineState = 1;
             gPlayerBossAi.hit = 0;
             gPlayerBossAi.atTop = 0;
@@ -632,7 +632,7 @@ static inline s32 boss_climb(struct Object *obj, struct Pb *boss, struct Pad *pa
         if (pad->pitch)
             accel = boss->climbAccel;
         else
-            accel = boss->climbBrake;
+            accel = boss->climbAccel;
     } else if (diff < 0) {
         if (pad->pitch)
             accel = -boss->climbAccel;
@@ -678,7 +678,7 @@ static inline void boss_move_nose(struct Pb *boss, struct Pad *pad)
     }
     boss->noseSpeed += accel * 2;
     if (target == 0) {
-        if ((pos <= 0 && next >= 0) || ((pos > 0 || boss->noseSpeed >= 0) && next <= 0))
+        if ((pos <= 0 && next >= 0) || (pos >= 0 && next <= 0))
             next = 0;
     }
     boss->nosePos = next;
@@ -705,6 +705,7 @@ static inline void boss_roll(struct Object *obj, struct Pb *boss)
             boss->rolling = 0;
             boss->rollSpeed = 0;
             boss->rollAccel = 0;
+            next = 0;
             RACER_INFO(obj)->flags &= ~0x20;
             boss->engineState = 1;
         } else if (boss->rollAccel > 0 && roll <= 0x8000 && next >= 0x8000) {

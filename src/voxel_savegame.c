@@ -162,4 +162,5 @@ void text_language_load(s32 when)
         break;
     }
 }
+
 #endif

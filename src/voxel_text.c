@@ -960,4 +960,57 @@ s32 textobj_update(struct TextObj *obj, u16 keys)
     return 0;
 }
 
+void win_open(void)
+{
+    s32 color, bank, layer, i, n;
+    u32 size;
+    u8 *p;
+    struct TextWindow *win;
+    struct VoxelBgSystem *bg;
+    u16 *pal, *map;
+
+    gTextWindow = win = heap_alloc(sizeof(struct TextWindow), 8);
+    layer = -1;
+    bg = gBgSystem;
+    if (bg->layers[0].flags & BGL_TEXT)
+        layer = 0;
+    if (bg->layers[1].flags & BGL_TEXT)
+        layer = 1;
+    if (bg->layers[2].flags & BGL_TEXT)
+        layer = 2;
+    if (bg->layers[3].flags & BGL_TEXT)
+        layer = 3;
+    win->layer = layer;
+    win->tiles = (u8 *)VRAM;
+    win->tiles += bg->layers[layer].charBlock * 0x4000;
+    win->tiles += bg->layers[layer].baseTile * 32;
+    win->map = (u16 *)VRAM;
+    win->map += bg->layers[layer].screenBlock * 0x400;
+    bank = -1;
+    color = -1;
+    pal = gPalBgBuffer;
+    for (i = 0; i < 256; pal++, i++) {
+        if ((i & 15) != 0 && *pal == 0) {
+            bank = i >> 4;
+            color = i & 15;
+            break;
+        }
+    }
+    p = asset_load(4, 3, 0, &size);
+    for (i = 0; i < (s32)size; i++) {
+        if (*p & 0x0F)
+            *p = (*p & 0xF0) | color;
+        if (*p & 0xF0)
+            *p = (*p & 0x0F) | (color << 4);
+        p++;
+    }
+    CpuFastSet(p - size, gTextWindow->tiles, (s32)size / 4 & 0x1FFFFF);
+    heap_free(p - size);
+    map = gTextWindow->map;
+    for (n = 0; n < 0x400; n++)
+        *map++ = (bank << 12) | gBgSystem->layers[gTextWindow->layer].baseTile;
+    win_bg_enable(layer);
+    gTextWindow->palette = bank;
+}
+
 #endif

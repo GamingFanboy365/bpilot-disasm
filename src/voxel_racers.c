@@ -249,4 +249,5 @@ void race_positions_update(void)
         racers[places[i].id].rank = i;
     }
 }
+
 #endif

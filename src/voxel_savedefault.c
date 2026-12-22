@@ -80,4 +80,5 @@ void save_defaults(void)
     for (i = 0x8E; i < 0x97; i++)
         save_flag_clear(i);
 }
+
 #endif

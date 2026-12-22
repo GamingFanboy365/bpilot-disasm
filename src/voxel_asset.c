@@ -57,6 +57,13 @@ extern void codec1_unpack16(const void *src, void *dst);
 #define ASSET_SIZE(asset) (*(asset) >> 8)
 #define ALIGN4(size) ((size) + 3 & ~3)
 
+/* Size of the unpacked data, rounded up to whole words, and no buffer yet; only asset_load has it as a macro */
+#define UNPACK_BEGIN(size, data) \
+    do { \
+        size = ALIGN4(size); \
+        data = NULL; \
+    } while (0)
+
 /* The buffers of the decoders do not count as blocks */
 #define HUFF_CLOSE() (huff_close(), gHeapBlockCount -= 3)
 #define CODEC1_CLOSE() (codec1_close(), gHeapBlockCount -= 2)
@@ -262,6 +269,26 @@ void *asset_unpack(u32 *asset, s32 memflags, u32 *sizeOut)
 
     size = ALIGN4(size);
     data = NULL;
+    switch (ASSET_COMPRESSION(asset)) {
+    case COMP_NONE:
+    case COMP_NONE2:
+        data = heap_alloc(size + 4, memflags);
+        CpuSet(asset + 1, data, (size / 4 & 0x1FFFFF) | CPU_32BIT);
+        break;
+    UNPACK_CASES
+    }
+    if (sizeOut)
+        *sizeOut = size;
+    return data;
+}
+
+void *asset_load(s32 type, s32 index, s32 memflags, u32 *sizeOut)
+{
+    u32 *asset = asset_get_ptr(type, index);
+    u32 size = ASSET_SIZE(asset);
+    void *data;
+
+    UNPACK_BEGIN(size, data);
     switch (ASSET_COMPRESSION(asset)) {
     case COMP_NONE:
     case COMP_NONE2:
