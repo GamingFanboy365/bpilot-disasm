@@ -152,4 +152,5 @@ void waterfall_update(struct Object *obj)
 void scenery_anim_destroy(struct Object *obj)
 {
 }
+
 #endif

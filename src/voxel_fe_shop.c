@@ -12,7 +12,7 @@ struct ShopItem {
 
 extern const struct ShopItem gShopItems[SHOP_ITEMS];
 extern const char gFmtShopPrice[];      /* "%d" */
-extern void str_format(char *dst, const char *format, ...);
+extern void str_format(u8 *dst, const u8 *format, ...);
 extern void counter_obj_set_target(s32 counter, s32 target);
 extern void counter_obj_finish(s32 counter);
 

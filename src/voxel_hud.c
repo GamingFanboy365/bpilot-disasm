@@ -28,6 +28,7 @@ extern u32 menu_read_input(s32 player, s32 repeat);
 extern void fe_footer_create(s32 text, s32 textFrom, s32 panelFrom, s32 delay);
 
 void hud_wrong_way_update(void);
+void title_screen_update(void);
 void hud_digits_set_item(struct HudTime *item, s32 element);
 
 /* m:ss:cc; time in 1/4 frames */
@@ -726,6 +727,119 @@ void hud_wrong_way_update(void)
             gHud->wrongWay = 0;
         }
     }
+}
+
+/* The logo comes from the left, turns twice and stops; then the text appears */
+void title_screen_update(void)
+{
+    switch (gGameMode.titleStep) {
+    case 0:
+        if (gHud->logoTimer == 0) {
+            gHud->logoSpeed = 0x1C00;
+            gGameMode.titleStep++;
+        } else {
+            gHud->logoTimer--;
+        }
+        break;
+    case 1:
+        gHud->logoSpeed -= 460;
+        gHud->logoX += gHud->logoSpeed;
+        if (gHud->logoX > gHudPos[HUD_LOGO].x << 8) {
+            gHud->logoX = gHudPos[HUD_LOGO].x << 8;
+            gHud->logoTimer = 60;
+            gGameMode.titleStep++;
+        }
+        gHud->pos[HUD_LOGO].x = gHud->logoX >> 8;
+        gHud->pos[HUD_LOGO].y = gHud->logoY >> 8;
+        break;
+    case 2:
+        if (gHud->logoTimer == 0)
+            gGameMode.titleStep++;
+        else
+            gHud->logoTimer--;
+        break;
+    case 3:
+        gHud->logoSpeed += 460;
+        gHud->logoX += gHud->logoSpeed;
+        if (gHud->logoX > 0x14000) {
+            sprite_free_p(gHud->sprites[HUD_LOGO]);
+            gHud->sprites[HUD_LOGO] = sprite_create_ptr(0x106);
+            sprite_set_layer_p(gHud->sprites[HUD_LOGO], 1, 0);
+            sprite_set_pos_flags_p(gHud->sprites[HUD_LOGO], 0, 0, 0x40);
+            gHud->logoSpeed = -0x1C00;
+            gHud->logoX = 0x14000;
+            gHud->logoY = 0x3C00;
+            gHud->logoTimer = 30;
+            gGameMode.titleStep++;
+        }
+        gHud->pos[HUD_LOGO].x = gHud->logoX >> 8;
+        gHud->pos[HUD_LOGO].y = gHud->logoY >> 8;
+        break;
+    case 4:
+        if (gHud->logoTimer == 0)
+            gGameMode.titleStep++;
+        else
+            gHud->logoTimer--;
+        break;
+    case 5:
+        gHud->logoSpeed += 460;
+        gHud->logoX += gHud->logoSpeed;
+        if (gHud->logoX < gHudPos[HUD_LOGO].x << 8) {
+            gHud->logoX = gHudPos[HUD_LOGO].x << 8;
+            gHud->logoTimer = 60;
+            gGameMode.titleStep++;
+        }
+        gHud->pos[HUD_LOGO].x = gHud->logoX >> 8;
+        gHud->pos[HUD_LOGO].y = gHud->logoY >> 8;
+        break;
+    case 6:
+        if (gHud->logoTimer == 0)
+            gGameMode.titleStep++;
+        else
+            gHud->logoTimer--;
+        break;
+    case 7:
+        gHud->logoSpeed -= 460;
+        gHud->logoX += gHud->logoSpeed;
+        if (gHud->logoX < -0x5000) {
+            sprite_free_p(gHud->sprites[HUD_LOGO]);
+            gHud->sprites[HUD_LOGO] = sprite_create_ptr(0x44);
+            sprite_set_layer_p(gHud->sprites[HUD_LOGO], 1, 0);
+            sprite_set_pos_flags_p(gHud->sprites[HUD_LOGO], 0, 0, 0x40);
+            gHud->logoX = gHudPos[HUD_LOGO].x << 8;
+            gHud->logoY = -0x3200;
+            gHud->logoSpeed = 0x1300;
+            gHud->logoTimer = 30;
+            gGameMode.titleStep++;
+        }
+        gHud->pos[HUD_LOGO].x = gHud->logoX >> 8;
+        gHud->pos[HUD_LOGO].y = gHud->logoY >> 8;
+        break;
+    case 8:
+        if (gHud->logoTimer == 0)
+            gGameMode.titleStep++;
+        else
+            gHud->logoTimer--;
+        break;
+    case 9:
+        gHud->logoSpeed -= 460;
+        gHud->logoY += gHud->logoSpeed;
+        if (gHud->logoY > gHudPos[HUD_LOGO].y << 8) {
+            gHud->logoY = gHudPos[HUD_LOGO].y << 8;
+            gHud->sprites[HUD_PRESS_START]->flags &= ~0x40;
+            gGameMode.titleStep++;
+        }
+        gHud->pos[HUD_LOGO].x = gHud->logoX >> 8;
+        gHud->pos[HUD_LOGO].y = gHud->logoY >> 8;
+        break;
+    case 10:
+        text_sprite_wave_on(sprite_index(gHud->sprites[HUD_PRESS_START]));
+        break;
+    }
+    HUD_DRAW(HUD_LOGO, 0x8000);
+    HUD_DRAW(HUD_PRESS_START, 0x8000);
+    if (gGameMode.titleStep < 10)
+        gHud->sprites[HUD_PRESS_START]->flags |= 0x40;
 }
 
 #endif

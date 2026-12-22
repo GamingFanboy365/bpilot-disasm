@@ -5,6 +5,7 @@
 #include "voxel_camera.h"
 #include "voxel_object.h"
 #include "voxel_sprite.h"
+#include "voxel_frontend.h"
 
 struct RaceStateHead {
     u8 unk0[0x18];
@@ -649,6 +650,100 @@ s32 world_to_screen(s32 x, s32 y, s32 z, s32 *sx, s32 *sy)
     *sx = x;
     *sy = y;
     return 1;
+}
+
+/* Tests the planes against each other and against the lists 2-4; the
+   lists 3 and 4 are sorted by x and swept in turns to either side */
+void colliders_update(void)
+{
+    struct Collider *a, *b;
+    s32 i, j, n, go;
+
+    gColliders->hitCount = 0;
+    for (i = 0; i < gGameMode.racerCount; i++) {
+        a = gColliders->list1[i];
+        if (a && a->active) {
+            for (j = i + 1; j < gGameMode.racerCount; j++) {
+                b = gColliders->list1[j];
+                if (b && b->active && collider_overlap(a, b)) {
+                    obj_add_hit(a->obj, b->obj, b->class);
+                    obj_add_hit(b->obj, a->obj, a->class);
+                }
+            }
+            n = 0;
+            for (j = 0; n < gColliders->count2; j++) {
+                b = gColliders->list2[j];
+                if (b && b->active) {
+                    if (collider_overlap(a, b)) {
+                        obj_add_hit(a->obj, b->obj, b->class);
+                        obj_add_hit(b->obj, a->obj, a->class);
+                    }
+                    n++;
+                }
+            }
+            if (gColliders->sweeps[i].up)
+                j = gColliders->sweeps[i].first4;
+            else
+                j = gColliders->sweeps[i].last4;
+            go = 1;
+            while (go) {
+                b = gColliders->list4[j];
+                if (b && b->active && collider_overlap(a, b))
+                    obj_add_hit(a->obj, b->obj, b->class);
+                if (gColliders->sweeps[i].up) {
+                    if (b && b->active && a->maxX < b->minX) {
+                        gColliders->sweeps[i].last4 = j;
+                        go = 0;
+                    }
+                    j++;
+                    if (j >= 40)
+                        go = 0;
+                } else {
+                    if (b && b->active && a->minX > b->maxX) {
+                        gColliders->sweeps[i].first4 = j;
+                        go = 0;
+                    }
+                    j--;
+                    if (j < 0)
+                        go = 0;
+                }
+            }
+            if (gColliders->sweeps[i].up)
+                j = gColliders->sweeps[i].first3;
+            else
+                j = gColliders->sweeps[i].last3;
+            go = 1;
+            while (go) {
+                b = gColliders->list3[j];
+                if (b && b->active) {
+                    if (collider_overlap(a, b)) {
+                        obj_add_hit(a->obj, b->obj, b->class);
+                        obj_add_hit(b->obj, a->obj, a->class);
+                        b->active = 0;
+                    }
+                    n++;            /* left over from the loop above */
+                }
+                if (gColliders->sweeps[i].up) {
+                    if (b && b->active && a->maxX < b->minX) {
+                        gColliders->sweeps[i].last3 = j;
+                        go = 0;
+                    }
+                    j++;
+                    if (j >= 20)
+                        go = 0;
+                } else {
+                    if (b && b->active && a->minX > b->maxX) {
+                        gColliders->sweeps[i].first3 = j;
+                        go = 0;
+                    }
+                    j--;
+                    if (j < 0)
+                        go = 0;
+                }
+            }
+            gColliders->sweeps[i].up = !gColliders->sweeps[i].up;
+        }
+    }
 }
 
 #endif

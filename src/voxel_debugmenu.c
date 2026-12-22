@@ -67,7 +67,7 @@ extern void bg_free(void), page_open(s32 page);
 extern s32 level_is_playable(s32 level);
 extern s32 credits_reset(void);
 extern const char *level_get_name(s32 level);
-extern void str_format(char *dst, const char *format, ...);
+extern void str_format(u8 *dst, const u8 *format, ...);
 extern s16 text_create(const char *text, s32 flags);
 extern void audio_halt_tune(void), snd_stop_all(void);
 extern s32 sprite_gfx_is_loaded(s32 id);
@@ -507,4 +507,5 @@ void debug_page_view_main(void)
         oam_shadow_flush();
     }
 }
+
 #endif

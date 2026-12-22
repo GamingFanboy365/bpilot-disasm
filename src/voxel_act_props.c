@@ -493,4 +493,5 @@ struct Object *hit_list_find_other(struct Hit *hit, struct Object *obj)
     }
     return other;
 }
+
 #endif

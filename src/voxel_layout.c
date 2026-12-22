@@ -86,4 +86,5 @@ struct LayoutRecord *obj_layout_find_id(s32 id)
     }
     return NULL;
 }
+
 #endif

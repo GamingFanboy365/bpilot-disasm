@@ -3,6 +3,8 @@
 #include "gba.h"
 #include "voxel_frontend.h"
 
+#define REG_DISPCNT (*(vu16 *)0x04000000)
+
 extern u8 gLinkSafeCopy;
 extern u8 gLinkUnlockFlags[8];
 extern const u8 gLinkNamePlane[];
@@ -98,6 +100,71 @@ void timesheet_draw(void)
         }
     }
     course_records_draw(1);
+}
+s32 state_53_link_setup(void)
+{
+    s32 done = 0;
+    u32 i;
+
+    switch (gMenuState->step) {
+    case 0:
+        fe_open_page(3);
+        REG_DISPCNT &= ~0x100;
+        menu_set_background(3, 3);
+        link_start();
+        gLinkActive = 1;
+        gLinkSafeCopy = 1;
+        link_lobby_open(2, 4, gLinkNamePlane, 0);
+        gMenuState->step = 13;
+        gMenuState->unk24 = 1;
+        /* fall through */
+    case 13:
+        fe_bg_scroll_update();
+        if (link_lobby_update()) {
+            link_lobby_close();
+            gMenuState->step = 14;
+            gMenuState->unk24 = 1;
+        } else if (gMenuState->action[gGameMode.myLinkId] == 7) {
+            link_lobby_close();
+            link_stop();
+            gLinkActive = 0;
+            gLinkSafeCopy = 0;
+            fe_windows_close();
+            gMenuState->nextState = gMenuStates[gGameMode.state].backState;
+            done = 1;
+        }
+        break;
+    case 14:                    /* the unlock flags of all players together */
+        fe_bg_scroll_update();
+        if (gMenuState->unk24) {
+            link_flags_pack();
+            link_xfer_init(&gMenuState->linkXfer, 7, gGameMode.linkUnlockFlags, gMenuState->linkFlags[0],
+                gMenuState->linkFlags[1], gMenuState->linkFlags[2], gMenuState->linkFlags[3], gLinkNameFlags);
+            gMenuState->unk24 = 0;
+        }
+        if (link_xfer_update(&gMenuState->linkXfer)) {
+            for (i = 0; i < link_player_count(); i++)
+                link_flags_or(gMenuState->linkFlags[i]);
+            gMenuState->step = 15;
+            gMenuState->unk24 = 1;
+        }
+        break;
+    case 15:                    /* and the option REVERSE CONTROLS of each */
+        fe_bg_scroll_update();
+        if (gMenuState->unk24) {
+            link_xfer_init(&gMenuState->linkXfer, 4, (u8 *)&gSaveData.invertY, (u8 *)&gSaveData.invertYLink[0],
+                (u8 *)&gSaveData.invertYLink[1], (u8 *)&gSaveData.invertYLink[2], (u8 *)&gSaveData.invertYLink[3], gLinkNameInvertY);
+            gMenuState->unk24 = 0;
+        }
+        if (link_xfer_update(&gMenuState->linkXfer)) {
+            gMenuState->nextState = 1;
+            done = 1;
+        }
+        break;
+    }
+    if (done)
+        return 1;
+    return 0;
 }
 
 #endif

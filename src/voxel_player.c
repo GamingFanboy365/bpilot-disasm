@@ -984,4 +984,5 @@ s32 debug_free_move(struct Object *obj, struct Player *player)
     }
     return 0;
 }
+
 #endif

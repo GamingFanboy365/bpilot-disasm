@@ -369,4 +369,5 @@ void vec3_lerp(s32 *out, const s32 *a, const s32 *b, s32 t)
     out[1] = ((a[1] - b[1]) * t >> 8) + b[1];
     out[2] = ((a[2] - b[2]) * t >> 8) + b[2];
 }
+
 #endif

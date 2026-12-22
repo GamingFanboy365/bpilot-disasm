@@ -1573,6 +1573,7 @@ ovl_b:0x03003F8C       race_draw_view_b                 # usa, exact
 0x0827A5C0 gCoinDigitsGfx
 0x08281B20 gCoinIconGfx
 0x08283240 gPlayerLabelGfx
+0x082834F0 gParticlePalette             # as in usa
 0x08283AE0 gLifeMeterGfx
 0x082896E0 gLifeMeterPalette
 0x08289700 gLifeMeterGlowPalette

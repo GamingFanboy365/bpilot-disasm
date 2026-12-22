@@ -1908,4 +1908,27 @@ s32 sprite_res_is_shared(s32 res)
     return gSpriteSharedFlags[res] & 1;
 }
 
+s32 shared_tiles_find(s32 res)
+{
+    struct SharedTiles *p = gSharedTiles;
+    s32 i = 0;
+
+    if (p->res == res)
+        return i;
+    do {
+        p++;
+        i++;
+        if (i >= SHARED_TILES_MAX)
+            return -1;
+    } while (p->res != res);
+    return i;
+}
+
+/* Moves all OBJ tiles together; those drawn by the program (0x400) go through the heap */
+static inline void copy_words(void *src, void *dst, u32 size)
+{
+    CpuFastSet(src, dst, size >> 2);
+}
+#define OBJTILE_COPY copy_words
+
 #endif

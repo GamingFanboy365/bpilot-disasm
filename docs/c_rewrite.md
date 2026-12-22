@@ -128,3 +128,4 @@ Seen while reading the code; none of them was looked for on the screen.
 * `obj_check_hits` collects contacts in an array of ten without checking its end.
 * In a boss fight `act_tnt_barrel` tests the barrel's own state for the flags that protect a racer, where the other modes test the racer's.
 * `act_comp_player` (`0x0800ED56`) fades one of the wobble offsets with `>> 30` where the others use `>> 3`, so that one hardly fades.
+* `act_player_boss`: at the end of the fall after a hit the plane is moved by `obj->y - low`, away from the lower limit instead of back to it. This looks like a swapped sign.

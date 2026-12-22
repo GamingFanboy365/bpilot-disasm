@@ -9,9 +9,9 @@ C for functions that do the same as the ROM but do not compile to the same bytes
 | `planeControl.c` | steering, stunts, boosts and autopilot, `planeControl` | 7672 / 8372 |
 | `act_comp_player.c` | the computer's planes, `act_comp_player` | 7764 / 8260 |
 | `act_red_zinger.c` | the Fire Egg, `act_red_zinger`; only registers and a few positions differ | 2276 / 2276 |
-| `act_player_boss.c` | the player's plane in the champion fights, `act_player_boss`; **not tested** against the ROM | 8412 / 8360 |
-| `iwram_obj_check_hits.c` | collisions between objects, `obj_check_hits`; close; **not tested** | |
-| `iwram_obj_draw_all.c` | draws the sprites and polygons of all objects, `obj_draw_all`; read from the assembly, **not tested** | |
+| `act_player_boss.c` | the player's plane in the champion fights, `act_player_boss` | 8416 / 8360 |
+| `iwram_obj_check_hits.c` | collisions between objects, `obj_check_hits` | 4164 / 4152 |
+| `iwram_obj_draw_all.c` | draws the sprites of all objects and the particles, `obj_draw_all` | 7136 / 7124 |
 
 `test/` runs a draft and the function of the ROM on the same random states in the Unicorn emulator (`pip install unicorn`) and compares the calls they make and all of the memory afterwards. It needs the USA ROM and the compiler of `tools/setup_compiler.sh`:
 
@@ -20,6 +20,10 @@ python3 nonmatching/test/equiv.py nonmatching/planePlayer.c planePlayer 300
 python3 nonmatching/test/equiv.py nonmatching/planeControl.c planeControl 300
 python3 nonmatching/test/comp_player.py nonmatching/act_comp_player.c 300 0
 python3 nonmatching/test/track_edges.py nonmatching/player_track_edges.c 300
+python3 nonmatching/test/player_boss.py nonmatching/act_player_boss.c 300 0
+python3 nonmatching/test/red_zinger.py nonmatching/act_red_zinger.c 300 0
+python3 nonmatching/test/objects.py draw nonmatching/iwram_obj_draw_all.c 300 0
+python3 nonmatching/test/objects.py hits nonmatching/iwram_obj_check_hits.c 300 0
 ```
 
-No difference was found in 700 to 1500 states each for the first four files; the others have not been run. Two limits: functions of the game that these call are replaced by stand-ins, and not every branch is known to be reached. Only the USA release was tested.
+No difference was found in 700 to 3000 states each. Two limits: functions of the game that these call are replaced by stand-ins, and not every branch is known to be reached. Only the USA release was tested.

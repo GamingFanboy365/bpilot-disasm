@@ -1,3 +1,7 @@
+/* act_red_zinger (usa, 2276 bytes): NOT matching, only registers and the place of two loads differ.
+   Tested with test/red_zinger.py: no difference from the ROM on random states.
+   The scratch registers are one step out of turn from the second turn towards the victim on; reading
+   obj->z into a variable before "flew past" puts them right, but moves that load. */
 /* The red zinger follows the racer in front of the one who fired it */
 #include "racer.h"
 #ifndef WEAPON_H

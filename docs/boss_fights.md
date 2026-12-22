@@ -1,6 +1,6 @@
 # The champion fights
 
-From the USA release. The champion's plane (`act_comp_boss`), the pellets, shots and damage are matched C in `src/`. The player's plane in these fights (`act_player_boss`) is read from a draft that does not match yet, so what is said about it is less certain.
+From the USA release. The champion's plane (`act_comp_boss`), the pellets, shots and damage are matched C in `src/`. The player's plane in these fights (`act_player_boss`) is a complete draft in [`nonmatching/`](../nonmatching/README.md) that does not match yet but behaves like the ROM in tests.
 
 Both planes follow a path of nodes with a spline through the last four. They change places at marked nodes: the champion starts ahead. While ahead it fires its big shot, while behind it turns towards the player and fires pellets. The nodes decide when.
 

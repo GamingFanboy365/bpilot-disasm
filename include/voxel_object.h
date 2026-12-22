@@ -284,6 +284,20 @@ struct Object {
     } u;
 };
 
+/*
+ * The same object as a type of its own. A member of a union may overlap
+ * anything for the compiler, these may not: duel_hoop_update only matches so.
+ */
+struct PlayerObject {
+    u8 base[0x50];
+    struct Player *player;
+};
+
+struct HoopObject {
+    u8 base[0x50];
+    struct HoopData hoop;
+};
+
 struct ObjClass {
     /* 00 */ s32 unk0;
     /* 04 */ s16 sprite;        /* -1: none */

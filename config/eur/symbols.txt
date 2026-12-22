@@ -1607,6 +1607,7 @@ ovl_b:0x03003F70       race_draw_view_b                 # usa, exact
 0x08288040 gPlayerLabelGfxFrench           # "J1" to "J4": French and Spanish
 0x082882F0 gPlayerLabelGfxItalian # "G1" to "G4"
 0x082885A0 gPlayerLabelGfxGerman  # "S1" to "S4"
+0x08288850 gParticlePalette             # OBJ palette of the particles, gSpriteTable[38].palette
 0x08288E40 gLifeMeterGfx
 0x0828EA40 gLifeMeterPalette
 0x0828EA60 gLifeMeterGlowPalette

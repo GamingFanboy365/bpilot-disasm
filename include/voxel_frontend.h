@@ -43,7 +43,7 @@ struct GameMode {
     /* E5 */ u8 playerCount;
     /* E6 */ s16 racerCount;
     /* E8 */ s32 startPage;     /* or level */
-    /* EC */ s32 titleStep;
+    /* EC */ u32 titleStep;
     /* F0 */ u8 notesLeft[2];   /* red, blue */
     /* F2 */ u8 unkF2[2];
     /* F4 */ u8 linkUnlockFlags[8];
@@ -441,9 +441,9 @@ extern void save_flag_clear(s32 flag);
 extern s32 rand(s32 n);
 extern void *heap_alloc(s32 size, u8 flags);
 extern s32 heap_free(void *p);
-extern void str_format(char *dst, const char *fmt, ...);
+extern void str_format(u8 *dst, const u8 *fmt, ...);
 extern s32 time_to_frames(const void *time);
-extern void format_time(char *dst, s32 frames, s32 mode);
+extern void format_time(u8 *dst, s32 frames, s32 mode);
 extern s16 text_create_by_id(s32 text, s32 flags);
 extern s16 text_create(const char *str, s32 flags);
 extern s32 sprite_create(s16 resource);

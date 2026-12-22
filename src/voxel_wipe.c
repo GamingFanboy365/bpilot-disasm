@@ -530,4 +530,189 @@ void wipe_draw_at(struct Wipe *w, s32 x, s32 y, s32 scale, s32 window, s32 clear
     }
 }
 
+/* The shape scaled around the middle of the screen */
+/* One line of the HDMA table (two window registers) up or down */
+#define LINE_PREV(p) do { (p) -= 2; } while (0)
+#define LINE_NEXT(p) do { (p) += 2; } while (0)
+
+void wipe_draw(struct Wipe *w)
+{
+    s32 scale, step, first, rows;
+    const s16 *edges;
+    s32 pos, line, row, row2, left, right, left2, right2;
+    s16 *p;
+
+    scale = w->scale;
+    step = div(scale, 0x1000000);
+    first = w->edges[0];
+    rows = w->rows;
+    if (w->twoWindows) {
+        edges = w->edges + 4;
+        pos = first << 8;
+        p = (s16 *)&gHdmaSlots[1].draw[79 * 2];
+        line = 79;
+        while (line >= 0) {
+            row = pos >> 8;
+            if (row < 0) {
+                while (line-- >= 0) {
+                    *p = CLOSED;
+                    p[1] = CLOSED;
+                    LINE_PREV(p);
+                }
+                break;
+            }
+            if (wipe_skips(w, line)) {
+                *p = CLOSED;
+                p[1] = CLOSED;
+            } else {
+                left = edges[row * 4];
+                right = edges[row * 4 + 1];
+                left2 = edges[row * 4 + 2];
+                right2 = edges[row * 4 + 3];
+                left = (scale * left >> 16) + 120;
+                right = (scale * right >> 16) + 120;
+                left2 = (scale * left2 >> 16) + 120;
+                right2 = (scale * right2 >> 16) + 120;
+                if (left < 0) {
+                    left = 0;
+                    if (right < 0)
+                        right = 0;
+                    if (left2 < 0) {
+                        left2 = 0;
+                        if (right2 < 0)
+                            right2 = 0;
+                    }
+                }
+                if (right2 > 240) {
+                    right2 = 240;
+                    if (left2 > 240)
+                        left2 = 240;
+                    if (right > 240) {
+                        right = 240;
+                        if (left > 240)
+                            left = 240;
+                    }
+                }
+                *p = left << 8 | right;
+                p[1] = left2 << 8 | right2;
+            }
+            LINE_PREV(p);
+            pos -= step;
+            line--;
+        }
+        pos = first << 8;
+        p = (s16 *)&gHdmaSlots[1].draw[80 * 2];
+        line = 80;
+        while (line < 160) {
+            row2 = pos >> 8;
+            if (row2 >= rows) {
+                while (line++ < 160) {
+                    *p = CLOSED;
+                    p[1] = CLOSED;
+                    LINE_NEXT(p);
+                }
+                break;
+            }
+            if (wipe_skips(w, line)) {
+                *p = CLOSED;
+                p[1] = CLOSED;
+            } else {
+                left = edges[row2 * 4];
+                right = edges[row2 * 4 + 1];
+                left2 = edges[row2 * 4 + 2];
+                right2 = edges[row2 * 4 + 3];
+                left = (scale * left >> 16) + 120;
+                right = (scale * right >> 16) + 120;
+                left2 = (scale * left2 >> 16) + 120;
+                right2 = (scale * right2 >> 16) + 120;
+                if (left < 0) {
+                    left = 0;
+                    if (right < 0)
+                        right = 0;
+                    if (left2 < 0) {
+                        left2 = 0;
+                        if (right2 < 0)
+                            right2 = 0;
+                    }
+                }
+                if (right2 > 240) {
+                    right2 = 240;
+                    if (left2 > 240)
+                        left2 = 240;
+                    if (right > 240) {
+                        right = 240;
+                        if (left > 240)
+                            left = 240;
+                    }
+                }
+                *p = left << 8 | right;
+                p[1] = left2 << 8 | right2;
+            }
+            LINE_NEXT(p);
+            pos += step;
+            line++;
+        }
+    } else {
+        edges = w->edges + 2;
+        pos = first << 8;
+        p = (s16 *)&gHdmaSlots[1].draw[79 * 2];
+        line = 79;
+        while (line >= 0) {
+            row = pos >> 8;
+            if (row < 0) {
+                while (line-- >= 0) {
+                    *p = CLOSED;
+                    LINE_PREV(p);
+                }
+                break;
+            }
+            if (wipe_skips(w, line)) {
+                *p = CLOSED;
+            } else {
+                left = edges[row * 2];
+                right = edges[row * 2 + 1];
+                left = (scale * left >> 16) + 120;
+                right = (scale * right >> 16) + 120;
+                if (left < 0)
+                    left = 0;
+                if (right > 240)
+                    right = 240;
+                *p = left << 8 | right;
+            }
+            LINE_PREV(p);
+            pos -= step;
+            line--;
+        }
+        pos = first << 8;
+        p = (s16 *)&gHdmaSlots[1].draw[80 * 2];
+        line = 80;
+        while (line < 160) {
+            row2 = pos >> 8;
+            if (row2 >= rows) {
+                while (line++ < 160) {
+                    *p = CLOSED;
+                    LINE_NEXT(p);
+                }
+                break;
+            }
+            if (wipe_skips(w, line)) {
+                *p = CLOSED;
+            } else {
+                left = edges[row2 * 2];
+                right = edges[row2 * 2 + 1];
+                left = (scale * left >> 16) + 120;
+                right = (scale * right >> 16) + 120;
+                if (left < 0)
+                    left = 0;
+                if (right > 240)
+                    right = 240;
+                *p = left << 8 | right;
+            }
+            LINE_NEXT(p);
+            pos += step;
+            line++;
+        }
+    }
+}
+
 #endif

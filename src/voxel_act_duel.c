@@ -317,4 +317,42 @@ void hud_duel_head_update(struct Object *obj)
 void hud_duel_head_destroy(struct Object *obj)
 {
 }
+
+/* Who has flown through the last one has won */
+void duel_hoop_update(struct Object *obj)
+{
+    struct Object *next, *o;
+    struct PlayerObject *player;
+    s32 found;
+
+    if (obj->u.hoop.touched == 1) {
+        player = (struct PlayerObject *)obj->u.hoop.player;
+        ((struct HoopObject *)obj)->hoop.state[player->player->id] = 2;
+        next = NULL;
+        for (o = gObjWorldHead, found = 0; o; o = o->next) {
+            if (o->type != TYPE_HOOP)
+                continue;
+            next = o;
+            if (next->u.hoop.number != obj->u.hoop.number + 1)
+                continue;
+            found = 1;
+            ((struct HoopObject *)next)->hoop.state[player->player->id] = 1;
+            break;
+        }
+        if (!found) {
+            if (gGameMode.feReturn == 0) {
+                if (player->player->id == gGameMode.myLinkId)
+                    gGameMode.feReturn = 1;
+                else
+                    gGameMode.feReturn = 2;
+                gRaceState->nextMode = 0;
+                race_set_state(5);
+            }
+        } else {
+            duel_hoop_set_colour(next);
+            duel_hoop_set_colour(obj);
+        }
+    }
+}
+
 #endif

@@ -156,4 +156,5 @@ void dummy_obj_update(struct Object *obj)
 void dummy_obj_destroy(struct Object *obj)
 {
 }
+
 #endif
