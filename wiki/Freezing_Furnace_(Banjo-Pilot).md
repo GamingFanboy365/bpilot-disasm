@@ -3,6 +3,8 @@
 == In the game ==
 Races last three laps. Flown in the opposite direction, the course returns as '''Freezing Furnace R''', the first course of the Skull Cup in the Grunty GP. In [[Jiggy Challenge (Banjo-Pilot)|Jiggy Challenge]] six Jiggies are placed on the course.
 
+A [[Glowbo (Banjo-Pilot)|Glowbo]] hides here once it has been bought from Cheato: a purple one in the normal direction (5 boosters).
+
 == Origin ==
 The course is ''Frosty Feud'' from the unreleased ''Diddy Kong Pilot'' (2003 build), whose reverse version is called ''Snow Business''. Both games keep it in level slot 9. Of its 86 objects, 77 are of the same kind and at exactly the same place as in the older game, and these pieces of data are byte-identical: a background tileset, terrain polygons, intro flyby, lap checkpoints, camera path.
 
@@ -28,7 +30,7 @@ The course is ''Frosty Feud'' from the unreleased ''Diddy Kong Pilot'' (2003 bui
 |-
 | Jiggies (''silvercoin'') || 6
 |-
-| Balloon objects (''balloon'') || 1
+| Glowbos (''balloon'') || 1
 |-
 | Scenery (''static'') || 18
 |-

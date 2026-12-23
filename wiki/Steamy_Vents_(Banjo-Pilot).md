@@ -3,6 +3,8 @@
 == In the game ==
 Races last three laps. Flown in the opposite direction, the course returns as '''Steamy Vents R''', the third course of the Skull Cup in the Grunty GP. In [[Jiggy Challenge (Banjo-Pilot)|Jiggy Challenge]] six Jiggies are placed on the course.
 
+A [[Glowbo (Banjo-Pilot)|Glowbo]] hides here once it has been bought from Cheato: a green one in the normal direction (one booster that flies the plane) and a purple one in reverse (3 boosters).
+
 == Origin ==
 The course is ''Speedy Show'' from the unreleased ''Diddy Kong Pilot'' (2003 build), whose reverse version is called ''Fiery Divide''. Both games keep it in level slot 14. Of its 103 objects, 102 are of the same kind and at exactly the same place as in the older game, and these pieces of data are byte-identical: ground tiles, terrain polygons, intro flyby, lap checkpoints, camera path, autopilot path.
 
@@ -30,7 +32,7 @@ The course is ''Speedy Show'' from the unreleased ''Diddy Kong Pilot'' (2003 bui
 |-
 | Jiggies (''silvercoin'') || 6
 |-
-| Balloon objects (''balloon'') || 2
+| Glowbos (''balloon'') || 2
 |-
 | Scenery (''static'') || 21
 |-

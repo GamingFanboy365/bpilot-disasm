@@ -1,4 +1,4 @@
-/* Balloons of the time trial laps: popping one switches on a booster */
+/* Glowbos, balloons in Diddy Kong Pilot: shooting one switches on a booster. Purple for the blue ones, green for the autopilot */
 #ifdef VERSION_PROTO
 #define gamesfx_play_at_endcb gamesfx_play_endcb
 #endif

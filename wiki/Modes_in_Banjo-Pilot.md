@@ -17,10 +17,13 @@ A race against Bottles' record times on any unlocked course. Cheato sells Grunty
 === Quickrace ===
 A single race on an unlocked course.
 
+== Differences in single player ==
+The [[Computer racers in Banjo-Pilot|computer racers]] have a different top speed in each mode, from 73 percent of the normal one in the Jiggy Challenge to 107 percent in the Jinjo GP. [[Glowbo (Banjo-Pilot)|Glowbos]] are bought separately for the Grand Prix, Time Trial and Jiggy Challenge; those for the Grand Prix also appear in Quickrace.
+
 == Multiplayer ==
 Up to four players with a Game Link Cable: Grand Prix, Head to Head and Dogfight. Dogfights take place on the [[Battle maps in Banjo-Pilot|battle maps]].
 
-''Source: the game's own text.''
+''Source: the game's own text and code.''
 
 [[Category:Banjo-Pilot]]
 [[Category:Banjo-Pilot modes]]

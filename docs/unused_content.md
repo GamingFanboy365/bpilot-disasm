@@ -25,7 +25,9 @@ No level, table or code was found to use these, and none was read while each of 
 | 30, 31, 33 | further copies of the battle map frame |
 | 159, 163, 169 | minimap markers |
 
-180–183, the time record labels in other languages, are in the USA ROM, but only the European code draws them.
+180–183 (the time record labels) and 188–195 (the pause menu's questions "restart" and "quit") in other languages are in the USA ROM, but only the European code draws them.
+
+**Speeds for the Grunty GP.** `race_start` sets `raceKind` to 0 for both the Bottles and the Grunty GP. Row 1 of `gCompSpeedByClass` (0.95 of the top speed instead of 0.86) is only selected in Grunty's Time Trial, which has no computer racers, and the second column of `gBossShotSpeed` never. In the September prototype the Jinjo GP uses row 1, and row 3 is unused.
 
 **Only in the September prototype: a crocodile balloon.** Its sprite 125 is a hot-air balloon shaped like a crocodile with a crown, with a basket below. It is byte-identical to sprite 127 of *Diddy Kong Pilot* (2003), which does not use it either: in both ROMs no course places it, no code was found that asks for it, and it was not loaded while every course ran in an emulator. The released versions dropped it.
 

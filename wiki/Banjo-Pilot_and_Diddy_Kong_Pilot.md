@@ -33,6 +33,9 @@ Bottles also inherited Cranky's role as host and as the opponent of the challeng
 == Items ==
 The eight [[Items in Banjo-Pilot|items]] match one to one. Seven do the same job under a new look; the TNT Barrel became the Turbo Trainers. The chances of getting each item in single-player races are identical.
 
+== Glowbos ==
+The [[Glowbo (Banjo-Pilot)|Glowbos]] are the target balloons of ''Diddy Kong Pilot'' under a new look: shooting one opens a chain of boosters or a booster with autopilot. The balloons sway in the air and rise when a player comes near. The Glowbos stay in one place, although the game still sets the numbers for the swaying.
+
 == Sound and graphics ==
 All 28 songs of the 2003 build are in the game unchanged; six new ones were added. 195 of the 396 sound samples and 27 of the 177 entries in the sprite table are identical to ones in ''Diddy Kong Pilot''.
 

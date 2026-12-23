@@ -23,8 +23,17 @@ The player and the champion shoot at each other. Each has an energy bar, and the
 | 8 || Grunty Gallop || [[Gruntilda (Banjo-Pilot)|Gruntilda]] || Broomstick Cup || 25
 |}
 
-== Energy ==
-Each champion takes less damage than the one before. The table shows how many hits of one kind empty the energy bar.
+=== How a fight goes ===
+Both planes are carried along the same path through the arena, and the player steers around it. The champion starts ahead. At marked places on the path the two change positions:
+* While the champion is '''ahead''', it drops back or speeds up to stay at a fixed distance and fires its big shot at certain points.
+* While it is '''behind''', it turns towards the player at certain points and fires bullets.
+
+The rest of the time the champion drifts to the sides and up and down at random.
+
+A hit by anything but bullets makes a plane drop and climb back. It cannot be hit in that way again until it has recovered.
+
+=== Energy ===
+Each champion takes less damage than the one before, or the same. The table shows how many hits of one kind empty the energy bar.
 
 {| class="wikitable"
 ! Champion !! Ice Eggs or Fire Eggs !! Mumbo's Head !! Bullets
@@ -40,7 +49,27 @@ Each champion takes less damage than the one before. The table shows how many hi
 | Gruntilda || 20 || 12 || 59
 |}
 
-The player's energy lasts for six of the champion's big shots; the seventh ends the fight.
+The player's energy lasts for six of the champion's big shots; the seventh ends the fight. A bullet takes a twentieth of it.
+
+=== Items ===
+Honeycombs give four kinds of item in these fights. The chances in percent depend on the champion:
+
+{| class="wikitable"
+! Item !! Most champions !! Banjo and Gruntilda
+|-
+| Ice Egg || 30 || 45
+|-
+| Triple Ice Egg || 30 || 15
+|-
+| Golden Feather || 15 || 15
+|-
+| Mumbo's Head || 25 || 25
+|}
+
+While the player is behind the champion, the eggs are Fire Eggs instead.
+
+=== In the prototype ===
+In the [[Banjo-Pilot (September 29, 2004 prototype)|September 29, 2004 prototype]] the player's plane does not smoke and fall when its energy runs out, and beating a champion earns no pages.
 
 == Technical details ==
 ''Addresses are for the USA release (SHA-1 <code>58551d404c46b14ce3611dbfb70848e05bec2dac</code>).''

@@ -2,13 +2,13 @@
 
 Articles about *Banjo-Pilot* in **MediaWiki wikitext** (the `.md` extension is only for convenience): paste one into an edit box on a MediaWiki wiki. They use tables, links and categories, but no templates or images.
 
-`tools/wiki.py` writes the course, character, cup, champion, battle map and item articles from the ROMs. The others are written by hand.
+`tools/wiki.py` writes the course, character, cup, champion, battle map, Glowbo and item articles from the ROMs. The others are written by hand.
 
-* [Banjo-Pilot](<Banjo-Pilot.md>)
+* [Banjo (Banjo-Pilot)](<Banjo_(Banjo-Pilot).md>)
 * [Banjo-Pilot (September 29, 2004 prototype)](<Banjo-Pilot_(September_29,_2004_prototype).md>)
 * [Banjo-Pilot (voxel prototype)](<Banjo-Pilot_(voxel_prototype).md>)
 * [Banjo-Pilot and Diddy Kong Pilot](<Banjo-Pilot_and_Diddy_Kong_Pilot.md>)
-* [Banjo (Banjo-Pilot)](<Banjo_(Banjo-Pilot).md>)
+* [Banjo-Pilot](<Banjo-Pilot.md>)
 * [Battle maps in Banjo-Pilot](<Battle_maps_in_Banjo-Pilot.md>)
 * [Bottles (Banjo-Pilot)](<Bottles_(Banjo-Pilot).md>)
 * [Breegull Beach (Banjo-Pilot)](<Breegull_Beach_(Banjo-Pilot).md>)
@@ -17,10 +17,13 @@ Articles about *Banjo-Pilot* in **MediaWiki wikitext** (the `.md` extension is o
 * [Characters in Banjo-Pilot](<Characters_in_Banjo-Pilot.md>)
 * [Cheato (Banjo-Pilot)](<Cheato_(Banjo-Pilot).md>)
 * [Clanker's River (Banjo-Pilot)](<Clanker's_River_(Banjo-Pilot).md>)
+* [Computer racers in Banjo-Pilot](<Computer_racers_in_Banjo-Pilot.md>)
 * [Courses in Banjo-Pilot](<Courses_in_Banjo-Pilot.md>)
 * [Cups in Banjo-Pilot](<Cups_in_Banjo-Pilot.md>)
+* [Flying in Banjo-Pilot](<Flying_in_Banjo-Pilot.md>)
 * [Freezeezy Peak (Banjo-Pilot)](<Freezeezy_Peak_(Banjo-Pilot).md>)
 * [Freezing Furnace (Banjo-Pilot)](<Freezing_Furnace_(Banjo-Pilot).md>)
+* [Glowbo (Banjo-Pilot)](<Glowbo_(Banjo-Pilot).md>)
 * [Gobi's Valley (Banjo-Pilot)](<Gobi's_Valley_(Banjo-Pilot).md>)
 * [Gruntilda (Banjo-Pilot)](<Gruntilda_(Banjo-Pilot).md>)
 * [Grunty Industries (Banjo-Pilot)](<Grunty_Industries_(Banjo-Pilot).md>)
@@ -37,6 +40,8 @@ Articles about *Banjo-Pilot* in **MediaWiki wikitext** (the `.md` extension is o
 * [Mayahem Temple (Banjo-Pilot)](<Mayahem_Temple_(Banjo-Pilot).md>)
 * [Modes in Banjo-Pilot](<Modes_in_Banjo-Pilot.md>)
 * [Mumbo Jumbo (Banjo-Pilot)](<Mumbo_Jumbo_(Banjo-Pilot).md>)
+* [Regional differences of Banjo-Pilot](<Regional_differences_of_Banjo-Pilot.md>)
+* [Speed boosts in Banjo-Pilot](<Speed_boosts_in_Banjo-Pilot.md>)
 * [Spiral Mountain (Banjo-Pilot)](<Spiral_Mountain_(Banjo-Pilot).md>)
 * [Steamy Vents (Banjo-Pilot)](<Steamy_Vents_(Banjo-Pilot).md>)
 * [Terrydactyland (Banjo-Pilot)](<Terrydactyland_(Banjo-Pilot).md>)

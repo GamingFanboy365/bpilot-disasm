@@ -25,6 +25,15 @@ An ostrich that looks like Expresso from ''Donkey Kong Country'' is also left ov
 == Objects ==
 The TNT launcher of ''Diddy Kong Pilot'' still works in the code, but appears nowhere.
 
+The [[Glowbo (Banjo-Pilot)|Glowbos]] took over the code of that game's target balloons, which sway in the air. The game still sets how far and how fast a Glowbo should sway, but nothing moves it.
+
+The table of the [[Computer racers in Banjo-Pilot|computer racers]]' speeds has a faster setting for the Grunty GP, but the game sets that mode up like the Bottles GP. The champions' big shots have a second set of speeds that is never chosen for the same reason.
+
+Computer racers note where one kind of marked stretch of the course begins and ends, and then do nothing with it.
+
+== Characters ==
+Speech boxes are prepared for five speakers. One of them is a second [[Gruntilda (Banjo-Pilot)|Gruntilda]] with another picture, and no speech uses it. The September 2004 prototype does not have it.
+
 == Backgrounds ==
 Five menu backgrounds are never shown. One, named SPRITE GRID, is a white grid on black for testing sprites. The others are named TITLE PAGE, MAIN GAME TYPE, Intro and "GP Win Endurnace".
 
@@ -37,6 +46,7 @@ The [[Banjo-Pilot (September 29, 2004 prototype)|September 2004 prototype]] cont
 * An older version of the race loop with its own pause menu
 * A scripted credits sequence
 * Functions for saving Time Trial ghosts
+* The view test of the [[Banjo-Pilot (voxel prototype)|voxel prototype]]'s engine, which nothing calls
 * Five other ways to write a time, such as hours and minutes
 
 [[Category:Banjo-Pilot]]

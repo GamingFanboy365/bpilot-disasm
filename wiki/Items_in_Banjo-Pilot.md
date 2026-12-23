@@ -11,19 +11,21 @@
 |-
 | Triple Fire Egg || three Fire Eggs || 4 || <code>0x0801CFBC</code> || three Pink Buzzes
 |-
-| Turbo Trainers || a short burst of speed (60 frames) || 5 || <code>0x0801F1CC</code> || TNT Barrel
+| Turbo Trainers || a burst of speed: one second in first place, up to two in last || 5 || <code>0x0801F1CC</code> || TNT Barrel
 |-
-| Golden Feather || temporary invincibility || 6 || <code>0x0800C1C4</code> || Rambi
+| Golden Feather || invincibility: five seconds in first place, up to ten in last || 6 || <code>0x0800C1C4</code> || Rambi
 |-
-| Mumbo's Head || strikes the other racers with lightning || 7 || <code>0x0801F560</code> || Wrench Barrel
+| Mumbo's Head || strikes the other racers with lightning, which halves their top speed for five seconds || 7 || <code>0x0801F560</code> || Wrench Barrel
 |-
-| Saucer of Peril || hunts down the racer in first place || 8 || <code>0x0801DFC8</code> || Blue Buzz
+| Saucer of Peril || hunts down the racer in first place; the victim also flies at half its top speed for a while || 8 || <code>0x0801DFC8</code> || Blue Buzz
 |}
 
 Types 9 and 10 are the pairs left after using one egg of a triple.
 
 == Escaping ==
-Fire Eggs and the Saucer of Peril catch the plane first and hit it one second later. A loop ('''L''' and down) in that second shakes them off. If it starts in the last quarter of a second, the loop also ends in a speed boost. Dropping an Ice Egg, any speed boost and the Golden Feather get rid of them as well. A barrel roll does not help against them.
+Fire Eggs and the Saucer of Peril catch the plane first and hit it one second later. A loop ('''L''' and down) in that second shakes them off. If it starts in the last quarter of a second, the loop also ends in a [[Speed boosts in Banjo-Pilot|speed boost]]. Dropping an Ice Egg, any speed boost and the Golden Feather get rid of them as well.
+
+A roll to the side ('''L''' and left or right) does not help once they have caught the plane. The game's own hints can be misread here: one of them tells the player to avoid weapon fire with a "barrel roll", but the buttons it gives, L and down, are those of the loop.
 
 == Odds ==
 Chance in percent, by race position. <code>weaponInit</code> (<code>0x0801F9D8</code>) picks the table for the mode.

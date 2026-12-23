@@ -6,7 +6,7 @@ Cheato pages are earned by finishing races. Each course has four musical notes, 
 {| class="wikitable"
 ! Secret !! Pages !! What it is !! Offered after
 |-
-| Green Glowbo (Grand Prix) || 250 || a Glowbo hides on certain tracks; shooting it opens a new boost || met Cheato
+| Green Glowbo (Grand Prix) || 250 || a [[Glowbo (Banjo-Pilot)|Glowbo]] hides on certain tracks; shooting it opens a new boost || met Cheato
 |-
 | Purple Glowbo (Grand Prix) || 150 || as above, with several boosts || met Cheato
 |-

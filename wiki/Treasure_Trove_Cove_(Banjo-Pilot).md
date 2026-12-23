@@ -3,6 +3,8 @@
 == In the game ==
 Races last three laps. Flown in the opposite direction, the course returns as '''Treasure Trove Cove R''', the first course of the Cauldron Cup in the Grunty GP. In [[Jiggy Challenge (Banjo-Pilot)|Jiggy Challenge]] six Jiggies are placed on the course.
 
+A [[Glowbo (Banjo-Pilot)|Glowbo]] hides here once it has been bought from Cheato: a purple one in the normal direction (3 boosters) and a purple one in reverse (3 boosters).
+
 == Origin ==
 The course is ''Shore Strife'' from the unreleased ''Diddy Kong Pilot'' (2003 build), whose reverse version is called ''Rapid Sands''. Both games keep it in level slot 6. Of its 77 objects, 68 are of the same kind and at exactly the same place as in the older game, and these pieces of data are byte-identical: ground tiles, terrain polygons, intro flyby, lap checkpoints, camera path.
 
@@ -28,7 +30,7 @@ The course is ''Shore Strife'' from the unreleased ''Diddy Kong Pilot'' (2003 bu
 |-
 | Jiggies (''silvercoin'') || 6
 |-
-| Balloon objects (''balloon'') || 2
+| Glowbos (''balloon'') || 2
 |-
 | Scenery (''static'') || 17
 |-

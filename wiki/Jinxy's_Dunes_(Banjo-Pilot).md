@@ -3,6 +3,8 @@
 == In the game ==
 Races last three laps. Flown in the opposite direction, the course returns as '''Jinxy's Dunes R''', the second course of the Pumpkin Cup in the Grunty GP. In [[Jiggy Challenge (Banjo-Pilot)|Jiggy Challenge]] six Jiggies are placed on the course.
 
+A [[Glowbo (Banjo-Pilot)|Glowbo]] hides here once it has been bought from Cheato: a purple one in the normal direction (4 boosters) and a purple one in reverse (3 boosters).
+
 == Origin ==
 The course is ''Plain Pursuit'' from the unreleased ''Diddy Kong Pilot'' (2003 build), whose reverse version is called ''Plateau Patrol''. Both games keep it in level slot 10. Of its 93 objects, 84 are of the same kind and at exactly the same place as in the older game, and these pieces of data are byte-identical: a background tileset, terrain polygons, intro flyby, lap checkpoints, camera path.
 
@@ -28,7 +30,7 @@ The course is ''Plain Pursuit'' from the unreleased ''Diddy Kong Pilot'' (2003 b
 |-
 | Jiggies (''silvercoin'') || 6
 |-
-| Balloon objects (''balloon'') || 2
+| Glowbos (''balloon'') || 2
 |-
 | Scenery (''static'') || 28
 |-

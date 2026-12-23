@@ -15,7 +15,7 @@ From the USA release. All of it is matched C in `src/`. A call covers two steps 
 * Below the character's cruise speed (`cruiseSpeed`) the plane gains 655 a step with A and 328 without. Above it two tables decide, one for A held and one for A released (`throttleCurve`, `brakeCurve`), indexed by the speed.
 * The nose counts twice into the forward movement: **diving is faster, climbing slower**.
 * A boost adds up to `0x780` to the forward speed, whatever the character.
-* Slowing ground lowers the limit, less so with a higher item level (0 to 7, `racer_item_level`). It does nothing to a plane that is invincible, hit or wobbling.
+* Slowing ground lowers the limit, less so with a higher item level (`racer_item_level`: the place, 0 for the first to 7 for the last; 0 in Time Trial), and not at all at 7. It does nothing to a plane that is invincible, hit or wobbling.
 * Touching the ground at a vertical speed of -20 or faster cuts the speed to cruise speed and ends a boost.
 
 ## Steering (`planeControl`)
@@ -30,7 +30,7 @@ From the USA release. All of it is matched C in `src/`. A call covers two steps 
 
 * **Start boost:** `act_player` counts how long A is held before the start (2 per call, back to 0 when A is let go). A count of **10 to 40** when the race starts gives a boost, so A has to go down about a sixth to two thirds of a second before the start and stay down.
 * A boost has four phases: a short hold-back, the rise (`0x3332` a call), full power, and the fade (`0x1000` a call). Full power lasts longer with a higher item level.
-* **Second press:** in the hold-back phase of some boosts (`boostKind` 2) the player can let go of A and press it again. If the count is then between 6 and 20, the boost lasts its full time instead of 0.8 of it, and the throttle stays open by itself.
+* **Letting go:** in the hold-back phase of some boosts (`boostKind` 2) the player can let go of A. The time without A is counted until it is pressed again or the phase ends (20 at most). If the count is 6 or more, the boost lasts its full time instead of 0.8 of it, and the throttle stays open by itself.
 * **Reward for an escape:** a loop that shakes off a homing shot at the last moment gives a boost at three quarters of the loop. See below.
 
 ## Shaking off a homing shot
@@ -55,13 +55,29 @@ It lacks walls, stunts, slowing ground and the height zones. A boost has no hold
 **Catch-up:** the forward speed is multiplied by `0x10000` + a handicap that follows the race:
 
 * While the first player is in the first four, the handicap grows with the player's lead over that plane.
-* If the first player is fifth or lower, it goes to 0, or towards `-0x8000` (**half speed**) once the player has been **in the last place for 20 seconds** (`RacerInfo.lastTicks` over 1199, 2 per call). It ends when the player passes somebody. The time only counts in single-player races, and `gGameSetup.raceKind` must be 0: Bottles GP and Quickrace in the normal class, not Grunty, Endurance or Jinjo.
+* If the first player is fifth or lower and `raceKind` is 1 to 5 (in the release the Endurance and Jinjo GP), it stays as it is.
+* If the first player is fifth or lower in the other races, it goes to 0, or towards `-0x8000` (**half speed**) once the player has been **in the last place for 20 seconds** (`RacerInfo.lastTicks` over 1199, 2 per call). It ends when the player passes somebody. The time only counts in single-player races, and `gGameSetup.raceKind` must be 0: Bottles GP, Grunty GP and Quickrace.
 
 It changes gradually, by at most 128 a step.
 
 **Items** are used when the path marks a place for that kind, with a chance of 1000 in 65536 a call, or when an opponent is close behind.
 
+### Speed of the computer's planes
+
+Their top speed is that of the character times a factor from `gCompSpeedByClass[raceKind]` (`init_comp_player`; `race_start` chooses the row):
+
+| Row | Races | Release | September prototype |
+|--:|---|--:|--:|
+| 0 | Bottles GP, Grunty GP, Quickrace | 0.8575 | 0.8880 |
+| 1 | release: none; prototype: Jinjo GP | 0.9505 | 0.9505 |
+| 2 | Endurance GP | 0.9963 | 0.9963 |
+| 3 | release: Jinjo GP; prototype: none | 1.0726 | 1.0421 |
+| 4 | Jiggy Challenge, Bottles | 0.7318 | 0.7318 |
+| 5 | Jiggy Challenge, Gruntilda | 0.7928 | 0.7623 |
+
 ## Autopilot
+
+A green Glowbo opens the booster that starts it.
 
 `plane_autopilot` flies the plane, once every two frames, in three states:
 

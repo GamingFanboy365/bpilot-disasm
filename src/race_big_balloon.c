@@ -1,4 +1,4 @@
-/* A balloon of the time trial laps: comes, stands still, goes and pops */
+/* A Glowbo (a balloon in Diddy Kong Pilot): comes, stands still, goes and pops */
 #include "object.h"
 #include "main.h"
 #include "animation.h"
