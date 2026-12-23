@@ -66,7 +66,6 @@ void init_comp_player(struct Object *obj)
         break;
     }
 #ifdef VERSION_PROTO
-    /* (one scratch register differs from the ROM) */
     ai->spread = gGameSetup.spread[gGameSetup.character[RACER_INFO(obj)->index]];
     if (ai->spread != 0) {
         ai->spread += (rng_b_u16() * (speed->spreadRandom << 1) >> 16) - speed->spreadRandom;

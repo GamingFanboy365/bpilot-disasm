@@ -5,11 +5,9 @@ C for functions that do the same as the ROM but do not compile to the same bytes
 | File | Function (USA) | Bytes, C / ROM |
 |---|---|---|
 | `planePlayer.c` | speed, height and movement of the player's plane, `planePlayer`; 22 lines differ in USA, 19 in the prototype, most because of one register near the floor and the ceiling | 5028 / 5028 |
-| `planeControl.c` | steering, stunts, boosts and autopilot, `planeControl`; about 1050 lines differ | 8364 / 8372 |
-| `act_comp_player.c` | the computer's planes, `act_comp_player`; 440 lines differ: registers, stack slots and the order of a few blocks | 8236 / 8260 |
-| `racer_pal_pulse_update.c` | a plane's pulsing colours, `racer_pal_pulse_update` | 344 / 344 |
+| `planeControl.c` | steering, stunts, boosts and autopilot, `planeControl`; 1062 lines differ in USA, 1024 in the prototype | 8364 / 8372 |
+| `act_comp_player.c` | the computer's planes, `act_comp_player`; 418 lines differ: registers, stack slots and the order of a few blocks | 8236 / 8260 |
 | `speech_update.c` | the speech boxes and Cheato's shop, `speech_update`; in USA and Europe one pointer is kept in another register | 4656 / 4656 |
-| `act_red_zinger.c` | the Fire Egg, `act_red_zinger`; only registers and a few positions differ | 2276 / 2276 |
 | `act_player_boss.c` | the player's plane in the champion fights, `act_player_boss`; 107 lines differ in USA, 97 in the prototype, nearly all registers | 8364 / 8364 |
 | `iwram_obj_check_hits.c` | collisions between objects, `obj_check_hits`; 11 instructions differ: one load stands first instead of last, two registers are swapped | 4152 / 4152 |
 | `iwram_obj_draw_all.c` | draws the sprites of all objects and the particles, `obj_draw_all`; mostly the order of the matrix products | 7116 / 7124 |
@@ -22,18 +20,18 @@ python3 nonmatching/test/equiv.py nonmatching/planeControl.c planeControl 300
 python3 nonmatching/test/comp_player.py nonmatching/act_comp_player.c 300 0
 python3 nonmatching/test/track_edges.py src/plane_player_track_edges.c 300
 python3 nonmatching/test/player_boss.py nonmatching/act_player_boss.c 300 0
-python3 nonmatching/test/race_small.py racer_pal_pulse_update nonmatching/racer_pal_pulse_update.c 300 0
-python3 nonmatching/test/red_zinger.py nonmatching/act_red_zinger.c 300 0
+python3 nonmatching/test/race_small.py racer_pal_pulse_update src/racer_pal_pulse_update.c 300 0
+python3 nonmatching/test/red_zinger.py src/act_red_zinger.c 300 0
 python3 nonmatching/test/speech.py nonmatching/speech_update.c 300 0
 python3 nonmatching/test/objects.py draw nonmatching/iwram_obj_draw_all.c 300 0
 python3 nonmatching/test/objects.py hits nonmatching/iwram_obj_check_hits.c 300 0
 ```
 
-No difference was found in 700 to 5000 states each of the drafts in the table above. (`player_track_edges`, `camera_chase` and `init_start_pos` match by now and are in `src/`.) Two limits: functions of the game that these call are replaced by stand-ins, and not every branch is known to be reached. The prototype was tested on fewer states, and not for every draft: `VERSION=proto` in front of the command.
+No difference was found in 700 to 5000 states each of the drafts in the table above. (`player_track_edges`, `camera_chase`, `init_start_pos`, `racer_pal_pulse_update` and `act_red_zinger` match by now and are in `src/`.) Two limits: functions of the game that these call are replaced by stand-ins, and not every branch is known to be reached. The prototype was tested on fewer states, and not for every draft: `VERSION=proto` in front of the command.
 
 ## In the running game
 
-`python3 tools/nonmatching_rom.py [-v usa|eur|proto]` builds a ROM for testing that runs the Thumb drafts in place of the originals. The originals are overwritten, so nothing can use them unnoticed. (The two ARM drafts run from IWRAM, where they do not fit. Named on the command line, `nonmatching_rom.py obj_draw_all obj_check_hits`, they are put in the ROM, too slow to play but good for the comparison of single calls below.) It runs 8 functions in every build.
+`python3 tools/nonmatching_rom.py [-v usa|eur|proto]` builds a ROM for testing that runs the Thumb drafts in place of the originals. The originals are overwritten, so nothing can use them unnoticed. (The two ARM drafts run from IWRAM, where they do not fit. Named on the command line, `nonmatching_rom.py obj_draw_all obj_check_hits`, they are put in the ROM, too slow to play but good for the comparison of single calls below.) It runs 6 functions in every build.
 
 **The same race step by step.** `test/lockstep.py` runs a race in both ROMs and changes the buttons at the same step of the game, not at the same frame of the screen. A draft that only takes more or fewer cycles can then change nothing but what depends on the time. After every 20 steps it compares the main RAM and most of the fast RAM, in blocks of 1 KB.
 

@@ -1,5 +1,4 @@
-/* One step of the colours of a racer that go back and forth. Does the same as the ROM; at the start the address of
- * gRacerPulse goes through r0 and not r2, and in the loop red is loaded last instead of before green. */
+/* The pulsing colours of a racer */
 #include "racer.h"
 
 /* as in src/animation.c */
@@ -18,31 +17,29 @@ struct RacerPulse {
 
 extern struct RacerPulse gRacerPulse[8];
 
+/* One step of the colours that go back and forth while a racer is invincible */
 void racer_pal_pulse_update(struct Object *obj)
 {
     s32 racer = RACER_INFO(obj)->index;
     s32 t = (s16)sin_fx((u32)(gRacerPulse[racer].phase << 6) >> 17);
-    const struct PulseColor *color, *first;
-    u16 *dst, *palette;
+    const struct PulseColor *color;
+    u16 *palette;
     s32 i, r, g, b, time, half, end, way, phase;
 
     t = t * t >> 12;
-    first = gRacerPulse[racer].colors;
+    color = gRacerPulse[racer].colors;
     palette = gRacerPulse[racer].palette;
-    dst = palette;
-    color = first;
     for (i = 0; i < 16; i++) {
-        b = color->b;
-        g = color->g;
-        r = color->r;
-        r += t * color->dr >> 12;
-        g += t * color->dg >> 12;
-        b += t * color->db >> 12;
+        r = color[i].r;
+        g = color[i].g;
+        b = color[i].b;
+        r += t * color[i].dr >> 12;
+        g += t * color[i].dg >> 12;
+        b += t * color[i].db >> 12;
         r >>= 10;
         g >>= 10;
         b >>= 10;
-        *dst++ = b << 10 | g << 5 | r;
-        color++;
+        palette[i] = b << 10 | g << 5 | r;
     }
     /* so that the phase ends where it should when the time is up */
     time = RACER_INFO(obj)->invincibleTimer;

@@ -6,14 +6,16 @@ The functions in `src/` compile to exactly the bytes of the ROM. `make c` builds
 
 | Build | Compiler | Flags |
 |---|---|---|
-| USA, Europe, September 2004 prototype | GCC 3.4.0 to 3.4.3, built for Windows | `-O2 -mthumb -mthumb-interwork` |
+| USA, Europe, September 2004 prototype | GCC 3.4.0, built for Windows | `-O2 -mthumb -mthumb-interwork` |
 | Voxel prototype | GCC 2.9 as in Nintendo's development kit (`agbcc`) | `-O2 -mthumb-interwork` |
 | Nintendo's EEPROM library, every build | the same GCC 2.9 | `-O -mthumb-interwork`; voxel prototype also `-fprologue-bugfix` |
 | `__muldi3` (USA, Europe, September 2004 prototype) | the same GCC 2.9 | `-O2 -mthumb-interwork` |
 
 So the compiler was changed between the voxel prototype and the September 2004 build. The same C often matches in both: `text_block_unload` gives 52 bytes with the one and 76 with the other, both identical to the ROMs.
 
-How this was found: the same functions were compiled with GCC 2.9, 3.0.4, 3.1, 3.1.1, 3.2, 3.2.2, 3.2.3, 3.3.6, 3.4.0 and 3.4.6. GCC 3.0 to 3.3 get some functions right, but only 3.4 matches `unlock_flag_get`, `mem_free_checked` and `char_is_lower`. 3.4.0, 3.4.1, 3.4.2 and 3.4.3 give the same code for everything in `src/` so far; 3.4.6 loses four functions that they match (`pal_bg_save`, `pal_bg_restore`, `rle16_init`, `shop_list_build`). `tools/setup_compiler.sh` builds 3.4.1.
+How this was found: the same functions were compiled with GCC 2.9, 3.0.4, 3.1, 3.1.1, 3.2, 3.2.2, 3.2.3, 3.3.6, 3.4.0 and 3.4.6. GCC 3.0 to 3.3 get some functions right, but only 3.4 matches `unlock_flag_get`, `mem_free_checked` and `char_is_lower`. 3.4.6 loses four functions that they match (`pal_bg_save`, `pal_bg_restore`, `rle16_init`, `shop_list_build`).
+
+3.4.0 and 3.4.1 give the same code for nearly everything, and this project used 3.4.1 for a long time. Three functions tell them apart: `racer_pal_pulse_update`, `act_red_zinger` and, in the prototype, `init_comp_player` match with 3.4.0 only, and with it every function in `src/` for these builds matches. 3.4.1 changed how the compiler remembers a call result or a parameter that it has just stored on the stack. In 3.4.0 the next use loads it again into a fresh register; the load is removed later, but the registers after it have moved on by one. `tools/setup_compiler.sh` builds 3.4.0.
 
 The compiler ran on Windows. GCC 3.4 sorts the operands of an addition with the C library's `qsort`, and libraries differ in what they do with equal elements: with the order of Microsoft's, `base[index]` on bytes gives `ldrb r3, [index, base]`, as in the ROMs; with that of Linux it gives `[base, index]`. The setup script therefore links `tools/cc1_qsort.c` into the compiler.
 
@@ -156,6 +158,8 @@ Things that decide a match with GCC 3.4:
 * Two different fields of one structure never meet for the compiler, so a load can move above a store. If the ROM keeps the order, the source went through another type, such as a vector (`camera_chase`).
 * A temporary value more or less can throw other values out of `r8` and `sl`: what counts is how often a value is used, divided by how long it lives.
 * Four things were wrong at once in `camera_chase`, and each alone made the count worse. When the structure of the ROM is certain, keep it although more lines differ.
+* If the scratch registers are off by one and no instruction explains it, the compiler may be the wrong release. The clue was a difference of 2 lines in one build that no wording removed. Compare releases on the functions that do *not* match.
+* `obj->speedX` and the same field read through a vector give a different order of instructions, and the two sides of one assignment can use different forms (`act_red_zinger`).
 * A better total does not prove a wording. `& 3` in place of `% 4` made `planeControl` closer by the number of lines, but the ROM has the signed division in that place. Look at the place itself.
 * A `switch` on an unsigned value is compared with `bhi`/`blo`, on a signed one with `bgt`/`blt`: the shop's result in `speech_update` is unsigned.
 * agbcc: a variable that is set, used up and set again (`d = a; d = sqrt_abs(d << 8);`) keeps its own register instead of sharing its input's. If everything matches but the numbers of the stack slots, a few instructions that vanish later are missing, for example an `s16` where the draft has `s32` (`player_update` of the voxel build).

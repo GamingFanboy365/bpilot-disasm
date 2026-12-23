@@ -1,14 +1,14 @@
 #!/bin/sh
 # Build the two C compilers of the game into build/gcc/:
-#   cc1     GCC 3.4.1 (arm-elf) with the qsort of Windows, for the USA, Europe and September 2004 builds
+#   cc1     GCC 3.4.0 (arm-elf) with the qsort of Windows, for the USA, Europe and September 2004 builds
 #   agbcc   the GCC 2.9 of Nintendo's kit, for the voxel prototype
 # Needs curl, git, make and a gcc that can make 32-bit programs (Debian and
 # Ubuntu: apt-get install gcc-multilib bison flex).
 set -e
 cd "$(dirname "$0")/.."
 OUT="$PWD/build/gcc"; W="$OUT/work"
-GCC=3.4.1
-SHA=f65aa36c8ea17ef25397477cd1d6682c7196956496b01ae19fa1b57ae68450f3
+GCC=3.4.0
+SHA=639bbb73edce1b5c4b53811c47337398d6f9cbfb6cf008b4b8db7d1c6e50f0cf
 AGBCC=da598c1d918402c42c0c0d7128ba14567f3175e9
 HOST="gcc -m32 -std=gnu89 -fcommon -w -fno-strict-aliasing"
 mkdir -p "$W"; cd "$W"
