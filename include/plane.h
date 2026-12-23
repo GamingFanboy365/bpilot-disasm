@@ -1,4 +1,4 @@
-/* Helpers of the flight model, shared by the drafts planePlayer.c and planeControl.c.
+/* Helpers of the flight model, shared by planePlayer (src/act_player.c) and the draft nonmatching/planeControl.c.
    All motion advances by two steps of 1/60 s per call, that is why everything appears doubled. */
 #include "racer.h"
 
