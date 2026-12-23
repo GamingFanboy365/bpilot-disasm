@@ -86,7 +86,10 @@ def measure(v):
             named_bytes += sum(seen[f:end])
     # functions written in C that compile to the same bytes (make c)
     inc = json.load(open(rel('build', v, 'c', 'index.json')))
-    cbytes = sum(x[0] for x in inc.values())
+    # only bytes that count as code: src/ also gives switch tables that lie with the data, and alignment
+    cbytes = 0
+    for k, x in inc.items():
+        cbytes += code.count(1, int(k), int(k) + x[0])
     # data
     known = 0
     types = {}
@@ -137,7 +140,7 @@ def main():
          '- **Data identified**: bytes outside the code whose type and exact extent are known.',
          '- **Understood overall**: code in named functions plus identified data, out of everything except padding.',
          '- **Written in C**: bytes of the code that come from `src/` and compile to exactly the bytes of the ROM (number of functions '
-         'in brackets). `make c` builds the ROM with them.', '']
+         'in brackets). Switch tables among the data and alignment are not counted. `make c` builds the ROM with them.', '']
     for r, (_, title) in zip(res, BUILDS):
         p += ['## ' + title, '', '%d bytes: %d code, %d data, %d padding.' % (r['size'], r['code'], r['data'], r['pad']), '',
               '| Data type | Pieces | Bytes | Of the data |', '|---|--:|--:|--:|']

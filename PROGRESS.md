@@ -4,17 +4,17 @@
 
 | Build | Rebuilt | Code decoded | Functions named | Data identified | **Understood overall** | **Written in C** |
 |---|---|---|---|---|---|---|
-| **USA** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **79.5%** (1249) |
-| **Europe** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **79.6%** (1249) |
-| **Prototype, Sep 29, 2004** | 100% ✔ | 100.0% | 100.0% (1366 / 1366) | 99.9% | `███████████████████░` **99.9%** | **77.6%** (1210) |
-| **Voxel prototype** | 100% ✔ | 100.0% | 100.0% (1226 / 1226) | 99.9% | `███████████████████░` **99.9%** | **90.5%** (1083) |
+| **USA** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **77.6%** (1249) |
+| **Europe** | 100% ✔ | 100.0% | 100.0% (1403 / 1403) | 99.9% | `███████████████████░` **99.9%** | **77.6%** (1249) |
+| **Prototype, Sep 29, 2004** | 100% ✔ | 100.0% | 100.0% (1366 / 1366) | 99.9% | `███████████████████░` **99.9%** | **75.8%** (1210) |
+| **Voxel prototype** | 100% ✔ | 100.0% | 100.0% (1226 / 1226) | 99.9% | `███████████████████░` **99.9%** | **89.7%** (1083) |
 
 - **Rebuilt**: `make compare` gives a byte-identical ROM. This says nothing about how much is understood.
 - **Code decoded**: bytes of the code areas that are real instructions, literal pools or jump tables, not raw data; alignment is left out.
 - **Functions named**: functions with a meaningful name. Some names are carried over from Diddy Kong Pilot (2003) by similarity; `config/<build>/symbols.txt` says where each comes from.
 - **Data identified**: bytes outside the code whose type and exact extent are known.
 - **Understood overall**: code in named functions plus identified data, out of everything except padding.
-- **Written in C**: bytes of the code that come from `src/` and compile to exactly the bytes of the ROM (number of functions in brackets). `make c` builds the ROM with them.
+- **Written in C**: bytes of the code that come from `src/` and compile to exactly the bytes of the ROM (number of functions in brackets). Switch tables among the data and alignment are not counted. `make c` builds the ROM with them.
 
 ## USA
 

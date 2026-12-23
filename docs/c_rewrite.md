@@ -34,7 +34,7 @@ Functions whose C is complete and behaves like the ROM, but does not match yet, 
 
 ### Hand-written assembly
 
-About 15.7 KB of the USA release's code (5%) never was C and stays assembly, so the share written in C cannot reach 100%:
+In the USA release 139 functions, 13,008 bytes or 4.5% of the code, have no C at all (the same in Europe). Nearly all of it was never C and stays assembly, so the share written in C cannot go much above 95%:
 
 * the audio library, `0x08000E78`-`0x080027A0` and its ARM part: functions share literal pools, build return addresses with `mov r0, pc`, `adds r0, #7`, `mov lr, r0`, and start on 2-byte boundaries
 * the maths at `0x03000000`-`0x03000748`: `cos_fx` runs on into `sin_fx`, `ram_divide` jumps with `add pc`
@@ -42,7 +42,7 @@ About 15.7 KB of the USA release's code (5%) never was C and stays assembly, so 
 * `dma_channel_abort`, `hdma_slot_start`, `link_checksum`, `link_transfer_intr`, and the palette loops `pal_888_to_555`, `pal_555_to_888`, `pal_888_scale_to_555`, `pal_scale_rgb`, `pal_obj_find_arm`
 * BIOS calls and libgcc, `0x08042414`-`0x080429FC`, apart from the EEPROM library (`src/lib_eeprom.c`) and `__muldi3` (`src/lib_muldi3.c`), which are C
 
-* the start-up code and most of what lies below `0x08000E78`: the Huffman decoders (`huff_decode8`, `huff_decode16`, `huff_adaptive_*`), which save registers no compiler saves; `spr_build_oam_parts`, four copies of one loop with a table inside the code; `feobj_cull_list`; `rand`, `cos_lerp`, `cpu_prefetch_test`
+* the start-up code and most of what lies below `0x08000E78`: the Huffman decoders (`huff_decode8`, `huff_decode16`, `huff_adaptive_*`), which save registers no compiler saves; `spr_build_oam_parts`, four copies of one loop with a table inside the code; `feobj_cull_list`; `rand`, `cos_lerp`, `cpu_prefetch_test`. The `huff_adaptive_*` routines also hand each other values in `r8`-`ip`, against the calling convention
 
 `iwram_copy16`, `mem_copy32` and `iwram_fill16` (`0x03003CEC`-`0x03003E24`) were probably C functions around inline assembly.
 
@@ -129,6 +129,8 @@ Things that decide a match with GCC 3.4:
 * A variable that is used again for something else can hold a copy of another one. In `planePlayer` the throttle works on `next = speed`; with that the registers and stack slots are those of the ROM. A copy that is used for nothing else is removed by the compiler and changes nothing. (A false start value, `speed = 0`, puts `speed` on the stack too but leaves other instructions than the ROM.)
 * Which variable gets which register follows from its uses, how often they run, and how long it lives. A compiler built with a line that prints these numbers shows at once why a register is lost.
 * The order of the declarations breaks ties between variables that are used about equally often. In `obj_check_hits` the plain `if (a || b)` for a boost was right all along, but it looked worse until `impulse` was declared before `impulseB`. A wording that makes things worse alone can be right together with another.
+* A helper that returns `x && y` can cost registers: the compiler knows the result is 0 on one side and uses it again for the `0` of the caller, so a compared value is counted five times instead of three. In `obj_check_hits` the box test written as `return (minZ <= maxZ2 || maxZ <= maxZ2) == 0;` has all registers and loads of the ROM, but leaves a second comparison (8 bytes more). Neither form is Rare's; some 500 wordings are ruled out.
+* Folding constants shows how a call was written. `player_boss_advance` multiplied `speed * 2 * 1480` in one step until the doubled speed was passed to the inline function as an argument; then all instructions were right at once.
 * Count the instructions without looking at the registers, the addresses of constants and the targets of branches. Then one swapped register no longer hides that two passages are the same, and it shows where the code really differs. In `obj_check_hits` and `init_start_pos` this led to real differences between the versions.
 * A macro that takes the address of a struct (`(&s->a[0])->field`) makes all its fields share one base register. Where the ROM works out the address of each field, the source named the field directly (`s->a[0].field`).
 * `cmp` with 0 followed by an unsigned branch is a range test with both ends in the source, `x >= 0 && x <= n`.
