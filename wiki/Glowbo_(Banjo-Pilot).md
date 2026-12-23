@@ -8,7 +8,7 @@ Glowbos are shot with the plane's bullets. Each can be shot once in a race.
 
 A booster disappears if it is not reached in time. The next booster of a chain stays for four seconds.
 
-The two colours are sold separately for three kinds of race: 250 pages for a green one and 150 for a purple one. Those for the Grand Prix also appear in Quickrace. The others are for Time Trial and [[Jiggy Challenge (Banjo-Pilot)|Jiggy Challenge]]. In multiplayer, races with computer racers have the Glowbos bought for the Grand Prix, and races of the linked players alone have those bought for Time Trial.
+The two colours are sold separately for three kinds of race: 250 pages for a green one and 150 for a purple one. Those for the Grand Prix also appear in Quickrace. The others are for Time Trial and [[Jiggy Challenge (Banjo-Pilot)|Jiggy Challenge]]. In multiplayer, races with computer racers have the Glowbos bought for the Grand Prix, and races of the linked players alone have those bought for Time Trial. It is enough if one of the players has bought a Glowbo: it is there for everyone, and everyone can shoot it. The others do not get to keep it.
 
 == Where they are ==
 {| class="wikitable"

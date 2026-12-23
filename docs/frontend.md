@@ -168,7 +168,9 @@ After a race `pages_award` (`0x08033124`) adds `pages for the place × gNotesMul
 
 Points for a race: `gPointsForPlace` `0x08065098`: 10, 8, 6, 4, 3, 2, 1, 0.
 Buying the Rare records replaces every slower record by the Rare time and name (0x08717FB0/0x08717EB0) [code].
-In link mode is_unlocked uses the flags of all players together: 66 ids of 0x0805A5D4, one bit each [code].
+In link mode is_unlocked uses the flags of all players together (what one has, all have): 66 ids of 0x0805A5D4, one bit each [code]. Each console keeps them apart from its own save. Checked for the Glowbos with linked consoles, `nonmatching/test/linked.py`.
+
+**Bug: courses that are open without being reached.** Linked consoles take the highest course that any player has reached (`state_62_link_setup`), but look at all four places of `gSave.linkHighestCourse`. `link_exchange_word` never sets `gotWords` for players who are not there, so what was on the stack ends up in those places. With two linked consoles and new saves it was the address `0x02019024`, so every course counts as open (`course_is_open`); with three it was 2, so the first three; with four there is no empty place and only the first is open. Seen in the emulator with `linked.py`; the values depend on the stack, so other builds may differ. The unlock flags are not affected: there the loop stops at the number of players.
 
 ## Heap and framework
 - Heap header, 8 bytes before the data: u16 previous size/4, u16 size/4, u16 flags (1 used, 2 locked), u16 checksum

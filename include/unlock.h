@@ -11,7 +11,7 @@ struct SaveData {
 
 struct GameMode {
     u8 unk0[0xE4];
-    u8 linkFlags[9];            /* flags that all linked players have, by position in gLinkUnlockIds */
+    u8 linkFlags[9];            /* flags that any of the linked players has, by position in gLinkUnlockIds */
 };
 
 extern struct SaveData gSave;

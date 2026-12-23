@@ -18,3 +18,11 @@ EOF
 ```
 
 All commands are listed at the top of `bprun.c`. Built against mGBA 0.10.2. Set `BP_SAV` to use a save file.
+
+# Linked consoles
+
+`bplink` runs two to four consoles with the same ROM on one link cable, in lockstep. The commands are at the top of `bplink.c`.
+
+```
+gcc -O2 -std=gnu11 -o build/emu/bplink tools/emu/bplink.c -lmgba -lpng -lm
+```
