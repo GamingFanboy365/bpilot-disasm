@@ -12,7 +12,6 @@ struct RacePlace {
 };
 
 extern struct PlayerInit gPlayerInit;
-extern u8 gLocalPlayer;
 extern struct Object *gLocalPlayerObj;
 extern struct Player *gLocalPlayerStruct;
 extern const u8 gCharStandardPlaneFrom[][2];
@@ -199,6 +198,45 @@ void racers_setup(void)
         gGameMode.racerCount = 0;
         break;
     }
+}
+
+/* Creates the planes of all racers at their start places; the camera follows the local player.
+   Without link both branches of the option invertY give 1 */
+void players_create(void)
+{
+    s32 i;
+
+    for (i = 0; i < gGameMode.racerCount; i++) {
+        struct LayoutRecord *record;
+
+        gPlayerInit.character = gGameMode.racers[i].character;
+        gPlayerInit.plane = gGameMode.racers[i].plane;
+        gPlayerInit.input = gGameMode.racers[i].input;
+        gPlayerInit.invertY = 0;
+        record = obj_layout_find_id(gGameMode.racers[i].slot);
+        gObjLayoutRecord = record;
+        if (gLinkActive) {
+            if (i < link_player_count() && gSaveData.invertYLink[i])
+                gPlayerInit.invertY = 1;
+        } else if (i == gGameMode.myLinkId) {
+            if (gSaveData.invertY)
+                gPlayerInit.invertY = 1;
+            else
+                gPlayerInit.invertY = 1;
+        }
+        gPlayerObjects[i] = obj_create(2, 4, record->x, record->z, record->y);
+        gPlayerObjects[i]->u.player->id = i;
+        obj_add_collider(gPlayerObjects[i], gPlaneColliderKinds[gGameMode.racers[i].character][gGameMode.racers[i].plane]);
+        if (gGameMode.myLinkId == i) {
+            camera_set_target(gPlayerObjects[i]);
+            camera_set_mode2(1);
+            camera_start(2);
+            gLocalPlayerObj = gPlayerObjects[i];
+            gLocalPlayerStruct = gLocalPlayerObj->u.player;
+        }
+    }
+    if (gGameMode.mode != 2)
+        race_positions_update();
 }
 
 /* Sorts the planes by gates and distance; those that are home keep their places */

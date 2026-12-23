@@ -1151,6 +1151,45 @@ struct Sprite *sprite_create_p(s16 res, s32 palette)
     return spr;
 }
 
+/* Makes a sprite that shows tiles loaded by someone else; NULL if there is no free sprite or palette */
+struct Sprite *sprite_create_no_tiles_p(s16 res, s32 tile)
+{
+    struct SpriteRes *data = sprite_res_get(res);
+    struct Sprite *spr = sprite_pool_pop();
+
+    if (spr == NULL)
+        return NULL;
+    spr->res = -1;
+    spr->flags = 0;
+    spr->tile = tile;
+    spr->palSlot = pal_obj_ref(data->palette);
+    if (spr->palSlot == -1) {
+        objtile_free(spr->tile, data->tileCount);
+        sprite_pool_push(spr);
+        return NULL;
+    }
+    spr->res = res;
+    spr->data = data;
+    spr->x = 80;
+    spr->y = 80;
+    spr->newPalette = -1;
+    spr->anim = 0;
+    spr->frame = 0;
+    spr->flags |= SPRF_REDRAW;
+    spr->flags |= SPRF_NEW_TILES;
+    spr->flags |= SPRF_NO_TILES | SPRF_SHARED_TILES;
+    spr->angle = 0;
+    spr->scaleX = 0x100;
+    spr->scaleY = 0x100;
+    spr->layer = -1;
+    spr->priority = gObjPriority;
+    spr->oam = NULL;
+    spr->prev = NULL;
+    spr->next = NULL;
+    gSpritesInUse++;
+    return spr;
+}
+
 s32 sprite_shared_frame_tile(s32 res, s32 anim, s32 frame)
 {
     struct SpriteRes *data = sprite_res_get(res);

@@ -7,7 +7,6 @@ struct RaceParams {
 };
 
 extern struct RaceParams gRaceParams;
-extern const s32 gWinSequenceNextStates[4];
 extern const u16 gDefaultRaceTimes[][4];
 extern const u16 gDefaultLapTimes[][4];
 extern const u16 gRareRaceTimes[][4];
@@ -91,30 +90,4 @@ s32 state_53_timetrial_check_records(void)
         ghost_restart();
     }
     return 1;
-}
-
-s32 state_22_gp_rosette(void)
-{
-    switch (gGameMode.gpClass) {
-    case 0:
-    case 1:
-        return rosette_page_update(gWinSequenceNextStates[fe_get_mode_class()], -1);
-    case 2:
-    case 3:
-        return rosette_page_update(gWinSequenceNextStates[fe_get_mode_class()], -1);
-    }
-    return 0;
-}
-
-s32 state_57_timetrial_win_page(void)
-{
-    if (is_unlocked(0x7A))
-        return win_page_update(0x1B, 0x3A, 2, 3);
-    switch (fe_get_mode_class()) {
-    case 0:
-        return win_page_update(0x19, 0x3A, 2, 3);
-    case 1:
-        return win_page_update(0x1A, 0x3A, 2, 3);
-    }
-    return 0;
 }

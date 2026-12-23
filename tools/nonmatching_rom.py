@@ -4,7 +4,7 @@ Build a ROM that runs the C drafts of nonmatching/ in place of the original func
 
 Usage: nonmatching_rom.py [-v usa|eur|proto] [-o out.gba] [function ...]
                                                              (default: every Thumb draft)
-       a function can also come from any other file: charsel_update=src/fe_big_char.c
+       a function can also come from any other file: unlock_flag_get=src/unlock.c
 
 Each draft is compiled, linked into the empty space at the end of the ROM, and the start of
 the original function is overwritten with a jump to it (through the stack, since r0-r3 hold the
@@ -21,8 +21,6 @@ import cbuild                                                                # n
 
 TOP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FREE, FREE_END = 0xD07000, 0xFD0000
-# matches in the other builds, but not in the prototype
-PROTO = {'charsel_update': TOP + '/src/fe_big_char.c'}
 
 
 def drafts():
@@ -46,8 +44,6 @@ def main():
     if rom[FREE:FREE_END].strip(b'\xff'):
         sys.exit('the free space is not empty')
     files, at = drafts(), FREE
-    if v == 'proto':
-        files.update(PROTO)
     for i, x in enumerate(args):
         if '=' in x:
             args[i], f = x.split('=')

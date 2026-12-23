@@ -629,6 +629,111 @@ void text_sprite_wave_off(s16 id)
     }
 }
 
+/* tile and accent as one number */
+#define GLYPH_CODE(g) (*(u16 *)&(g)->tile)
+
+/* Makes a text sprite with one piece and own tiles for each letter */
+s16 text_create_per_char(const u8 *str, u32 flags)
+{
+    struct Font *font = font_get(flags);
+    struct SpriteRes *res;
+    struct SpriteAnim *anim;
+    struct SpritePart *part;
+    struct Sprite *spr;
+    const u8 *p, *next;
+    const u32 *gfx;
+    u8 *dst;
+    s32 lastX, lastY, y, x;
+    s16 id;
+    s16 tiles;
+
+    text_measure(str, flags);
+    y = 0;
+    x = 0;
+    lastX = 0;
+    lastY = 0;
+    res = sprite_res_build((s16)gTextChars, 8);
+    tiles = tiles_for_size(font->width, (font->lineHeight + 7) & ~7);
+    res->palette = font->palette;
+    res->tileCount = gTextChars * tiles;
+    anim = sprite_res_anim_ptr(res, 0);
+    part = sprite_frame_parts_ptr(anim, sprite_anim_frame_ptr(anim, 0));
+    id = sprite_create_custom(res);
+    spr = &gSprites[id];
+    spr->flags |= 0x400;
+    sprite_set_layer(id, 2, 0);
+    dst = (u8 *)OBJ_VRAM + spr->tile * 32;
+    mem_fill32(0, dst, res->tileCount * 32);
+    for (p = str; *p && *p != CH_PAGE; p = next) {
+        if (*p == CH_LINE) {
+            y += 32;
+            x = text_align_x(p + 1, flags, gTextWidth);
+            next = p + 1;
+        } else {
+            if (*p == ' ') {
+                x += font->glyphs[0].width;
+            } else {
+                sprite_part_set(part, (s16)(x - lastX), (s16)(y - lastY), font->width, (font->lineHeight + 7) & ~7);
+                part++;
+                lastX = x;
+                lastY = y;
+                gfx = asset_get_ptr(4, font->res);
+                gfx = (u32 *)((u8 *)gfx + ((s16)GLYPH_CODE(&font->glyphs[*p - CH_FIRST]) * font->height * (font->width / 8) * 4 + 4));
+                CpuSet(gfx, dst + font->width * font->accentHeight / 8 * 4, (font->width * font->height / 8 & 0x1FFFFF) | 0x04000000);
+                dst += ((font->lineHeight + 7) & ~7) * (font->width / 8) * 4;
+                x += font->glyphs[*p - CH_FIRST].width;
+            }
+            next = p + 1;
+        }
+    }
+    return id;
+}
+
+/* Makes a sprite with a whole text; \n starts a line, CH_PAGE ends the page */
+s16 text_create(const u8 *str, u32 flags)
+{
+    s16 id;
+    const u8 *p, *next;
+    struct Font *font;
+    const struct TextSpriteSize *size;
+    struct Sprite *spr;
+    s32 x;
+    u8 *dst;
+    s32 y;
+
+    if (flags & TEXTF_OWN_TILES) {
+        id = text_create_per_char(str, flags);
+    } else {
+        y = 0;
+        font = font_get(flags);
+        text_measure(str, flags);
+        size = text_find_sprite_size(gTextWidth, gTextHeight);
+        id = sprite_create_sized(size->res, font->palette);
+        spr = &gSprites[id];
+        spr->flags |= 0x400;
+        sprite_set_layer(id, 2, 0);
+        dst = (u8 *)OBJ_VRAM;
+        dst += sprite_get_tile_p(spr) * 32;
+        mem_fill32(0, dst, size->bytes);
+        x = text_align_x(str, flags, gTextWidth);
+        for (p = str; *p && *p != CH_PAGE; p = next) {
+            if (*p == CH_LINE) {
+                y += font->lineHeight;
+                p++;
+                x = text_align_x(p, flags, gTextWidth);
+                next = p;
+            } else {
+                if (*p < CH_FIRST)
+                    x += text_icon_place(*p, x, y, spr, font);
+                else
+                    x += text_draw_char(*p, flags, x, y, spr, size);
+                next = p + 1;
+            }
+        }
+    }
+    return id;
+}
+
 /* Width of the first line */
 s32 text_line_width(const u8 *str, u32 font)
 {
@@ -746,9 +851,6 @@ s32 text_line_count(s32 id)
     return count;
 }
 
-/* tile and accent as one number */
-#define GLYPH_CODE(g) (*(u16 *)&(g)->tile)
-
 /* Draws a letter and its accent into the tiles of a sprite; returns the width */
 s32 text_draw_char(u16 c, u32 fontId, s32 x, s32 y, struct Sprite *spr, const struct TextSpriteSize *size)
 {
@@ -799,6 +901,47 @@ s32 text_draw_char(u16 c, u32 fontId, s32 x, s32 y, struct Sprite *spr, const st
         }
     }
     return width;
+}
+
+/* Adds h lines of 8 pixels to the tiles of the sprite, across the borders of tiles and pieces */
+void glyph_blit(const u32 *src, s16 x, s16 y, s16 h, struct Sprite *spr, const struct TextSpriteSize *size)
+{
+    u32 *dst = (u32 *)(spr->tile * 32 + OBJ_VRAM);
+    s32 words = size->pieceWidth * size->pieceHeight >> 3;
+    s32 row = words * size->pieceTiles;
+    s32 last, bit;
+
+    last = size->pieceWidth - 8;
+    while (x > last) {
+        dst += words;
+        x -= last;
+    }
+    dst += x & ~7;
+    while (y >= size->pieceHeight) {
+        dst += row;
+        y -= size->pieceHeight;
+    }
+    dst += (y >> 3) * size->pieceWidth;
+    bit = x;
+    x = (bit & 7) * 4;          /* from here on the shift, 4 bits a pixel */
+    dst += y & 7;
+    h += y;
+    do {
+        dst[0] |= *src << x;
+        dst[8] |= *src >> (32 - x);
+        y++;
+        if ((y & 7) == 0) {
+            if (y >= size->pieceHeight) {
+                dst += row;
+                y -= size->pieceHeight;
+                h -= size->pieceHeight;
+            } else {
+                dst += size->pieceWidth - 8;
+            }
+        }
+        src++;
+        dst++;
+    } while (y < h);
 }
 
 /* Position of a text in the middle of a box, on a multiple of 8 */

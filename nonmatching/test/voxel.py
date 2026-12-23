@@ -1,4 +1,4 @@
-"""voxel.py function draft.c [runs] [seed]: the drafts of nonmatching/voxel against the ROM of the voxel prototype, with the
+"""voxel.py function draft.c [runs] [seed]: drafts of voxel functions (all five match by now, see src/voxel_*.c) against the ROM of the voxel prototype, with the
 machine, the report and the stand-ins of small.py. Compares the calls (in order, with their arguments), the result, the saved
 registers and all of the memory; then lists the blocks and the sides of branches of the ROM function that no state reached."""
 import sys, os, random, struct

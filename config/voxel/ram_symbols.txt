@@ -54,7 +54,7 @@
 0x030002E0             gGameMode                        # emulator: 1 Grand Prix, 2 boss, 4 Time Trial, 8 Jiggy Challenge, 0x10 debug level select, 0x20 intro fly-through, 0x80 credits; 0x40 unknown
 0x030002E4             gRaceResult                      # 1 after pause+L, 2 after pause+R, 3 quit
 0x0300030C             gPlayerCharacter                 # byte array +player index
-0x030003C4             gLocalPlayer                     # byte
+0x030003C4             gLocalPlayer                     # byte, the field myLinkId of gGameMode
 0x030003C5             gNumMenuPlayers                  # byte, loop bound in the character menu
 0x030003D4             gLinkUnlockFlags                 # 7 bytes, link_flags_or
 0x030003F0             gPalObjFlags                     # u8[16]: 1 scale, 2 no fade, 4 upload

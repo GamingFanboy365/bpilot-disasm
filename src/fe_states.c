@@ -1,31 +1,13 @@
 /* Front end: the state handlers that only choose the parameters of a shared screen */
 #include "frontend.h"
 
-extern const s32 gWinSequenceNextStates[4];
-extern const s32 gBossWinPages[];
-extern const s32 gJiggyPagesTotal[7];
-extern const s32 gJiggySpeeches[];
-
-extern void cup_unlock(s32 cup, s32 class);
-extern void class_unlock(s32 class);
-extern void pages_award(s32 pages);
 struct RaceResults {
     u8 unk0[0x164];
     s32 error;
 };
 
-struct RaceParams {
-    s32 unk0[2];
-    s32 character;
-};
-
 extern struct CubeWipe *gCubeWipe;
 extern struct RaceResults gRaceResults;
-extern struct RaceParams gRaceParams;
-extern const u16 gDefaultRaceTimes[][4];
-extern const u16 gDefaultLapTimes[][4];
-extern const u16 gRareRaceTimes[][4];
-extern const u16 gRareLapTimes[][4];
 
 extern void audio_resume(void);
 extern void fe_open_page(s32 page);
@@ -38,8 +20,6 @@ extern s32 link_error_box_update(void);
 extern void link_error_box_close(void);
 extern void wipe_finish(void);
 extern s32 counter_anim_update(void);
-extern s32 ghost_keep(void);
-extern void ghost_restart(void);
 
 s32 state_08_quickrace_results(void)
 {
@@ -187,173 +167,6 @@ s32 state_48_timetrial_speech(void)
         return speech_update(0x54, 0x32, 2);
     case 1:
         return speech_update(0x56, 0x32, 2);
-    }
-    return 0;
-}
-
-s32 state_39_jiggy_speech(void)
-{
-    switch (gGameMode.jiggyClass) {
-    case 0:
-        return speech_update(0x3B, 0x28, 2);
-    case 1:
-        return speech_update(0x48, 0x28, 2);
-    }
-    return 0;
-}
-
-s32 state_35_endurance_result_speech(void)
-{
-    if (gFe->step == 0) {
-        local_place_get();
-        trophy_store(9);
-    }
-    if (gGameMode.localPlace <= 2) {
-        unlock_flag_set(0x8E);
-        unlock_flag_set(0x91);
-        return speech_update(gp_result_speech_get(), 1, 2);
-    }
-    return speech_update(0x33, 1, 2);
-}
-
-s32 state_31_endurance_speech(void)
-{
-    return speech_update(0x2D, 0x20, 3);
-}
-
-s32 state_30_jinjo_result_speech(void)
-{
-    if (gFe->step == 0) {
-        local_place_get();
-        trophy_store(8);
-    }
-    if (gGameMode.localPlace <= 2) {
-        unlock_flag_set(0x8D);
-        unlock_flag_set(0x92);
-        return speech_update(gp_result_speech_get(), 1, 2);
-    }
-    return speech_update(0x3A, 1, 2);
-}
-
-s32 state_26_jinjo_speech(void)
-{
-    return speech_update(0x34, 0x1B, 3);
-}
-
-s32 state_16_gp_result_speech(void)
-{
-    if (gGameMode.localPlace <= 2)
-        return speech_update(gp_result_speech_get(), 0x11, 3);
-    switch (gGameMode.gpClass) {
-    case 0:
-        return speech_update(9, 1, 2);
-    case 1:
-        return speech_update(0x20, 1, 2);
-    }
-    return 0;
-}
-
-s32 state_13_gp_cup_speech(void)
-{
-    s32 speech;
-
-    switch (gGameMode.gpClass) {
-    case 0:
-        speech = gGameMode.cup + 1;
-        break;
-    case 1:
-        speech = gGameMode.cup + 0x18;
-        break;
-    default:
-        speech = -1;
-        break;
-    }
-    return speech_update(speech, 14, 3);
-}
-
-s32 state_11_gp_intro_speech(void)
-{
-    switch (gGameMode.gpClass) {
-    case 0:
-        return speech_update(0, 12, 2);
-    case 1:
-        return speech_update(0x17, 12, 2);
-    }
-    return 0;
-}
-
-s32 state_58_timetrial_rosette(void)
-{
-    if (is_unlocked(0x7A))
-        return rosette_page_update(1, 8);
-    switch (gGameMode.timeTrialClass) {
-    case 0:
-        return rosette_page_update(1, 6);
-    case 1:
-        return rosette_page_update(1, 7);
-    }
-    return 0;
-}
-
-s32 state_45_jiggy_rosette(void)
-{
-    switch (gGameMode.jiggyClass) {
-    case 0:
-        return rosette_page_update(1, 4);
-    case 1:
-        return rosette_page_update(1, 5);
-    }
-    return 0;
-}
-
-#ifdef VERSION_PROTO
-#define WIN_PAGE_KIND 2
-#else
-#define WIN_PAGE_KIND 3
-#endif
-
-s32 state_44_jiggy_win_page(void)
-{
-    switch (fe_get_mode_class()) {
-    case 0:
-        return win_page_update(0x17, 0x2D, WIN_PAGE_KIND, 3);
-    case 1:
-        return win_page_update(0x18, 0x2D, WIN_PAGE_KIND, 3);
-    }
-    return 0;
-}
-
-s32 state_21_gp_win_page(void)
-{
-    switch (fe_get_mode_class()) {
-    case 2:
-        return win_page_update(0x1C, 0x16, 3, 3);
-    case 3:
-        return win_page_update(0x1D, 0x16, 3, 3);
-    }
-    return 0;
-}
-
-/* The transition that ends a screen; 0 = not finished */
-s32 fe_leave_wipe_update(u32 kind)
-{
-    s32 done;
-
-    switch (kind) {
-    case 0:
-        return 1;
-    case 1:
-        return fe_window_wipe();
-    case 2:
-        return fe_cube_wipe_update();
-    case 3:
-        done = wipe_update();
-        if (done) {
-            pal_bg_set_brightness(0, 0);
-            pal_obj_mark_dirty();
-            pal_obj_set_brightness(0);
-        }
-        return done;
     }
     return 0;
 }
@@ -566,130 +379,6 @@ s32 state_10_gp_class(void)
 s32 state_04_quickrace_class(void)
 {
     return classsel_update(&gGameMode.gpClass, 5, 1);
-}
-
-/* Pages for the jiggies collected; the sixth cup of them all unlocks the last page */
-s32 state_43_jiggy_result_speech(void)
-{
-    if (gFe->step == 0) {
-        if (gGameMode.feReturn == 1) {
-            s32 old = gSave.jiggies[(gGameMode.cup * 4 + gGameMode.track) * 2 + gGameMode.jiggyClass];
-
-            gFe->newJiggies = gGameMode.jiggyPages > old;
-            if (gFe->newJiggies) {
-                pages_award(gJiggyPagesTotal[gGameMode.jiggyPages] - gJiggyPagesTotal[old]);
-                gSave.jiggies[(gGameMode.cup * 4 + gGameMode.track) * 2 + gGameMode.jiggyClass] = gGameMode.jiggyPages;
-                if (gGameMode.jiggyPages == 6 && !is_unlocked(UNLOCK_ID(0xAB))) {
-                    gSave.noticeFlags |= 0x10;
-                    unlock_flag_set(UNLOCK_ID(0xAB));
-                }
-            }
-        } else {
-            gFe->newJiggies = 0;
-        }
-    }
-    if (gGameMode.feReturn == 1) {
-#ifdef VERSION_PROTO
-        return speech_update(gJiggySpeeches[gGameMode.jiggyPages * 2 + gGameMode.jiggyClass], 41, 2);
-#else
-        if (speech_update(gJiggySpeeches[gGameMode.jiggyPages * 2 + gGameMode.jiggyClass], 41, 3))
-            goto done;
-#endif
-    } else {
-        switch (gGameMode.jiggyClass) {
-#ifdef VERSION_PROTO
-        case 0:
-            return speech_update(0x46, 41, 2);
-        case 1:
-            return speech_update(0x52, 41, 2);
-#else
-        case 0:
-            if (speech_update(0x46, 41, 3))
-                goto done;
-            break;
-        case 1:
-            if (speech_update(0x52, 41, 3))
-                goto done;
-            break;
-#endif
-        }
-    }
-    return 0;
-#ifndef VERSION_PROTO
-done:
-    gFe->trackWipe = 1;
-    return 1;
-#endif
-}
-
-/* The boss after the race: a win opens the next cup, the last one the next class */
-s32 state_18_gp_boss_result_speech(void)
-{
-#ifndef VERSION_PROTO                   /* no pages for beating a boss yet */
-    if (gFe->step == 0 && gGameMode.feReturn == 1) {
-        gGameMode.notes = 0;
-        pages_award(gBossWinPages[gGameMode.gpClass]);
-    }
-#endif
-    switch (gGameMode.gpClass) {
-    case 0:
-        switch ((u32)gGameMode.cup) {
-        case 0:
-            if (gGameMode.feReturn == 1) {
-                cup_unlock(1, 0);
-                return speech_update(0xE, 1, 2);
-            }
-            return speech_update(0xF, 19, 2);
-        case 1:
-            if (gGameMode.feReturn == 1) {
-                cup_unlock(2, 0);
-                return speech_update(0x10, 1, 2);
-            }
-            return speech_update(0x11, 19, 2);
-        case 2:
-            if (gGameMode.feReturn == 1) {
-                cup_unlock(3, 0);
-                return speech_update(0x12, 1, 2);
-            }
-            return speech_update(0x13, 19, 2);
-        case 3:
-            if (gGameMode.feReturn == 1) {
-                unlock_flag_set(0x8F);
-                return speech_update(0x14, 1, 2);
-            }
-            return speech_update(0x15, 19, 2);
-        }
-        break;
-    case 1:
-        switch ((u32)gGameMode.cup) {
-        case 0:
-            if (gGameMode.feReturn == 1) {
-                cup_unlock(1, 1);
-                return speech_update(0x25, 1, 2);
-            }
-            return speech_update(0x26, 19, 2);
-        case 1:
-            if (gGameMode.feReturn == 1) {
-                cup_unlock(2, 1);
-                return speech_update(0x27, 1, 2);
-            }
-            return speech_update(0x28, 19, 2);
-        case 2:
-            if (gGameMode.feReturn == 1) {
-                cup_unlock(3, 1);
-                return speech_update(0x29, 1, 2);
-            }
-            return speech_update(0x2A, 19, 2);
-        case 3:
-            if (gGameMode.feReturn == 1) {
-                class_unlock(2);
-                return speech_update(0x2B, 23, 3);
-            }
-            return speech_update(0x2C, 19, 2);
-        }
-        break;
-    }
-    return 0;
 }
 
 s32 state_63_link_error(void)

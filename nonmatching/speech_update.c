@@ -590,6 +590,13 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
                 }
             }
             break;
+#ifdef VERSION_PROTO         /* (the registers show that this case stood here) */
+        case 0xD9:
+        case 0x108:
+            if (speech_box_update(gFe->speechBox, 1, 1))
+                gFe->step = STEP_AUTOSAVE;
+            break;
+#endif
         case 0xD0:
 #ifdef VERSION_PROTO
         case 0xD3:
@@ -619,11 +626,13 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
                 gFe->step = STEP_AUTOSAVE;
             }
             break;
+#ifndef VERSION_PROTO
         case 0xD9:
         case 0x108:
             if (speech_box_update(gFe->speechBox, 1, 1))
                 gFe->step = STEP_AUTOSAVE;
             break;
+#endif
         /* Cheato: his shop, between the speeches */
         case 0x100:
         case 0x101:

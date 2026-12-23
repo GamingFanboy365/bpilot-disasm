@@ -35,7 +35,7 @@ No difference was found in 700 to 5000 states each of the drafts in the table ab
 
 ## In the running game
 
-`python3 tools/nonmatching_rom.py [-v usa|eur|proto]` builds a ROM for testing that runs the Thumb drafts in place of the originals. The originals are overwritten, so nothing can use them unnoticed. (The two ARM drafts run from IWRAM, where they do not fit. Named on the command line, `nonmatching_rom.py obj_draw_all obj_check_hits`, they are put in the ROM, too slow to play but good for the comparison of single calls below.) It runs 13 functions in USA and Europe and 14 in the prototype, where `charsel_update` is a draft too.
+`python3 tools/nonmatching_rom.py [-v usa|eur|proto]` builds a ROM for testing that runs the Thumb drafts in place of the originals. The originals are overwritten, so nothing can use them unnoticed. (The two ARM drafts run from IWRAM, where they do not fit. Named on the command line, `nonmatching_rom.py obj_draw_all obj_check_hits`, they are put in the ROM, too slow to play but good for the comparison of single calls below.) It runs 10 functions in every build.
 
 **The same race step by step.** `test/lockstep.py` runs a race in both ROMs and changes the buttons at the same step of the game, not at the same frame of the screen. A draft that only takes more or fewer cycles can then change nothing but what depends on the time. After every 20 steps it compares the main RAM and most of the fast RAM, in blocks of 1 KB.
 
@@ -100,7 +100,7 @@ None of them differs. These tests, and random states on the prototype, found mis
 
 `VERSION=proto` in front of `test/small.py` or `test/speech.py` tests against the prototype: 0 of 1000 random states differ for `scroll_update`, `pal_rotate`, `counter_count` and `player_boss_advance`, and 0 of 6000 for `speech_update`.
 
-Not reached in the game: 4% of `speech_update` in USA (mostly loading and freeing pictures in ways that did not come up, and a speaker that no speech has), and character select with link cable in the prototype.
+Not reached in the game: 4% of `speech_update` in USA (mostly loading and freeing pictures in ways that did not come up, and a speaker that no speech has).
 
 ## Small functions (USA)
 
@@ -112,12 +112,4 @@ Complete. It behaved like the ROM in 3000 or more random states with `python3 no
 
 ## Voxel prototype
 
-Complete. Each behaved like the ROM in 3000 random states with `python3 nonmatching/test/voxel.py <function> <draft.c> 3000`, which needs the voxel ROM. Every block of the five ROM functions was reached, and every branch went both ways. Functions that they call are replaced by stand-ins. The first line of each file says what differs.
-
-| File | Function | Bytes, C / ROM |
-|---|---|---|
-| `voxel/text_create.c` | a sprite with a whole text; one register pair differs | 318 / 320 |
-| `voxel/text_create_per_char.c` | a text sprite with tiles of its own for each letter; two registers are swapped | 490 / 492 |
-| `voxel/glyph_blit.c` | draws a letter into the tiles of a sprite | 342 / 344 |
-| `voxel/sprite_create_no_tiles_p.c` | makes a sprite without tiles; registers | 220 / 224 |
-| `voxel/players_create.c` | creates the planes at the start and sets the camera | 336 / 344 |
+No drafts are left. `text_create`, `text_create_per_char`, `glyph_blit`, `sprite_create_no_tiles_p` and `players_create` match by now and are in `src/voxel_*.c`. `test/voxel.py` still tests a function of that ROM against C.
