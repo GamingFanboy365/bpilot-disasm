@@ -4,15 +4,15 @@ C for functions that do the same as the ROM but do not compile to the same bytes
 
 | File | Function (USA) | Bytes, C / ROM |
 |---|---|---|
-| `planePlayer.c` | speed, height and movement of the player's plane, `planePlayer` | 5020 / 5028 |
-| `planeControl.c` | steering, stunts, boosts and autopilot, `planeControl` | 8236 / 8372 |
+| `planePlayer.c` | speed, height and movement of the player's plane, `planePlayer` | 5024 / 5028 |
+| `planeControl.c` | steering, stunts, boosts and autopilot, `planeControl` | 8304 / 8372 |
 | `act_comp_player.c` | the computer's planes, `act_comp_player`; which values stay in registers, and the order of some blocks | 8216 / 8260 |
 | `camera_chase.c` | the camera behind the plane, `camera_chase` | 672 / 668 |
 | `init_start_pos.c` | the planes at the start line, `init_start_pos` | 600 / 588 |
 | `racer_pal_pulse_update.c` | a plane's pulsing colours, `racer_pal_pulse_update` | 344 / 344 |
 | `speech_update.c` | the speech boxes and Cheato's shop, `speech_update`; in USA and Europe one pointer is kept in another register | 4656 / 4656 |
 | `act_red_zinger.c` | the Fire Egg, `act_red_zinger`; only registers and a few positions differ | 2276 / 2276 |
-| `act_player_boss.c` | the player's plane in the champion fights, `act_player_boss`; mostly registers and stack slots | 8376 / 8392 |
+| `act_player_boss.c` | the player's plane in the champion fights, `act_player_boss`; mostly registers and stack slots | 8376 / 8376 |
 | `iwram_obj_check_hits.c` | collisions between objects, `obj_check_hits`; 11 instructions differ: one load stands first instead of last, two registers are swapped | 4152 / 4152 |
 | `iwram_obj_draw_all.c` | draws the sprites of all objects and the particles, `obj_draw_all`; mostly the order of the matrix products | 7116 / 7124 |
 

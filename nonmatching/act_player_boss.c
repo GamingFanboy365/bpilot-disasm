@@ -356,8 +356,8 @@ static inline void boss_move_turn(struct Pb *boss, struct Pad *pad)
         if ((pos <= 0 && next >= 0) || (pos >= 0 && next <= 0))
             next = 0;
     }
-    boss->turnPos = next;
     boss->turn = next;
+    boss->turnPos = next;
 }
 
 /* To the side of the path, up to 4000 */
@@ -575,9 +575,9 @@ static inline s32 boss_climb(struct Object *obj, struct Pb *boss, struct Pad *pa
     speed = boss->climb;
     diff = target - speed;
     if (speed < 0 && boss->pathPosY <= bottom) {
+        target = 0;
         speed = 0;
         boss->climb = 0;
-        target = 0;
         boss->pathPosY = bottom;
         accel = 0;
         kind = 1;
@@ -1013,8 +1013,8 @@ void act_player_boss(struct Object *obj)
         obj->startZ = obj->z;
     }
     PREV(obj)->x = obj->x;
-    obj->x = boss->pathPosX;
     PREV(obj)->y = obj->y;
+    obj->x = boss->pathPosX;
     PREV(obj)->z = obj->z;
     obj->y = boss->pathPosY + boss->dashY;
     obj->z = boss->pathPosZ;

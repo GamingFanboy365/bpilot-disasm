@@ -24,7 +24,9 @@ void music_jingle_set_timer(s32 time);
 /* the way needed to stop from a speed */
 static inline s32 stop_distance(s32 speed, s32 accel)
 {
-    return sdiv(-(speed * speed), accel * 2);
+    s32 num = -(speed * speed);
+
+    return sdiv(num, accel * 2);
 }
 
 static inline s32 curve_step(const struct CurveStep *steps, s32 x)
@@ -52,11 +54,6 @@ static inline s32 brake_for(s32 pos, s32 speed, s32 accel, s32 target)
             accel = -accel;
     }
     return accel;
-}
-
-static inline s32 angle_reaches(s32 step, s32 angle, s32 next, s32 goal)
-{
-    return (step > 0 && angle <= goal && next >= goal) || (step < 0 && angle >= -goal && next <= -goal);
 }
 
 /* From the half on, a turn of 0x10000 slows down so that it stops at its end */
