@@ -41,6 +41,8 @@ The Fire Egg (`act_red_zinger`) and the Saucer of Peril (`act_blue_zinger`) do n
 * **Dropping an Ice Egg** (`act_yellow_zinger`) clears the flags as well. The computer's planes do this: a plane that is caught uses its Ice Egg at once.
 * A second homing shot that reaches the plane during such a loop hits at once.
 * Invincibility also gets rid of the shot, and starting a boost clears the flags too.
+* The Saucer of Peril follows the course until it is near the leader and then steers at them, but `react_blue_zinger` catches any plane it touches on the way. Of 16 launches from the last place in the running game, 14 caught a racer, and only 5 of those were in first place at that moment.
+* `weaponManager` calls `weapon_cast_lightning` only for `CLASS_PLAYER`: a computer racer's Mumbo's Head is used up without any effect.
 * A shot that is still behind gives up when it comes close to a plane whose boost does not fade yet (`RACER_BOOST_HOLDS`).
 * The barrel roll does nothing to these flags.
 

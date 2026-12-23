@@ -15,9 +15,9 @@
 |-
 | Golden Feather || invincibility: five seconds in first place, up to ten in last || 6 || <code>0x0800C1C4</code> || Rambi
 |-
-| Mumbo's Head || strikes the other racers with lightning, which halves their top speed for five seconds || 7 || <code>0x0801F560</code> || Wrench Barrel
+| Mumbo's Head || strikes the other racers with lightning, which halves their top speed for five seconds; does nothing when a computer racer uses it || 7 || <code>0x0801F560</code> || Wrench Barrel
 |-
-| Saucer of Peril || hunts down the racer in first place; the victim also flies at half its top speed for a while || 8 || <code>0x0801DFC8</code> || Blue Buzz
+| Saucer of Peril || flies along the course towards the racer in first place, but catches the first racer it touches on the way; the victim also flies at half its top speed for a little over three seconds || 8 || <code>0x0801DFC8</code> || Blue Buzz
 |}
 
 Types 9 and 10 are the pairs left after using one egg of a triple.

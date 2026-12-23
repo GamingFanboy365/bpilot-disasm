@@ -58,6 +58,11 @@ Pages for a finish depend on the place and the Grand Prix, and are multiplied by
 | Jinjo GP || 25 || 20 || 18 || 17 || 16 || 15 || 14 || 13
 |}
 
+Other ways to earn pages:
+* Beating the champion of a cup: 100 in the Bottles GP, 150 in the Grunty GP, 200 in the Endurance and Jinjo GPs. Notes do not count here. The [[Banjo-Pilot (September 29, 2004 prototype)|September 29, 2004 prototype]] pays nothing for it.
+* [[Jiggy Challenge (Banjo-Pilot)|Jiggy Challenge]]: 5, 10, 15, 20, 25 or 35 pages for one to six Jiggies. A better result on the same course only pays the difference.
+* Time Trial: 10 pages for the first time that a preset race time is beaten and 10 for a preset lap time, or 15 each once the second, faster set of times is in use.
+
 == Technical details ==
 The shop list is <code>gShopItems</code> at <code>0x08064B44</code> in the USA release: 21 entries of ''flag sold, flag needed, price''.
 

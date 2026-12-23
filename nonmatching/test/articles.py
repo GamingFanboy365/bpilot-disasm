@@ -1,7 +1,7 @@
-"""articles.py [glowbos | champions]
-Checks the Glowbo and Champion Challenge articles (tools/wiki.py) in the running USA game: which Glowbo is on each course,
+"""articles.py [glowbos | champions | items]
+Checks the Glowbo, Champion Challenge and Items articles (tools/wiki.py) in the running USA game: which Glowbo is on each course,
 which unlock flags show it in which kind of race, how many hits each champion takes and what the honeycombs give.
-Unlock flags, items, energy and the random numbers are written to memory; the game does the rest. Each half takes
+Unlock flags, items, energy and the random numbers are written to memory; the game does the rest. Each part takes
 about a minute."""
 import sys, random, collections
 from concurrent.futures import ThreadPoolExecutor
@@ -12,7 +12,7 @@ from compare_dkp import load                                                 # n
 FLAGS = (A['gUnlockFlags'] & ~3) + 20                                        # the word of the flags 144-175
 POOL = [OBJ[0] + 0xA4 * i for i in range(8, 400)]
 BOSS, CHAMPION = A['gPlayerBossAi'], A['gBossAi']
-ITEMS = {1: 'Ice Egg', 2: 'Triple Ice Egg', 3: 'Fire Egg', 4: 'Triple Fire Egg', 6: 'Golden Feather', 7: "Mumbo's Head"}
+ITEMS = {1: 'Ice Egg', 2: 'Triple Ice Egg', 3: 'Fire Egg', 4: 'Triple Fire Egg', 5: 'Turbo Trainers', 8: 'Saucer of Peril', 6: 'Golden Feather', 7: "Mumbo's Head"}
 
 
 def glowbos(job):
@@ -47,6 +47,47 @@ def honeycomb(c, n=300):
     return c, collections.Counter(x[0] >> 16 for x in emu(s))
 
 
+def odds(place, n=300):
+    """the player collects a honeycomb of the first course n times in this place; the most that a chance is off, in percent"""
+    s = ingame.race(ver, rom, 0) + ['run 420']
+    comb = next(x for x in emu(s + ['peek %d 41' % o for o in POOL]) if x[0] >> 16 & 255 == 15 and 0x02018000 <= x[40] < 0x02030000)
+    rng, want = random.Random(place), [rom.u32(A['gItemOddsGrandPrix'] + 4 * (i * 8 + place)) for i in range(9)]
+    s += ['save %s/odds%d' % (TMP, place)]
+    for _ in range(n):
+        s += ['load %s/odds%d' % (TMP, place), 'poke %d %d' % (A['gRngB'], rng.getrandbits(32)), 'poke %d 0' % (INFO[0] + 0xC)]
+        s += ['poke %d %d' % (OBJ[0] + o + d, v) for o in (0x24, 0x30, 0x84) for d, v in ((0, comb[9]), (4, comb[10]), (8, comb[11] - 6000))]
+        s += ['poke %d %d' % (G + 0x30, 0x07060500 & ~255 | place), 'run 2 A'] * 8 + ['peek %d 1' % (INFO[0] + 0x68)]
+    got = collections.Counter(x[0] >> 16 for x in emu(s)[-n:])
+    return place, want, [100 * got[i] / n for i in range(9)]
+
+
+def lightning(who):
+    s = ingame.race(ver, rom, 0) + ['run 330', 'poke %d %d' % (INFO[who] + 0x68, 7 << 16), 'poke %d 2' % INFO[who]]
+    r = emu(s + (['run 2 A'] + ['peek %d 1' % d for d in INFO]) * 180)
+    return who, {i: 2 * sum(bool(r[8 * k + i][0] & 0x2000) for k in range(180)) for i in range(8) if any(r[8 * k + i][0] & 0x2000 for k in range(180))}
+
+
+def saucer(job):
+    """launched from the last place on course c: the place at launch and at the catch of the racer that it catches"""
+    c, wait = job
+    s = ingame.race(ver, rom, c) + ['run %d' % (420 + wait), 'poke %d %d' % (INFO[0] + 0x68, 8 << 16), 'poke %d 2' % INFO[0], 'run 4 A']
+    data = next((x[40] for x in emu(s + ['peek %d 41' % o for o in POOL]) if x[0] >> 16 & 255 == 0x17 and 0x02018000 <= x[40] < 0x02030000), None)
+    if data is None:
+        return None
+    r = emu(s + ['peek %d 2' % (G + 0x30)] + ['run 4', 'peek %d 4' % data, 'peek %d 2' % (G + 0x30)] * 700)
+    k = next((k for k in range(700) if r[2 * k + 1][0] == 3 and r[2 * k + 1][2] == 0), None)
+    return k and tuple((x[r[2 * k + 1][3] // 4] >> r[2 * k + 1][3] % 4 * 8 & 255) + 1 for x in (r[0], r[2 * k + 2]))
+
+
+def test_items(ex):
+    for place, want, got in ex.map(odds, range(8)):
+        print('place %d: %s' % (place + 1, ', '.join('%s %.0f%% (%d)' % (ITEMS[i], got[i], want[i]) for i in range(9) if want[i] or got[i])))
+    for who, slow in ex.map(lightning, (0, 6)):
+        print("Mumbo's Head of racer %d: frames slowed down %s" % (who, slow or 'none'))
+    got = list(ex.map(saucer, [(c, wait) for c in (0, 2, 4, 9) for wait in (0, 300, 600, 900)]))
+    print('Saucer of Peril, 16 launches: (place at launch, place at the catch) of the racer it catches: %s' % got)
+
+
 def test_glowbos(ex):
     w, bad = load('usa'), 0
     for (c, _, _), found in ex.map(glowbos, [(c, 1, (155, 156)) for c in range(32)]):
@@ -70,5 +111,5 @@ def test_champions(ex):
 
 if __name__ == '__main__':
     with ThreadPoolExecutor(4) as pool:
-        for name in sys.argv[1:] or ('glowbos', 'champions'):
-            {'glowbos': test_glowbos, 'champions': test_champions}[name](pool)
+        for name in sys.argv[1:] or ('glowbos', 'champions', 'items'):
+            {'glowbos': test_glowbos, 'champions': test_champions, 'items': test_items}[name](pool)

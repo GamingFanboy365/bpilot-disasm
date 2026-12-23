@@ -46,8 +46,8 @@ ITEMS = [('Ice Egg', 1, 'Zinger', 'dropped behind the plane; a racer that hits i
          ('Triple Fire Egg', 4, 'three Pink Buzzes', 'three Fire Eggs', '0x0801CFBC'),
          ('Turbo Trainers', 5, 'TNT Barrel', 'a burst of speed: one second in first place, up to two in last', '0x0801F1CC'),
          ('Golden Feather', 6, 'Rambi', 'invincibility: five seconds in first place, up to ten in last', '0x0800C1C4'),
-         ("Mumbo's Head", 7, 'Wrench Barrel', 'strikes the other racers with lightning, which halves their top speed for five seconds', '0x0801F560'),
-         ('Saucer of Peril', 8, 'Blue Buzz', 'hunts down the racer in first place; the victim also flies at half its top speed for a while', '0x0801DFC8')]
+         ("Mumbo's Head", 7, 'Wrench Barrel', 'strikes the other racers with lightning, which halves their top speed for five seconds; does nothing when a computer racer uses it', '0x0801F560'),
+         ('Saucer of Peril', 8, 'Blue Buzz', 'flies along the course towards the racer in first place, but catches the first racer it touches on the way; the victim also flies at half its top speed for a little over three seconds', '0x0801DFC8')]
 ODDS = [(0x7164A8, 'single-player races (byte-identical to Diddy Kong Pilot 2003)'), (0x716388, 'Jiggy Challenge'), (0x715DE8, '2-player dogfight'),
         (0x715CC8, '3-player dogfight'), (0x715BA8, '4-player dogfight')]
 

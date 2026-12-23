@@ -162,6 +162,9 @@ After a race `pages_award` (`0x08033124`) adds `pages for the place × gNotesMul
 - `gNotesMultiplier` `0x08064FD4`: 1, 2, 3, 4, 5 for 0-4 notes
 - `gGpPages` `0x08065008`: 8 places × 4 GP classes. Bottles 10, 9, 6, 5, 4, 3, 2, 1; Grunty 15, 12, 10, 9, 8, 7, 6, 5; Endurance 20, 16, 14, 13, 12, 11, 10, 9; Jinjo 25, 20, 18, 17, 16, 15, 14, 13
 - `gRacePages` `0x08064FE8`: 10, 9, 6, 5, 4, 3, 2, 1 outside the Grand Prix
+- `gBossWinPages` `0x08064E98`: 100, 150, 200, 200 by GP class for beating a champion, with the notes set to 0 first; the code is missing in the prototype
+- `gJiggyPagesTotal` `0x08064E20`: 0, 5, 10, 15, 20, 25, 35 for 0-6 Jiggies, less what the old result was worth
+- a preset Time Trial race or lap time beaten: 10 each, 15 with flag 0x58 (the second set of times)
 
 Points for a race: `gPointsForPlace` `0x08065098`: 10, 8, 6, 4, 3, 2, 1, 0.
 Buying the Rare records replaces every slower record by the Rare time and name (0x08717FB0/0x08717EB0) [code].

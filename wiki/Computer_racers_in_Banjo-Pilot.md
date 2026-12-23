@@ -49,12 +49,14 @@ In multiplayer races the human player who is furthest back counts, whatever the 
 |-
 | Golden Feather || at once, unless the plane is in first place; then it is kept for a marked part or a homing shot
 |-
-| Mumbo's Head || at once
+| Mumbo's Head || at once, but it has no effect
 |-
 | Saucer of Peril || at once, unless the plane is in first place
 |}
 
 A computer racer that is caught by a homing shot while it holds an Ice Egg therefore normally gets away.
+
+Only a human player's Mumbo's Head makes lightning. When a computer racer uses one, the item is gone and its character calls out, but nobody is struck. ''Diddy Kong Pilot'' (2003 build) has the same rule for the Wrench Barrel.
 
 == Leftovers ==
 The game can make computer racers stray from the ideal line and slow down, depending on a dislike of certain characters. In ''Diddy Kong Pilot'' this came from a table of rivalries. In the [[Banjo-Pilot (September 29, 2004 prototype)|September 29, 2004 prototype]] the table is still there, but nothing uses it. The release has dropped the table and always sets the value to zero, so its computer racers aim for the exact middle of the line.
