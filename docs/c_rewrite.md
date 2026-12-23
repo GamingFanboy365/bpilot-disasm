@@ -175,6 +175,10 @@ Things that decide a match with GCC 3.4:
 * `a = b = field = 0` makes `a` and `b` copies of the zero that was stored (`adds r6, r5, #0`). Separate statements give a new `movs`.
 * A comparison puts a plain variable second. `cmp variable, field` in the ROM means that both sides were variables, or neither.
 * The total can jump by hundreds of lines when two stack slots swap. Count the lines of the passage being worked on, and compare the draft at its place in the ROM's file.
+* The number of constants (`.LC0`, `.LC1` ...) in front of a function can change its code a lot. One form of `speech_update` for the prototype differs in 133 lines with none, 42 with 10 and 18 with 12. So a wording is only ruled out when it was tried behind the functions that stand before it in the ROM.
+* A product or a difference takes over the register of its operand only if its variable lives in a single block. Where the ROM does not do that, the variable is used for something else in the function too (the loop over the rivals in `act_comp_player`).
+* `a * b` against `b * a` can change registers far away, because the compiler prefers the register of the first operand.
+* A wording that lowers the count but tests the other way round than the ROM is wrong. `act_comp_player` can be brought from 52 to 28 lines that way.
 * A better total does not prove a wording. `& 3` in place of `% 4` made `planeControl` closer by the number of lines, but the ROM has the signed division in that place. Look at the place itself.
 * A `switch` on an unsigned value is compared with `bhi`/`blo`, on a signed one with `bgt`/`blt`: the shop's result in `speech_update` is unsigned.
 * agbcc: a variable that is set, used up and set again (`d = a; d = sqrt_abs(d << 8);`) keeps its own register instead of sharing its input's. If everything matches but the numbers of the stack slots, a few instructions that vanish later are missing, for example an `s16` where the draft has `s32` (`player_update` of the voxel build).

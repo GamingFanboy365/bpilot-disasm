@@ -253,11 +253,15 @@ struct AiRacer {
     /* 0B4 */ s16 hitYaw;
     /* 0B8 */ s32 hitStage;     /* 0 falls, then counts the bounces */
     /* 0BC */ s32 handicap;     /* +0x10000: factor of the speed */
-    /* 0C0 */ struct {
-        s32 wanted;
-        s32 value;
-        s32 speed;
-    } wobble[3];                /* bank, nose, heading; while RACER_WOBBLE is set */
+    /* 0C0 */ s32 wobbleRollTarget; /* these are added to the angles while RACER_WOBBLE is set */
+    /* 0C4 */ s32 wobbleRoll;
+    /* 0C8 */ s32 wobbleRollSpeed;
+    /* 0CC */ s32 wobbleYawTarget;
+    /* 0D0 */ s32 wobbleYaw;
+    /* 0D4 */ s32 wobbleYawSpeed;
+    /* 0D8 */ s32 wobblePitchTarget;
+    /* 0DC */ s32 wobblePitch;
+    /* 0E0 */ s32 wobblePitchSpeed;
     /* 0E4 */ s32 wobbling;
     /* 0E8 */ s32 shakeRollTarget;      /* the same after a light hit */
     /* 0EC */ s32 shakeRoll;
