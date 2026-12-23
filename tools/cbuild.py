@@ -74,6 +74,9 @@ class Version:
             if seg.name != 'rom':
                 self.addr['__%s_lma' % seg.name] = 0x08000000 + seg.rom_start
                 self.addr['__%s_size' % seg.name] = seg.rom_end - seg.rom_start
+                for o in self.starts:        # gen_asm.py's names for a function inside, at its place in the ROM
+                    if seg.rom_start < o < seg.rom_end:
+                        self.addr['__%s_lma_%08X' % (seg.name, seg.to_vma(o))] = 0x08000000 + o
         if os.environ.get('NAMES'):          # names not in config/ yet: <version> <address> <name>
             for line in open(os.environ['NAMES']):
                 p = line.split('#')[0].split()
