@@ -1,6 +1,5 @@
-/* A place of the starting grid: puts the racer there that starts from it. Does the same as the ROM, which loads the
- * address of gGameSetup again where this keeps it in a register. The prototype has
- * a table of racers by place, the others search for the racer. */
+/* A place of the starting grid: puts the racer there that starts from it. The prototype has a table of racers by
+ * place, the others search for the racer. */
 #include "racer.h"
 
 /* LevelObject.info */
@@ -33,29 +32,22 @@ static inline void place_racer(struct Object *racer, struct Object *obj)
     }
 }
 
-static inline s32 racer_of_place(s32 place)
-{
-#ifdef VERSION_PROTO
-    return gGameSetup.startPlace[place];
-#else
-    s32 i;
-
-    for (i = 0; gGameSetup.startPlace[i] != place; i++)
-        ;
-    return i;
-#endif
-}
-
 void init_start_pos(struct Object *obj)
 {
     struct Object *racer;
-    s32 i, ghost;
+    s32 i, ghost, used;
 
     if (START_POS(obj)->place < gGameSetup.racerCount
      && ((gGameSetup.variant == 0 && START_POS(obj)->reverse == 0)
       || (gGameSetup.variant == 1 && START_POS(obj)->reverse == 1))) {
+        used = 1;
         ghost = 0;
-        i = racer_of_place(START_POS(obj)->place);
+#ifdef VERSION_PROTO
+        i = gGameSetup.startPlace[START_POS(obj)->place];
+#else
+        for (i = 0; gGameSetup.startPlace[i] != START_POS(obj)->place; i++)
+            ;
+#endif
         racer = gRacerObjects[i];
         if (gGameSetup.mode == 3) {
             if (i < gRacePlayerCount)
@@ -63,30 +55,34 @@ void init_start_pos(struct Object *obj)
             else
                 racer->class = CLASS_BATTLE_COMPUTER;
         } else if (gGameSetup.mode == 1) {
-            if (i != 0)
-                goto end;
-            racer->class = CLASS_PLAYER;
-            if (ghost_exists())
-                ghost = 1;
+            /* time trial: the player, and the ghost in the same place */
+            if (i == 0) {
+                racer->class = CLASS_PLAYER;
+                if (ghost_exists())
+                    ghost = 1;
+            } else {
+                used = 0;
+            }
         } else {
             if (i < gRacePlayerCount)
                 racer->class = CLASS_PLAYER;
             else
                 racer->class = CLASS_COMPUTER;
         }
-        RACER_INFO(racer)->index = i;
-        RACER_INFO(racer)->isGhost = 0;
-        place_racer(racer, obj);
-        obj_initialise(racer, 2);
-        if (ghost) {
-            racer = gRacerObjects[i + 1];
-            racer->class = CLASS_PLAYER;
-            RACER_INFO(racer)->index = i + 1;
-            RACER_INFO(racer)->isGhost = 1;
+        if (used) {
+            RACER_INFO(racer)->index = i;
+            RACER_INFO(racer)->isGhost = 0;
             place_racer(racer, obj);
             obj_initialise(racer, 2);
+            if (ghost) {
+                racer = gRacerObjects[i + 1];
+                racer->class = CLASS_PLAYER;
+                RACER_INFO(racer)->index = i + 1;
+                RACER_INFO(racer)->isGhost = 1;
+                place_racer(racer, obj);
+                obj_initialise(racer, 2);
+            }
         }
     }
-end:
     obj_free(obj);
 }
