@@ -91,27 +91,6 @@ struct RacerInfo {
     /* 94 */ u8 unk94[0xC];
 };
 
-/* Racer.bankSwing: the plane banks past the wanted angle a few times */
-enum {
-    BANK_COUNT,                 /* swings left */
-    BANK_WANTED,
-    BANK_OVERSHOOT,             /* added to BANK_WANTED */
-    BANK_SCALE                  /* of the acceleration when no swing is left, 0x100 all */
-};
-
-/* Racer.wobble */
-enum {
-    WOBBLE_ROLL_TARGET,
-    WOBBLE_ROLL,
-    WOBBLE_ROLL_SPEED,
-    WOBBLE_YAW_TARGET,
-    WOBBLE_YAW,
-    WOBBLE_YAW_SPEED,
-    WOBBLE_PITCH_TARGET,
-    WOBBLE_PITCH,
-    WOBBLE_PITCH_SPEED
-};
-
 /* A racer flown by a player (or a ghost), by RacerInfo.index */
 struct Racer {
     /* 000 */ s16 edge[2];      /* the wall of each list it is next to */
@@ -155,7 +134,10 @@ struct Racer {
     /* 098 */ s32 turnRate;
     /* 09C */ s32 bankSpeed;
     /* 0A0 */ s32 bank;
-    /* 0A4 */ s32 bankSwing[4]; /* BANK_... */
+    /* 0A4 */ s32 bankSwings;   /* the plane banks past the wanted angle this many times */
+    /* 0A8 */ s32 bankWanted;
+    /* 0AC */ s32 bankOvershoot; /* added to bankWanted */
+    /* 0B0 */ s32 bankScale;    /* of the acceleration when no swing is left, 0x100 all */
     /* 0B4 */ s32 noseSpeed;
     /* 0B8 */ s32 nose;         /* nose down is positive */
     /* 0BC */ s32 noseView;     /* nose / 4, for the camera */
@@ -171,7 +153,15 @@ struct Racer {
     /* 0E4 */ s32 sideSpeed;
     /* 0E8 */ s32 verticalSpeed;
     /* 0EC */ s32 unkEC[5];
-    /* 100 */ s32 wobble[9];    /* WOBBLE_..., added to the angles while RACER_WOBBLE is set */
+    /* 100 */ s32 wobbleRollTarget; /* these are added to the angles while RACER_WOBBLE is set */
+    /* 104 */ s32 wobbleRoll;
+    /* 108 */ s32 wobbleRollSpeed;
+    /* 10C */ s32 wobbleYawTarget;
+    /* 110 */ s32 wobbleYaw;
+    /* 114 */ s32 wobbleYawSpeed;
+    /* 118 */ s32 wobblePitchTarget;
+    /* 11C */ s32 wobblePitch;
+    /* 120 */ s32 wobblePitchSpeed;
     /* 124 */ s32 wobbling;
     /* 128 */ s32 shakeRollTarget; /* the same after a light hit */
     /* 12C */ s32 shakeRoll;

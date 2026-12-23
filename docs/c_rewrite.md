@@ -171,6 +171,10 @@ Things that decide a match with GCC 3.4:
 * A second pointer to the same global at the top of a function decides which register keeps the address (`ai` in `boss_follow_path`).
 * A constant that the ROM loads twice within a few instructions means that the compiler started a new block of code in between.
 * A result in a new register, where the compiler would reuse the operand's, points to a variable shared by several branches.
+* **Arrays and single fields are different for the scheduler.** GCC 3.4.0 does not see that two elements of an array inside a structure are independent, and keeps their order. If the ROM changes the order of two such accesses, they are single fields (`bankSwings` and the nine `wobble...` fields of `struct Racer`).
+* `a = b = field = 0` makes `a` and `b` copies of the zero that was stored (`adds r6, r5, #0`). Separate statements give a new `movs`.
+* A comparison puts a plain variable second. `cmp variable, field` in the ROM means that both sides were variables, or neither.
+* The total can jump by hundreds of lines when two stack slots swap. Count the lines of the passage being worked on, and compare the draft at its place in the ROM's file.
 * A better total does not prove a wording. `& 3` in place of `% 4` made `planeControl` closer by the number of lines, but the ROM has the signed division in that place. Look at the place itself.
 * A `switch` on an unsigned value is compared with `bhi`/`blo`, on a signed one with `bgt`/`blt`: the shop's result in `speech_update` is unsigned.
 * agbcc: a variable that is set, used up and set again (`d = a; d = sqrt_abs(d << 8);`) keeps its own register instead of sharing its input's. If everything matches but the numbers of the stack slots, a few instructions that vanish later are missing, for example an `s16` where the draft has `s32` (`player_update` of the voxel build).

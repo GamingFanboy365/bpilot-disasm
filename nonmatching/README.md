@@ -4,7 +4,7 @@ C for functions that do the same as the ROM but do not compile to the same bytes
 
 | File | Function (USA) | Bytes, C / ROM |
 |---|---|---|
-| `planeControl.c` | steering, stunts, boosts and autopilot, `planeControl`; 925 lines differ in USA, 885 in the prototype | 8364 / 8372 |
+| `planeControl.c` | steering, stunts, boosts and autopilot, `planeControl`; 453 lines differ in USA, 466 in the prototype; behind `planePlayer` in `src/act_player.c`, its place in the ROM, 334 and 382 | 8364 / 8372 |
 | `act_comp_player.c` | the computer's planes, `act_comp_player`; 391 lines differ: registers, stack slots and the order of a few blocks | 8236 / 8260 |
 | `speech_update.c` | the speech boxes and Cheato's shop, `speech_update`; in USA and Europe one pointer is kept in another register | 4656 / 4656 |
 | `iwram_obj_draw_all.c` | draws the sprites of all objects and the particles, `obj_draw_all`; 984 lines differ in USA, 964 in the prototype: the camera's matrix, the end of two branches, registers | 7136 / 7124 |
@@ -27,7 +27,7 @@ No difference was found in 700 to 5000 states each of the drafts in the table ab
 
 ## In the running game
 
-`python3 tools/nonmatching_rom.py [-v usa|eur|proto]` builds a ROM for testing that runs the Thumb drafts in place of the originals. The originals are overwritten, so nothing can use them unnoticed. (The ARM draft runs from IWRAM, where it does not fit. Named on the command line, `nonmatching_rom.py obj_draw_all`, it is put in the ROM, too slow to play but good for the comparison of single calls below.) It runs 4 functions in every build.
+`python3 tools/nonmatching_rom.py [-v usa|eur|proto]` builds a ROM for testing that runs the Thumb drafts in place of the originals. The originals are overwritten, so nothing can use them unnoticed. (The ARM draft runs from IWRAM, where it does not fit. Named on the command line, `nonmatching_rom.py obj_draw_all`, it is put in the ROM, too slow to play but good for the comparison of single calls below.) It runs 3 functions in every build.
 
 **The same race step by step.** `test/lockstep.py` runs a race in both ROMs and changes the buttons at the same step of the game, not at the same frame of the screen. A draft that only takes more or fewer cycles can then change nothing but what depends on the time. After every 20 steps it compares the main RAM and most of the fast RAM, in blocks of 1 KB.
 
