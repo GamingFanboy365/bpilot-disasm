@@ -28,7 +28,7 @@ Most of the code that is copied to IWRAM is C as well, from the same GCC 3.4 wit
 
 ### Complete drafts
 
-Functions whose C is complete and behaves like the ROM, but does not match yet, are in [`nonmatching/`](../nonmatching/README.md) with the test that compares them. They are not counted.
+Every function that had a C draft matches by now. The tests that compared the drafts with the ROM are in [`nonmatching/`](../nonmatching/README.md).
 
 ### Searching for the last registers
 
@@ -195,7 +195,9 @@ Things that decide a match with GCC 3.4:
 * `while (1)` with a `break` at its end leaves traces in the code, `do {} while (0)` does not. The end of a loop in front of a label keeps the compiler from following a jump there, so the address of a global can stay in its register.
 * If a value is in another register than in the ROM, look which variable had that register before and is no longer needed: the source may use it again. In `obj_draw_all` the sine and cosine of the pitch are used again for the side a body shows; that alone took 245 differing lines to 196.
 * `a = b = x;` in front of two `if`s can put the registers of a whole loop right (the sort in `obj_draw_all`).
-* The compiler merges the same calculation in both arms and behind them into one, and that can cost an induction variable. In `obj_draw_all` this is the only thing left: with a compiler changed to leave `count * 8` alone the C gives the ROM's bytes in USA and Europe.
+* The compiler merges the same calculation in both arms and behind them into one, and that can cost an induction variable. A variable that is set at the end of each arm and used behind them avoids it. In `obj_draw_all` that is `offset = count * 8`. The bytes prove that something like it was there, not that it was written this way.
+* `offset + (u32)oam` and `(u32)oam + offset` give another order of operands in the ROM.
+* If nothing but the numbers of the stack slots differs, the source has a few instructions too many or too few. In `obj_draw_all` a variable for the third halfword had to go.
 * A better total does not prove a wording. `& 3` in place of `% 4` made `planeControl` closer by the number of lines, but the ROM has the signed division in that place. Look at the place itself.
 * A `switch` on an unsigned value is compared with `bhi`/`blo`, on a signed one with `bgt`/`blt`: the shop's result in `speech_update` is unsigned.
 * agbcc: a variable that is set, used up and set again (`d = a; d = sqrt_abs(d << 8);`) keeps its own register instead of sharing its input's. If everything matches but the numbers of the stack slots, a few instructions that vanish later are missing, for example an `s16` where the draft has `s32` (`player_update` of the voxel build).

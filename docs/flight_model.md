@@ -1,6 +1,6 @@
 # How the planes fly
 
-From the USA release. `act_player` and `player_track_edges` are matched C in `src/`; the rest is read from the complete drafts in [`nonmatching/`](../nonmatching/README.md), which behave like the ROM in random tests and in real races. A call covers two steps of 1/60 s, so the game applies most changes twice per call.
+From the USA release. All of it is matched C in `src/`. A call covers two steps of 1/60 s, so the game applies most changes twice per call.
 
 ## Speed
 

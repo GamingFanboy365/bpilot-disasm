@@ -1,12 +1,4 @@
 /* Draws the objects, ARM code in IWRAM.
-   DRAFT, does not match, but does the same as the ROM's function on random states (test/objects.py draw).
-   One thing is wrong, and all that differs follows from it: the ROM writes the third halfword of a turned sprite at
-   count * 8 + 4 before it counts up, here it is at count * 8 - 4 behind that. Only so does this compiler keep count * 8
-   in a variable of its own, as the ROM does (an induction variable). Written with count * 4 + 2 its gcse pass merges
-   the count * 8 behind the two branches with theirs, and the three plain loops alone aren't worth the variable. With a
-   compiler that leaves that one expression alone the function is the ROM's (USA and Europe, with flip as a u16).
-   sinPitch and cosPitch hold the view's direction later, as sinYaw, cosYaw, sinRoll and cosRoll hold other values too:
-   the ROM has them in the same registers.
    product holds two values one after the other: with that the body's matrix comes out as in the ROM.
    The order of the operands is not free: the compiler looks at the first one when it chooses registers. */
 #include "iwram.h"
@@ -324,7 +316,8 @@ void obj_draw_all(void)
                                 if (flags & 2) {
                                     /* a body with a picture for every direction it can be seen from. The camera's
                                        matrix turned to the object, z the other way round */
-                                    s32 dx, dy, n, upX, upY, facing, product, turnSin, turnCos, frame, shape, tile, partY, partX;
+                                    u32 offset;
+                                    s32 dx, dy, n, upX, upY, facing, product, turnSin, turnCos, frame, shape, partY, partX;
                                     const u16 *part;
 
                                     dx = screenX - 120;
@@ -468,17 +461,21 @@ void obj_draw_all(void)
                                         oam[count * 4] = (part[0] & ~0xFF) | (partY & 0xFF) | 0x300;
                                         oam[count * 4 + 1] = (part[1] & 0xFE00) | affine << 9
                                                        | ((partX + screenX - gObjHalfWidths[shape] * 2) & 0x1FF);
+                                        offset = count * 8;
                                     } else {
                                         oam[count * 4] = (part[0] & ~0xFF)
                                                        | ((partY + screenY - gObjHalfHeights[shape]) & 0xFF) | 0x100;
                                         oam[count * 4 + 1] = (part[1] & 0xFE00) | affine << 9
                                                        | ((partX + screenX - gObjHalfWidths[shape]) & 0x1FF);
+                                        offset = count * 8;
                                     }
-                                    tile = (pal_slot_get(gSprites[index].palette) << 12) + part[2];
-                                    tile += rspr_queue_frame((const u8 *)file, frame);
+                                    /* attribute 2, through the offset in bytes: with oam[count * 4 + 2] or the offset set in one
+                                       place the compiler does not keep count * 8 in a variable of its own, as the ROM does.
+                                       The bytes match, but the original wording may have been another */
+                                    *(u16 *)(offset + (u32)oam + 4) = (pal_slot_get(gSprites[index].palette) << 12) + part[2]
+                                                                   + rspr_queue_frame((const u8 *)file, frame);
                                     links[count] = order | count;
                                     count++;
-                                    oam[count * 4 - 2] = tile;
                                     oam[affine * 16 + 3] = turnCos * inverse >> 16;
                                     oam[affine * 16 + 7] = turnSin * inverse >> 16;
                                     oam[affine * 16 + 11] = sinRoll * inverse >> 16;
@@ -488,7 +485,8 @@ void obj_draw_all(void)
                                     u32 n;
                                     s32 base;
                                     u16 tile;
-                                    s32 flip, anim;
+                                    u16 flip;
+                                    s32 anim;
                                     s32 frame;
                                     const u16 *part;
 

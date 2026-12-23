@@ -1,6 +1,6 @@
 # Drawing objects and finding collisions
 
-Two of the largest functions of the USA release, both ARM code in fast RAM. Read from the complete drafts in [`nonmatching/`](../nonmatching/README.md), which behave like the ROM on random states.
+Two of the largest functions of the USA release, both ARM code in fast RAM. Read from the matched C, `src/iwram_obj_draw_all.c` and `src/iwram_obj_hits.c`.
 
 ## Drawing: `obj_draw_all`
 

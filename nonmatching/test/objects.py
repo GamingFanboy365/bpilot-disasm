@@ -273,7 +273,7 @@ def react_flag(cl):
     return bool(u32(ver.addr['gObjClassTable'] + 16 * cl + 8)) << 7
 
 
-KIND = {'draw': ('obj_draw_all', draw_state, 'iwram_obj_draw_all.c'), 'hits': ('obj_check_hits', hits_state, 'iwram_obj_check_hits.c')}
+KIND = {'draw': ('obj_draw_all', draw_state, 'iwram_obj_draw_all.c'), 'hits': ('obj_check_hits', hits_state, 'iwram_obj_hits.c')}
 SYMS = sorted((a & ~1, n) for n, a in ver.addr.items() if 0x02000000 <= a < 0x03008000)
 
 
@@ -287,7 +287,7 @@ def place(a):
 
 def main(kind, src=None, n=300, seed0=0, verbose=6):
     func, state, default = KIND[kind]
-    a, b = Machine(A(func)), Machine(HERE, build(src or os.path.join(os.path.dirname(P), default), func))
+    a, b = Machine(A(func)), Machine(HERE, build(src or os.path.join(T, 'src', default), func))
     bad, calls, wild = 0, 0, 0
     for k in range(seed0, seed0 + n):
         st = state(k)

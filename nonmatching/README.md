@@ -1,10 +1,6 @@
 # Complete, but not matching
 
-C for functions that do the same as the ROM but do not compile to the same bytes yet. Nothing here is built into a ROM or counted in the progress tables. When a function matches it moves to `src/`.
-
-| File | Function (USA) | Bytes, C / ROM |
-|---|---|---|
-| `iwram_obj_draw_all.c` | draws the sprites of all objects and the particles, `obj_draw_all`; 130 lines differ in USA and Europe, 43 in the prototype: the third halfword of a turned sprite is written later than in the ROM, and what follows from that | 7124 / 7124 |
+This folder held C that does the same as the ROM but does not compile to the same bytes yet. **No drafts are left:** all of them match by now and are in `src/`. The tests stay here. "Draft" below means the C as it was when it was tested.
 
 `test/` runs a draft and the function of the ROM on the same random states in the Unicorn emulator (`pip install unicorn`) and compares the calls they make and all of the memory afterwards. It needs the USA ROM and the compiler of `tools/setup_compiler.sh`:
 
@@ -15,15 +11,15 @@ python3 nonmatching/test/player_boss.py src/act_player_boss.c 300 0
 python3 nonmatching/test/race_small.py racer_pal_pulse_update src/racer_pal_pulse_update.c 300 0
 python3 nonmatching/test/red_zinger.py src/act_red_zinger.c 300 0
 python3 nonmatching/test/speech.py src/fe_big_title.c 300 0
-python3 nonmatching/test/objects.py draw nonmatching/iwram_obj_draw_all.c 300 0
+python3 nonmatching/test/objects.py draw src/iwram_obj_draw_all.c 300 0
 python3 nonmatching/test/objects.py hits src/iwram_obj_hits.c 300 0
 ```
 
-No difference was found in 700 to 5000 states each of the drafts in the table above. (`player_track_edges`, `camera_chase`, `init_start_pos`, `racer_pal_pulse_update`, `act_red_zinger`, `planePlayer`, `planeControl`, `act_comp_player`, `speech_update`, `act_player_boss`, `obj_check_hits` and `pal_rotate` match by now and are in `src/`.) Two limits: functions of the game that these call are replaced by stand-ins, and not every branch is known to be reached. The prototype was tested on fewer states, and not for every draft: `VERSION=proto` in front of the command.
+No difference was found in 700 to 5000 states each of the drafts. (`player_track_edges`, `camera_chase`, `init_start_pos`, `racer_pal_pulse_update`, `act_red_zinger`, `planePlayer`, `planeControl`, `act_comp_player`, `speech_update`, `act_player_boss`, `obj_check_hits`, `obj_draw_all` and `pal_rotate` match by now and are in `src/`.) Two limits: functions of the game that these call are replaced by stand-ins, and not every branch is known to be reached. The prototype was tested on fewer states, and not for every draft: `VERSION=proto` in front of the command.
 
 ## In the running game
 
-`python3 tools/nonmatching_rom.py [-v usa|eur|proto]` builds a ROM for testing that runs the Thumb drafts in place of the originals. None is left at the moment. The originals are overwritten, so nothing can use them unnoticed. (The ARM draft runs from IWRAM, where it does not fit. Named on the command line, `nonmatching_rom.py obj_draw_all`, it is put in the ROM, too slow to play but good for the comparison of single calls below.)
+`python3 tools/nonmatching_rom.py [-v usa|eur|proto]` builds a ROM for testing that runs the Thumb drafts in place of the originals. None is left at the moment. The originals are overwritten, so nothing can use them unnoticed. (ARM code runs from IWRAM, where a longer draft does not fit. Named on the command line, `nonmatching_rom.py obj_draw_all=src/iwram_obj_draw_all.c`, it is put in the ROM, too slow to play but good for the comparison of single calls below.)
 
 **The same race step by step.** `test/lockstep.py` runs a race in both ROMs and changes the buttons at the same step of the game, not at the same frame of the screen. A draft that only takes more or fewer cycles can then change nothing but what depends on the time. After every 20 steps it compares the main RAM and most of the fast RAM, in blocks of 1 KB.
 

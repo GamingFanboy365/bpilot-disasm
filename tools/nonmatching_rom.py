@@ -10,8 +10,8 @@ Each draft is compiled, linked into the empty space at the end of the ROM, and t
 the original function is overwritten with a jump to it (through the stack, since r0-r3 hold the
 arguments).  The rest of the original function is filled
 with 0xDE (undefined instructions), so nothing can run the old code unnoticed.
-The two ARM drafts (obj_draw_all, obj_check_hits) are only put in when they are named: the originals
-run from IWRAM, where there is no room for longer code, and the drafts run from the ROM, which is
+ARM functions (obj_draw_all, obj_check_hits) are only put in when they are named: the originals
+run from IWRAM, where there is no room for longer code, and the C runs from the ROM, which is
 several times slower.  That is for comparing single calls (nonmatching/test/ingame.py).
 The result is for testing.  It is not the original ROM and is not counted anywhere.
 """
