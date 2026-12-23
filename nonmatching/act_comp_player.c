@@ -1,8 +1,10 @@
-/* Flies a computer racer's plane (complete draft, does not match).
+/* Flies a computer racer's plane (complete draft, does not match: 24 bytes short in each build).
    Tested with test/comp_player.py: no difference from the ROM on random states.
-   What differs: registers and stack slots of values that live over the whole function (which shifts the
-   literal pools), and the order of a few of the far blocks. The order of the arms and the form of the flag
-   tests decide where the compiler puts blocks elsewhere in the function, so change them with care. */
+   What differs: scratch registers, stack slots of values that live over the whole function (which shifts
+   the literal pools), and a few of the far blocks. The order of the slots follows from the number of insns
+   before gcse, which has to come out smaller (2944 to 2951 with a 16 bit bit_get). In the boost switch the
+   ROM loads 0x10000 again. The order of the arms and the form of the flag tests decide where the compiler
+   puts blocks elsewhere in the function, so change them with care. */
 #include "racer.h"
 
 #define PLACE(index) gGameSetup.currentPlace[index]            /* 0 leads */
@@ -178,21 +180,18 @@ void act_comp_player(struct Object *obj)
         if (ai->unk90[1] != -1 && ai->unk90[2] == -1 && !((const u8 *)node)[19])
             ai->unk90[2] = ai->node;
     }
-    if (ai->aimSpeed + accel * 2 < 0)
+    ai->aimSpeed += accel * 2;
+    if (ai->aimSpeed < 0)
         ai->aimSpeed = 0;
-    else
-        ai->aimSpeed += accel * 2;
     dx = x - obj->x;
     dy = y - obj->y;
     dz = z - obj->z;
 
     if (gRaceFlags & 2) {
         s32 thrust, forward, cosB, sinB, cosN, sinN, cosH, sinH, side, up;
-        s32 angle, newAngle;
+        s32 angle, newAngle, next, change;
 
         if (RACER_INFO(obj)->flags & (RACER_HIT | RACER_HIT_SPIN)) {
-            s32 change, next;
-
             if (ai->turnSpeed > 0)
                 change = -32;
             else if (ai->turnSpeed < 0)
@@ -201,11 +200,11 @@ void act_comp_player(struct Object *obj)
                 change = 0;
             next = ai->heading + (ai->turnSpeed << 1) + (change << 1);
 
-            ai->heading = next;
             ai->turnSpeed += change * 2;
+            ai->heading = next;
         } else {
             /* turns towards the aim, so that it stops turning when it looks at it */
-            s32 speed, wanted, diff, change, next, stop;
+            s32 speed, wanted, diff, stop;
 
             wanted = ram_atan2(dx, dz);
             diff = angle_diff_iwram(wanted, ai->heading);
@@ -215,9 +214,8 @@ void act_comp_player(struct Object *obj)
                 change = -32;
             else
                 change = 0;
+            next = ai->heading + (ai->turnSpeed << 1) + (change << 1);
             speed = ai->turnSpeed;
-            next = ai->heading + (speed << 1);
-            next += change << 1;
             if ((speed > 0 && diff > 0) || (speed < 0 && diff < 0)) {
                 stop = sdiv(-(speed * speed), -change << 1);
                 diff = angle_diff_iwram(wanted, next);
@@ -229,7 +227,7 @@ void act_comp_player(struct Object *obj)
         }
 
         {
-            s32 speed, change, limit;
+            s32 speed, change, limit, index;
 
             if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_ON_ROUTE)))
                 speed = obj->forwardSpeed * ai->speedScale >> 12;
@@ -237,14 +235,17 @@ void act_comp_player(struct Object *obj)
                 speed = ai->speed;
             if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_HIT_SPIN)) || (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_HIT)) && ai->hitStage > 0)) {
                 limit = ai->cruiseSpeed;
-                if (speed < 0)
+                if (speed < 0) {
                     change = 655;
-                else if (speed >= 0 && speed <= ai->cruiseSpeed)
-                    change = ai->throttleCurve[speed >> 11];
-                else if (speed > ai->cruiseSpeed && speed <= 0x10000)
-                    change = ai->brakeCurve[speed >> 11];
-                else
+                } else if (speed >= 0 && speed <= ai->cruiseSpeed) {
+                    index = speed >> 11;
+                    change = ai->throttleCurve[index];
+                } else if (speed > ai->cruiseSpeed && speed <= 0x10000) {
+                    index = speed >> 11;
+                    change = ai->brakeCurve[index];
+                } else {
                     change = ai->brakeCurve[32];
+                }
             } else if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_INVINCIBLE))) {
                 if (speed < 0) {
                     change = 655;
@@ -261,7 +262,8 @@ void act_comp_player(struct Object *obj)
                     change = 655;
                     limit = 0x10000;
                 } else if (speed >= 0 && speed <= 0x10000) {
-                    change = ai->throttleCurve[speed >> 11];
+                    index = speed >> 11;
+                    change = ai->throttleCurve[index];
                     limit = 0x10000;
                 } else {
                     change = ai->brakeCurve[32];
@@ -269,16 +271,19 @@ void act_comp_player(struct Object *obj)
                 }
             } else {
                 limit = 0x8000;
-                if (speed < 0)
+                if (speed < 0) {
                     change = 655;
-                else if (speed >= 0 && speed <= ai->cruiseSpeed)
+                } else if (speed >= 0 && speed <= ai->cruiseSpeed) {
                     change = 655;
-                else if (speed > ai->cruiseSpeed && speed <= 0x8000)
-                    change = ai->throttleCurve[speed >> 11];
-                else if (speed >= 0x8000 && speed <= 0x10000)
-                    change = ai->brakeCurve[speed >> 11];
-                else
+                } else if (speed > ai->cruiseSpeed && speed <= 0x8000) {
+                    index = speed >> 11;
+                    change = ai->throttleCurve[index];
+                } else if (speed >= 0x8000 && speed <= 0x10000) {
+                    index = speed >> 11;
+                    change = ai->brakeCurve[index];
+                } else {
                     change = ai->brakeCurve[32];
+                }
             }
             thrust = ((speed << 1) + (change << 1)) * ai->topSpeed >> 16;
             speed += change * 2;
@@ -374,22 +379,25 @@ void act_comp_player(struct Object *obj)
 
         /* 1 the power of the boost rises, 2 full power, 3 it fades */
         if (ai->boostState) {
+            s32 power;
+
             switch (ai->boostState) {
             case 1:
-                if (ai->boostPower + 0x3332 > 0xFFFF) {
+                power = ai->boostPower + 0x3332;
+                if (power > 0xFFFF) {
                     s32 time, share;
                     s32 *length = &ai->boostTime;
 
                     ai->boostPower = 0x10000;
                     ai->boostState = 2;
-                    share = PLACE(RACER_INFO(obj)->index) * 0x2492;
+                    share = 0x2492 * PLACE(RACER_INFO(obj)->index);
                     time = ai->boostBase + (ai->boostExtra * share >> 16);
                     if (ai->boostShort)
                         *length = time * 0xCCCC >> 16;
                     else
                         *length = time;
                 } else {
-                    ai->boostPower += 0x3332;
+                    ai->boostPower = power;
                 }
                 TRAIL
                 break;
@@ -402,12 +410,13 @@ void act_comp_player(struct Object *obj)
                 TRAIL
                 break;
             case 3:
-                if (ai->boostPower - 0x1000 <= 0) {
+                power = ai->boostPower - 0x1000;
+                if (power <= 0) {
                     ai->boostState = 0;
                     ai->boostPower = 0;
                     RACER_INFO(obj)->flags &= ~RACER_BOOST;
                 } else {
-                    ai->boostPower -= 0x1000;
+                    ai->boostPower = power;
                 }
                 break;
             }

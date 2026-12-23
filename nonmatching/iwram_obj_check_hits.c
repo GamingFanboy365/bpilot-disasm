@@ -245,7 +245,7 @@ void obj_check_hits(void)
         for (a = gObjVectorHitList; a != NULL; a = a->vectorNext) {
             s32 minX, minY, minZ, maxX, maxY, maxZ;
 
-            if (!bit_get(a->flags, OBJ_DELETED)) {
+            if (!(a->flags >> OBJ_DELETED & 1)) {
                 minX = a->minX;
                 minY = a->minY;
                 minZ = a->minZ;
@@ -292,7 +292,7 @@ void obj_check_hits(void)
                 for (b = a->vectorNext; b != NULL; b = b->vectorNext) {
                     s32 hit;
 
-                    if (!bit_get(b->flags, OBJ_DELETED)) {
+                    if (!(b->flags >> OBJ_DELETED & 1)) {
                         if ((a->gridX & b->gridX) && (a->gridZ & b->gridZ)) {
                             ignore = 0;
                             if (a->class == 0x2B) {
@@ -430,9 +430,9 @@ void obj_check_hits(void)
                     OBJ_BUMP(b, scale, impulse);
                 }
             }
-            if (bit_get(a->flags, OBJ_REACT))
+            if ((a->flags >> OBJ_REACT & 1))
                 ((ReactFunc)gObjClassTable[a->class].react)(a, b, rest);
-            if (bit_get(b->flags, OBJ_REACT))
+            if ((b->flags >> OBJ_REACT & 1))
                 ((ReactFunc)gObjClassTable[b->class].react)(b, a, rest);
             if (++tries > 10) {
                 for (a = gObjVectorHitList; a != NULL; a = a->vectorNext) {

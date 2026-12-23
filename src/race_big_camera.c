@@ -124,7 +124,7 @@ void camera_spectate_update(struct Object *camera)
             gSpectateRacer++;
             while (gSpectateRacer >= gRacePlayerCount)
                 gSpectateRacer -= gRacePlayerCount;
-            if (!bit_get(RACER_INFO(gRacerObjects[gSpectateRacer])->flags, 18)) {
+            if (!(RACER_INFO(gRacerObjects[gSpectateRacer])->flags >> 18 & 1)) {
                 gRaceRegs.groundMinX = 0;
                 gRaceRegs.groundMinZ = 0;
                 gRaceRegs.groundMaxX = 0;

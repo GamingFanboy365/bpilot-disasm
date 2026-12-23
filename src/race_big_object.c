@@ -128,14 +128,14 @@ void particles_update(void)
                 p->x += p->vx * 2;
                 y = p->y + p->vy * 2;
                 p->z += p->vz * 2;
-                if (bit_get(p->flags, PARTICLE_FALLS)) {
+                if (p->flags & (1 << PARTICLE_FALLS)) {
                     y -= 32;
                     p->vy -= 30;
                     if (p->vy < -0x500)
                         p->vy = -0x500;
                 }
                 if (y < 0) {
-                    if (bit_get(p->flags, PARTICLE_BOUNCES)) {
+                    if (p->flags & (1 << PARTICLE_BOUNCES)) {
                         p->life = life;
                         p->y = 0;
                         p->vy = -p->vy;

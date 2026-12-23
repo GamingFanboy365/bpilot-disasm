@@ -206,7 +206,9 @@ struct RaceParams {
     /* 50 */ enum RaceMode mode;
 };
 
-static inline s32 bit_get(u32 flags, s32 bit)
+/* The type u16 is inferred: it leaves no trace in the code, but the order of the stack slots of act_player_boss needs it.
+ * Where a function matches only with a direct test of the flag, that is written there. */
+static inline u16 bit_get(u32 flags, s32 bit)
 {
     return (flags >> bit) & 1;
 }

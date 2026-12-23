@@ -552,7 +552,7 @@ void planePlayer(struct Object *obj, struct Racer *racer, struct Pad *pad)
         speed = racer->speed;
     next = speed;
     step = next >> 11;
-    if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_INVINCIBLE))) {
+    if (RACER_INFO(obj)->flags & RACER_INVINCIBLE) {
         if (next < 0) {
             accel = 655;
             limit = 0x13333;
@@ -579,7 +579,7 @@ void planePlayer(struct Object *obj, struct Racer *racer, struct Pad *pad)
             else
                 limit = racer->cruiseSpeed;
         }
-    } else if (bit_get(RACER_INFO(obj)->flags, BIT_OF(RACER_WOBBLE))) {
+    } else if (RACER_INFO(obj)->flags & RACER_WOBBLE) {
         if (next < 0) {
             accel = 655;
             limit = 0x8000;
