@@ -79,7 +79,7 @@ void act_hud_timetrial_clock(struct Object *obj)
         if (changed)
             gHudClock.lap = RACER_INFO(racer)->lap;
         if (gHudClock.lap != RACER_INFO(racer)->lap && RACER_INFO(racer)->lap > 1) {
-            if (RACER_INFO(racer)->unk7A & ~0xF)
+            if (RACER_INFO(racer)->lapFlags & ~0xF)
                 gHudClock.state = CLOCK_FINISHED;
             else
                 gHudClock.state = CLOCK_LAP;

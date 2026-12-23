@@ -189,7 +189,7 @@ struct GuidedEggData {
     /* 68 */ s32 pitchSpeed;
     /* 6C */ struct Object *owner;
     /* 70 */ u8 guided;
-    /* 72 */ s16 unk72;
+    /* 72 */ s16 unk72;         /* only set, to 100 */
     /* 74 */ vu16 keys;
     /* 76 */ u8 invertY;
 };

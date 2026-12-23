@@ -120,8 +120,8 @@ checked:
     gLinkLobby->joined = joined;
     gLinkLobby->playerCount = count;
 #ifdef VERSION_PROTO
-    if (count != 0 || gLinkLobby->unk48 != -1)
-        gLinkLobby->unk48 = count;
+    if (count != 0 || gLinkLobby->lastCount != -1)
+        gLinkLobby->lastCount = count;
 #endif
 }
 

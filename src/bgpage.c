@@ -9,7 +9,7 @@ struct PageLayer {
     u16 flags;
     u8 priority;
     u16 parallax;
-    s32 unkC;
+    s32 unkC;                   /* this and the next are 0 in every page, see struct BgLayer */
     s32 unk10;
 };
 
@@ -18,7 +18,7 @@ struct FePage {
     const u8 *name;
     u16 palette;
     u8 mode;
-    u8 unkB;
+    u8 unkB;                    /* 0xFF in every page, see struct BgSystem */
     struct PageLayer layers[4];
 };
 

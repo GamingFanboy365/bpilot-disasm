@@ -9,9 +9,9 @@ struct Legal {
     /* 04 */ void (*previous)(void);
     /* 08 */ s32 changed;
     /* 0C */ s32 timer;
-    /* 10 */ s32 unk10;
+    /* 10 */ s32 fadeFlags;                  /* from here on a struct Brightness */
     /* 14 */ s16 brightness;    /* at 0x10 a struct Brightness */
-    /* 16 */ s16 unk16;
+    /* 16 */ s16 brightnessShown;
     /* 18 */ u8 unk18[0xC];
     /* 24 */ u16 *palette;      /* gradient of the letters, by HDMA */
 };
@@ -94,7 +94,7 @@ void legal_screen_main(void)
         sprite_draw_all();
         debug_text_draw();
         oam_shadow_flush();
-        brightness_update(&gLegalScreenState->unk10);
+        brightness_update(&gLegalScreenState->fadeFlags);
     }
     frame_wait();
     pal_bg_upload();
@@ -112,7 +112,7 @@ void legal_init(void)
     legal->previous = NULL;
     legal->changed = 1;
     legal->brightness = 0x100;
-    legal->unk16 = 0xFF;
+    legal->brightnessShown = 0xFF;
     bg_free();
     page_open(12);
     pal_bg_set_brightness(0x100, 0);

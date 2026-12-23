@@ -80,7 +80,7 @@ struct RacerInfo {
     /* 76 */ u16 trackNode;
     /* 78 */ u8 lapBack;        /* see RacerData */
     /* 79 */ u8 wrongWay;
-    /* 7A */ s8 unk7A;          /* newLap and, in the upper bits, finished of RacerData */
+    /* 7A */ s8 lapFlags;       /* newLap and, in the upper bits, finished of RacerData */
     /* 7B */ s8 lap;            /* from 1 */
     /* 7C */ u8 isGhost;
     /* 80 */ s32 lastTicks;     /* time in the last place, 2 per call: over 1199 the computer slows down */
@@ -175,7 +175,7 @@ struct Racer {
     /* 14C */ s32 autopilotStage; /* 0 on the path, 1 on its way out, 2 after the last point */
     /* 150 */ s32 autopilotTimer; /* stage 1 */
     /* 154 */ s32 viewTurnStep; /* turns the camera back meanwhile */
-    /* 158 */ s32 unk158;
+    /* 158 */ s32 unk158;        /* only set to 0 */
     /* 15C */ s16 autopilotHeading; /* the way it flies */
     /* 160 */ s32 autopilotBank;
     /* 164 */ s32 autopilotNose;
@@ -309,7 +309,7 @@ struct AiPathNode {
     /* 04 */ s16 z;
     /* 06 */ u16 firstLink;
     /* 08 */ u16 linkCount;
-    /* 0A */ u16 unkA;
+    /* 0A */ u16 heading;       /* across the gate, 0x10000 a full turn */
     /* 0C */ u16 turboZone;    /* here a computer racer may use this item */
     /* 0E */ u16 redZone;      /* red zingers; in a boss race the pellets that the boss fires here */
     /* 10 */ u16 yellowZone;   /* yellow zingers; in a boss race a boss shot */
@@ -322,7 +322,10 @@ struct AiPathNode {
     /* 1E */ s16 normalZ;
     /* 20 */ s32 distance;
     /* 24 */ s32 fraction;      /* where to cross the gate, 0-0x10000 */
-    /* 28 */ s32 marker;       /* boss fights read one byte: the ends of this gate get a marker */
+    /* 28 */ u8 marker;         /* boss fights: markers stand at both ends of this gate */
+    /* 29 */ u8 passing;        /* the planes change places here */
+    /* 2A */ u8 markerSide;     /* compared with PlayerBoss.markerSide */
+    /* 2B */ u8 unk2B;          /* always 0 */
 };
 
 struct AiPathLink {

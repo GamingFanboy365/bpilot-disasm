@@ -45,7 +45,7 @@ void link_lobby_open(s32 minPlayers, s32 maxPlayers, const u8 *name, s32 unk0)
     gLinkLobby->minPlayers = minPlayers;
     gLinkLobby->unkC = 1;
     gLinkLobby->unk46 = -1;
-    gLinkLobby->unk48 = -1;
+    gLinkLobby->lastCount = -1;
     strcpy_w(gLinkLobby->name, 0, name, 0);
     sprite_gfx_load(0x3E);
     sprite_gfx_load(0x3F);
@@ -299,8 +299,8 @@ checked:
     }
     gLinkLobby->joined = joined;
     gLinkLobby->playerCount = count;
-    if (count != 0 || gLinkLobby->unk48 != -1)
-        gLinkLobby->unk48 = count;
+    if (count != 0 || gLinkLobby->lastCount != -1)
+        gLinkLobby->lastCount = count;
 }
 
 s32 link_lobby_is_full_enough(void)

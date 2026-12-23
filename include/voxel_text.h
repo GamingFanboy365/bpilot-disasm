@@ -58,7 +58,7 @@ struct TextIconDef {
 
 struct TextIcon {
     s16 sprite;                 /* -1: none yet */
-    s16 unk2;
+    s16 unk2;                   /* only set to 0 */
     const struct TextIconDef *def;  /* NULL: free */
     s16 x;
     s16 y;

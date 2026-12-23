@@ -21,7 +21,7 @@ void link_lobby_open(s32 minPlayers, s32 maxPlayers, const u8 *name, s32 unk0)
     gLinkLobby->maxPlayers = maxPlayers;
     gLinkLobby->unkC = 1;
     gLinkLobby->unk46 = -1;
-    gLinkLobby->unk48 = -1;
+    gLinkLobby->lastCount = -1;
     strcpy_w(gLinkLobby->name, 0, name, 0);
     spr_res_load(0xA);
     spr_res_load(0xB);

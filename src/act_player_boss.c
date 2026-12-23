@@ -254,7 +254,7 @@ void init_player_boss(struct Object *obj)
     do {
         node = player_boss_choose_next_node(obj, boss, node);
         a = &gBossPathNodes[node];
-        if (*(const u8 *)&a->marker) {
+        if (a->marker) {
             if (i == 0)
                 boss->markerNode = node;
             else if (i == 10)
@@ -347,7 +347,7 @@ static inline void boss_next_node(struct Object *obj, struct PlayerBoss *boss)
     boss->pathZ[boss->pathFirst] = next->z << 8;
     boss->pathFirst = (boss->pathFirst + 1) % 4;
     boss->pathTime = 0;
-    if (boss->passNode == -1 && ((const u8 *)next)[0x29])
+    if (boss->passNode == -1 && next->passing)
         boss->passNode = node;
 }
 
@@ -1249,7 +1249,7 @@ void act_player_boss(struct Object *obj)
         marker->y = 0;
         marker->z = node->gateZ << 8;
         ((s32 *)marker->data)[2] = boss->markerSide;
-        if (((const u8 *)node)[0x2A] == boss->markerSide)
+        if (node->markerSide == boss->markerSide)
             ((s32 *)marker->data)[3] = 1;
         else
             ((s32 *)marker->data)[3] = 0;
@@ -1258,7 +1258,7 @@ void act_player_boss(struct Object *obj)
         marker->y = 0;
         marker->z = (node->gateZ + node->gateDZ) << 8;
         ((s32 *)marker->data)[2] = boss->markerSide;
-        if (((const u8 *)node)[0x2A] == boss->markerSide)
+        if (node->markerSide == boss->markerSide)
             ((s32 *)marker->data)[3] = 1;
         else
             ((s32 *)marker->data)[3] = 0;
@@ -1266,21 +1266,21 @@ void act_player_boss(struct Object *obj)
         while (!done) {
             boss->markerNode = player_boss_choose_next_node(obj, boss, boss->markerNode);
             node = &gBossPathNodes[boss->markerNode];
-            if (((const u8 *)node)[0x28])
+            if (node->marker)
                 done = 1;
         }
         done = 0;
         while (!done) {
             boss->markerNext = player_boss_choose_next_node(obj, boss, boss->markerNext);
             node = &gBossPathNodes[boss->markerNext];
-            if (((const u8 *)node)[0x28])
+            if (node->marker)
                 done = 1;
         }
         done = 0;
         while (!done) {
             boss->markerNew = player_boss_choose_next_node(obj, boss, boss->markerNew);
             node = &gBossPathNodes[boss->markerNew];
-            if (((const u8 *)node)[0x28])
+            if (node->marker)
                 done = 1;
         }
         boss->markerIndex = (boss->markerIndex + 2) % 22;

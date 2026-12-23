@@ -61,7 +61,7 @@ struct LinkKeys {
     vu16 pressed;
     u8 noReset;
     u8 noLinkReset;
-    vu16 unk6[10];
+    vu16 unk6[10];             /* 0xFFFF; like the next two only set, by link_keys_clear */
     u16 unk1A;
     u16 unk1C;
     u16 playerHeld[4];

@@ -24,14 +24,14 @@ struct CreditsData {
     /* 04 */ s32 timer;
     /* 08 */ s32 step;
     /* 0C */ s32 right;        /* the picture is on the right half, not the left */
-    /* 10 */ s32 unk10;
+    /* 10 */ s32 unk10;        /* only set to 0 */
     /* 14 */ u32 state;
     /* 18 */ s32 sprite;        /* -1 none */
 };
 
 struct PositionData {
     /* 00 */ s8 state;
-    /* 01 */ s8 unk1;
+    /* 01 */ s8 unk1;          /* only set, to -1 */
 };
 
 struct HudClock {

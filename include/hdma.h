@@ -12,7 +12,7 @@ struct HdmaSlot {
     struct Dma *dma;
     u8 lock;
     u8 stopped;
-    u8 unk16;
+    u8 unk16;           /* only set to 0 */
     u16 *buffers[2];
     u8 noBuffers;
     u8 swapDelay;       /* vblanks until the buffers are exchanged, 0 = no request */

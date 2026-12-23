@@ -224,7 +224,7 @@ struct Fe {
     u16 bgColors2[16][3];       /* 0x76 */
     u8 unkD6[2];
     s32 nextState;              /* 0xD8 */
-    s32 unkDC;
+    s32 unkDC;                  /* only set to 0 */
     u32 phase;
     enum FeStep step;
 #ifndef VERSION_PROTO
@@ -384,7 +384,7 @@ struct Fe {
     struct FeItem flyer;        /* 0x1DCC: the character flies past */
     s32 flyerStep;              /* 0x1DE4: 0 to the right, 1 wait, 2 to the left, 3 wait */
     s32 flyerWait;
-    u8 unk1DEC;
+    u8 unk1DEC;                 /* only set to 0 */
     s32 flyerSound;             /* 0x1DF0 */
     s32 flyerVolume;
     s32 flyerPitch;

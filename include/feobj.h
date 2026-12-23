@@ -27,7 +27,7 @@ struct FeObj {
     struct FeObj *prev;
     u8 unk38[4];
     s32 type;                   /* -1: destroyed */
-    u8 unk40;
+    u8 unk40;                   /* set by field40_set, which nothing calls */
 };
 
 #define FEOBJF_LISTED 0x100

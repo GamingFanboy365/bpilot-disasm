@@ -162,7 +162,7 @@ struct Fe {
     /* 0006 */ u16 brightnessShown;
     /* 0008 */ u8 unk8[0xC];
     /* 0014 */ s32 nextState;
-    /* 0018 */ s32 unk18;
+    /* 0018 */ s32 unk18;       /* only set to 0 */
     /* 001C */ u32 phase;       /* 0 slides in, 1 on, 2 slides out */
     /* 0020 */ enum FeStep step;
     /* 0024 */ s32 stepNew;      /* the step has just begun */

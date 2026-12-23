@@ -14,7 +14,7 @@ struct LinkLobby {
     /* 00 */ s32 unk0;          /* argument of link_lobby_open, always 0; nothing reads it */
     /* 04 */ s32 maxPlayers;
     /* 08 */ s32 minPlayers;
-    /* 0C */ s32 unkC;
+    /* 0C */ s32 unkC;          /* only set, to 1 */
     /* 10 */ s32 unk10;
     /* 14 */ s16 icons[4];      /* sprites */
     /* 1C */ s16 numbers[4];    /* sprites */
@@ -24,8 +24,8 @@ struct LinkLobby {
     /* 3C */ s16 dotsX;
     /* 3E */ s16 dots[3];       /* sprites */
     /* 44 */ s16 unk44;
-    /* 46 */ s16 unk46;
-    /* 48 */ s16 unk48;
+    /* 46 */ s16 unk46;         /* only set, to -1 */
+    /* 48 */ s16 lastCount;     /* playerCount since somebody was there, -1 before; not used further */
     /* 4A */ s16 playerCount;
     /* 4C */ s16 joined;        /* one bit per player */
     /* 4E */ s16 started;

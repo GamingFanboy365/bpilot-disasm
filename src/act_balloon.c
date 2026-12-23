@@ -31,20 +31,20 @@ struct BalloonInfo {
 struct BalloonData {
     /* 00 */ s32 state;         /* 0 hidden, 1 there, 2 goes away, 3 pops */
     /* 04 */ s32 scale;
-    /* 08 */ s32 unk8;
+    /* 08 */ s32 unk8;          /* only set, to 48 */
     /* 0C */ s32 radius;
     /* 10 */ s32 near;          /* a player is */
     /* 14 */ s32 nearness;
-    /* 18 */ s32 unk18;
+    /* 18 */ s32 swayTime;      /* the sway is left from Diddy Kong Pilot: set here, but nothing moves the balloon */
     /* 1C */ s32 x;
     /* 20 */ s32 y;
     /* 24 */ s32 z;
-    /* 28 */ s32 unk28;
-    /* 2C */ s32 unk2C;
-    /* 30 */ s32 unk30;
-    /* 34 */ s32 unk34;
-    /* 38 */ s32 unk38;
-    /* 3C */ s32 unk3C;
+    /* 28 */ s32 swayX;         /* how far */
+    /* 2C */ s32 swayY;
+    /* 30 */ s32 swayZ;
+    /* 34 */ s32 swaySpeedX;    /* angle a step; sine for x and y, cosine for z */
+    /* 38 */ s32 swaySpeedY;
+    /* 3C */ s32 swaySpeedZ;
     /* 40 */ s32 unk40[3];
     /* 4C */ s32 booster;       /* id */
     /* 50 */ s32 kind;          /* 0 blue booster, 1 autopilot booster */

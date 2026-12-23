@@ -14,7 +14,7 @@ struct Course {
 
 struct ClassInfo {
     u8 unk0[0x10];
-    u16 unk10;
+    u16 unk10;                  /* read by class_checked_field10_get only, which nothing calls */
 };
 
 extern const s32 gFirstCoursePage;

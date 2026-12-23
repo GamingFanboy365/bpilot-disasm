@@ -87,7 +87,7 @@ static inline void boss_follow_path(struct Object *obj, struct BossAi *ai)
         ai->pathZ[ai->pathFirst] = next->z << 8;
         ai->pathFirst = (ai->pathFirst + 1) % 4;
         ai->pathTime = 0;
-        if (ai->passNode == -1 && ((const u8 *)next)[0x29])
+        if (ai->passNode == -1 && next->passing)
             gBossAi.passNode = node;
         if (next->yellowZone) {
             ai->shotNodes[ai->shotWrite] = node;
@@ -574,7 +574,7 @@ void act_comp_boss(struct Object *obj)
         obj_remove_draw(obj);
     else if (obj->y > 0 && !bit_get(obj->flags, OBJ_DRAW))
         obj_add_draw(obj);
-    obj->yaw = ai->nose + ai->unkE8[1] + ai->shakeYaw;
+    obj->yaw = ai->nose + ai->noseOffset + ai->shakeYaw;
     obj->pitch = ai->heading + ai->turn + ai->shakePitch;
     obj->roll = ai->bank + ai->shakeRoll;
     ((struct Pos16 *)&RACER_INFO(obj)->bankAndNose)->x = 0;

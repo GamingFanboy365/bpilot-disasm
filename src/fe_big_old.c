@@ -75,7 +75,7 @@ void scene_main_old(void)
     gGameMode.jiggyPages = 0;
     gGameMode.notes = 0;
     gScene->brightness = 0x100;
-    gScene->unk6 = -1;
+    gScene->brightnessShown = -1;
     vblank_wait();
     soft_reset_lock_set();
     intr_set_handler(0, scene_vblank);

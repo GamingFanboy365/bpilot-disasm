@@ -6,9 +6,9 @@ struct Legal {
     void (*previous)(void);
     s32 changed;
     s32 timer;
-    s32 unk10;
+    s32 fadeFlags;                  /* from here on a struct Brightness */
     s16 brightness;             /* 0x14: at 0x10 a fade for brightness_update */
-    s16 unk16;
+    s16 brightnessShown;
     u8 unk18[0x28 - 0x18];
 };
 
@@ -57,7 +57,7 @@ void legal_init(void)
     legal->previous = NULL;
     legal->changed = 1;
     legal->brightness = 0x100;
-    legal->unk16 = 0xFF;
+    legal->brightnessShown = 0xFF;
     bg_free();
     fe_page_load(12);
     pal_bg_set_brightness(0x100, 0);
@@ -110,7 +110,7 @@ void legal_main(void)
         text_icons_update();
         spr_draw_all();
         oam_flush();
-        brightness_update(&gLegal->unk10);
+        brightness_update(&gLegal->fadeFlags);
     }
     frame_wait();
     pal_bg_upload();

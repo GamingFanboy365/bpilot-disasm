@@ -41,7 +41,7 @@ struct Hud {
     /* 714 */ struct HudTime splitTime;
     /* 71C */ s32 splitTimer;
     /* 720 */ s32 split;
-    /* 724 */ s32 unk724;
+    /* 724 */ s32 unk724;        /* only set to 0 */
     /* 728 */ s32 introTimer;   /* frames until the next course is shown */
     /* 72C */ s32 logoX;        /* 24.8 */
     /* 730 */ s32 logoY;

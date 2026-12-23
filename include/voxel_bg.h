@@ -20,7 +20,7 @@ struct BgLayer {
     /* 2D */ u8 priority;
     /* 2E */ u8 screenBlock;
     /* 30 */ u16 parallax;
-    /* 34 */ s32 unk34;
+    /* 34 */ s32 unk34;         /* these two are 0 in every page, the next two are only copied; nothing uses them */
     /* 38 */ s32 unk38;
     /* 3C */ s32 unk3C;
     /* 40 */ s32 unk40;
@@ -36,7 +36,7 @@ struct BgSystem {
     /* 008 */ u16 palette;
     /* 00C */ s32 width;        /* of layer 0 in pixels */
     /* 010 */ s32 height;
-    /* 014 */ u8 unk14;
+    /* 014 */ u8 unk14;          /* 0xFF in every page; nothing reads it */
     /* 018 */ struct BgLayer layers[4];
     /* 168 */ u8 unk168[8];
 };
@@ -49,7 +49,7 @@ struct BgDef {
     /* 0A */ u16 flags;
     /* 0C */ u8 priority;
     /* 0E */ u16 parallax;
-    /* 10 */ s32 unk10;
+    /* 10 */ s32 unk10;         /* this and the next are 0 in every page, see struct BgLayer */
     /* 14 */ s32 unk14;
 };
 
@@ -57,11 +57,11 @@ struct BgPage {
     /* 00 */ s16 number;
     /* 04 */ const u8 *name;
     /* 08 */ u16 palette;
-    /* 0A */ u16 unkA;
-    /* 0C */ u16 unkC;
-    /* 0E */ u16 unkE;
+    /* 0A */ u16 collision;
+    /* 0C */ u16 objectList;
+    /* 0E */ u16 waypoints;
     /* 10 */ u8 mode;
-    /* 11 */ u8 unk11;
+    /* 11 */ u8 unk11;          /* 0xFF in every page, see struct BgSystem */
     /* 14 */ struct BgDef layers[4];
 };
 
@@ -73,7 +73,7 @@ struct PageLayer {
     u16 flags;
     u8 priority;
     u16 parallax;
-    s32 unkC;
+    s32 unkC;                   /* this and the next are 0 in every page, see struct BgLayer */
     s32 unk10;
 };
 
@@ -85,7 +85,7 @@ struct PageRecord {
     u16 objectList;
     u16 waypoints;
     u8 mode;
-    u8 unk11;
+    u8 unk11;                   /* 0xFF in every page, see struct BgSystem */
     struct PageLayer layers[4];
 };
 

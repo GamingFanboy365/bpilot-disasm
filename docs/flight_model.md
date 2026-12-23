@@ -50,6 +50,8 @@ They press no keys. A plane chases a point that moves along a Catmull-Rom curve 
 
 It lacks walls, stunts, slowing ground and the height zones. A boost has no hold-back phase.
 
+**The path** (`ai_path`, `ai_path_rev` for the reversed course) starts with the number of the first gate, which is `0xFFFF` in an empty path, and the count. A gate has `0x2C` bytes: a point, links to the next gates, its heading, where items may be used, both ends, the line across the course, and in boss fights whether it has markers, for which side, and whether the planes change places there (`struct AiPathNode`). The computer's planes also note where the byte `0x13` of the gates begins and ends to be set, but do nothing with it.
+
 **Catch-up:** the forward speed is multiplied by `0x10000` + a handicap that follows the race:
 
 * While the first player is in the first four, the handicap grows with the player's lead over that plane.

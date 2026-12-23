@@ -40,7 +40,8 @@ struct BossAi {
     /* 0DC */ s32 maxY;
     /* 0E0 */ s32 minY;
     /* 0E4 */ s32 passNode;     /* node ahead where it changes places with the player, -1 none */
-    /* 0E8 */ s32 unkE8[2];
+    /* 0E8 */ s32 unkE8;
+    /* 0EC */ s32 noseOffset;   /* added to the nose; nothing sets it, so it stays 0 */
     /* 0F0 */ s32 dashSpeed;
     /* 0F4 */ s32 dashAccel;
     /* 0F8 */ s32 dashTimer;

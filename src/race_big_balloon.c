@@ -1,4 +1,4 @@
-/* A balloon of the time trial laps: comes, sways, goes and pops */
+/* A balloon of the time trial laps: comes, stands still, goes and pops */
 #include "object.h"
 #include "main.h"
 #include "animation.h"
@@ -18,20 +18,20 @@ struct BalloonInfo {
 struct BalloonData {
     /* 00 */ s32 state;         /* 0 hidden, 1 there, 2 goes away, 3 pops */
     /* 04 */ s32 scale;
-    /* 08 */ s32 unk8;
+    /* 08 */ s32 unk8;          /* only set, to 48 */
     /* 0C */ s32 radius;
     /* 10 */ s32 near;          /* a player is */
     /* 14 */ s32 nearness;
-    /* 18 */ s32 unk18;
+    /* 18 */ s32 swayTime;      /* the sway is left from Diddy Kong Pilot: set here, but nothing moves the balloon */
     /* 1C */ s32 x;
     /* 20 */ s32 y;
     /* 24 */ s32 z;
-    /* 28 */ s32 unk28;
-    /* 2C */ s32 unk2C;
-    /* 30 */ s32 unk30;
-    /* 34 */ s32 unk34;
-    /* 38 */ s32 unk38;
-    /* 3C */ s32 unk3C;
+    /* 28 */ s32 swayX;         /* how far */
+    /* 2C */ s32 swayY;
+    /* 30 */ s32 swayZ;
+    /* 34 */ s32 swaySpeedX;    /* angle a step; sine for x and y, cosine for z */
+    /* 38 */ s32 swaySpeedY;
+    /* 3C */ s32 swaySpeedZ;
     /* 40 */ s32 unk40[3];
     /* 4C */ s32 booster;       /* id */
     /* 50 */ s32 kind;          /* 0 blue booster, 1 autopilot booster */
@@ -91,39 +91,39 @@ void act_balloon(struct Object *obj)
             obj->x = obj->level->x << 8;
             obj->y = 0;
             obj->z = obj->level->z << 8;
-            DATA(obj)->unk18 = 0;
+            DATA(obj)->swayTime = 0;
             if (DATA(obj)->kind == 0) {
                 DATA(obj)->x = obj->x;
                 DATA(obj)->y = obj->y;
                 DATA(obj)->z = obj->z;
-                DATA(obj)->unk28 = 8;
-                DATA(obj)->unk2C = 0;
-                DATA(obj)->unk30 = 8;
-                DATA(obj)->unk34 = 256;
-                DATA(obj)->unk38 = 0;
-                DATA(obj)->unk3C = 192;
+                DATA(obj)->swayX = 8;
+                DATA(obj)->swayY = 0;
+                DATA(obj)->swayZ = 8;
+                DATA(obj)->swaySpeedX = 256;
+                DATA(obj)->swaySpeedY = 0;
+                DATA(obj)->swaySpeedZ = 192;
                 sprite = SPRITE_BLUE;
             } else if (DATA(obj)->kind == 1) {
                 DATA(obj)->x = obj->x;
                 DATA(obj)->y = obj->y;
                 DATA(obj)->z = obj->z;
-                DATA(obj)->unk28 = 16;
-                DATA(obj)->unk2C = 0;
-                DATA(obj)->unk30 = 16;
-                DATA(obj)->unk34 = 512;
-                DATA(obj)->unk38 = 0;
-                DATA(obj)->unk3C = 384;
+                DATA(obj)->swayX = 16;
+                DATA(obj)->swayY = 0;
+                DATA(obj)->swayZ = 16;
+                DATA(obj)->swaySpeedX = 512;
+                DATA(obj)->swaySpeedY = 0;
+                DATA(obj)->swaySpeedZ = 384;
                 sprite = SPRITE_AUTOPILOT;
             } else {
                 DATA(obj)->x = obj->x;
                 DATA(obj)->y = obj->y;
                 DATA(obj)->z = obj->z;
-                DATA(obj)->unk28 = 0;
-                DATA(obj)->unk2C = 0;
-                DATA(obj)->unk30 = 0;
-                DATA(obj)->unk34 = 0;
-                DATA(obj)->unk38 = 0;
-                DATA(obj)->unk3C = 0;
+                DATA(obj)->swayX = 0;
+                DATA(obj)->swayY = 0;
+                DATA(obj)->swayZ = 0;
+                DATA(obj)->swaySpeedX = 0;
+                DATA(obj)->swaySpeedY = 0;
+                DATA(obj)->swaySpeedZ = 0;
                 sprite = -1;
             }
             obj->speedX = 0;

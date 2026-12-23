@@ -17,7 +17,7 @@ struct Scene {
     u8 flags;
     u8 unk1[3];
     u16 brightness;
-    s16 unk6;                   /* -1 at the start */
+    s16 brightnessShown;        /* as in struct Brightness */
     u8 unk8[0xC];
     s32 exit;                   /* 0x14 */
     u8 paused;                  /* 0x18 */

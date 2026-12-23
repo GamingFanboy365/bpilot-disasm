@@ -20,7 +20,7 @@ struct BgLayer {
     u8 priority;
     u8 screenBlock;
     u16 parallax;               /* the intro moves the layer by this * the speed >> 16 */
-    s32 unk34;
+    s32 unk34;                  /* these two are 0 in every page, the next two are only copied; nothing uses them */
     s32 unk38;
     s32 unk3C;
     s32 unk40;
@@ -37,7 +37,7 @@ struct BgSystem {
     u16 palette;
     s32 width;                  /* in pixels */
     s32 height;
-    u8 unk14;
+    u8 unk14;                   /* 0xFF in every page; nothing reads it */
     struct BgLayer layers[4];
     s32 screenX;
     s32 screenY;
@@ -51,7 +51,7 @@ struct SetupLayer {
     u16 flags;
     u8 priority;
     u16 parallax;
-    s32 unk10;
+    s32 unk10;                  /* this and the next are 0 in every page, see struct BgLayer */
     s32 unk14;
 };
 
@@ -60,7 +60,7 @@ struct BgSetup {
     const u8 *name;
     u16 palette;
     u8 mode;
-    u8 unkB;
+    u8 unkB;                    /* 0xFF in every page, see struct BgSystem */
     struct SetupLayer layers[4];
 };
 

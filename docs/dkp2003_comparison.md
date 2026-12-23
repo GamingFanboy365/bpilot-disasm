@@ -77,3 +77,4 @@ Diddy Kong Pilot was compiled with a different compiler or settings, so few func
 
 * The September 2004 prototype still has *Diddy Kong Pilot*'s rivalry table (`gCharBiasTable`, 324 bytes) unchanged, and the functions around it. The release dropped both.
 * The release stores the course data of a *Diddy Kong Pilot* boss level eight extra times, two of its course backgrounds and several of its palettes. See [unused_content.md](unused_content.md).
+* **The balloons stand still.** In *Diddy Kong Pilot* a booster balloon sways in all three directions by sine and cosine and rises when a player comes near (`act_balloon`, `0x080203BC` there). *Banjo-Pilot* still sets how far and how fast it sways, for the blue and the autopilot balloon, and still works out how near a player is, but the code that moves the balloon is gone (`src/race_big_balloon.c`).

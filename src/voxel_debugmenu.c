@@ -41,7 +41,7 @@ struct DebugMenu {
 extern struct DebugMenu *gDebugMenu;
 extern s16 gSelectedLevel;
 extern s32 gNextMainMode;
-extern struct { s32 mode; u8 unk4[0x28]; s8 chosenChars[4]; u8 unk30[0xB4]; u8 myLinkId; u8 unkE5; s16 unkE6; } gGameMode;
+extern struct { s32 mode; u8 unk4[0x28]; s8 chosenChars[4]; u8 unk30[0xB4]; u8 myLinkId; u8 unkE5; s16 racerCount; } gGameMode;
 extern s32 gScanlinesUsed;
 extern u16 *gPalBgShadow;
 extern u16 gPalBgDirty;
@@ -87,7 +87,7 @@ void debug_menu_draw(void);
 void debug_text_alloc(void)
 {
     gDebugText = heap_alloc(sizeof(struct DebugText), MEM_CLEAR | MEM_LOCKED);
-    gDebugText->unk24 = heap_alloc(0x40, MEM_CLEAR | MEM_LOCKED);
+    gDebugText->unused = heap_alloc(0x40, MEM_CLEAR | MEM_LOCKED);
 }
 
 void stub_0800F644(void)
@@ -144,7 +144,7 @@ void debug_menu_main(void)
     pal_bg_upload();
     pal_obj_upload();
     heap_free(gDebugMenu);
-    gGameMode.unkE6 = 8;
+    gGameMode.racerCount = 8;
 }
 
 /* The tiles of the viewed sprite go last, so that their time can be shown */
