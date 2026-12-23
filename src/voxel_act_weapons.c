@@ -47,7 +47,7 @@ void ice_mine_state_wait(struct Object *obj);
 
 void saucer_init(struct Object *obj)
 {
-    obj->unk24 = 1;
+    obj->viewMargin = 1;
     obj->flags |= 0x4000;
     obj->u.saucer.pitch = 0x4000;
 }
@@ -287,7 +287,7 @@ s32 saucer_target_ahead(struct Object *obj, struct Object *target, s32 *angle, s
 
 void player_flames_init(struct Object *obj)
 {
-    obj->unk24 = 1;
+    obj->viewMargin = 1;
     obj->flags |= 0x4010;
 }
 
@@ -302,7 +302,7 @@ void player_flames_destroy(struct Object *obj)
 
 void ice_egg_init(struct Object *obj)
 {
-    obj->unk24 = 1;
+    obj->viewMargin = 1;
     obj->flags |= 0x4000;
     obj->u.egg.pitch = 0x4000;
     obj->u.egg.timer = 60;
@@ -498,7 +498,7 @@ s32 ice_egg_target_in_cone(struct Object *obj, struct Object *target, s32 *angle
 
 void fire_egg_init(struct Object *obj)
 {
-    obj->unk24 = 1;
+    obj->viewMargin = 1;
     obj->flags |= 0x4000;
     obj->u.egg.pitch = 0x4000;
     obj->u.egg.timer = 150;
@@ -696,7 +696,7 @@ s32 fire_egg_target_in_cone(struct Object *obj, struct Object *target, s32 *angl
 
 void guided_egg_init(struct Object *obj)
 {
-    obj->unk24 = 6;
+    obj->viewMargin = 6;
     obj->flags |= 0x4000;
     obj->u.guided.unk72 = 100;
     obj->u.guided.pitch = 0x4000;
@@ -825,7 +825,7 @@ void guided_egg_release(struct Object *obj, struct Player *player)
 
 void explosion_init(struct Object *obj)
 {
-    obj->unk24 = 1;
+    obj->viewMargin = 1;
     obj->flags |= 0x4000;
     obj->u.explosion.speed = 0;
     obj->u.explosion.pitch = 0;
@@ -882,7 +882,7 @@ void explosion_destroy(struct Object *obj)
 
 void boulder_init(struct Object *obj)
 {
-    obj->unk24 = 1;
+    obj->viewMargin = 1;
     obj->flags |= 0x4000;
     obj->u.boulder.timer = 3;
     obj->u.boulder.state = boulder_state_held;
@@ -959,7 +959,7 @@ void boulder_state_roll(struct Object *obj)
 
 void gold_feathers_init(struct Object *obj)
 {
-    obj->unk24 = 1;
+    obj->viewMargin = 1;
     obj->flags |= 0x24000;
     obj->pieces->layer = obj->u.feathers.owner->pieces->layer;
     obj->u.feathers.timer = 100;
@@ -983,7 +983,7 @@ void gold_feathers_destroy(struct Object *obj)
 
 void egg_shield_init(struct Object *obj)
 {
-    obj->unk24 = 1;
+    obj->viewMargin = 1;
     obj->flags |= 0x24000;
     obj->pieces->layer = obj->u.shield.owner->pieces->layer;
     obj->u.shield.angle = 0;
@@ -1016,7 +1016,7 @@ void egg_shield_destroy(struct Object *obj)
 
 void ice_mine_init(struct Object *obj)
 {
-    obj->unk24 = 1;
+    obj->viewMargin = 1;
     obj->flags |= 0x4000;
     obj->pieces->layer = obj->u.mine.owner->pieces->layer;
     obj->u.mine.timer = 3;
@@ -1057,7 +1057,7 @@ void ice_mine_state_wait(struct Object *obj)
 
 void ice_block_init(struct Object *obj)
 {
-    obj->unk24 = 1;
+    obj->viewMargin = 1;
     obj->flags |= 0x4000;
 }
 

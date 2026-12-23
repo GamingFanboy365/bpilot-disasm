@@ -23,7 +23,7 @@ struct CreditsData {
     /* 00 */ s32 level;
     /* 04 */ s32 timer;
     /* 08 */ s32 step;
-    /* 0C */ s32 unkC;
+    /* 0C */ s32 right;        /* the picture is on the right half, not the left */
     /* 10 */ s32 unk10;
     /* 14 */ u32 state;
     /* 18 */ s32 sprite;        /* -1 none */
@@ -415,7 +415,7 @@ void init_hud_credits(struct Object *obj)
     data->level = 0;
     data->timer = 0;
     data->step = 0;
-    data->unkC = 0;
+    data->right = 0;
     data->unk10 = 0;
     data->state = 0;
     data->sprite = -1;

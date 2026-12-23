@@ -108,7 +108,7 @@ void race_lines_squeeze_half(void)
     s32 i, centre;
     u16 last;
 
-    if (race_flag_get(17)) {
+    if (race_flag_get(RACE_CREDITS_LEFT)) {
         centre = 0;
         REG16(0x04000040) = 0x78;
         REG16(0x04000044) = 160;
@@ -148,13 +148,13 @@ void race_setup_ovl_b(void)
     CpuSet(LEVEL.bgTiles->data, (void *)0x0600C000, LEVEL.bgTiles->count * 64 / 2 & COPY_SIZE);
     CpuSet(LEVEL.groundTiles->data, (void *)0x06008280, LEVEL.groundTiles->count * 64 / 2 & COPY_SIZE);
     gRaceRegsB.groundMap = LEVEL.groundMap;
-    gRaceRegsB.unkC = LEVEL.skyMap;
+    gRaceRegsB.skyMap = LEVEL.skyMap;
     gRaceRegsB.horizonMap = LEVEL.horizonMap;
     gRaceRegsB.horizonMap2 = LEVEL.horizonMap2;
     gRaceRegsB.horizonColumn2 = 0;
     gRaceRegsB.horizonColumn = 0;
     DRAW_MAP(gRaceRegsB.groundMap, gGroundBlocks, 0x06000000, 64, 128, 2)
-    DRAW_MAP(gRaceRegsB.unkC, gGroundBlocks, 0x06004000, 64, 128, 2)
+    DRAW_MAP(gRaceRegsB.skyMap, gGroundBlocks, 0x06004000, 64, 128, 2)
     DRAW_MAP(gRaceRegsB.horizonMap, gGroundBlocks, 0x06008000, 16, 10, 2)
     DRAW_MAP(gRaceRegsB.horizonMap2, gGroundBlocks, 0x06008140, 16, 10, 2)
     for (x = 0; x < VIEWS; x++) {

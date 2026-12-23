@@ -9,7 +9,7 @@ extern s32 voxel_get_height(s32 x, s32 z);
 
 void arrow_sign_init(struct Object *obj)
 {
-    obj->unk24 = 8;
+    obj->viewMargin = 8;
     obj->flags |= 0x2000;
     obj->y = (obj->record->yaw + 10) << 8;
     obj->yaw = (obj->record->z + 0x8000) & 0xFFFF;
@@ -29,7 +29,7 @@ void arrow_sign_destroy(struct Object *obj)
 
 void conga_init(struct Object *obj)
 {
-    obj->unk24 = 6;
+    obj->viewMargin = 6;
     obj->flags |= 0x4000;
     obj->y = (voxel_get_height(obj->x >> 8, obj->z >> 8) + 10) << 8;
     if (obj->record->flags & 0x200)
@@ -47,7 +47,7 @@ void conga_destroy(struct Object *obj)
 
 void boost_ring_init(struct Object *obj)
 {
-    obj->unk24 = 6;
+    obj->viewMargin = 6;
     obj->flags |= 0x8000;
     obj->yaw = (obj->record->yaw + 0x8000) & 0xFFFF;
     obj->y = obj->record->z << 8;
@@ -64,7 +64,7 @@ void boost_ring_destroy(struct Object *obj)
 /* Falls for 15 frames */
 void sparkle_init(struct Object *obj)
 {
-    obj->unk24 = 2;
+    obj->viewMargin = 2;
     obj->flags |= 0x4000;
     obj->u.sparkle.speed = 0;
     obj->u.sparkle.gravity = rand_range(64, 96);
@@ -92,7 +92,7 @@ void sparkle_destroy(struct Object *obj)
 void invisible_obj41_init(struct Object *obj)
 {
     obj->y = (obj->record->z + 8) << 8;
-    obj->unk24 = 4;
+    obj->viewMargin = 4;
     obj->flags |= 0x8000;
     obj->yaw = 0;
 }
@@ -108,7 +108,7 @@ void invisible_obj41_destroy(struct Object *obj)
 void invisible_obj42_init(struct Object *obj)
 {
     obj->y = (obj->record->z + 8) << 8;
-    obj->unk24 = 4;
+    obj->viewMargin = 4;
     obj->flags |= 0x8000;
     obj->yaw = 0;
 }
@@ -123,7 +123,7 @@ void invisible_obj42_destroy(struct Object *obj)
 
 void lava_spout_init(struct Object *obj)
 {
-    obj->unk24 = 6;
+    obj->viewMargin = 6;
     obj->flags |= 0x4000;
     obj->y = (voxel_get_height(obj->x >> 8, obj->z >> 8) + 10) << 8;
     if (obj->record->flags & 0x200)
@@ -132,7 +132,7 @@ void lava_spout_init(struct Object *obj)
 
 void waterfall_init(struct Object *obj)
 {
-    obj->unk24 = 6;
+    obj->viewMargin = 6;
     obj->flags |= 0x4000;
     obj->y = (voxel_get_height(obj->x >> 8, obj->z >> 8) + 30) << 8;
     if (obj->record->flags & 0x200)

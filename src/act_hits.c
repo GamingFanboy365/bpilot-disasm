@@ -3,6 +3,7 @@
 #include "main.h"
 #include "animation.h"
 
+/* All set to -1; nothing reads them */
 struct SfxData {
     s32 unk0;
     s32 unk4;

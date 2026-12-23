@@ -3,11 +3,11 @@
 
 struct Rng {
     u32 state;
-    u32 unk4;
+    u32 high;
 };
 
 extern u32 gRandSync;
-extern u32 gRandSyncUnk;        /* the generator's second word */
+extern u32 gRandSyncHigh;       /* bit 0: bit 32 of the generator */
 extern u8 gHeap[0x23000];
 
 extern s32 rand(s32 n);
@@ -37,7 +37,7 @@ s32 rand_range(s32 lo, s32 hi)
 void rand_sync_seed(u32 seed)
 {
     gRandSync = seed;
-    gRandSyncUnk = 0;
+    gRandSyncHigh = 0;
 }
 
 u32 rand_sync_get(void)
@@ -48,7 +48,7 @@ u32 rand_sync_get(void)
 void rng_seed(struct Rng *rng, u32 seed)
 {
     rng->state = seed;
-    rng->unk4 = 0;
+    rng->high = 0;
 }
 
 u32 rng_get(struct Rng *rng)

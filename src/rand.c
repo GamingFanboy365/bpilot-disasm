@@ -3,20 +3,20 @@
 
 struct Rng {
     u32 state;
-    u32 unk4;
+    u32 high;                   /* bit 0 is bit 32 of the state; the bits above are older ones and unused */
 };
 
 extern u32 gRandSync;
-extern u32 gRandSyncUnk;
+extern u32 gRandSyncHigh;
 
 extern u32 rng_core_veneer(u32 state, u32 *carry);
 
 u32 rand_sync_next(void)
 {
-    return gRandSync = rng_core_veneer(gRandSync, &gRandSyncUnk);
+    return gRandSync = rng_core_veneer(gRandSync, &gRandSyncHigh);
 }
 
 u32 rng_next(struct Rng *rng)
 {
-    return rng->state = rng_core_veneer(rng->state, &rng->unk4);
+    return rng->state = rng_core_veneer(rng->state, &rng->high);
 }

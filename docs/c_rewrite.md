@@ -46,6 +46,8 @@ In the USA release 139 functions, 13,008 bytes or 4.5% of the code, have no C at
 
 * the start-up code and most of what lies below `0x08000E78`: the Huffman decoders (`huff_decode8`, `huff_decode16`, `huff_adaptive_*`), which save registers no compiler saves; `spr_build_oam_parts`, four copies of one loop with a table inside the code; `feobj_cull_list`; `rand`, `cos_lerp`, `cpu_prefetch_test`. The `huff_adaptive_*` routines also hand each other values in `r8`-`ip`, against the calling convention
 
+`rng_core`, the random numbers, is a shift register of 33 bits. Its second word (`gRandSyncHigh`) holds the 33rd in bit 0; the bits above are older ones that it does not use.
+
 `iwram_copy16`, `mem_copy32` and `iwram_fill16` (`0x03003CEC`-`0x03003E24`) were probably C functions around inline assembly.
 
 ## Working on a function

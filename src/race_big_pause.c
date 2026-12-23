@@ -9,7 +9,7 @@ struct PauseData {
     /* 00 */ u8 frames;         /* gFrameCount at the pause */
     /* 01 */ u8 choice;         /* 0 go on, 1 restart, 2 quit */
     /* 02 */ u8 unk2;
-    /* 03 */ u8 unk3;           /* race flag 12 was set */
+    /* 03 */ u8 flash;          /* a lightning flash was on */
 };
 #define PAUSE(o) ((struct PauseData *)(o)->data)
 
@@ -103,8 +103,8 @@ void act_pause(struct Object *obj)
                         audio_resume();
                         gamesfx_unmute_all();
                         gamesfx_play(SFX_PAUSE, 127, 0x10000, 0, 10, 0);
-                        if (PAUSE(obj)->unk3) {
-                            race_flag_set(12);
+                        if (PAUSE(obj)->flash) {
+                            race_flag_set(RACE_FLASH);
                             gPalDirty = -1;
                         }
                         break;
@@ -180,10 +180,10 @@ void act_pause(struct Object *obj)
         gPauseState.state = 0;
         gPauseState.prevState = -1;
         gFrameCount = (gFrameCount & ~7) | 2;
-        PAUSE(obj)->unk3 = 0;
-        if (race_flag_get(12)) {
-            PAUSE(obj)->unk3 = 1;
-            gRaceFlags ^= 1 << 12;
+        PAUSE(obj)->flash = 0;
+        if (race_flag_get(RACE_FLASH)) {
+            PAUSE(obj)->flash = 1;
+            gRaceFlags ^= 1 << RACE_FLASH;
             gPalDirty = -1;
         }
 #ifndef VERSION_PROTO

@@ -72,7 +72,7 @@ struct TextObj {
     u8 delay;
     u8 pageDone;
     u16 flags;                  /* bit 0: keys cannot skip */
-    u16 unk4;
+    u16 unk4;                   /* 60 at the end of a page; nothing reads it */
     s16 sprite;
     s32 x;
     s32 y;

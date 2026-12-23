@@ -58,7 +58,7 @@ void act_battle_monitor(struct Object *obj)
                         out = 1;
 #endif
                 } else {
-                    gGameSetup.racer[RACER_DATA(racer)->racer].unk0 = BATTLE(obj)->clock;
+                    gGameSetup.racer[RACER_DATA(racer)->racer].battleTime = BATTLE(obj)->clock;
                     left++;
                 }
             }
@@ -131,7 +131,7 @@ void act_battle_monitor(struct Object *obj)
         break;
     case 8:
         for (j = 0; j < gGameSetup.racerCount; j++)
-            times[j] = gGameSetup.racer[j].unk0;
+            times[j] = gGameSetup.racer[j].battleTime;
         sort_scores_order(times, places);
         for (j = 0; j < gGameSetup.racerCount; j++)
             gGameSetup.place[places[j]] = j;

@@ -248,7 +248,7 @@ struct Object {
     /* 18 */ s32 yaw;
     /* 1C */ u16 serial;
     /* 20 */ u32 flags;
-    /* 24 */ s16 unk24;
+    /* 24 */ s16 viewMargin;    /* drawn up to this far outside the left and right edge of the view (obj_list_frustum_split) */
     /* 28 */ struct Piece *pieces;
     /* 2C */ struct LayoutRecord *record;
     /* 30 */ struct Object *next;

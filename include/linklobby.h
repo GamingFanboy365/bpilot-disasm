@@ -19,7 +19,7 @@ struct LobbyPacket {
 };
 
 struct LinkLobby {
-    /* 00 */ s32 unk0;
+    /* 00 */ s32 unk0;          /* argument of link_lobby_open, always 0; nothing reads it */
     /* 04 */ s32 maxPlayers;
     /* 08 */ s32 minPlayers;
     /* 0C */ s32 unkC;

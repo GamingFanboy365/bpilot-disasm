@@ -8,7 +8,7 @@
 struct ObjLayout {
     s32 count;
     void *data;
-    s32 unk8;
+    s32 size;                   /* of data */
     struct LayoutRecord *records;
 };
 
@@ -30,7 +30,7 @@ void obj_layout_free(void)
     gObjLayoutCount.data = NULL;
     gObjLayoutCount.records = NULL;
     gObjLayoutCount.count = 0;
-    gObjLayoutCount.unk8 = 0;
+    gObjLayoutCount.size = 0;
 }
 
 /* Creates the objects of the layout */
@@ -40,7 +40,7 @@ void obj_layout_load(s32 id)
     struct LayoutRecord *r;
     s32 i, count, size;
 
-    p = asset_load(6, id, 0, (u32 *)&gObjLayoutCount.unk8);
+    p = asset_load(6, id, 0, (u32 *)&gObjLayoutCount.size);
     gObjLayoutCount.data = p;
     gObjLayoutCount.records = (struct LayoutRecord *)(p + 1);
     count = *p;

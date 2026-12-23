@@ -31,7 +31,7 @@ struct StartLights {            /* 0x2C bytes */
 
 void explorer_init(struct Object *obj)
 {
-    obj->unk24 = 3;
+    obj->viewMargin = 3;
     obj->flags |= 0x4000;
     obj->y = voxel_get_height(obj->x >> 8, obj->z >> 8) << 8;
     if (obj->record->flags & 0x200)
@@ -49,7 +49,7 @@ void explorer_destroy(struct Object *obj)
 
 void tiptup_init(struct Object *obj)
 {
-    obj->unk24 = 3;
+    obj->viewMargin = 3;
     obj->flags |= 0x4000;
     obj->y = (voxel_get_height(obj->x >> 8, obj->z >> 8) + 10) << 8;
     if (obj->record->flags & 0x200)
@@ -66,7 +66,7 @@ void tiptup_destroy(struct Object *obj)
 
 void gobi_init(struct Object *obj)
 {
-    obj->unk24 = 3;
+    obj->viewMargin = 3;
     obj->flags |= 0x4000;
     obj->y = voxel_get_height(obj->x >> 8, obj->z >> 8) << 8;
     if (obj->record->flags & 0x200)
@@ -83,7 +83,7 @@ void gobi_destroy(struct Object *obj)
 
 void lady_init(struct Object *obj)
 {
-    obj->unk24 = 3;
+    obj->viewMargin = 3;
     obj->flags |= 0x4000;
     obj->y = (voxel_get_height(obj->x >> 8, obj->z >> 8) + 15) << 8;
     if (obj->record->flags & 0x200)
@@ -100,7 +100,7 @@ void lady_destroy(struct Object *obj)
 
 void map_sign_init(struct Object *obj)
 {
-    obj->unk24 = 3;
+    obj->viewMargin = 3;
     obj->flags |= 0x4000;
     obj->y = (voxel_get_height(obj->x >> 8, obj->z >> 8) + 30) << 8;
     if (obj->record->flags & 0x200)
@@ -117,7 +117,7 @@ void map_sign_destroy(struct Object *obj)
 
 void snowman_init(struct Object *obj)
 {
-    obj->unk24 = 3;
+    obj->viewMargin = 3;
     obj->flags |= 0x4000;
     obj->y = (voxel_get_height(obj->x >> 8, obj->z >> 8) + 30) << 8;
     if (obj->record->flags & 0x200)
@@ -135,7 +135,7 @@ void snowman_destroy(struct Object *obj)
 /* The shadow of the plane that it belongs to */
 void shadow_init(struct Object *obj)
 {
-    obj->unk24 = 4;
+    obj->viewMargin = 4;
     obj->flags |= 0x4004;
 }
 
@@ -198,7 +198,7 @@ void rock_restart(struct Object *obj)
 
 void rock_init(struct Object *obj)
 {
-    obj->unk24 = 2;
+    obj->viewMargin = 2;
     obj->flags |= 0x4004;
     obj->u.rock.startX = obj->x >> 8;
     obj->u.rock.startY = obj->y >> 8;
@@ -243,7 +243,7 @@ void snow_spawner_destroy(struct Object *obj)
 
 void snowflake_init(struct Object *obj)
 {
-    obj->unk24 = 2;
+    obj->viewMargin = 2;
     obj->flags |= 0x4000;
     snowflake_restart(obj);
 }
@@ -291,7 +291,7 @@ void start_lights_init(struct Object *obj)
     struct StartLights *lights = obj->u.lights = heap_alloc(sizeof(struct StartLights), 8);
     struct LayoutRecord *record = obj->record;
 
-    obj->unk24 = 5;
+    obj->viewMargin = 5;
     obj->flags |= 0x4000;
     obj->y = record->z << 8;
     obj->yaw = record->yaw;
@@ -422,7 +422,7 @@ void start_lamp_init(struct Object *obj)
 {
     struct LayoutRecord *record = obj->record;
 
-    obj->unk24 = 1;
+    obj->viewMargin = 1;
     obj->pieces->anim = 0;
     obj->pieces->frame = 0;
     obj->flags |= 0x4000;
@@ -442,7 +442,7 @@ void plant_init(struct Object *obj)
 {
     s32 height;
 
-    obj->unk24 = 8;
+    obj->viewMargin = 8;
     obj->flags |= 0x4000;
     switch (obj->type) {
     case 0x16:

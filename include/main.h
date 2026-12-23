@@ -14,10 +14,12 @@
 #define RACE_PAUSED 8
 #define RACE_LINK 10
 #define RACE_FADE_DONE 11
+#define RACE_FLASH 12           /* lightning: the palette is white */
 #define RACE_RENDERER_B 13      /* boss fights */
 #define RACE_RUNNING 14
 #define RACE_FRAME_READY 15
 #define RACE_FADING 16
+#define RACE_CREDITS_LEFT 17    /* race_lines_squeeze_half: the window is on the left half */
 
 extern vu32 gRaceFlags;
 

@@ -94,7 +94,7 @@ struct RacerInfo {
 /* A racer flown by a player (or a ghost), by RacerInfo.index */
 struct Racer {
     /* 000 */ s16 edge[2];      /* the wall of each list it is next to */
-    /* 004 */ s32 unk4[2];
+    /* 004 */ s32 unk4[2];       /* 0xEFFFFFFF at the start; nothing reads them */
 #ifndef VERSION_PROTO
     /* 00C */ s32 edgeSteer;    /* how much of the steering against the wall counts, 0x100 all; fades */
 #endif
@@ -243,7 +243,7 @@ struct AiRacer {
     /* 084 */ s32 itemNow;       /* the plane is where it may use yellow or blue zingers and invincibility */
     /* 088 */ s32 itemEnter;     /* node where that begins, -1 none */
     /* 08C */ s32 itemLeave;     /* set to the same node */
-    /* 090 */ s32 unk90[3];
+    /* 090 */ s32 unk90[3];      /* [1], [2]: first node with byte 0x13 set and the one after the last; nothing uses them */
     /* 09C */ s32 speed;
     /* 0A0 */ s32 sideSpeed;
     /* 0A4 */ s32 verticalSpeed;
@@ -322,7 +322,7 @@ struct AiPathNode {
     /* 1E */ s16 normalZ;
     /* 20 */ s32 distance;
     /* 24 */ s32 fraction;      /* where to cross the gate, 0-0x10000 */
-    /* 28 */ s32 unk28;
+    /* 28 */ s32 marker;       /* boss fights read one byte: the ends of this gate get a marker */
 };
 
 struct AiPathLink {
@@ -331,7 +331,7 @@ struct AiPathLink {
 };
 
 struct AiPath {
-    u16 unk0;
+    u16 startNode;
     s16 nodeCount;
     struct AiPathNode nodes[1];
 };

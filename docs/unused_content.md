@@ -85,6 +85,7 @@ Five of the 31 backgrounds are never opened (static scan). Their internal names,
 * **Time formats**: `format_time` knows six styles, among them hours and minutes; every caller asks for the same one.
 * **Fixed-point routines** at `0x760`–`0x82F` (four kinds of 64-bit products) and three colour conversions at `0xD40`.
 * **Straight-edged window shapes, colour conversions and sprite helpers** without callers; `config/usa/symbols.txt` marks them "no caller".
+* **The voxel engine's view test** (`feobj_cull_list`, `0x08000C20`, all builds after the voxel prototype): sorts objects by whether they are inside the four edges of a view. It is nearly the same code as `obj_list_frustum_split` of the voxel prototype and uses the same fields of an object. `feobj_init` still copies it to RAM, but does not keep the address, so nothing can call it.
 
 ## Leftover course data
 

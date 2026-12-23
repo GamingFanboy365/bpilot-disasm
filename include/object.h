@@ -71,7 +71,7 @@ struct Object {
     /* 5A */ u16 sprite;        /* index into gSprites, first of a chain */
     /* 5C */ u16 radius;
     /* 5E */ u16 height;
-    /* 60 */ u16 unk60;
+    /* 60 */ u16 unk60;         /* third size of obj_set_hitbox, always 0; nothing reads it */
     /* 62 */ u16 unk62;
     /* 64 */ u32 gridX;         /* bits of the grid columns touched */
     /* 68 */ u32 gridZ;
@@ -158,7 +158,7 @@ struct GameSetup {
     } ranking;
     /* 044 */ s32 unk44[2];
     /* 04C */ struct {
-        s32 unk0;
+        s32 battleTime;         /* battle: the clock when it was last still in */
         s32 lapMarks[9];
     } racer[8];
 #ifdef VERSION_PROTO

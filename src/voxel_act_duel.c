@@ -77,7 +77,7 @@ void duel_note_init(struct Object *obj)
     } else {
         gGameMode.notesLeft[1]++;
     }
-    obj->unk24 = 4;
+    obj->viewMargin = 4;
     obj->flags |= 0x8000;
     obj->yaw = 0;
     if ((obj->type == TYPE_NOTE_RED && gGameMode.myLinkId == 0) || (obj->type == TYPE_NOTE_BLUE && gGameMode.myLinkId == 1))
@@ -156,7 +156,7 @@ void duel_centre_init(struct Object *obj)
 {
     obj->flags |= 0x40;
     obj->y = voxel_get_height(obj->x >> 8, obj->z >> 8) << 8;
-    obj->unk24 = 4;
+    obj->viewMargin = 4;
     obj->flags |= 0x4000;
     obj->yaw = 0;
     obj->u.marker.obj = radar_marker_create(4, obj);
@@ -178,7 +178,7 @@ void duel_centre_destroy(struct Object *obj)
 void duel_zone_star_init(struct Object *obj)
 {
     obj->y = voxel_get_height(obj->x >> 8, obj->z >> 8) << 8;
-    obj->unk24 = 4;
+    obj->viewMargin = 4;
     obj->flags |= 0x4000;
     obj->yaw = 0;
 }
@@ -205,7 +205,7 @@ void duel_hoop_init(struct Object *obj)
     obj->yaw = (obj->record->yaw + 0x8000) & 0xFFFF;
     obj->y = obj->record->z << 8;
     obj->u.hoop.number = obj->record->id;
-    obj->unk24 = 4;
+    obj->viewMargin = 4;
     obj->flags |= 0x8000;
     obj->u.hoop.player = NULL;
     obj->u.hoop.marker = radar_marker_create(0, obj);

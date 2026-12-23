@@ -254,7 +254,7 @@ void init_player_boss(struct Object *obj)
     do {
         node = player_boss_choose_next_node(obj, boss, node);
         a = &gBossPathNodes[node];
-        if (*(const u8 *)&a->unk28) {
+        if (*(const u8 *)&a->marker) {
             if (i == 0)
                 boss->markerNode = node;
             else if (i == 10)

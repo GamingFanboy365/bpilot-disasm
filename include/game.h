@@ -112,7 +112,7 @@ struct RaceRegsB {
     /* 00 */ const u16 *palette;
     /* 04 */ const void *sky;
     /* 08 */ const struct BlockMap *groundMap;
-    /* 0C */ const struct BlockMap *unkC;
+    /* 0C */ const struct BlockMap *skyMap;
     /* 10 */ const struct BlockMap *horizonMap;
     /* 14 */ const struct BlockMap *horizonMap2;
     /* 18 */ s32 scroll;        /* added to the scrolling of the horizon */

@@ -9,7 +9,7 @@
 struct FeLayout {
     s32 count;
     u16 *data;
-    s32 unk8;
+    s32 size;                   /* of data */
     struct FeRecord *records;
 };
 
@@ -39,7 +39,7 @@ void felayout_free(void)
     gFeLayout.data = NULL;
     gFeLayout.records = NULL;
     gFeLayout.count = 0;
-    gFeLayout.unk8 = 0;
+    gFeLayout.size = 0;
 }
 
 void felayout_load(s32 index)
@@ -47,7 +47,7 @@ void felayout_load(s32 index)
     struct FeRecord *rec;
     s32 i, size;
 
-    gFeLayout.data = res_load(RES_LAYOUT, index, 0, &gFeLayout.unk8);
+    gFeLayout.data = res_load(RES_LAYOUT, index, 0, &gFeLayout.size);
     gFeLayout.records = (struct FeRecord *)(gFeLayout.data + 1);
     gFeLayout.count = *gFeLayout.data;
     gFeLayoutRecord = NULL;

@@ -1262,7 +1262,7 @@ s32 state_36_final_standings(void)
             struct FeResultRow *row = &gFe->finalRows[n];
 
             if (order[n] == gGameMode.myLinkId) {
-                gFe->battleMapList.unk0[0] = n;
+                gFe->battleMapList.myRow[0] = n;
                 row->name.sprite = text_sprite_create_line(289, order[n], 0x1001);
             } else {
                 row->name.sprite = text_sprite_create_line(289, order[n], 1);
@@ -1317,7 +1317,7 @@ s32 state_36_final_standings(void)
     }
     if (done)
         return 1;
-    text_sprite_wave_on(gFe->finalRows[gFe->battleMapList.unk0[0]].name.sprite);
+    text_sprite_wave_on(gFe->finalRows[gFe->battleMapList.myRow[0]].name.sprite);
     for (i = 0; i < gGameMode.playerCount; i++)
         fe_item_draw3(&gFe->finalRows[i]);
     return 0;

@@ -14,13 +14,13 @@ struct FeRecord {
 /* What all objects of the front end start with; positions are pixels * 256 */
 struct FeObj {
     s32 x;
-    s32 unk4;
+    s32 z;
     s32 y;
     u8 unkC[0x10];
     u16 id;
     u8 unk1E[2];
     u32 flags;                  /* bits 0-7 for piece_draw_clipped */
-    u8 unk24[4];
+    u8 unk24[4];                /* viewMargin in the voxel prototype; feobj_cull_list, left over from there, reads it */
     struct Piece *pieces;
     struct FeRecord *record;
     struct FeObj *next;

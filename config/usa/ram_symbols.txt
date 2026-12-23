@@ -178,7 +178,7 @@
 0x020184C8 gVblankCounter               # vblank_intr
 0x020184CC gTextBlocks                  # 4 x 0xC {u16 first, u16 last, block, pointer}
 0x020184FC gRandSync                    # rand_sync_*
-0x02018500 gRandSyncUnk                 # second word of gRandSync, always 0
+0x02018500 gRandSyncHigh                # second word of gRandSync: bit 0 is bit 32 of the generator, above it older bits
 0x02018504 gHeap                        # 0x23000 bytes, heap_init
 0x0203B4FC gHeapLast                    # last header of the heap
 0x0203B504 gHeapBlockCount              # heap_alloc / mem_free

@@ -25,7 +25,7 @@ static inline struct FeObj *feobj_new(s32 type, u32 memflags, u32 flags, s32 x, 
     obj->x = x << 8;
     obj->flags = flags;
     obj->y = y << 8;
-    obj->unk4 = z;
+    obj->z = z;
     id = gFeObjNextId;
     obj->id = id;
     id++;

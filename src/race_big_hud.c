@@ -18,7 +18,7 @@ struct CreditsData {
     /* 00 */ s32 level;
     /* 04 */ s32 timer;
     /* 08 */ s32 step;
-    /* 0C */ s32 unkC;
+    /* 0C */ s32 right;        /* the picture is on the right half, not the left */
     /* 10 */ s32 unk10;
     /* 14 */ u32 state;
     /* 18 */ s32 sprite;        /* -1 none */
@@ -167,10 +167,10 @@ void act_hud_credits(struct Object *obj)
     const struct CreditsStep *step;
     char text[256];
 
-    if (data->unkC)
-        race_flag_clear(17);
+    if (data->right)
+        race_flag_clear(RACE_CREDITS_LEFT);
     else
-        race_flag_set(17);
+        race_flag_set(RACE_CREDITS_LEFT);
     switch (data->state) {
     case 0:
         if (data->timer == 0) {
@@ -239,7 +239,7 @@ void act_hud_credits(struct Object *obj)
         break;
     case 5:
         if (race_flag_get(RACE_FADE_DONE)) {
-            data->unkC ^= 1;
+            data->right ^= 1;
             data->state = 4;
             data->timer = 0;
             fade_to_normal();

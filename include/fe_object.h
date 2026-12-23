@@ -6,7 +6,7 @@
 /* The head all objects of the front end share; positions in 1/256 pixel */
 #define FE_OBJECT_HEAD \
     s32 x;                      \
-    s32 unk4;                   \
+    s32 z;                      \
     s32 y;                      \
     u8 unkC[0x1C];              \
     struct Piece *pieces;       \

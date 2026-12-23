@@ -390,7 +390,7 @@ struct Fe {
     s32 flyerPitch;
     struct FeResultRow finalRows[4];    /* 0x1DFC */
     struct {
-        u8 unk0[1];
+        u8 myRow[1];            /* the row of finalRows with the own player */
         u8 count;
         u8 ids[4];
     } battleMapList;            /* 0x1F1C */

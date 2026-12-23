@@ -22,7 +22,7 @@ void cheato_page_init(struct Object *obj)
 {
     s32 open;
 
-    obj->unk24 = 5;
+    obj->viewMargin = 5;
     obj->flags |= 0x4000;
     obj->u.page.floor = obj->y = track_floor_height(obj->x, obj->z);
     if (obj->record->flags & 0x200)
@@ -81,7 +81,7 @@ void cheato_page_taken(struct Object *obj)
 void honeycomb_init(struct Object *obj)
 {
     obj->y = (obj->record->z + 16) << 8;
-    obj->unk24 = 5;
+    obj->viewMargin = 5;
     obj->flags |= 0x8000;
     obj->yaw = 0;
     obj->u.honeycomb.timer = 0;
@@ -115,7 +115,7 @@ void honeycomb_destroy(struct Object *obj)
 void jiggy_init(struct Object *obj)
 {
     obj->y = (obj->record->z + 16) << 8;
-    obj->unk24 = 4;
+    obj->viewMargin = 4;
     obj->flags |= 0x8000;
     obj->yaw = 0;
     obj->u.note.update = jiggy_wait;

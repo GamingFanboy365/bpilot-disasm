@@ -10,7 +10,7 @@
 /* 32x32 pixels; both flags in the first byte */
 struct VoxelTile {
     u8 flags;                   /* 2: values are differences */
-    u8 unk1;
+    u8 attributes;
     u8 unk2[2];
     u8 pixels[0x400];
 };
@@ -37,7 +37,7 @@ struct VoxelLevel {
     u8 unkE[8];
     u16 heightMap;
     u16 colourMap;
-    u16 unk1A;
+    u16 skyPanorama;
     s16 palCycleSpeed;
     u8 unk1E[2];
     s8 cockpit;                 /* -1: none */
@@ -76,7 +76,7 @@ extern u16 gVoxelViewDistance;
 extern s16 gVoxelHorizon;
 extern struct VoxelCell *gVoxelCells;
 extern u8 gVoxelPage;
-extern void *gVoxelAsset1A;
+extern void *gSkyPanorama;
 extern u32 gVoxelBossCodeSize;
 extern u32 gVoxelTrackCodeSize;
 extern void (*gMemCopyFunc)(const void *src, void *dst, u32 size);
@@ -100,7 +100,7 @@ void voxel_level_init(s32 level)
     void *gfx;
 
     asset_get_ptr(ASSET_VOXEL_MAP, rec->heightMap);
-    gVoxelAsset1A = asset_get_ptr(ASSET_VOXEL_MAP, rec->unk1A);
+    gSkyPanorama = asset_get_ptr(ASSET_VOXEL_MAP, rec->skyPanorama);
     asset_get_ptr(ASSET_VOXEL_MAP, rec->colourMap);
     gVoxelLargeMap = 0;
     if (rec->flags & 1)
@@ -332,7 +332,7 @@ void voxel_load_map(s32 colourId, s32 heightId)
                 height = &((struct VoxelTile *)heightBank1)[h];
             else
                 height = &((struct VoxelTile *)heightBank2)[h - heightCount];
-            cell->attributes = height->unk1;
+            cell->attributes = height->attributes;
             cell->attributes |= height->flags << 16;
             cell->height = height->pixels;
             cell->colour = colour->pixels;

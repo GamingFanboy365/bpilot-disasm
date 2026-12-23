@@ -170,7 +170,7 @@
 0x020184A0 gVblankCounter               # usa 0x020184C8
 0x020184A4 gTextBlocks                  # usa 0x020184CC
 0x020184D4 gRandSync                    # usa 0x020184FC
-0x020184D8 gRandSyncUnk                 # second word of gRandSync, always 0
+0x020184D8 gRandSyncHigh                # second word of gRandSync: bit 0 is bit 32 of the generator, above it older bits
 0x020184DC gHeap                        # usa 0x02018504
 0x0203B4D4 gHeapLast
 0x0203B4DC gHeapBlockCount              # usa 0x0203B504

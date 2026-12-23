@@ -156,7 +156,7 @@ Used by:
 * **`track_collide_slide`**, for planes, eggs, the saucer, explosions and the camera that follows the plane: moves the end of the movement back out of the wall, 1 unit in front of it, and tries again up to three times. If that is not enough, the starting point is taken.
 * **`track_trace`**: the boulder, which bounces off the wall it hits. **`track_floor_height`** uses it to find the floor below a Cheato page.
 * **`line_of_sight_blocked`** (`0x08028240`): whether a wall stands between two points. Fire eggs, ice eggs and the saucer ask it before they choose or keep a target.
-* **`obj_list_frustum_split`** (`0x08027CC0`): sorts out objects outside the four edges of the view from `voxel_calc_frustum`, then those behind a wall. The wall test looks at one point of the object only.
+* **`obj_list_frustum_split`** (`0x08027CC0`): sorts out objects outside the four edges of the view from `voxel_calc_frustum`, then those behind a wall. An object may be some units outside the left and right edge and is still drawn (`Object.viewMargin`): 1 for eggs and other weapons, 3 for the characters beside the track, 8 for planes, plants and arrow signs. The far and near edge have no such margin. The wall test looks at one point of the object only.
 
 The renderer keeps no depth, so hills never cover a sprite; only these walls hide it, and then all of it.
 

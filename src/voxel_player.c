@@ -88,7 +88,7 @@ void player_init(struct Object *obj)
         player->ai = 1;
         break;
     }
-    obj->unk24 = 8;
+    obj->viewMargin = 8;
     obj->pieces->anim = 0;
     obj->pieces->frame = 0;
     obj->flags |= 0x200;
@@ -532,7 +532,7 @@ void weapon_use_ammo(struct Player *player)
 
 void target_cursor_init(struct Object *obj)
 {
-    obj->unk24 = 1;
+    obj->viewMargin = 1;
     obj->flags |= 0x4000;
 }
 
@@ -546,7 +546,7 @@ void target_cursor_destroy(struct Object *obj)
 
 void crash_star_init(struct Object *obj)
 {
-    obj->unk24 = 1;
+    obj->viewMargin = 1;
     obj->flags |= 0x24000;
     obj->pieces->layer = 0;
 }

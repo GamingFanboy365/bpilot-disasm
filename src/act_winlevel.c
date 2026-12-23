@@ -63,7 +63,7 @@ void ai_boss_init_2(void)
         path = gLevelHeaders[gGameSetup.level].aiPaths[1];
     else
         path = gLevelHeaders[gGameSetup.level].aiPaths[0];
-    gBossPathHeader = path->unk0;
+    gBossPathHeader = path->startNode;
     gBossPathCount = path->nodeCount;
     gBossPathNodes = path->nodes;
     gBossPathLinks = (const struct AiPathLink *)&gBossPathNodes[gBossPathCount];
