@@ -1,14 +1,12 @@
 /* Draws the objects, ARM code in IWRAM.
    DRAFT, does not match, but does the same as the ROM's function on random states (test/objects.py draw).
-   The same as in the ROM, up to labels and addresses: nearly all of the first loop, the camera, everything of a
-   turned body up to its matrix and most of the branch for bodies seen from the side.
-   What differs:
-   - the ROM writes the third halfword of a turned sprite at count * 8 + 4 before it counts up, here it is at
-     count * 8 - 4 behind that. Only so does this compiler keep count * 8 in a variable of its own, as the ROM does
-     (an induction variable: written with count * 4 + 2 it is calculated each time);
-   - the end of the branch for bodies seen from the side: side is in r7 in the ROM, here in r5, and with that turnCos,
-     part and front are in other registers too, from the branches for above and below to the turned sprite's end;
-   - registers in the plain sprites and in the sort.
+   One thing is wrong, and all that differs follows from it: the ROM writes the third halfword of a turned sprite at
+   count * 8 + 4 before it counts up, here it is at count * 8 - 4 behind that. Only so does this compiler keep count * 8
+   in a variable of its own, as the ROM does (an induction variable). Written with count * 4 + 2 its gcse pass merges
+   the count * 8 behind the two branches with theirs, and the three plain loops alone aren't worth the variable. With a
+   compiler that leaves that one expression alone the function is the ROM's (USA and Europe, with flip as a u16).
+   sinPitch and cosPitch hold the view's direction later, as sinYaw, cosYaw, sinRoll and cosRoll hold other values too:
+   the ROM has them in the same registers.
    product holds two values one after the other: with that the body's matrix comes out as in the ROM.
    The order of the operands is not free: the compiler looks at the first one when it chooses registers. */
 #include "iwram.h"
@@ -80,12 +78,11 @@ static inline void links_sort(u32 *links, u32 count)
     for (size = 1; size < count; size *= 2) {
         out = 0;
         while (out < count) {
-            n1 = size;
+            n1 = n2 = size;
             if (out + size > count)
                 n1 = count - out;
             i = out;
             j = out + n1;
-            n2 = size;
             if (j + size > count)
                 n2 = count - j;
             a = src[i++];
@@ -198,8 +195,8 @@ void obj_draw_all(void)
                                            | ((x + (s8)part[1] - gObjHalfWidths[shape]) & 0x1FF);
                             oam[count * 4 + 2] = part[2] + tile;
                             links[count] = count;
-                            count++;
                             part += PART_SIZE;
+                            count++;
                         }
                     } else {
                         if (average > 0x100) {
@@ -215,8 +212,8 @@ void obj_draw_all(void)
                                                | ((x + (scale * (s8)part[1] >> 8) - gObjHalfWidths[shape] * 2) & 0x1FF);
                                 oam[count * 4 + 2] = part[2] + tile;
                                 links[count] = count;
-                                count++;
                                 part += PART_SIZE;
+                                count++;
                             }
                         } else {
                             u32 i;
@@ -231,8 +228,8 @@ void obj_draw_all(void)
                                                | ((x + (scale * (s8)part[1] >> 8) - gObjHalfWidths[shape]) & 0x1FF);
                                 oam[count * 4 + 2] = part[2] + tile;
                                 links[count] = count;
-                                count++;
                                 part += PART_SIZE;
+                                count++;
                             }
                         }
                         a = (u32)gReciprocalTable[scale] >> 16;
@@ -402,8 +399,9 @@ void obj_draw_all(void)
                                             cosRoll = DOT(0, 0) >> 4;
                                             sinRoll = -(DOT(2, 0) >> 8);
                                             a = (u32)gReciprocalTable[isqrt(sinRoll * sinRoll + cosRoll * cosRoll)] >> 4;
-                                            cosRoll = cosRoll * a >> 20;
                                             sinRoll = a * sinRoll >> 20;
+                                            a *= cosRoll;
+                                            cosRoll = a >> 20;
                                             turnSin = -sinRoll;
                                             turnCos = cosRoll;
                                             frame = 0xFF;
@@ -414,15 +412,16 @@ void obj_draw_all(void)
                                             cosRoll = DOT(0, 0) >> 4;
                                             sinRoll = -(DOT(0, 1) >> 4);
                                             a = (u32)gReciprocalTable[isqrt(sinRoll * sinRoll + cosRoll * cosRoll)] >> 4;
-                                            cosRoll = cosRoll * a >> 20;
                                             sinRoll = a * sinRoll >> 20;
+                                            a *= cosRoll;
+                                            cosRoll = a >> 20;
                                             turnSin = -sinRoll;
                                             turnCos = cosRoll;
                                             frame = 0;
                                         }
                                     } else {
                                         /* from the side */
-                                        s32 a, side, front, row;
+                                        s32 a, row;
 
                                         sinYaw = -facing;
                                         a = (u32)gReciprocalTable[isqrt(upX * upX + upY * upY)] >> 4;
@@ -441,17 +440,17 @@ void obj_draw_all(void)
                                         }
                                         if (cosYaw < 0)
                                             cosYaw = -cosYaw;
-                                        side = DOT(0, 2);
-                                        front = DOT(2, 2);
+                                        sinPitch = DOT(0, 2);           /* now the direction seen from: to the side, to the front */
+                                        cosPitch = DOT(2, 2);
                                         turnSin = -sinRoll;
                                         turnCos = cosRoll;
-                                        if (side < 0) {                 /* the other side is the mirror image */
-                                            side = -side;
+                                        if (sinPitch < 0) {             /* the other side is the mirror image */
+                                            sinPitch = -sinPitch;
                                             turnSin = sinRoll;
                                             turnCos = -cosRoll;
                                         }
                                         row = (u16)(ram_atan2(sinYaw, cosYaw) + 0x4100) >> 9;
-                                        frame = gSpriteViewFrames[row][(u16)(ram_atan2(side, front) + 0x100) >> 9];
+                                        frame = gSpriteViewFrames[row][(u16)(ram_atan2(sinPitch, cosPitch) + 0x100) >> 9];
                                     }
 
                                     part = rspr_frame_info((const u8 *)file, frame) + 1;
@@ -506,9 +505,9 @@ void obj_draw_all(void)
                                     }
                                     base = pal_slot_get(gSprites[index].palette) << 12;
                                     base += rspr_queue_frame((const u8 *)file, frame);
+                                    tile = base;
                                     part = rspr_frame_info((const u8 *)file, frame);
                                     n = *part++;
-                                    tile = base;
 #ifndef VERSION_PROTO         /* the prototype does not look whether all parts still fit */
                                     if (count + n > OAM_COUNT)
                                         break;
@@ -528,8 +527,8 @@ void obj_draw_all(void)
                                                            | ((screenX + (s8)part[1] - gObjHalfWidths[shape]) & 0x1FF);
                                             oam[count * 4 + 2] = tile + part[2];
                                             links[count] = order | count;
-                                            count++;
                                             part += PART_SIZE;
+                                            count++;
                                         }
                                     } else {
                                         if (scale > 0x100) {
@@ -544,15 +543,15 @@ void obj_draw_all(void)
 
                                                 /* bug: a part above the screen isn't stepped over, so all the parts
                                                    behind it are lost too */
-                                                if (partY > -partHeight * 2) {
-                                                    oam[count * 4] = (part[0] & ~0xFF) | (partY & 0xFF) | 0x300;
-                                                    links[count] = order | count;
-                                                    oam[count * 4 + 1] = affine << 9 | (part[1] & 0xFE00)
-                                                                   | ((screenX + ((s8)part[1] * scale >> 8) - gObjHalfWidths[shape] * 2) & 0x1FF);
-                                                    oam[count * 4 + 2] = tile + part[2];
-                                                    count++;
-                                                    part += PART_SIZE;
-                                                }
+                                                if (partY <= -partHeight * 2)
+                                                    continue;
+                                                oam[count * 4] = (part[0] & ~0xFF) | (partY & 0xFF) | 0x300;
+                                                oam[count * 4 + 1] = affine << 9 | (part[1] & 0xFE00)
+                                                               | ((screenX + ((s8)part[1] * scale >> 8) - gObjHalfWidths[shape] * 2) & 0x1FF);
+                                                oam[count * 4 + 2] = tile + part[2];
+                                                links[count] = order | count;
+                                                part += PART_SIZE;
+                                                count++;
                                             }
                                         } else {
                                             u32 i;
@@ -567,8 +566,8 @@ void obj_draw_all(void)
                                                                | ((screenX + ((s8)part[1] * scale >> 8) - gObjHalfWidths[shape]) & 0x1FF);
                                                 oam[count * 4 + 2] = tile + part[2];
                                                 links[count] = order | count;
-                                                count++;
                                                 part += PART_SIZE;
+                                                count++;
                                             }
                                         }
                                         inverse >>= 8;

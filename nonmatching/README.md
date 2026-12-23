@@ -4,7 +4,7 @@ C for functions that do the same as the ROM but do not compile to the same bytes
 
 | File | Function (USA) | Bytes, C / ROM |
 |---|---|---|
-| `iwram_obj_draw_all.c` | draws the sprites of all objects and the particles, `obj_draw_all`; 245 lines differ in USA, 241 in the prototype: the third halfword of a turned sprite is written later than in the ROM, and registers | 7128 / 7124 |
+| `iwram_obj_draw_all.c` | draws the sprites of all objects and the particles, `obj_draw_all`; 130 lines differ in USA and Europe, 43 in the prototype: the third halfword of a turned sprite is written later than in the ROM, and what follows from that | 7124 / 7124 |
 
 `test/` runs a draft and the function of the ROM on the same random states in the Unicorn emulator (`pip install unicorn`) and compares the calls they make and all of the memory afterwards. It needs the USA ROM and the compiler of `tools/setup_compiler.sh`:
 
