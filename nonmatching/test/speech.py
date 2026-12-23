@@ -190,4 +190,4 @@ def main(src, n=300, seed0=0):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    main(a[0] if a else os.path.join(os.path.dirname(P), 'speech_update.c'), int(a[1]) if len(a) > 1 else 300, int(a[2]) if len(a) > 2 else 0)
+    main(a[0] if a else os.path.join(os.path.dirname(os.path.dirname(P)), 'src', 'fe_big_title.c'), int(a[1]) if len(a) > 1 else 300, int(a[2]) if len(a) > 2 else 0)

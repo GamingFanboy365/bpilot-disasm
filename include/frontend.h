@@ -23,6 +23,17 @@ enum Cup {
     CUP_3
 };
 
+/* Fe.soundCue. An enum and not an s32: shop_update needs GCC to know that it is another type (prototype) */
+enum SoundCue {
+#ifdef VERSION_PROTO
+    CUE_MOVE = 1,
+    CUE_BACK = 5
+#else
+    CUE_BACK = 4,
+    CUE_MOVE = 20
+#endif
+};
+
 enum PlaneClass {
     PLANE_CLASS_1,
     PLANE_CLASS_2,
@@ -240,7 +251,7 @@ struct Fe {
     s32 nextBackground;
     u16 speakerSway;            /* 0x168: angle, for the height of Cheato */
     u8 unk16A[2];
-    s32 soundCue;               /* 0x16C */
+    enum SoundCue soundCue;     /* 0x16C */
     s32 cueSound;               /* handle of the sound played last for a soundCue */
     struct FeItem courseRecords[7];     /* 0x174 */
     struct FeItem cupRecords[4];        /* 0x21C */

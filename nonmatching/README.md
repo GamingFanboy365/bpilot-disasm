@@ -14,16 +14,14 @@ python3 nonmatching/test/track_edges.py src/plane_player_track_edges.c 300
 python3 nonmatching/test/player_boss.py src/act_player_boss.c 300 0
 python3 nonmatching/test/race_small.py racer_pal_pulse_update src/racer_pal_pulse_update.c 300 0
 python3 nonmatching/test/red_zinger.py src/act_red_zinger.c 300 0
-python3 nonmatching/test/speech.py src/speech_update.c 300 0
+python3 nonmatching/test/speech.py src/fe_big_title.c 300 0
 python3 nonmatching/test/objects.py draw nonmatching/iwram_obj_draw_all.c 300 0
 python3 nonmatching/test/objects.py hits src/iwram_obj_hits.c 300 0
 ```
 
-No difference was found in 700 to 5000 states each of the drafts in the table above. (`player_track_edges`, `camera_chase`, `init_start_pos`, `racer_pal_pulse_update`, `act_red_zinger`, `planePlayer`, `planeControl`, `act_comp_player`, `act_player_boss`, `obj_check_hits` and `pal_rotate` match by now and are in `src/`.) Two limits: functions of the game that these call are replaced by stand-ins, and not every branch is known to be reached. The prototype was tested on fewer states, and not for every draft: `VERSION=proto` in front of the command.
+No difference was found in 700 to 5000 states each of the drafts in the table above. (`player_track_edges`, `camera_chase`, `init_start_pos`, `racer_pal_pulse_update`, `act_red_zinger`, `planePlayer`, `planeControl`, `act_comp_player`, `speech_update`, `act_player_boss`, `obj_check_hits` and `pal_rotate` match by now and are in `src/`.) Two limits: functions of the game that these call are replaced by stand-ins, and not every branch is known to be reached. The prototype was tested on fewer states, and not for every draft: `VERSION=proto` in front of the command.
 
 ## In the running game
-
-`speech_update` (`src/speech_update.c`) matches in USA and Europe but not in the prototype: 137 lines differ, or 22 with a few constants in front of it.
 
 `python3 tools/nonmatching_rom.py [-v usa|eur|proto]` builds a ROM for testing that runs the Thumb drafts in place of the originals. None is left at the moment. The originals are overwritten, so nothing can use them unnoticed. (The ARM draft runs from IWRAM, where it does not fit. Named on the command line, `nonmatching_rom.py obj_draw_all`, it is put in the ROM, too slow to play but good for the comparison of single calls below.)
 

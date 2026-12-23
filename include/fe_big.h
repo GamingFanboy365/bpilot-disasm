@@ -7,15 +7,6 @@
 /* These come before the screens in the original file, and GCC noticed that they only read memory */
 #define PURE __attribute__((pure))
 
-/* Fe.soundCue */
-#ifdef VERSION_PROTO
-#define CUE_MOVE 1
-#define CUE_BACK 5
-#else
-#define CUE_MOVE 20
-#define CUE_BACK 4
-#endif
-
 extern u32 fe_get_mode_class(void) PURE;
 extern s32 time_to_frames(const void *time) PURE;
 extern s32 track_name_text_get(s32 track) PURE;
