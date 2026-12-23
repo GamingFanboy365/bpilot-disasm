@@ -30,7 +30,7 @@ Both planes are carried along the same path through the arena, and the player st
 
 The rest of the time the champion drifts to the sides and up and down at random.
 
-A hit by anything but bullets makes a plane drop and climb back. It cannot be hit in that way again until it has recovered.
+A hit by anything but bullets makes a plane drop and climb back. It cannot be hit in that way again until it has recovered, which takes about two and a half seconds.
 
 === Energy ===
 Each champion takes less damage than the one before, or the same. The table shows how many hits of one kind empty the energy bar.
@@ -69,7 +69,7 @@ Honeycombs give four kinds of item in these fights. The chances in percent depen
 While the player is behind the champion, the eggs are Fire Eggs instead.
 
 === In the prototype ===
-In the [[Banjo-Pilot (September 29, 2004 prototype)|September 29, 2004 prototype]] the player's plane does not smoke and fall when its energy runs out, and beating a champion earns no pages.
+In the [[Banjo-Pilot (September 29, 2004 prototype)|September 29, 2004 prototype]] the player's plane does not smoke and fall when its energy runs out: the fight cuts to the results within a second. Beating a champion earns no pages there.
 
 == Technical details ==
 ''Addresses are for the USA release (SHA-1 <code>58551d404c46b14ce3611dbfb70848e05bec2dac</code>).''

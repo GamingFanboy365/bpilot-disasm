@@ -38,3 +38,7 @@ With an item level of 1 the eggs are Fire Eggs instead. A, B and C are identical
 ## Speed
 
 The champion adjusts its speed to the distance: ahead of the player it speeds up when the player is close, and slows down when the player is far back, aiming at a distance of `0x3800`. It drifts to the side by up to 4000 units and changes its height at random.
+
+## Checked in the running game
+
+`nonmatching/test/articles.py champions` fights all eight champions in the USA ROM and counts the hits, and collects the same honeycomb a few hundred times with other random numbers. The item odds are picked by the character of the opponent in `weaponbossInit`, so a fight that is set up without its champion has no odds and its honeycombs give nothing.

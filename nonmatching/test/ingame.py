@@ -12,6 +12,7 @@ from unicorn.arm_const import *                                              # n
 REGS = [globals()['UC_ARM_REG_' + n] for n in 'R0 R1 R2 R3 R4 R5 R6 R7 R8 R9 R10 R11 R12 SP LR'.split()]
 TAPS = {'usa': 15, 'eur': 15, 'proto': 7}                                    # A presses to the first track
 END = 0x08FE0000
+CHAMPIONS = [2, 0, 5, 8, 3, 4, 6, 7]                                         # the characters of courses 32-39
 
 
 def race(ver, rom, c):
@@ -25,6 +26,9 @@ def race(ver, rom, c):
         s += ['poke %d %d' % (g + 0x80, level << 16 | c)] + (['poke %d 2' % (g + 0x84)] if mode else [])
     else:
         s += ['poke %d %d' % (g + 0x1C, c << 16 | 0x706), 'poke %d %d' % (g + 0x20, (8 if mode == 0 else 2) << 16 | level)]
+    if mode == 3:                                       # without its champion a fight has no item odds
+        champion, player = CHAMPIONS[c - 32], 2 if c == 34 else 5
+        s += ['poke %d %d' % (g + 4, champion << 16 | player)]
     if mode == 6:                                       # a battle is for linked players, and over when one is left: say two
         s += ['until %d 9000000' % ((sym['aiPlayerInit'] & ~1) + 4), 'poke %d 2' % sym['gRacePlayerCount']]
     return s + ['run 700', 'tap A']
