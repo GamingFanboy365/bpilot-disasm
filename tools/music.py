@@ -97,8 +97,8 @@ def to_midi(division, tracks):
 TEXT_CMDS = {5: 'on', 6: 'off', 7: 'ctrl', 8: 'prog', 10: 'bend'}
 
 
-def track_to_text(data, title):
-    out = ['# %s: tempo <us per quarter note>, wait <ticks>, on/off <channel> <note> <velocity>,' % title,
+def track_to_text(data, title, division):
+    out = ['# %s: tempo <us per quarter note>, wait <ticks> (%d a quarter note), on/off <channel> <note> <velocity>,' % (title, division),
            '# ctrl <channel> <controller> <value>, prog <channel> <program>, bend <channel> <low 7 bits> <high 7 bits>, end']
     for c, ch, a in commands(data, 0):
         if c in (0, 1, 2, 3):

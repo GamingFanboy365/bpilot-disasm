@@ -1,6 +1,6 @@
 # Headless emulator
 
-`bprun` runs a ROM in mGBA without a window and takes commands on standard input: press keys, save and load states, read and write memory, take screenshots, log reads and record which code runs.
+`bprun` runs a ROM in mGBA without a window and takes commands on standard input: press keys, save and load states, read and write memory, take screenshots, record the sound, log reads and record which code runs.
 
 ```
 sudo apt-get install libmgba-dev libpng-dev

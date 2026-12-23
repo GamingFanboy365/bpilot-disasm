@@ -540,7 +540,7 @@ class Build:
             return {'.wav': b'RIFF' + struct.pack('<I', 36 + s + s % 2) + b'WAVEfmt ' + struct.pack('<IHHIIHH', 16, 1, 1, rate, rate, 1, 8) +
                     b'data' + struct.pack('<I', s) + pcm + bytes(s % 2)}
         if t == 'track':
-            return {'.txt': music.track_to_text(b, n).encode()}
+            return {'.txt': music.track_to_text(b, n, u32(self.d, self.songs()[int(re.search(r'(\d+)_track', n)[1])] + 4)).encode()}
         if t == 'aipath':
             return {'.txt': path_text(n, b).encode()}
         if t == 'hits':

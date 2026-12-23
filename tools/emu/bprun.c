@@ -19,9 +19,11 @@
 //   keys [keys]            hold keys while until and pass run
 //   pass <pc> <n>          run until pc was reached n times
 //   hash <addr> <n>        print a hash of n 32-bit words
+//   wav <file>|off         record the sound from here (16-bit stereo, 32768 Hz)
 //   echo <text>
 #include <mgba-util/common.h>
 #include <mgba/core/core.h>
+#include <mgba/core/blip_buf.h>
 #include <mgba/core/serialize.h>
 #include <mgba/core/config.h>
 #include <mgba/gba/core.h>
@@ -37,6 +39,7 @@
 static struct mCore* core;
 static color_t* vbuf;
 static FILE* vlog;
+static FILE* wav;
 static unsigned long frameno;
 
 static uint32_t parse_keys(const char* s) {
@@ -83,6 +86,32 @@ static void mark(uint32_t a) {
 	cover[i >> 3] |= 1 << (i & 7);
 }
 
+#define WAV_RATE 32768
+// take the sound out of the core's buffers; it is thrown away while nothing is recorded
+static void sound(void) {
+	short b[2 * 1024];
+	int n;
+	while ((n = blip_samples_avail(core->getAudioChannel(core, 0))) > 0) {
+		if (n > 1024) n = 1024;
+		blip_read_samples(core->getAudioChannel(core, 0), b, n, 1);
+		blip_read_samples(core->getAudioChannel(core, 1), b + 1, n, 1);
+		if (wav) fwrite(b, 4, n, wav);
+	}
+}
+
+static void wav_header(uint32_t size) {
+	uint32_t h[11] = { 0x46464952, 36 + size, 0x45564157, 0x20746D66, 16, 2 << 16 | 1, WAV_RATE, 4 * WAV_RATE, 16 << 16 | 4, 0x61746164, size };
+	fseek(wav, 0, SEEK_SET);
+	fwrite(h, 4, 11, wav);
+}
+
+static void wav_close(void) {
+	if (!wav) return;
+	wav_header(ftell(wav) - 44);
+	fclose(wav);
+	wav = NULL;
+}
+
 static void frame(uint32_t keys) {
 	core->setKeys(core, keys);
 	if (cover) {
@@ -95,6 +124,7 @@ static void frame(uint32_t keys) {
 		}
 	} else
 		core->runFrame(core);
+	sound();
 	++frameno;
 	log_frame();
 }
@@ -151,6 +181,7 @@ int main(int argc, char** argv) {
 	vbuf = calloc(w * h, sizeof(color_t));
 	core->setVideoBuffer(core, vbuf, w);
 	core->setAudioBufferSize(core, 2048);
+	for (int i = 0; i < 2; ++i) blip_set_rates(core->getAudioChannel(core, i), core->frequency(core), WAV_RATE);
 	if (!mCoreLoadFile(core, argv[1])) { fprintf(stderr, "load failed\n"); return 1; }
 	// BP_SAV=<file>: attach a battery save file (created if missing), as on a cartridge
 	if (getenv("BP_SAV") && !mCoreLoadSaveFile(core, getenv("BP_SAV"), false)) { fprintf(stderr, "save file failed\n"); return 1; }
@@ -318,12 +349,16 @@ int main(int argc, char** argv) {
 				printf("watch: %08x changed %08x -> %08x at pc %08x (lr %08x)\n", a, old, r32(a), prev, cpu->gprs[ARM_LR]);
 			else
 				printf("watch: no change\n");
+		} else if (!strcmp(cmd, "wav")) {
+			wav_close();
+			if (strcmp(a1, "off") && (wav = fopen(a1, "wb"))) wav_header(0);
 		} else if (!strcmp(cmd, "echo")) {
 			printf("%s", line + 5);
 		}
 		fflush(stdout);
 	}
 	if (vlog) fclose(vlog);
+	wav_close();
 	core->deinit(core);
 	return 0;
 }

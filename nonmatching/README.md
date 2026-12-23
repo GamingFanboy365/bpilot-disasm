@@ -94,6 +94,8 @@ No drafts are left; `pal_rotate`, `player_boss_advance`, `counter_count` and `sc
 
 ## Voxel prototype
 
+`test/extracted.py` edits extracted music, a sound, text and a sprite, builds the ROM and compares the sound and the screen of the running game with what the edits should give.
+
 `test/rules.py` checks rules of the game instead of code: it flies in the USA ROM and prints how the start boost, a zipper, the computer's catch-up and homing shots behave (`docs/flight_model.md`). `test/articles.py` does the same for the articles on the Glowbos, the Champion Challenge and the items: which Glowbo is on each course and which unlock shows it, the hits each champion takes, and what the honeycombs give. Its `items` part covers the item odds of every mode, Mumbo's Head and the Saucer of Peril. `boosts` compares how long boosts last with the place and, in races of linked players, the distance to the leader. `multiplayer` checks which bought Glowbos appear in multiplayer races, and the speed of the autopilot. `test/linked.py` plays multiplayer races with two to four consoles on one cable (`tools/emu/bplink.c`), where each player has bought other Glowbos.
 
 No drafts are left. `text_create`, `text_create_per_char`, `glyph_blit`, `sprite_create_no_tiles_p` and `players_create` match by now and are in `src/voxel_*.c`. `test/voxel.py` still tests a function of that ROM against C.
