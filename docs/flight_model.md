@@ -62,7 +62,7 @@ It lacks walls, stunts, slowing ground and the height zones. A boost has no hold
 
 It changes gradually, by at most 128 a step. The way to half speed is slower still, 32 a step: 3 % a second, so it takes 17 seconds.
 
-These rules, the start boost, a zipper and the homing shots were also checked in the running USA game with `nonmatching/test/rules.py`.
+These rules, the start boost, a zipper and the homing shots were also checked in the running USA game with `nonmatching/test/rules.py`. `nonmatching/test/articles.py boosts` compares the times of the Turbo Trainers, the Golden Feather and a zipper with `racer_item_level`, also in races of linked players (mode 5).
 
 **Items** are used when the path marks a place for that kind, with a chance of 1000 in 65536 a call, or when an opponent is close behind.
 

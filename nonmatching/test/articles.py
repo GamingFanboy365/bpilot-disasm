@@ -1,11 +1,11 @@
-"""articles.py [glowbos | champions | items]
+"""articles.py [glowbos | champions | items | boosts]
 Checks the Glowbo, Champion Challenge and Items articles (tools/wiki.py) in the running USA game: which Glowbo is on each course,
 which unlock flags show it in which kind of race, how many hits each champion takes and what the honeycombs give.
 Unlock flags, items, energy and the random numbers are written to memory; the game does the rest. The parts take
-one, one and four minutes."""
-import sys, random, collections
+one, one, four and half a minute."""
+import sys, math, random, collections
 from concurrent.futures import ThreadPoolExecutor
-from rules import A, G, T, TMP, OBJ, INFO, emu, ver, rom, s32
+from rules import A, G, R, T, TMP, OBJ, INFO, emu, ver, rom, s32, zipper
 import ingame                                                                # noqa: E402
 import wiki                                                                  # noqa: E402
 from compare_dkp import load                                                 # noqa: E402
@@ -69,6 +69,34 @@ def item_race(kind, racers):
     return s + ['run 420']
 
 
+def lead_by(s, place, behind):
+    """pokes that keep the player this many track nodes behind racer 1"""
+    (own,), (other,) = emu(s + ['peek %d 1' % (d + 0x74) for d in INFO[:2]])
+    return ['poke %d %d' % (INFO[1] + 0x74, other & 0xffff0000 | (own & 0xffff) + behind & 0xffff),
+            'poke %d %d' % (G + 0x40, 0x03020001 if not place else 0x02000100)]
+
+
+def boost(job):
+    """frames of full power of the Turbo Trainers and of the first zipper, of the Golden Feather: (seen, by the rule)"""
+    kind, racers, place, behind = job
+    s = item_race(kind, racers)
+    keep = ['poke %d %d' % (G + 0x30, 0x07060500 & ~255 | place)] + (lead_by(s, place, behind) if kind == 'linked' else [])
+    column, out = min(7, place + (behind >> 1 if kind == 'linked' else 0)), []
+    extra = lambda n: (column * 0x2492 * n) >> 16                            # noqa: E731
+    full = lambda r: next(x[1] for x in r if x[0] == 3)                      # the timer: a crash can end a boost early  # noqa: E731
+    for item in (5, 6):
+        use = keep + ['poke %d %d' % (INFO[0] + 0x68, item << 16), 'poke %d 2' % INFO[0]]
+        r = emu(s + use + (keep + ['run 2 A', 'peek %d 2' % (R + 0x24), 'peek %d 1' % INFO[0]]) * 330)
+        out.append((full(r[::2]), 60 + extra(60)) if item == 5 else (2 * sum(x[0] >> 12 & 1 for x in r[1::2]), 300 + extra(300)))
+    (x, _, z), h, (base, more) = zipper()
+    a = h / 32768 * math.pi
+    at = ((0, (x << 8) - int(30000 * math.sin(a))), (4, 0x800), (8, (z << 8) - int(30000 * math.cos(a))))
+    s = s + ['poke %d %d' % (OBJ[0] + o + d, v & 0xffffffff) for o in (0x24, 0x30, 0x84) for d, v in at] + ['poke %d %d' % (INFO[0] + 0xC, h << 16)]
+    r = emu(s + (keep + ['run 2 A', 'peek %d 2' % (R + 0x24)]) * 200)
+    out.append((full(r), (base + extra(more)) * 0xCCCC >> 16))   # A is held: 80 percent
+    return job, out
+
+
 def odds(job, n=300):
     """the player collects the same honeycomb n times in this place, this many track nodes behind the leader"""
     kind, racers, place, behind = job
@@ -81,9 +109,7 @@ def odds(job, n=300):
     comb = next(x for x, state in zip(combs, there) if not state[0] & 0xffff)
     save = '%s/odds%s%d%d%d' % (TMP, kind[0], racers, place, behind)
     rng, want = random.Random(place), [rom.u32(table + 4 * (i * 8 + column)) for i in range(9)]
-    (own,), (other,) = emu(s + ['peek %d 1' % (d + 0x74) for d in INFO[:2]])
-    lead = ['poke %d %d' % (INFO[1] + 0x74, other & 0xffff0000 | (own & 0xffff) + behind),
-            'poke %d %d' % (G + 0x40, 0x03020001 if not place else 0x02000100)] if kind == 'linked' else []
+    lead = lead_by(s, place, behind) if kind == 'linked' else []
     s += ['save ' + save]
     for _ in range(n):
         s += ['load ' + save, 'poke %d %d' % (A['gRngB'], rng.getrandbits(32)), 'poke %d 0' % (INFO[0] + 0xC)]
@@ -124,6 +150,13 @@ def test_items(ex):
     print('Saucer of Peril, 16 launches: (place at launch, place at the catch) of the racer it catches: %s' % got)
 
 
+def test_boosts(ex):
+    jobs = [('race', 8, p, 0) for p in (0, 3, 7)] + [('linked', *x) for x in ((2, 0, 0), (2, 1, 0), (2, 1, 1), (2, 1, 4), (2, 1, 9), (2, 1, 20), (3, 2, 4), (4, 3, 0), (4, 3, 6))]
+    for (kind, racers, place, behind), got in ex.map(boost, jobs):
+        print('%s, %d racers, place %d, %d nodes behind: frames (by the rule) %s' % (kind, racers, place + 1, behind, ', '.join(
+            '%s %d (%d)' % (n, *x) for n, x in zip(('Turbo Trainers', 'Golden Feather', 'zipper'), got))))
+
+
 def test_glowbos(ex):
     w, bad = load('usa'), 0
     for (c, _, _), found in ex.map(glowbos, [(c, 1, (155, 156)) for c in range(32)]):
@@ -147,5 +180,5 @@ def test_champions(ex):
 
 if __name__ == '__main__':
     with ThreadPoolExecutor(4) as pool:
-        for name in sys.argv[1:] or ('glowbos', 'champions', 'items'):
-            {'glowbos': test_glowbos, 'champions': test_champions, 'items': test_items}[name](pool)
+        for name in sys.argv[1:] or ('glowbos', 'champions', 'items', 'boosts'):
+            {'glowbos': test_glowbos, 'champions': test_champions, 'items': test_items, 'boosts': test_boosts}[name](pool)
