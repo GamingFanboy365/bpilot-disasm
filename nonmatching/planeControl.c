@@ -301,8 +301,8 @@ static inline void plane_roll(struct Object *obj, struct Racer *racer, struct Pa
             racer->stuntSpeed = speed;
             stunt_slow_down(racer, angle, next);
         }
-        racer->slideSpeed = (racer->stuntSpeed << 13) >> 16;
         racer->rollAngle = next;
+        racer->slideSpeed = (racer->stuntSpeed << 13) >> 16;
     } else if (racer->slideSpeed) {
         if (racer->slideSpeed > 0) {
             racer->slideSpeed -= 16;
@@ -346,11 +346,7 @@ static inline void plane_booster_stunt(struct Racer *racer)
         else
             goal = angle >> 16 << 16;
         if ((step > 0 && angle <= goal && goal <= next) || (step < 0 && angle >= goal && goal >= next)) {
-            accel = 0;
-            speed = 0;
-            racer->hitState = 0;
-            racer->stuntAccel = 0;
-            racer->boostRollEnds = 0;
+            racer->hitState = racer->stuntAccel = racer->boostRollEnds = accel = speed = 0;
             next = 0;
         } else {
             rest = goal - next;
@@ -359,11 +355,7 @@ static inline void plane_booster_stunt(struct Racer *racer)
                 if (accel) {
                     racer->stuntAccel = accel;
                 } else {
-                    accel = 0;
-                    speed = 0;
-                    racer->stuntAccel = 0;
-                    racer->boostRollEnds = 0;
-                    racer->hitState = 0;
+                    racer->hitState = racer->stuntAccel = racer->boostRollEnds = accel = speed = 0;
                     next = 0;
                 }
             }

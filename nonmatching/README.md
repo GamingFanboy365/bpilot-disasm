@@ -4,8 +4,8 @@ C for functions that do the same as the ROM but do not compile to the same bytes
 
 | File | Function (USA) | Bytes, C / ROM |
 |---|---|---|
-| `planePlayer.c` | speed, height and movement of the player's plane, `planePlayer`; about 150 of 2,400 instructions differ, mostly registers | 5028 / 5028 |
-| `planeControl.c` | steering, stunts, boosts and autopilot, `planeControl` | 8332 / 8372 |
+| `planePlayer.c` | speed, height and movement of the player's plane, `planePlayer`; 22 lines differ in USA, 19 in the prototype, most because of one register near the floor and the ceiling | 5028 / 5028 |
+| `planeControl.c` | steering, stunts, boosts and autopilot, `planeControl`; about 1050 lines differ | 8364 / 8372 |
 | `act_comp_player.c` | the computer's planes, `act_comp_player`; 440 lines differ: registers, stack slots and the order of a few blocks | 8236 / 8260 |
 | `camera_chase.c` | the camera behind the plane, `camera_chase` | 672 / 668 |
 | `init_start_pos.c` | the planes at the start line, `init_start_pos` | 600 / 588 |

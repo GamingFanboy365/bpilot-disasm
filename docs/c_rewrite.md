@@ -147,6 +147,10 @@ Things that decide a match with GCC 3.4:
 * A comparison with 0 seems to give no guess about a branch, `== 1` does.
 * A parameter copied before a test shows that the test stands inside the inline function.
 * Begin with the build that has less code. The prototype has no `boss_fall`.
+* `a = b = c = 0` stores from right to left and shares one register for the zero.
+* A field that is written before an `if` and again in one arm is stored only in the other arm. The place of a store in the ROM is therefore not always its place in the source.
+* A local variable for a sum turns the operands of `cmp` round, and `x <= 1` in place of `x > 1` moves the arms (`planePlayer`).
+* The parameters of an inline function count as instructions in the early passes. Macro or inline function can therefore change the order of stack slots (see the hash table above) even where the code is the same.
 * A better total does not prove a wording. `& 3` in place of `% 4` made `planeControl` closer by the number of lines, but the ROM has the signed division in that place. Look at the place itself.
 * A `switch` on an unsigned value is compared with `bhi`/`blo`, on a signed one with `bgt`/`blt`: the shop's result in `speech_update` is unsigned.
 * agbcc: a variable that is set, used up and set again (`d = a; d = sqrt_abs(d << 8);`) keeps its own register instead of sharing its input's. If everything matches but the numbers of the stack slots, a few instructions that vanish later are missing, for example an `s16` where the draft has `s32` (`player_update` of the voxel build).
