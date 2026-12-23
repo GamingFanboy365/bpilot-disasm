@@ -128,7 +128,7 @@ Loading: status bits 0x5A (values 1, 3, 4, 6) -> save_defaults and a new save [c
 
 ### Speech boxes, `speech_update` [code, USA]
 
-Read from the draft `nonmatching/speech_update.c`, which behaves like the ROM in tests on random states.
+Read from `src/speech_update.c`, which matches in USA and Europe.
 
 - The speaker decides the music, sprite, position and page. Grunty has two sprites; the Jinjo page has a scrolling background.
 - The first showing sets the "already heard" flag. If the text unlocks something in the shop, a notice slides in.

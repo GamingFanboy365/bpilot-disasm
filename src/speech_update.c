@@ -1,7 +1,9 @@
-/* speech_update (usa, 4656 bytes of code): NOT matching. One thing differs: when the shop asks whether the speech box
-   is still open, the ROM keeps the address of gFe in r4 up to "keysOn = 1", here it is loaded again; and the result of
-   the shop is copied once more than in the ROM. The other lines cbuild.py shows are the addresses of tables.
-   Tested with test/speech.py: no difference from the ROM on random states. */
+/* Matches in USA and Europe, not in the prototype: there the ROM keeps the address of gFe in a register from the test of
+   the speech box to "keysOn = 1", here it is loaded again, and two stores of the shop stand the other way round.
+   The wording of Cheato's page is a guess. It has a loop that never comes round and one "for" with a break, because the
+   registers of the ROM need them, but Rare may have written it in another way. The three VERSION_PROTO parts in
+   shop_update, cheato_update and the case that calls it are only two wordings of the same thing: they do not show a
+   difference between the builds. */
 /* Front end: a character speaks on a page of its own; Cheato's page is his shop as well */
 #include "fe_big.h"
 #include "scene.h"
@@ -193,8 +195,16 @@ static inline u32 shop_update(void)
                         gFe->shopFirst = gFe->shopCount - 4;
                         gFe->shopRow = 3;
                     }
+#ifdef VERSION_PROTO
                     for (i = 0; i < 4; i++)
                         shop_row_create(i);
+#else                               /* the same loop; see the head of this file */
+                    for (i = 0; ; i++) {
+                        if (i >= 4)
+                            break;
+                        shop_row_create(i);
+                    }
+#endif
                 } else if (gFe->shopRow == 0) {
                     gFe->shopFirst--;
                     shop_scroll(1);
@@ -335,6 +345,7 @@ static inline u32 shop_update(void)
     return ret;
 }
 
+#ifdef VERSION_PROTO
 /* Cheato's page: the shop is open while he does not speak; when a speech ends, the keys work again */
 static inline u32 cheato_update(void)
 {
@@ -346,6 +357,7 @@ static inline u32 cheato_update(void)
     }
     return SHOP_NOTHING;
 }
+#endif
 
 /* The lap and race records become the Rare times where those are better */
 #ifdef VERSION_PROTO
@@ -413,6 +425,47 @@ static inline void shop_item_apply(s32 item)
         break;
     }
 }
+
+#ifndef VERSION_PROTO
+/*
+ * Cheato's page: the shop is open while he does not speak; when a speech ends, the keys work again.
+ * (The loop never comes round; see the head of this file.)
+ */
+static inline void cheato_page_update(void)
+{
+    s32 text;
+
+    while (1) {
+        if (gFe->speechBox->dialog == NULL) {
+            switch (shop_update()) {
+            case SHOP_LEAVE:
+                if (gSave.cheatoPages == gFe->pagesBefore)
+                    text = 99;
+                else
+                    text = 97;
+                gFe->speech = speech_get(text);
+                speech_box_create(gFe->speechBox, gFe->speech->speaker, gFe->speech->text, gFe->speechFrame);
+                return;
+            case SHOP_TOO_EXPENSIVE:
+                gFe->speech = speech_get(98);
+                speech_box_create(gFe->speechBox, gFe->speech->speaker, gFe->speech->text, gFe->speechFrame);
+                return;
+            case SHOP_BOUGHT:
+                shop_item_apply(gFe->shopList[gFe->shopFirst + gFe->shopRow].item);
+                /* fall through */
+            case SHOP_SOLD_OUT:
+                gFe->speech = &gShopItemSpeech[gFe->shopList[gFe->shopFirst + gFe->shopRow].item];
+                speech_box_create(gFe->speechBox, gFe->speech->speaker, gFe->speech->text, gFe->speechFrame);
+                return;
+            }
+        } else if (speech_box_update(gFe->speechBox, 1, 0)) {
+            gFe->keysOn = 1;
+            shop_list_build();
+        }
+        break;
+    }
+}
+#endif
 
 /* All jiggies of the class were found with those of this race */
 static inline s32 jiggies_complete(void)
@@ -676,6 +729,7 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
 #ifndef VERSION_PROTO
         case 0x141:
 #endif
+#ifdef VERSION_PROTO
         {
             s32 text;
 
@@ -705,6 +759,10 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
             }
             break;
         }
+#else
+            cheato_page_update();
+            break;
+#endif
         /* a jiggy race is won; one speech more when no course of the class is left */
         case 0xEF:
         case 0xFC:

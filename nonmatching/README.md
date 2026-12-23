@@ -4,7 +4,6 @@ C for functions that do the same as the ROM but do not compile to the same bytes
 
 | File | Function (USA) | Bytes, C / ROM |
 |---|---|---|
-| `speech_update.c` | the speech boxes and Cheato's shop, `speech_update`; 14 lines (30 bytes) differ in USA, 15 in Europe: one pointer is kept in another register. The prototype differs in 137 lines, but only 22 with a few more constants in front of it | 4656 / 4656 |
 | `iwram_obj_draw_all.c` | draws the sprites of all objects and the particles, `obj_draw_all`; 245 lines differ in USA, 241 in the prototype: the third halfword of a turned sprite is written later than in the ROM, and registers | 7128 / 7124 |
 
 `test/` runs a draft and the function of the ROM on the same random states in the Unicorn emulator (`pip install unicorn`) and compares the calls they make and all of the memory afterwards. It needs the USA ROM and the compiler of `tools/setup_compiler.sh`:
@@ -15,7 +14,7 @@ python3 nonmatching/test/track_edges.py src/plane_player_track_edges.c 300
 python3 nonmatching/test/player_boss.py src/act_player_boss.c 300 0
 python3 nonmatching/test/race_small.py racer_pal_pulse_update src/racer_pal_pulse_update.c 300 0
 python3 nonmatching/test/red_zinger.py src/act_red_zinger.c 300 0
-python3 nonmatching/test/speech.py nonmatching/speech_update.c 300 0
+python3 nonmatching/test/speech.py src/speech_update.c 300 0
 python3 nonmatching/test/objects.py draw nonmatching/iwram_obj_draw_all.c 300 0
 python3 nonmatching/test/objects.py hits src/iwram_obj_hits.c 300 0
 ```
@@ -24,7 +23,9 @@ No difference was found in 700 to 5000 states each of the drafts in the table ab
 
 ## In the running game
 
-`python3 tools/nonmatching_rom.py [-v usa|eur|proto]` builds a ROM for testing that runs the Thumb drafts in place of the originals. The originals are overwritten, so nothing can use them unnoticed. (The ARM draft runs from IWRAM, where it does not fit. Named on the command line, `nonmatching_rom.py obj_draw_all`, it is put in the ROM, too slow to play but good for the comparison of single calls below.) It runs 1 function (`speech_update`) in every build.
+`speech_update` (`src/speech_update.c`) matches in USA and Europe but not in the prototype: 137 lines differ, or 22 with a few constants in front of it.
+
+`python3 tools/nonmatching_rom.py [-v usa|eur|proto]` builds a ROM for testing that runs the Thumb drafts in place of the originals. None is left at the moment. The originals are overwritten, so nothing can use them unnoticed. (The ARM draft runs from IWRAM, where it does not fit. Named on the command line, `nonmatching_rom.py obj_draw_all`, it is put in the ROM, too slow to play but good for the comparison of single calls below.)
 
 **The same race step by step.** `test/lockstep.py` runs a race in both ROMs and changes the buttons at the same step of the game, not at the same frame of the screen. A draft that only takes more or fewer cycles can then change nothing but what depends on the time. After every 20 steps it compares the main RAM and most of the fast RAM, in blocks of 1 KB.
 
