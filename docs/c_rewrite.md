@@ -139,6 +139,14 @@ Things that decide a match with GCC 3.4:
 * `(a <= 0 && b >= 0) || (a >= 0 && b <= 0)` and its mirror image compile differently; the first comparison of the ROM shows which half came first.
 * The two differences of a dot product in variables of their own, used again for the next one, give `subs` and `muls` in the same register; written inside the product they cost a copy (`planeControl`, crossing the last line of the autopilot).
 * Copies made by the compiler lie in the lowest stack slots, variables of the source higher.
+* A loop whose body always leaves can still be recognised: the body stands before the test, and an address used in both is kept in a register of its own. It needs a test that the compiler cannot copy to the front, such as an inline function. The place in `speech_update` where the box closes and the shop opens looks like that. Written as a loop, its block comes out as in the ROM, but other lines then differ, so the draft still has an `if`.
+* Constants put in front of a function to try the numbers of its labels can mislead. Repeat the test behind the file that really stands before it: for `speech_update` of the prototype that reversed the order of the candidates.
+* **Look for a sister function that matches.** `boss_fall` of `act_player_boss` had about 50 wordings of its condition tried without success; the other plane of the same fights (`src/act_comp_boss.c`) has the same function, and written like that it took 827 differing lines to 204.
+* Two variables that are never needed at the same time can be one in the source, and one can be two. Joining or splitting them changes registers in the whole function; trying all pairs by script pays off (`act_comp_player`: two branches sharing `angle` and `newAngle` moved 60 lines).
+* Blocks that run equally often are placed in the order of a queue, so one pair of arms the wrong way round moves blocks elsewhere. Judge a swap by its own place, not only by the total.
+* A comparison with 0 seems to give no guess about a branch, `== 1` does.
+* A parameter copied before a test shows that the test stands inside the inline function.
+* Begin with the build that has less code. The prototype has no `boss_fall`.
 * A better total does not prove a wording. `& 3` in place of `% 4` made `planeControl` closer by the number of lines, but the ROM has the signed division in that place. Look at the place itself.
 * A `switch` on an unsigned value is compared with `bhi`/`blo`, on a signed one with `bgt`/`blt`: the shop's result in `speech_update` is unsigned.
 * agbcc: a variable that is set, used up and set again (`d = a; d = sqrt_abs(d << 8);`) keeps its own register instead of sharing its input's. If everything matches but the numbers of the stack slots, a few instructions that vanish later are missing, for example an `s16` where the draft has `s32` (`player_update` of the voxel build).

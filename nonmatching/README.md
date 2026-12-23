@@ -6,13 +6,13 @@ C for functions that do the same as the ROM but do not compile to the same bytes
 |---|---|---|
 | `planePlayer.c` | speed, height and movement of the player's plane, `planePlayer`; about 150 of 2,400 instructions differ, mostly registers | 5028 / 5028 |
 | `planeControl.c` | steering, stunts, boosts and autopilot, `planeControl` | 8332 / 8372 |
-| `act_comp_player.c` | the computer's planes, `act_comp_player`; which values stay in registers, and the order of some blocks | 8216 / 8260 |
+| `act_comp_player.c` | the computer's planes, `act_comp_player`; 440 lines differ: registers, stack slots and the order of a few blocks | 8236 / 8260 |
 | `camera_chase.c` | the camera behind the plane, `camera_chase` | 672 / 668 |
 | `init_start_pos.c` | the planes at the start line, `init_start_pos` | 600 / 588 |
 | `racer_pal_pulse_update.c` | a plane's pulsing colours, `racer_pal_pulse_update` | 344 / 344 |
 | `speech_update.c` | the speech boxes and Cheato's shop, `speech_update`; in USA and Europe one pointer is kept in another register | 4656 / 4656 |
 | `act_red_zinger.c` | the Fire Egg, `act_red_zinger`; only registers and a few positions differ | 2276 / 2276 |
-| `act_player_boss.c` | the player's plane in the champion fights, `act_player_boss`; mostly registers and stack slots | 8376 / 8376 |
+| `act_player_boss.c` | the player's plane in the champion fights, `act_player_boss`; 107 lines differ in USA, 97 in the prototype, nearly all registers | 8364 / 8364 |
 | `iwram_obj_check_hits.c` | collisions between objects, `obj_check_hits`; 11 instructions differ: one load stands first instead of last, two registers are swapped | 4152 / 4152 |
 | `iwram_obj_draw_all.c` | draws the sprites of all objects and the particles, `obj_draw_all`; mostly the order of the matrix products | 7116 / 7124 |
 
@@ -56,6 +56,7 @@ All 44 courses, 1300 steps each (a champion fight can end sooner), battles with 
 * The control is Rare's own ROM against itself with slower access to the cartridge, so only the cycles change. It drifts at the same place on courses 5, 7, 22 and 30 of the prototype and 11 of USA. With a smaller delay (`slow=0x4310`) it drifts on 21 (prototype) and 19 (USA) with the same values as with the drafts.
 * On 10 (prototype), 12, 18 and 21 (USA) only sound slots and refresh counts were seen to differ first.
 * On 37 the fight is over in both at the same tick; after that there are no steps to line up.
+* The drafts take other numbers of cycles whenever they change, so a later version can drift on another course: with the current one USA counts one refresh more from about step 820 of course 1. The refresh counter, the sound and data for drawing the screen differ from there on, the objects and racers do not.
 
 Earlier runs lined the buttons up by frames of the screen, and 18 races of the prototype drifted apart. That was put down to the time, which was wrong for some: the step by step runs found two mistakes in the drafts, both fixed and both only in the prototype.
 * `act_comp_player` looked up who is at which place `0x64` bytes too early, so a computer plane did not notice a racer close behind and kept its Ice Egg.
