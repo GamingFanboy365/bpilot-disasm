@@ -1,7 +1,7 @@
 /* Collisions: the paths of the objects during a frame are cut at the first hit, then go on.
-   DRAFT, does not match, but 11 lines differ in every version: box_misses loads b->maxZ first, the ROM last (then this
-   compiler gives the limits other registers), two products in OBJ_BUMP swap their registers, and one sum has its
-   operands the other way round.
+   DRAFT, does not match, but only 6 lines differ in every version, and no register: in both places where box_misses
+   is inlined, b->maxZ is loaded before the other limits, in the ROM behind them, and in the first place the 1 for
+   the result (r8) is set before the loads, in the ROM after them.
    The goto out of the loop over b->vectorNext is needed: the compiler takes a block that ends with one for unlikely and
    puts it out of line, as in the ROM. */
 #include "iwram.h"
@@ -375,7 +375,7 @@ void obj_check_hits(void)
             a = contact->a;
             b = contact->b;
             if ((u32)(a->class - 1) <= 1 && (u32)(b->class - 1) <= 1) {
-                s32 type, dz, nz, dot;
+                s32 type, dot;
                 struct RacerInfo *infoA, *infoB;
                 s32 scale = rest;
                 s32 weightA, weightB, inverse, impulse, impulseA, impulseB, bounce;
@@ -383,9 +383,11 @@ void obj_check_hits(void)
                 type = contact->type;
                 normal.x = b->startX - a->startX;
                 normal.y = b->startY - a->startY;
-                dz = b->startZ - a->startZ;
+                s32 dz = b->startZ - a->startZ;
                 if (type == 1) {
-                    inverse = ram_divide(0x10000, b->radius + a->radius);
+                    s32 radius = b->radius;
+
+                    inverse = ram_divide(0x10000, a->radius + radius);
                     bounce = 0xCC;
                 } else {
                     s32 dist = normal.x * normal.x + normal.y * normal.y + dz * dz;
@@ -397,10 +399,9 @@ void obj_check_hits(void)
                     bounce = 0x200;
                     scale = 0x100 - sdiv(dist, r);
                 }
-                nz = dz * inverse >> 8;
-                normal.y = normal.y * inverse >> 8;
                 normal.x = normal.x * inverse >> 8;
-                normal.z = nz;
+                normal.y = normal.y * inverse >> 8;
+                normal.z = dz * inverse >> 8;
                 infoA = a->data;
                 infoB = b->data;
                 weightA = info_weight(infoA);

@@ -160,6 +160,10 @@ Things that decide a match with GCC 3.4:
 * Four things were wrong at once in `camera_chase`, and each alone made the count worse. When the structure of the ROM is certain, keep it although more lines differ.
 * If the scratch registers are off by one and no instruction explains it, the compiler may be the wrong release. The clue was a difference of 2 lines in one build that no wording removed. Compare releases on the functions that do *not* match.
 * `obj->speedX` and the same field read through a vector give a different order of instructions, and the two sides of one assignment can use different forms (`act_red_zinger`).
+* Stack slots of values that find no register are numbered in the order the values are made, so the frame of the ROM shows the order of declarations and temporaries (`obj_draw_all`).
+* Stores that are equally urgent keep the order of the source. That shows whether a matrix was filled by row or by column.
+* `lsl 16`, `lsr 16` some way behind a sum means a wide variable for the sum and a `u16` one for the result. `ldrsh` and `ldrh` of the same field mean a signed local and a `(u16)` copy of it.
+* The compiler keeps `count * 8` in a variable of its own only if that saves enough: every separate `count * 8` in the loop counts for it, every `count++` against it.
 * A better total does not prove a wording. `& 3` in place of `% 4` made `planeControl` closer by the number of lines, but the ROM has the signed division in that place. Look at the place itself.
 * A `switch` on an unsigned value is compared with `bhi`/`blo`, on a signed one with `bgt`/`blt`: the shop's result in `speech_update` is unsigned.
 * agbcc: a variable that is set, used up and set again (`d = a; d = sqrt_abs(d << 8);`) keeps its own register instead of sharing its input's. If everything matches but the numbers of the stack slots, a few instructions that vanish later are missing, for example an `s16` where the draft has `s32` (`player_update` of the voxel build).
