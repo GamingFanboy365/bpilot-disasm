@@ -1,5 +1,5 @@
-/* One step of the colours of a racer that go back and forth. Does the same as the ROM; a few registers differ at the
- * start, in the loop and at the end. */
+/* One step of the colours of a racer that go back and forth. Does the same as the ROM; at the start the address of
+ * gRacerPulse goes through r0 and not r2, and in the loop red is loaded last instead of before green. */
 #include "racer.h"
 
 /* as in src/animation.c */
@@ -24,7 +24,7 @@ void racer_pal_pulse_update(struct Object *obj)
     s32 t = (s16)sin_fx((u32)(gRacerPulse[racer].phase << 6) >> 17);
     const struct PulseColor *color, *first;
     u16 *dst, *palette;
-    s32 i, r, g, b, time, half, end, way, speed, step, phase;
+    s32 i, r, g, b, time, half, end, way, phase;
 
     t = t * t >> 12;
     first = gRacerPulse[racer].colors;
@@ -52,12 +52,9 @@ void racer_pal_pulse_update(struct Object *obj)
         half = time * time;
         gRacerPulse[racer].accel = sdiv(end - way, half >> 1);
     }
-    speed = gRacerPulse[racer].speed;
-    step = gRacerPulse[racer].accel * 2;
-    phase = gRacerPulse[racer].phase;
-    phase = (phase + (speed * 2 + step)) & 0x3FFFFFF;
-    speed += step;
+    phase = gRacerPulse[racer].phase + ((gRacerPulse[racer].speed << 1) + (gRacerPulse[racer].accel << 1));
+    phase &= 0x3FFFFFF;
+    gRacerPulse[racer].speed += gRacerPulse[racer].accel << 1;
     gRacerPulse[racer].phase = phase;
-    gRacerPulse[racer].speed = speed;
     gSprites[obj->sprite].palette = palette;
 }

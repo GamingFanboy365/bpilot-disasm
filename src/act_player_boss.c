@@ -276,3 +276,25 @@ void init_player_boss(struct Object *obj)
     } while (!done);
     boss->markerIndex = 0;
 }
+
+/* as boss_glide in src/act_comp_boss.c */
+static inline void glide(struct PlayerBoss *boss, s32 heading, s32 step)
+{
+    s32 cos, sin;
+
+    step = step * 1480 >> 16;
+    cos = (s16)cos_fx((s16)heading);
+    sin = (s16)sin_fx((s16)heading);
+    boss->x += sin * step >> 12;
+    boss->z += cos * step >> 12;
+}
+
+/* The usual step of the game, position + speed * 2 + acceleration * 2, with an acceleration of 0 */
+void player_boss_advance(struct Object *obj, struct PlayerBoss *boss)
+{
+    s32 accel = 0;
+    s32 step = boss->speed * 2 + accel * 2;
+
+    boss->speed += accel * 2;
+    glide(boss, boss->heading, step);
+}

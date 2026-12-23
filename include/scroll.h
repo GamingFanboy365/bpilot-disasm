@@ -3,11 +3,18 @@
 
 #include "types.h"
 
+/* Scroll.moveMode. A type of its own: with s32 the compiler loads it later in scroll_update */
+enum ScrollMove {
+    SCROLL_JUMP,
+    SCROLL_START,           /* jump, and take the speed and the last position back */
+    SCROLL_SMOOTH
+};
+
 /* Positions are pixels * 256 */
 struct Scroll {
     u32 type;
     s32 mode;
-    s32 moveMode;           /* 2 = move smoothly to the target, 0 and 1 = jump */
+    enum ScrollMove moveMode;
     s32 *followed;          /* x at +0, y at +8 */
     s32 x;
     s32 y;

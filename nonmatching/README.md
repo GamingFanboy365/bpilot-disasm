@@ -104,14 +104,11 @@ Not reached in the game: 4% of `speech_update` in USA (mostly loading and freein
 
 ## Small functions (USA)
 
-Complete. Each behaved like the ROM in 3000 to 10,000 random states with `python3 nonmatching/test/small.py <function> <draft.c> 3000`; in `scroll_update` four blocks were never reached, and they look dead.
+Complete. It behaved like the ROM in 3000 or more random states with `python3 nonmatching/test/small.py pal_rotate nonmatching/small/pal_rotate.c 3000`. (`player_boss_advance`, `counter_count` and `scroll_update` were here too; they match by now and are in `src/`.)
 
 | File | What differs | Bytes, C / ROM |
 |---|---|---|
-| `small/player_boss_advance.c` | registers | 96 / 96 |
 | `small/pal_rotate.c` | registers | 138 / 138 |
-| `small/counter_count.c` | three registers; the file also holds matched neighbours | 116 / 116 |
-| `small/scroll_update.c` | registers | 1340 / 1336 |
 
 ## Voxel prototype
 

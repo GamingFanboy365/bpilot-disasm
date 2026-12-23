@@ -1,5 +1,4 @@
-/* The scrolling of the menus and the layers that follow it. Only registers differ: mostly which one is free to hold the
- * address of gScroll for a moment. */
+/* The scrolling of the menus and the layers that follow it */
 #include "scroll.h"
 struct ParallaxLayer {
     u8 unk0[0x2A];
@@ -27,33 +26,33 @@ struct Parallax {
 extern struct Parallax *gBgSystem;
 
 #define CLAMP_SPEED(v, min, max) \
-    if (v < 0) { \
-        if (v > -min) \
-            v = -min; \
-        if (v < -max) \
-            v = -max; \
-    } else { \
+    if (v >= 0) { \
         if (v < min) \
             v = min; \
         if (v > max) \
             v = max; \
+    } else { \
+        if (v > -min) \
+            v = -min; \
+        if (v < -max) \
+            v = -max; \
     }
 #define ACCELERATE(speed, v, step) \
-    if (v < 0) { \
-        speed -= step; \
-        if (speed < v) \
-            speed = v; \
-    } else { \
+    if (v >= 0) { \
         speed += step; \
         if (speed > v) \
             speed = v; \
+    } else { \
+        speed -= step; \
+        if (speed < v) \
+            speed = v; \
     }
 #define STOP(speed, pos, screen, size) \
-    if (speed < 0) { \
-        if (pos < 0) \
+    if (speed >= 0) { \
+        if ((pos >> 8) + screen > size) \
             speed = 0; \
     } else { \
-        if ((pos >> 8) + screen > size) \
+        if (pos < 0) \
             speed = 0; \
     }
 
@@ -114,7 +113,7 @@ void scroll_update(void)
             goalX = 0;
         if (goalY < 0)
             goalY = 0;
-        if (gScroll.moveMode == 1) {
+        if (gScroll.moveMode == SCROLL_START) {
             gScroll.x = goalX;
             gScroll.y = goalY;
             gScroll.lastX = goalX;
@@ -137,19 +136,17 @@ void scroll_update(void)
         if (gScroll.mode == 6) {
             gScroll.speedX = 0;
             gScroll.speedY = 0;
-        } else if (gScroll.moveMode == 2) {
+        } else if (gScroll.moveMode == SCROLL_SMOOTH) {
             nx = gScroll.x + gScroll.speedX;
             ny = gScroll.y + gScroll.speedY;
             ex = (goalX - nx) ^ dx;
             ey = ((goalY - ny) >> 8) ^ dy;
+            gScroll.x = nx;
+            gScroll.y = ny;
             if (ex < 0)
                 gScroll.x = goalX;
-            else
-                gScroll.x = nx;
             if (ey < 0)
                 gScroll.y = goalY;
-            else
-                gScroll.y = ny;
         } else {
             gScroll.x = goalX;
             gScroll.y = goalY;
@@ -162,7 +159,7 @@ void scroll_update(void)
 
         goalX = (px - 120) << 8;
         goalY = (py - middle) << 8;
-        if (gScroll.moveMode == 1) {
+        if (gScroll.moveMode == SCROLL_START) {
             gScroll.x = goalX;
             gScroll.y = goalY;
             gScroll.speedX = zero;
@@ -205,7 +202,7 @@ void scroll_update(void)
             layer->y = gScroll.y * layer->ratio >> 16;
             layer->x += layer->offsetX + (layer->driftX >> 8);
             layer->y += layer->offsetY + (layer->driftY >> 8);
-            if (gScroll.moveMode == 1) {
+            if (gScroll.moveMode == SCROLL_START) {
                 layer->shownX = layer->x + 0x100;
                 layer->shownY = layer->y;
                 layer->flags |= 0x20;
