@@ -24,9 +24,7 @@ void music_jingle_set_timer(s32 time);
 /* the way needed to stop from a speed */
 static inline s32 stop_distance(s32 speed, s32 accel)
 {
-    s32 num = -(speed * speed);
-
-    return sdiv(num, accel * 2);
+    return sdiv(-(speed * speed), accel << 1);
 }
 
 static inline s32 curve_step(const struct CurveStep *steps, s32 x)

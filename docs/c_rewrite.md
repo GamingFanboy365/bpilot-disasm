@@ -134,6 +134,11 @@ Things that decide a match with GCC 3.4:
 * agbcc: an address inside a known structure that is loaded on its own can still be a field. The voxel prototype's `gLocalPlayer` is `gGameMode.myLinkId`; that settled the loop of `players_create`.
 * agbcc: a value that is loaded and not used, followed by a constant, can be an `if` whose two arms are the same (`players_create`: the option to turn the controls round has no effect there).
 * agbcc: a parameter that is used again for something else can be right (`x` as the shift in `glyph_blit`), and `dst = base; dst += tile * 32;` gives other registers than the sum in one line (`text_create`).
+* An inline function that returns a flag or takes many arguments leaves copies of them. Where the ROM has none, the source had a macro or the code itself (the ring of particles in `planePlayer`, the trail of a boost in `planeControl`).
+* If a single instruction needs one more scratch register, that register joins the rotation everywhere and thousands of registers differ. Look for that instruction before judging a change by its lines.
+* `(a <= 0 && b >= 0) || (a >= 0 && b <= 0)` and its mirror image compile differently; the first comparison of the ROM shows which half came first.
+* The two differences of a dot product in variables of their own, used again for the next one, give `subs` and `muls` in the same register; written inside the product they cost a copy (`planeControl`, crossing the last line of the autopilot).
+* Copies made by the compiler lie in the lowest stack slots, variables of the source higher.
 * A better total does not prove a wording. `& 3` in place of `% 4` made `planeControl` closer by the number of lines, but the ROM has the signed division in that place. Look at the place itself.
 * A `switch` on an unsigned value is compared with `bhi`/`blo`, on a signed one with `bgt`/`blt`: the shop's result in `speech_update` is unsigned.
 * agbcc: a variable that is set, used up and set again (`d = a; d = sqrt_abs(d << 8);`) keeps its own register instead of sharing its input's. If everything matches but the numbers of the stack slots, a few instructions that vanish later are missing, for example an `s16` where the draft has `s32` (`player_update` of the voxel build).
