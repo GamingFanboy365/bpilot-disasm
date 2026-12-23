@@ -176,6 +176,42 @@ void pal_bg_restore(const u16 *buf, s32 first, s32 count)
     }
 }
 
+/* Moves the colours first to last by one, in both buffers */
+void pal_rotate(u16 *a, u16 *b, s32 first, s32 last, s32 dir)
+{
+    u16 *p, *q;
+    s32 saved[2];
+    s32 i;
+
+    if (dir == 1) {
+        p = a + last;
+        q = b + last;
+        saved[0] = *p;
+        saved[1] = *q;
+        for (i = 0; i < last - first; i++) {
+            *p = p[-1];
+            *q = q[-1];
+            p--;
+            q--;
+        }
+        a[first] = saved[0];
+        b[first] = saved[1];
+    } else {
+        p = a + first;
+        q = b + first;
+        saved[0] = *p;
+        saved[1] = *q;
+        for (i = 0; i < last - first; i++) {
+            *p = p[1];
+            *q = q[1];
+            p++;
+            q++;
+        }
+        a[last] = saved[0];
+        b[last] = saved[1];
+    }
+}
+
 void pal_bg_rotate(s32 first, s32 last, s32 dir)
 {
     pal_rotate(gPalBgShadow, gPalBgOut, first, last, dir);

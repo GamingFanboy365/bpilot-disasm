@@ -1,9 +1,7 @@
 /* Collisions: the paths of the objects during a frame are cut at the first hit, then go on.
-   DRAFT, does not match, but only 6 lines differ in every version, and no register: in both places where box_misses
-   is inlined, b->maxZ is loaded before the other limits, in the ROM behind them, and in the first place the 1 for
-   the result (r8) is set before the loads, in the ROM after them.
    The goto out of the loop over b->vectorNext is needed: the compiler takes a block that ends with one for unlikely and
-   puts it out of line, as in the ROM. */
+   puts it out of line, as in the ROM. The limits of the second box are one set of variables for both loops, loaded
+   before the test is allowed: that decides their registers. */
 #include "iwram.h"
 #include "object.h"
 #include "racer.h"
@@ -25,9 +23,6 @@ struct Contact {
 
 typedef void (*ReactFunc)(struct Object *obj, struct Object *other, s32 rest);
 
-
-#define CLAMP(x, limit) ((x) < -(limit) ? -(limit) : (x) > (limit) ? (limit) : (x))
-
 static inline s32 info_weight(struct RacerInfo *info)
 {
     if (info->flags & RACER_HEAVY)
@@ -42,20 +37,6 @@ static inline s32 is_weapon(struct Object *a)
     return 0;
 }
 
-static inline s32 clamp(s32 x, s32 min, s32 max)
-{
-    return x < min ? min : x > max ? max : x;
-}
-
-static inline s32 clamp2(s32 x, s32 min, s32 max)
-{
-    if (x < min)
-        return min;
-    if (x > max)
-        return max;
-    return x;
-}
-
 /* the plane of a ghost touches nobody */
 static inline s32 obj_is_ghost(struct Object *obj)
 {
@@ -63,14 +44,9 @@ static inline s32 obj_is_ghost(struct Object *obj)
 }
 
 /* the boxes around the two ways do not touch */
-static inline s32 box_misses(s32 minX, s32 minY, s32 minZ, s32 maxX, s32 maxY, s32 maxZ, struct Object *b)
+static inline s32 box_misses(s32 minX, s32 minY, s32 minZ, s32 maxX, s32 maxY, s32 maxZ,
+                             s32 minX2, s32 minY2, s32 minZ2, s32 maxX2, s32 maxY2, s32 maxZ2)
 {
-    s32 maxZ2 = b->maxZ;
-    s32 minX2 = b->minX;
-    s32 minY2 = b->minY;
-    s32 minZ2 = b->minZ;
-    s32 maxX2 = b->maxX;
-    s32 maxY2 = b->maxY;
     if (minX < minX2 && maxX < minX2)
         return 1;
     if (minX > maxX2 && maxX > maxX2)
@@ -82,13 +58,6 @@ static inline s32 box_misses(s32 minX, s32 minY, s32 minZ, s32 maxX, s32 maxY, s
     if (minZ < minZ2 && maxZ < minZ2)
         return 1;
     return minZ > maxZ2 && maxZ > maxZ2;
-}
-
-static inline s32 may_hit(struct Object *a, struct Object *b, s32 ignore)
-{
-    if (!((struct Object *)a->touched == b) && !((struct Object *)b->touched == a) && !ignore)
-        return 1;
-    return 0;
 }
 
 /* moving sphere against a sphere at rest */
@@ -138,7 +107,6 @@ static inline s32 sweep_column(struct Object *a, struct Object *b, s32 *time)
     return hit;
 }
 
-
 /* two moving spheres */
 static inline s32 sweep_spheres(struct Object *a, struct Object *b, s32 *time)
 {
@@ -175,10 +143,10 @@ static inline s32 sweep_spheres(struct Object *a, struct Object *b, s32 *time)
         }
     }
     if (!hit) {
-    if (((b->x - a->x) * (b->x - a->x) + (b->y - a->y) * (b->y - a->y) + (b->z - a->z) * (b->z - a->z)) >> 8 <= r) {
-        hit = 2;
-        t = 0x100;
-    }
+        if (((b->x - a->x) * (b->x - a->x) + (b->y - a->y) * (b->y - a->y) + (b->z - a->z) * (b->z - a->z)) >> 8 <= r) {
+            hit = 2;
+            t = 0x100;
+        }
     }
     *time = t;
     return hit;
@@ -244,6 +212,7 @@ void obj_check_hits(void)
         count = 0;
         for (a = gObjVectorHitList; a != NULL; a = a->vectorNext) {
             s32 minX, minY, minZ, maxX, maxY, maxZ;
+            s32 minX2, minY2, minZ2, maxX2, maxY2, maxZ2;
 
             if (!(a->flags >> OBJ_DELETED & 1)) {
                 minX = a->minX;
@@ -269,8 +238,19 @@ void obj_check_hits(void)
                                         ignore = 1;
                                 }
 #endif
-                                if (may_hit(a, b, ignore)) {
-                                    if (box_misses(minX, minY, minZ, maxX, maxY, maxZ, b))
+                                s32 test = 0;
+                                if ((struct Object *)a->touched != b && (struct Object *)b->touched != a && !ignore) {
+                                    minX2 = b->minX;
+                                    minY2 = b->minY;
+                                    minZ2 = b->minZ;
+                                    maxX2 = b->maxX;
+                                    maxY2 = b->maxY;
+                                    maxZ2 = b->maxZ;
+                                    test = 1;
+                                }
+                                if (test) {
+                                    if (box_misses(minX, minY, minZ, maxX, maxY, maxZ,
+                                               minX2, minY2, minZ2, maxX2, maxY2, maxZ2))
                                         continue;
                                     s32 hit = 0;
 
@@ -324,8 +304,19 @@ void obj_check_hits(void)
                                     ignore = ((struct RacerInfo *)b->data)->isGhost != 0;
 #endif
                             }
-                            if (may_hit(a, b, ignore)) {
-                                if (!box_misses(minX, minY, minZ, maxX, maxY, maxZ, b)) {
+                            s32 test = 0;
+                            if ((struct Object *)a->touched != b && (struct Object *)b->touched != a && !ignore) {
+                                minX2 = b->minX;
+                                minY2 = b->minY;
+                                minZ2 = b->minZ;
+                                maxX2 = b->maxX;
+                                maxY2 = b->maxY;
+                                maxZ2 = b->maxZ;
+                                test = 1;
+                            }
+                            if (test) {
+                                if (!box_misses(minX, minY, minZ, maxX, maxY, maxZ,
+                                                minX2, minY2, minZ2, maxX2, maxY2, maxZ2)) {
                                     hit = sweep_spheres(a, b, &time);
                                     if (hit) {
                                         contacts[count].time = time;
@@ -430,9 +421,9 @@ void obj_check_hits(void)
                     OBJ_BUMP(b, scale, impulse);
                 }
             }
-            if ((a->flags >> OBJ_REACT & 1))
+            if (a->flags >> OBJ_REACT & 1)
                 ((ReactFunc)gObjClassTable[a->class].react)(a, b, rest);
-            if ((b->flags >> OBJ_REACT & 1))
+            if (b->flags >> OBJ_REACT & 1)
                 ((ReactFunc)gObjClassTable[b->class].react)(b, a, rest);
             if (++tries > 10) {
                 for (a = gObjVectorHitList; a != NULL; a = a->vectorNext) {
