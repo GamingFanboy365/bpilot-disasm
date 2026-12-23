@@ -4,14 +4,13 @@ C for functions that do the same as the ROM but do not compile to the same bytes
 
 | File | Function (USA) | Bytes, C / ROM |
 |---|---|---|
-| `act_comp_player.c` | the computer's planes, `act_comp_player`; 52 lines differ in every build: two scratch registers and the order of a few blocks | 8258 / 8260 |
 | `speech_update.c` | the speech boxes and Cheato's shop, `speech_update`; 14 lines (30 bytes) differ in USA, 15 in Europe: one pointer is kept in another register. The prototype differs in 137 lines, but only 22 with a few more constants in front of it | 4656 / 4656 |
 | `iwram_obj_draw_all.c` | draws the sprites of all objects and the particles, `obj_draw_all`; 245 lines differ in USA, 241 in the prototype: the third halfword of a turned sprite is written later than in the ROM, and registers | 7128 / 7124 |
 
 `test/` runs a draft and the function of the ROM on the same random states in the Unicorn emulator (`pip install unicorn`) and compares the calls they make and all of the memory afterwards. It needs the USA ROM and the compiler of `tools/setup_compiler.sh`:
 
 ```
-python3 nonmatching/test/comp_player.py nonmatching/act_comp_player.c 300 0
+python3 nonmatching/test/comp_player.py src/act_comp_player.c 300 0
 python3 nonmatching/test/track_edges.py src/plane_player_track_edges.c 300
 python3 nonmatching/test/player_boss.py src/act_player_boss.c 300 0
 python3 nonmatching/test/race_small.py racer_pal_pulse_update src/racer_pal_pulse_update.c 300 0
@@ -21,11 +20,11 @@ python3 nonmatching/test/objects.py draw nonmatching/iwram_obj_draw_all.c 300 0
 python3 nonmatching/test/objects.py hits src/iwram_obj_hits.c 300 0
 ```
 
-No difference was found in 700 to 5000 states each of the drafts in the table above. (`player_track_edges`, `camera_chase`, `init_start_pos`, `racer_pal_pulse_update`, `act_red_zinger`, `planePlayer`, `planeControl`, `act_player_boss`, `obj_check_hits` and `pal_rotate` match by now and are in `src/`.) Two limits: functions of the game that these call are replaced by stand-ins, and not every branch is known to be reached. The prototype was tested on fewer states, and not for every draft: `VERSION=proto` in front of the command.
+No difference was found in 700 to 5000 states each of the drafts in the table above. (`player_track_edges`, `camera_chase`, `init_start_pos`, `racer_pal_pulse_update`, `act_red_zinger`, `planePlayer`, `planeControl`, `act_comp_player`, `act_player_boss`, `obj_check_hits` and `pal_rotate` match by now and are in `src/`.) Two limits: functions of the game that these call are replaced by stand-ins, and not every branch is known to be reached. The prototype was tested on fewer states, and not for every draft: `VERSION=proto` in front of the command.
 
 ## In the running game
 
-`python3 tools/nonmatching_rom.py [-v usa|eur|proto]` builds a ROM for testing that runs the Thumb drafts in place of the originals. The originals are overwritten, so nothing can use them unnoticed. (The ARM draft runs from IWRAM, where it does not fit. Named on the command line, `nonmatching_rom.py obj_draw_all`, it is put in the ROM, too slow to play but good for the comparison of single calls below.) It runs 2 functions in every build.
+`python3 tools/nonmatching_rom.py [-v usa|eur|proto]` builds a ROM for testing that runs the Thumb drafts in place of the originals. The originals are overwritten, so nothing can use them unnoticed. (The ARM draft runs from IWRAM, where it does not fit. Named on the command line, `nonmatching_rom.py obj_draw_all`, it is put in the ROM, too slow to play but good for the comparison of single calls below.) It runs 1 function (`speech_update`) in every build.
 
 **The same race step by step.** `test/lockstep.py` runs a race in both ROMs and changes the buttons at the same step of the game, not at the same frame of the screen. A draft that only takes more or fewer cycles can then change nothing but what depends on the time. After every 20 steps it compares the main RAM and most of the fast RAM, in blocks of 1 KB.
 
@@ -49,6 +48,7 @@ All 44 courses, 1300 steps each (a champion fight can end sooner), battles with 
 * The drafts take other numbers of cycles whenever they change, so a later version can drift on another course: with the current one USA counts one refresh more from about step 820 of course 1. The refresh counter, the sound and data for drawing the screen differ from there on, the objects and racers do not.
 
 Earlier runs lined the buttons up by frames of the screen, and 18 races of the prototype drifted apart. That was put down to the time, which was wrong for some: the step by step runs found two mistakes in the drafts, both fixed and both only in the prototype.
+* `act_comp_player` searched for a racer close behind even where the ROM skips it, because the item is used anyway. The result was the same, so no test on states could show it; the order of the blocks did.
 * `act_comp_player` looked up who is at which place `0x64` bytes too early, so a computer plane did not notice a racer close behind and kept its Ice Egg.
 * `act_red_zinger` cleared the mark of a caught plane that is invincible. The prototype does not (see `docs/builds.md`).
 
