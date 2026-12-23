@@ -85,7 +85,7 @@ A green Glowbo opens the booster that starts it.
 
 `plane_autopilot` flies the plane, once every two frames, in three states:
 
-* **0:** it follows a smooth curve through the course's autopilot points. The point it aims at moves faster when the plane is near it. The speed rises in steps of 655 up to `autopilotSpeed`.
+* **0:** it follows a smooth curve through the course's autopilot points. The point it aims at moves faster when the plane is near it. The speed rises in steps of 655 up to `autopilotSpeed`, which is 1.375 to 2.25 times the top speed by `racer_item_level` at the moment the booster is touched. Checked in the running game with `nonmatching/test/articles.py multiplayer`, in races of linked players too.
 * **1:** from the point marked as the exit, for 120 frames. The speed falls in steps of 655 to `0x10000`, the normal top speed.
 * **2:** from the last point until the plane crosses the line through it. It then takes the exit heading, and the player flies again.
 

@@ -8,7 +8,7 @@ Glowbos are shot with the plane's bullets. Each can be shot once in a race.
 
 A booster disappears if it is not reached in time. The next booster of a chain stays for four seconds.
 
-The two colours are sold separately for three kinds of race: 250 pages for a green one and 150 for a purple one. Those for the Grand Prix also appear in Quickrace. The others are for Time Trial and [[Jiggy Challenge (Banjo-Pilot)|Jiggy Challenge]].
+The two colours are sold separately for three kinds of race: 250 pages for a green one and 150 for a purple one. Those for the Grand Prix also appear in Quickrace. The others are for Time Trial and [[Jiggy Challenge (Banjo-Pilot)|Jiggy Challenge]]. In multiplayer, races with computer racers have the Glowbos bought for the Grand Prix, and races of the linked players alone have those bought for Time Trial.
 
 == Where they are ==
 {| class="wikitable"
@@ -66,7 +66,7 @@ The two colours are sold separately for three kinds of race: 250 pages for a gre
 8 of the 16 reversed courses have none: Spiral Mountain, Hailfire Peaks, Clanker's River, Gobi's Valley, Freezing Furnace, J. Roger's Lagoon, Witchyworld and Terrydactyland. Every course has one in the normal direction.
 
 == The flight of the green Glowbo ==
-The plane's speed on autopilot depends on its place in the race: from about 1.4 times its top speed in first place to 2.25 times in last place. When the ride ends, the speed falls back over two seconds and the player takes over again. In Time Trial it is always the slowest of these.
+The plane's speed on autopilot depends on its place in the race: from about 1.4 times its top speed in first place to 2.25 times in last place. When the ride ends, the speed falls back over two seconds and the player takes over again. In Time Trial it is always the slowest of these. In races of linked players without computer racers the distance to the leader counts as well as the place; see [[Items in Banjo-Pilot#Odds|the item odds]].
 
 == Origin ==
 In ''Diddy Kong Pilot'' (2003 build) the same job is done by balloons with a target on them. They hang in the air and sway, and they rise when a player comes near. The Glowbos took over their code, with everything set up for the swaying, but the part that moves them is gone: they beat their wings and stay in one place.

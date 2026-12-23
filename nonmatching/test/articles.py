@@ -1,8 +1,8 @@
-"""articles.py [glowbos | champions | items | boosts]
+"""articles.py [glowbos | champions | items | boosts | multiplayer]
 Checks the Glowbo, Champion Challenge and Items articles (tools/wiki.py) in the running USA game: which Glowbo is on each course,
 which unlock flags show it in which kind of race, how many hits each champion takes and what the honeycombs give.
 Unlock flags, items, energy and the random numbers are written to memory; the game does the rest. The parts take
-one, one, four and half a minute."""
+one, one, four, one and one minute."""
 import sys, math, random, collections
 from concurrent.futures import ThreadPoolExecutor
 from rules import A, G, R, T, TMP, OBJ, INFO, emu, ver, rom, s32, zipper
@@ -122,6 +122,39 @@ def odds(job, n=300):
     return job, want, [100 * got[i] / n for i in range(9)]
 
 
+def linked_glowbos(job):
+    """Glowbos on course c with these bought, by the mode of gRaceParams (5 multiplayer with computer racers, 7 without)"""
+    c, mode, racers, ids = job
+    s = ingame.race(ver, rom, c)
+    k = next(i for i, x in enumerate(s) if x.startswith('poke %d ' % (G + 0x20)))
+    s[k:k + 1] = ['poke %d %d' % (G, {5: 4, 7: 5}[mode]), 'poke %d %d' % (G + 0x20, racers << 16 | rom.u32(rom.t['courses'] + 0x1C * c + 4)),
+                  'poke %d %d' % (FLAGS, sum(1 << i - 144 for i in ids)), 'poke %d %d' % (A['gRaceParams'] + 0x50, mode)]
+    s += ['run 420']
+    found = [x[40] for x in emu(s + ['peek %d 41' % o for o in POOL]) if x[0] >> 16 & 255 == 44 and 0x02018000 <= x[40] < 0x02030000]
+    return job, [('purple', 'green')[x[1]] for x in (emu(s + ['peek %d 2' % (p + 0x4C) for p in found]) if found else [])]
+
+
+def autopilot(job, c=3):
+    """the player flies through the yellow booster of Hailfire Peaks: (speed on autopilot, by the rule), in top speeds"""
+    kind, racers, place, behind = job
+    s = ingame.race(ver, rom, c)
+    k = next(i for i, x in enumerate(s) if x.startswith('poke %d ' % (G + 0x20)))
+    s[k:k + 1] = ['poke %d %d' % (G, MODES[kind]), 'poke %d %d' % (G + 0x20, racers << 16 | rom.u32(rom.t['courses'] + 0x1C * c + 4))]
+    s += ['run 420']
+    keep = ['poke %d %d' % (G + 0x30, 0x07060500 & ~255 | place)] + (lead_by(s, place, behind) if kind == 'linked' else [])
+    b = next(x for x in emu(s + ['peek %d 41' % o for o in POOL]) if x[0] >> 16 & 255 == 46 and 0x02018000 <= x[40] < 0x02030000)
+    h = b[0x15] >> 16
+    a = h / 32768 * math.pi
+    at = ((0, b[9] - int(12000 * math.sin(a))), (4, 0x800), (8, b[11] - int(12000 * math.cos(a))))
+    ident = emu(s + ['peek %d 1' % b[40]])[0][0]                             # as if its Glowbo had been shot
+    s += ['poke %d %d' % (A['gBoosterAutopilotNext'], ident), 'poke %d 0' % A['gBoosterAutopilotOwner'], 'run 4']
+    s += ['poke %d %d' % (OBJ[0] + o + d, v & 0xffffffff) for o in (0x24, 0x30, 0x84) for d, v in at] + ['poke %d %d' % (INFO[0] + 0xC, h << 16)]
+    r = emu(s + (keep + ['run 2 A', 'peek %d 1' % INFO[0], 'peek %d 1' % (INFO[0] + 0x48)]) * 260)
+    fast = [s32(y[0]) for x, y in zip(r[::2], r[1::2]) if x[0] & 0x800000]
+    column = min(7, place + (behind >> 1 if kind == 'linked' else 0))
+    return job, max(fast, default=0) / 65536, (((0x8000 // 7 * column * 0xE000) >> 15) + 0x16000) / 65536
+
+
 def lightning(who):
     s = ingame.race(ver, rom, 0) + ['run 330', 'poke %d %d' % (INFO[who] + 0x68, 7 << 16), 'poke %d 2' % INFO[who]]
     r = emu(s + (['run 2 A'] + ['peek %d 1' % d for d in INFO]) * 180)
@@ -157,6 +190,16 @@ def test_boosts(ex):
             '%s %d (%d)' % (n, *x) for n, x in zip(('Turbo Trainers', 'Golden Feather', 'zipper'), got))))
 
 
+def test_multiplayer(ex):
+    jobs = [(c, m, n, ids) for c in (0, 3) for m, n in ((5, 8), (7, 2)) for ids in ((155, 156), (157, 158), (159, 160))]
+    for (c, m, n, ids), found in ex.map(linked_glowbos, jobs):
+        print('course %d, mode %d, %d racers, flags %s: %s' % (c, m, n, ids, ' '.join(found) or 'none'))
+    jobs = [('race', 8, 0, 0), ('race', 8, 7, 0), ('multiplayer', 8, 3, 0)] + [
+        ('linked', *x) for x in ((2, 0, 0), (2, 1, 0), (2, 1, 4), (2, 1, 9), (2, 1, 20), (3, 2, 4), (4, 3, 0), (4, 3, 6))]
+    for (kind, racers, place, behind), got, want in ex.map(autopilot, jobs):
+        print('%s, %d racers, place %d, %d nodes behind: autopilot at %.2f of the top speed (%.2f)' % (kind, racers, place + 1, behind, got, want))
+
+
 def test_glowbos(ex):
     w, bad = load('usa'), 0
     for (c, _, _), found in ex.map(glowbos, [(c, 1, (155, 156)) for c in range(32)]):
@@ -180,5 +223,5 @@ def test_champions(ex):
 
 if __name__ == '__main__':
     with ThreadPoolExecutor(4) as pool:
-        for name in sys.argv[1:] or ('glowbos', 'champions', 'items', 'boosts'):
-            {'glowbos': test_glowbos, 'champions': test_champions, 'items': test_items, 'boosts': test_boosts}[name](pool)
+        for name in sys.argv[1:] or ('glowbos', 'champions', 'items', 'boosts', 'multiplayer'):
+            {'glowbos': test_glowbos, 'champions': test_champions, 'items': test_items, 'boosts': test_boosts, 'multiplayer': test_multiplayer}[name](pool)
