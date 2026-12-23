@@ -68,9 +68,16 @@ The column is `racer_item_level`: the place, and in mode 5 for everybody but the
 | 4 | 45 | tilesets |
 | 6 | 2 | 8 and 6 bytes, not read through |
 | 8 | 2 | text, by language |
-| 10 | 1 | font |
+| 10 | 1 | the group picture, 240 × 160 with 256 colours (mode 4, palette 157; 154 in the prototype) |
 
 A resource starts with a word: compression type in the low byte, unpacked size above it. `res_load_to` (`0x08021314`) picks the decompressor.
+
+* **Tilesets** have 16 colours per tile.
+* **Layouts** are a u16 count and blocks of 4 × 4 words: tile in bits 0–11, palette row in bits 12–15. Bit 15 of the count is a flag. Layout 18, the crowd at the end of a race, keeps its rows apart: after the blocks comes one byte for each word, with the row in the upper half.
+* **Map pieces** are the grids of block numbers. Layers of a page with the same priority are drawn with the lower number in front.
+* **Sprites**: the position of each piece is counted from the piece before it, not from the middle of the sprite.
+
+`tools/assets.py extract <build>` turns all of these into files, see the [README](../README.md).
 
 ## Constants
 

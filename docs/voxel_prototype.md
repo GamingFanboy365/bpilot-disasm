@@ -65,7 +65,7 @@ Text never seen on screen, though not proven unused: SELECT A SLOT, HEAD TO HEAD
 
 ## Voxel maps
 
-`tools/find_voxel.py render <dir>` draws them all. Its output was compared with the running game for levels 14, 16, 28, 40 and 46: no cell differs.
+`tools/find_voxel.py render <dir>` draws them all, and `tools/assets.py` extracts them as PNGs that can be edited and put back. Its output was compared with the running game for levels 14, 16, 28, 40 and 46: no cell differs.
 
 * A course is 1024 × 1024 cells, a boss map 512 × 512. A map is an index grid of 32 × 32-cell tiles, some of them compressed.
 * There are two layers: **height** and **colour**. Light is painted into the colours.

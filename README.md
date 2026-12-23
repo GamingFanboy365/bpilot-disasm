@@ -41,6 +41,26 @@ make VERSION=usa C=1 compare  # one of them
 
 The assembly is written to `generated/<build>/asm` from your ROM. ROMs, assembly and extracted assets are not part of this repository.
 
+## Extracting and editing assets
+
+```bash
+make extract VERSION=usa
+make mod VERSION=usa
+```
+
+The first writes the graphics, sounds, music, text and course data of a build to `assets/usa/`. The second puts the files you have edited since into a copy of your ROM, `bpilot_usa-mod.gba`. It works for all four builds (`usa`, `eur`, `proto`, `voxel`) and needs Python with numpy and Pillow.
+
+| | |
+|---|---|
+| `.png` | sprites, tiles, the maps of the voxel prototype |
+| `.pal` | palettes |
+| `.wav` | sound samples |
+| `.txt` | text, music, layouts, course data and other lists |
+| `.bin` | data that is only unpacked |
+| `previews/` | for looking and listening only: every course from above, front end screens, the music as MIDI with its instruments |
+
+Keep to the colours a PNG already has; its colours come from a palette file. Files may grow, except the lists in `data/` and a few `.bin` files.
+
 ## Documentation
 
 * [The four builds](docs/builds.md) and what changed between them
@@ -68,6 +88,7 @@ The assembly is written to `generated/<build>/asm` from your ROM. ROMs, assembly
 | `tools/match.py`, `propagate.py`, `carry_hints.py`, `carry_tables.py` | pair functions between builds and carry names, boundaries and tables over |
 | `tools/match_dkp.py`, `compare_dkp.py` | compare with *Diddy Kong Pilot* |
 | `tools/songs.py`, `sounds.py`, `sprites.py` | list songs, sound effects and sprites, and match them between builds |
+| `tools/assets.py` | extract all assets and put edited ones back; uses `rare_sprite.py`, `music.py`, `text.py`, `hits.py` |
 | `tools/text.py` | decode the text in all languages |
 | `tools/wiki.py` | write the course, character, cup and item articles |
 | `tools/emu/` | [headless emulator](tools/emu/README.md) for tests |

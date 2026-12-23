@@ -2,7 +2,7 @@
 """
 Map the data of one build: walks the game's own tables and writes
 config/<version>/data_map.txt (<offset> <size> <type> <name>).  It holds only
-places, sizes and types, no game content; progress.py and extract.py read it.
+places, sizes and types, no game content; progress.py and assets.py read it.
 
 The table layouts are those of Diddy Kong Pilot (2003 build), see docs/data.md.
 The voxel build has none of these tables; there only sprite containers,

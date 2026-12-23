@@ -24,7 +24,7 @@ ifneq ($(filter compare $(ROM),$(or $(MAKECMDGOALS),none)),)
 include $(GEN)/objects.mk
 endif
 
-.PHONY: all c compare regen progress docs clean $(VERSIONS) $(addsuffix -c,$(VERSIONS))
+.PHONY: all c compare regen progress extract mod docs clean $(VERSIONS) $(addsuffix -c,$(VERSIONS))
 .DEFAULT_GOAL := all
 
 all: $(VERSIONS)
@@ -63,6 +63,10 @@ build/$(OUT)/%.o: $(GEN)/%.s asm/macros.inc $(BASEROM)
 
 progress:
 	python3 tools/progress.py
+
+# graphics, music, sounds, text and courses as files; mod puts edited ones into bpilot_<version>-mod.gba
+extract mod:
+	python3 tools/assets.py $(if $(filter mod,$@),build,extract) $(VERSION)
 
 clean:
 	rm -rf $(foreach v,$(VERSIONS),build/$(v) build/$(v)-c) generated $(foreach v,$(VERSIONS),bpilot_$(v).gba bpilot_$(v)-c.gba)

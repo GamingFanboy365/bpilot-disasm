@@ -58,8 +58,9 @@ def decode_stream(b, p):
     return bytes(out), runs, p
 
 
-def parse(b):
-    """Container bytes -> dict with header, frames (tile data) and hints."""
+def parse(b, strict=True):
+    """Container bytes -> dict with header, frames (tile data) and hints.  Not strict: also the
+    few sets with a frame of 0x400 tiles or one that has no end mark and runs into the next."""
     ft = u16(b, 0)
     if u16(b, 2) != 0x16 or ft < 6 or ft >= len(b):
         raise ValueError('not a sprite container')
@@ -78,21 +79,29 @@ def parse(b):
     for a in offs:
         h = u16(b, a)
         n = h & 0x3FF
+        if h == 0x400 and not strict:
+            n = 0x400
         if h & 0x8000:
             data, runs, e = b[a + 2:a + 2 + n * TILE], None, a + 2 + n * TILE
         else:
             data, runs, e = decode_stream(b, a + 2)
+        raw = None
+        if len(data) > n * TILE and not strict:
+            e = min([x for x in offs if x > a] or [len(b)])
+            data, raw = data[:n * TILE], b[a:e]
         if len(data) != n * TILE:
             raise ValueError('frame size mismatch')
-        frames.append({'header': h, 'data': data, 'runs': runs})
+        frames.append({'header': h, 'data': data, 'runs': runs, 'raw': raw})
         end = max(end, e)
     size = (end + 15) & ~15
     meta = {'header': b[:ft].hex(), 'size_field': u16(b, 4) != 0, 'frames': []}
     for f in frames:
         m = {'tiles': f['header'] & 0x3FF}
+        if f['raw']:
+            m['raw'] = (f['raw'], f['data'])
         if f['header'] & ~0x3FF:
             m['flags'] = f['header'] & ~0x3FF
-        if f['runs'] is not None and f['runs'] != greedy_runs(f['data']):
+        if f['runs'] is not None and not f['raw'] and f['runs'] != greedy_runs(f['data']):
             m['runs'] = ''.join('%s%d,' % r for r in f['runs']).rstrip(',')
         meta['frames'].append(m)
     return meta, [f['data'] for f in frames], size
@@ -167,7 +176,9 @@ def build(meta, frames):
     table, body = [], bytearray()
     for m, data in zip(meta['frames'], frames):
         flags = m.get('flags', 0)
-        if flags & 0x8000:
+        if m.get('raw', (0, 0))[1] == data:
+            enc = m['raw'][0]
+        elif flags & 0x8000:
             enc = struct.pack('<H', flags | m['tiles']) + data
         else:
             runs = None
