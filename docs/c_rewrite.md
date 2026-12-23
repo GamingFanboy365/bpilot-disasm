@@ -179,6 +179,7 @@ Things that decide a match with GCC 3.4:
 * A product or a difference takes over the register of its operand only if its variable lives in a single block. Where the ROM does not do that, the variable is used for something else in the function too (the loop over the rivals in `act_comp_player`).
 * `a * b` against `b * a` can change registers far away, because the compiler prefers the register of the first operand.
 * A wording that lowers the count but tests the other way round than the ROM is wrong. `act_comp_player` can be brought from 52 to 28 lines that way.
+* An `if`/`else` around an inline state function can itself belong in an inline function that returns the same result code. In `speech_update` that put the order of the blocks and the scratch registers of the next case right (`cheato_update`).
 * A better total does not prove a wording. `& 3` in place of `% 4` made `planeControl` closer by the number of lines, but the ROM has the signed division in that place. Look at the place itself.
 * A `switch` on an unsigned value is compared with `bhi`/`blo`, on a signed one with `bgt`/`blt`: the shop's result in `speech_update` is unsigned.
 * agbcc: a variable that is set, used up and set again (`d = a; d = sqrt_abs(d << 8);`) keeps its own register instead of sharing its input's. If everything matches but the numbers of the stack slots, a few instructions that vanish later are missing, for example an `s16` where the draft has `s32` (`player_update` of the voxel build).

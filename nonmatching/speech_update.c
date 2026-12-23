@@ -1,6 +1,6 @@
 /* speech_update (usa, 4656 bytes of code): NOT matching. One thing differs: when the shop asks whether the speech box
-   is still open, the ROM keeps the address of gFe in r4 up to "keysOn = 1", here it is loaded again. The scratch
-   registers of the next case (0xEF) follow from that. The other lines cbuild.py shows are the addresses of tables.
+   is still open, the ROM keeps the address of gFe in r4 up to "keysOn = 1", here it is loaded again; and the result of
+   the shop is copied once more than in the ROM. The other lines cbuild.py shows are the addresses of tables.
    Tested with test/speech.py: no difference from the ROM on random states. */
 /* Front end: a character speaks on a page of its own; Cheato's page is his shop as well */
 #include "fe_big.h"
@@ -335,6 +335,18 @@ static inline u32 shop_update(void)
     return ret;
 }
 
+/* Cheato's page: the shop is open while he does not speak; when a speech ends, the keys work again */
+static inline u32 cheato_update(void)
+{
+    if (gFe->speechBox->dialog == NULL)
+        return shop_update();
+    if (speech_box_update(gFe->speechBox, 1, 0)) {
+        gFe->keysOn = 1;
+        shop_list_build();
+    }
+    return SHOP_NOTHING;
+}
+
 /* The lap and race records become the Rare times where those are better */
 #ifdef VERSION_PROTO
 #define RARE_RACE_NAMES lapRecordNames      /* the prototype mixes them up: the times are right, the names are not */
@@ -664,40 +676,35 @@ s32 speech_update(s32 id, s32 nextState, s32 leaveKind)
 #ifndef VERSION_PROTO
         case 0x141:
 #endif
-            if (gFe->speechBox->dialog == NULL) {
-                s32 text;
+        {
+            s32 text;
 
-                switch (shop_update()) {
-                case SHOP_NOTHING:
-                case SHOP_ASKING:
-                    break;
-                case SHOP_LEAVE:
-                    if (gSave.cheatoPages == gFe->pagesBefore)
-                        text = 99;
-                    else
-                        text = 97;
-                    gFe->speech = speech_get(text);
-                    speech_box_create(gFe->speechBox, gFe->speech->speaker, gFe->speech->text, gFe->speechFrame);
-                    break;
-                case SHOP_TOO_EXPENSIVE:
-                    gFe->speech = speech_get(98);
-                    speech_box_create(gFe->speechBox, gFe->speech->speaker, gFe->speech->text, gFe->speechFrame);
-                    break;
-                case SHOP_BOUGHT:
-                    shop_item_apply(gFe->shopList[gFe->shopFirst + gFe->shopRow].item);
-                    /* fall through */
-                case SHOP_SOLD_OUT:
-                    gFe->speech = &gShopItemSpeech[gFe->shopList[gFe->shopFirst + gFe->shopRow].item];
-                    speech_box_create(gFe->speechBox, gFe->speech->speaker, gFe->speech->text, gFe->speechFrame);
-                    break;
-                }
-            } else {
-                if (speech_box_update(gFe->speechBox, 1, 0)) {
-                    gFe->keysOn = 1;
-                    shop_list_build();
-                }
+            switch (cheato_update()) {
+            case SHOP_NOTHING:
+            case SHOP_ASKING:
+                break;
+            case SHOP_LEAVE:
+                if (gSave.cheatoPages == gFe->pagesBefore)
+                    text = 99;
+                else
+                    text = 97;
+                gFe->speech = speech_get(text);
+                speech_box_create(gFe->speechBox, gFe->speech->speaker, gFe->speech->text, gFe->speechFrame);
+                break;
+            case SHOP_TOO_EXPENSIVE:
+                gFe->speech = speech_get(98);
+                speech_box_create(gFe->speechBox, gFe->speech->speaker, gFe->speech->text, gFe->speechFrame);
+                break;
+            case SHOP_BOUGHT:
+                shop_item_apply(gFe->shopList[gFe->shopFirst + gFe->shopRow].item);
+                /* fall through */
+            case SHOP_SOLD_OUT:
+                gFe->speech = &gShopItemSpeech[gFe->shopList[gFe->shopFirst + gFe->shopRow].item];
+                speech_box_create(gFe->speechBox, gFe->speech->speaker, gFe->speech->text, gFe->speechFrame);
+                break;
             }
             break;
+        }
         /* a jiggy race is won; one speech more when no course of the class is left */
         case 0xEF:
         case 0xFC:

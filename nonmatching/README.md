@@ -6,7 +6,7 @@ C for functions that do the same as the ROM but do not compile to the same bytes
 |---|---|---|
 | `planeControl.c` | steering, stunts, boosts and autopilot, `planeControl`; 453 lines differ in USA, 466 in the prototype; behind `planePlayer` in `src/act_player.c`, its place in the ROM, 334 and 382 | 8364 / 8372 |
 | `act_comp_player.c` | the computer's planes, `act_comp_player`; 52 lines differ in every build: two scratch registers and the order of a few blocks | 8258 / 8260 |
-| `speech_update.c` | the speech boxes and Cheato's shop, `speech_update`; in USA and Europe one pointer is kept in another register | 4656 / 4656 |
+| `speech_update.c` | the speech boxes and Cheato's shop, `speech_update`; 14 lines (30 bytes) differ in USA, 15 in Europe: one pointer is kept in another register. The prototype differs in 137 lines, but only 22 with a few more constants in front of it | 4656 / 4656 |
 | `iwram_obj_draw_all.c` | draws the sprites of all objects and the particles, `obj_draw_all`; 984 lines differ in USA, 964 in the prototype: the camera's matrix, the end of two branches, registers | 7136 / 7124 |
 
 `test/` runs a draft and the function of the ROM on the same random states in the Unicorn emulator (`pip install unicorn`) and compares the calls they make and all of the memory afterwards. It needs the USA ROM and the compiler of `tools/setup_compiler.sh`:
