@@ -2,7 +2,7 @@
 Checks the Glowbo, Champion Challenge and Items articles (tools/wiki.py) in the running USA game: which Glowbo is on each course,
 which unlock flags show it in which kind of race, how many hits each champion takes and what the honeycombs give.
 Unlock flags, items, energy and the random numbers are written to memory; the game does the rest. Each part takes
-about a minute."""
+one to two minutes."""
 import sys, random, collections
 from concurrent.futures import ThreadPoolExecutor
 from rules import A, G, T, TMP, OBJ, INFO, emu, ver, rom, s32
@@ -47,18 +47,42 @@ def honeycomb(c, n=300):
     return c, collections.Counter(x[0] >> 16 for x in emu(s))
 
 
-def odds(place, n=300):
-    """the player collects a honeycomb of the first course n times in this place; the most that a chance is off, in percent"""
-    s = ingame.race(ver, rom, 0) + ['run 420']
+TABLES = {('race', 8): 'gItemOddsGrandPrix', ('Jiggy Challenge', 2): 'gItemOddsQuickRace', ('dogfight', 2): 'gItemOddsMode6Players2',
+          ('dogfight', 3): 'gItemOddsMode6Players3', ('dogfight', 4): 'gItemOddsMode6Players4'}
+
+
+def item_race(kind, racers):
+    """bprun commands into a race of this kind; its item odds have to be the ones the article names"""
+    c = 40 if kind == 'dogfight' else 0
+    s = ingame.race(ver, rom, c)
+    k = next(i for i, x in enumerate(s) if x.startswith('poke %d ' % (G + 0x20)))
+    s[k] = 'poke %d %d' % (G + 0x20, racers << 16 | rom.u32(rom.t['courses'] + 0x1C * c + 4))
+    if kind == 'Jiggy Challenge':
+        s.insert(k, 'poke %d 2' % G)
+    if kind == 'dogfight':
+        s = s[:-3] + ['poke %d %d' % (A['gRacePlayerCount'], racers)] + s[-2:]
+    return s + ['run 420']
+
+
+def odds(job, n=300):
+    """the player collects the same honeycomb n times in this place"""
+    kind, racers, place = job
+    s, table = item_race(kind, racers), A[TABLES[kind, racers]]
+    used = emu(s + ['peek %d 1' % A['gItemOdds']])[0][0]
+    assert used == table, '%s: the game uses the table %08x' % (job, used)
     comb = next(x for x in emu(s + ['peek %d 41' % o for o in POOL]) if x[0] >> 16 & 255 == 15 and 0x02018000 <= x[40] < 0x02030000)
-    rng, want = random.Random(place), [rom.u32(A['gItemOddsGrandPrix'] + 4 * (i * 8 + place)) for i in range(9)]
-    s += ['save %s/odds%d' % (TMP, place)]
+    save = '%s/odds%s%d%d' % (TMP, kind[0], racers, place)
+    rng, want = random.Random(place), [rom.u32(table + 4 * (i * 8 + place)) for i in range(9)]
+    s += ['save ' + save]
     for _ in range(n):
-        s += ['load %s/odds%d' % (TMP, place), 'poke %d %d' % (A['gRngB'], rng.getrandbits(32)), 'poke %d 0' % (INFO[0] + 0xC)]
+        s += ['load ' + save, 'poke %d %d' % (A['gRngB'], rng.getrandbits(32)), 'poke %d 0' % (INFO[0] + 0xC)]
         s += ['poke %d %d' % (OBJ[0] + o + d, v) for o in (0x24, 0x30, 0x84) for d, v in ((0, comb[9]), (4, comb[10]), (8, comb[11] - 6000))]
         s += ['poke %d %d' % (G + 0x30, 0x07060500 & ~255 | place), 'run 2 A'] * 8 + ['peek %d 1' % (INFO[0] + 0x68)]
-    got = collections.Counter(x[0] >> 16 for x in emu(s)[-n:])
-    return place, want, [100 * got[i] / n for i in range(9)]
+        s += ['peek %d 1' % INFO[0]]
+    r = emu(s)
+    assert all(x[0] & 9 for x in r[1::2]), '%s: a honeycomb was missed' % (job,)       # the icon is spinning
+    got = collections.Counter(x[0] >> 16 for x in r[::2])
+    return job, want, [100 * got[i] / n for i in range(9)]
 
 
 def lightning(who):
@@ -80,8 +104,9 @@ def saucer(job):
 
 
 def test_items(ex):
-    for place, want, got in ex.map(odds, range(8)):
-        print('place %d: %s' % (place + 1, ', '.join('%s %.0f%% (%d)' % (ITEMS[i], got[i], want[i]) for i in range(9) if want[i] or got[i])))
+    for (kind, racers, place), want, got in ex.map(odds, [(k, n, p) for k, n in TABLES for p in range(n)]):
+        print('%s, %d racers, place %d: %s' % (kind, racers, place + 1, ', '.join(
+            '%s %.0f%% (%d)' % (ITEMS.get(i, 'nothing'), got[i], want[i]) for i in range(9) if want[i] or got[i])))
     for who, slow in ex.map(lightning, (0, 6)):
         print("Mumbo's Head of racer %d: frames slowed down %s" % (who, slow or 'none'))
     got = list(ex.map(saucer, [(c, wait) for c in (0, 2, 4, 9) for wait in (0, 300, 600, 900)]))

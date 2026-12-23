@@ -313,7 +313,7 @@ def main():
                    [(ITEMS[i][0],) + v[i + 1][:n] for i in range(8)] + [("''Total''",) + tuple(sum(x[i] for x in v) for i in range(n))])
     t += ("\nMultiplayer races use four more tables (<code>0x08715F08</code>, <code>0x08716028</code>, <code>0x08716148</code>, <code>0x08716268</code>), all alike: "
           "the single-player table with one change, 4th place gets Mumbo's Head 5 and the Golden Feather 25 instead of 0 and 30.\n")
-    t += ("\nThe last column of the 4-player dogfight table adds up to only 95. In the [[Banjo-Pilot (September 29, 2004 prototype)|September 29, 2004 prototype]] the 3-player table had the same kind of mistake "
+    t += ("\nThe last column of the 4-player dogfight table adds up to only 95, so about one honeycomb in twenty gives the racer in fourth place nothing. In the [[Banjo-Pilot (September 29, 2004 prototype)|September 29, 2004 prototype]] the 3-player table had the same kind of mistake "
           "(90 in third place), which was corrected for the release.\n")
     write('Items in Banjo-Pilot', t, ['Banjo-Pilot items'])
     print(len(os.listdir(OUT)), 'articles')
