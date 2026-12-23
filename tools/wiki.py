@@ -312,7 +312,9 @@ def main():
         t += table(['Item'] + ['%d%s' % (i + 1, ('st', 'nd', 'rd')[i] if i < 3 else 'th') for i in range(n)],
                    [(ITEMS[i][0],) + v[i + 1][:n] for i in range(8)] + [("''Total''",) + tuple(sum(x[i] for x in v) for i in range(n))])
     t += ("\nMultiplayer races use four more tables (<code>0x08715F08</code>, <code>0x08716028</code>, <code>0x08716148</code>, <code>0x08716268</code>), all alike: "
-          "the single-player table with one change, 4th place gets Mumbo's Head 5 and the Golden Feather 25 instead of 0 and 30.\n")
+          "the single-player table with one change, 4th place gets Mumbo's Head 5 and the Golden Feather 25 instead of 0 and 30. <code>0x08716268</code> is for races with computer racers, where the column is the place as usual.\n"
+          "\nThe other three are for races of two, three or four linked players without computer racers. There the distance counts as well: everybody but the leader moves one column to the right for every two gates of the track they are behind the leader, up to 8th. "
+          "A player in second place who is four gates back gets the items of 4th place, and one who is far back those of 8th.\n")
     t += ("\nThe last column of the 4-player dogfight table adds up to only 95, so about one honeycomb in twenty gives the racer in fourth place nothing. In the [[Banjo-Pilot (September 29, 2004 prototype)|September 29, 2004 prototype]] the 3-player table had the same kind of mistake "
           "(90 in third place), which was corrected for the release.\n")
     write('Items in Banjo-Pilot', t, ['Banjo-Pilot items'])

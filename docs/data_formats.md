@@ -38,9 +38,11 @@ Nine rows (item types 0–8) of eight 32-bit weights, one column per race positi
 |---|---|
 | `0x087164A8` | 0, single-player races |
 | `0x08716388` | 2, Jiggy Challenge |
-| `0x08716268` | 4 |
-| `0x08716148`, `0x08716028`, `0x08715F08` | 5, multiplayer races with 2, 3, 4 players |
+| `0x08716268` | 4, multiplayer races with computer racers |
+| `0x08716148`, `0x08716028`, `0x08715F08` | 5, multiplayer races with 2, 3, 4 players and no computer racers |
 | `0x08715DE8`, `0x08715CC8`, `0x08715BA8` | 6, dogfight with 2, 3, 4 players |
+
+The column is `racer_item_level`: the place, and in mode 5 for everybody but the leader the place + (track nodes behind the leader) / 2, at most 7. Checked in the running USA game with `nonmatching/test/articles.py items`.
 
 ## Memory
 

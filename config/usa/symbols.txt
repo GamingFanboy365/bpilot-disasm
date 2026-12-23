@@ -250,7 +250,7 @@ ovl_a:0x03004134       race_draw_view_a                 # renderer A: from the c
 0x080071F8             playerInit                       # like DKP 2003, 0.93
 0x080072F8             player_hit                       # like DKP 2003, 1.08
 0x08007440             player_hit_spin                  # like DKP 2003, 0.90
-0x08007560             racer_item_level                 # item level 0-7 of a racer: its place, raised in battles by the score gap to the leader, 0 in time trial
+0x08007560             racer_item_level                 # item level 0-7 of a racer: its place, raised in races of linked players without the computer by half the track nodes behind the leader, 0 in time trial
 0x080075D0             player_touch_booster_autopilot   # like DKP 2003, 1.09
 0x080077DC             player_start_boost               # starts the boost state (racer data +0x24 = 1) with speed and direction arguments, flag 0x01000040, sound and voice
 0x080078CC             music_volume_set_70              # sound_set_music_volume(70); no caller

@@ -1,8 +1,8 @@
 """articles.py [glowbos | champions | items]
 Checks the Glowbo, Champion Challenge and Items articles (tools/wiki.py) in the running USA game: which Glowbo is on each course,
 which unlock flags show it in which kind of race, how many hits each champion takes and what the honeycombs give.
-Unlock flags, items, energy and the random numbers are written to memory; the game does the rest. Each part takes
-one to two minutes."""
+Unlock flags, items, energy and the random numbers are written to memory; the game does the rest. The parts take
+one, one and four minutes."""
 import sys, random, collections
 from concurrent.futures import ThreadPoolExecutor
 from rules import A, G, T, TMP, OBJ, INFO, emu, ver, rom, s32
@@ -48,7 +48,12 @@ def honeycomb(c, n=300):
 
 
 TABLES = {('race', 8): 'gItemOddsGrandPrix', ('Jiggy Challenge', 2): 'gItemOddsQuickRace', ('dogfight', 2): 'gItemOddsMode6Players2',
-          ('dogfight', 3): 'gItemOddsMode6Players3', ('dogfight', 4): 'gItemOddsMode6Players4'}
+          ('dogfight', 3): 'gItemOddsMode6Players3', ('dogfight', 4): 'gItemOddsMode6Players4',
+          ('multiplayer', 8): 'gItemOddsMode4', ('linked', 2): 'gItemOddsMode5Players2', ('linked', 3): 'gItemOddsMode5Players3',
+          ('linked', 4): 'gItemOddsMode5Players4'}
+MODES = {'race': 0, 'Jiggy Challenge': 2, 'multiplayer': 4, 'linked': 5}     # of gGameSetup; linked: a race without the computer
+# a race of linked players looks at the distance to the leader as well: (place, track nodes behind), the column is place + nodes / 2
+LINKED = [(2, 0, 0), (2, 1, 0), (2, 1, 1), (2, 1, 4), (2, 1, 20), (3, 2, 0), (3, 2, 3), (4, 3, 0), (4, 3, 5)]
 
 
 def item_race(kind, racers):
@@ -57,27 +62,33 @@ def item_race(kind, racers):
     s = ingame.race(ver, rom, c)
     k = next(i for i, x in enumerate(s) if x.startswith('poke %d ' % (G + 0x20)))
     s[k] = 'poke %d %d' % (G + 0x20, racers << 16 | rom.u32(rom.t['courses'] + 0x1C * c + 4))
-    if kind == 'Jiggy Challenge':
-        s.insert(k, 'poke %d 2' % G)
-    if kind == 'dogfight':
+    if kind != 'dogfight':
+        s.insert(k, 'poke %d %d' % (G, MODES[kind]))
+    else:
         s = s[:-3] + ['poke %d %d' % (A['gRacePlayerCount'], racers)] + s[-2:]
     return s + ['run 420']
 
 
 def odds(job, n=300):
-    """the player collects the same honeycomb n times in this place"""
-    kind, racers, place = job
+    """the player collects the same honeycomb n times in this place, this many track nodes behind the leader"""
+    kind, racers, place, behind = job
+    column = min(7, place + (behind >> 1))
     s, table = item_race(kind, racers), A[TABLES[kind, racers]]
     used = emu(s + ['peek %d 1' % A['gItemOdds']])[0][0]
     assert used == table, '%s: the game uses the table %08x' % (job, used)
-    comb = next(x for x in emu(s + ['peek %d 41' % o for o in POOL]) if x[0] >> 16 & 255 == 15 and 0x02018000 <= x[40] < 0x02030000)
-    save = '%s/odds%s%d%d' % (TMP, kind[0], racers, place)
-    rng, want = random.Random(place), [rom.u32(table + 4 * (i * 8 + place)) for i in range(9)]
+    combs = [x for x in emu(s + ['peek %d 41' % o for o in POOL]) if x[0] >> 16 & 255 == 15 and 0x02018000 <= x[40] < 0x02030000]
+    there = emu(s + ['peek %d 1' % x[40] for x in combs])                    # state 0: nobody has just taken it
+    comb = next(x for x, state in zip(combs, there) if not state[0] & 0xffff)
+    save = '%s/odds%s%d%d%d' % (TMP, kind[0], racers, place, behind)
+    rng, want = random.Random(place), [rom.u32(table + 4 * (i * 8 + column)) for i in range(9)]
+    (own,), (other,) = emu(s + ['peek %d 1' % (d + 0x74) for d in INFO[:2]])
+    lead = ['poke %d %d' % (INFO[1] + 0x74, other & 0xffff0000 | (own & 0xffff) + behind),
+            'poke %d %d' % (G + 0x40, 0x03020001 if not place else 0x02000100)] if kind == 'linked' else []
     s += ['save ' + save]
     for _ in range(n):
         s += ['load ' + save, 'poke %d %d' % (A['gRngB'], rng.getrandbits(32)), 'poke %d 0' % (INFO[0] + 0xC)]
         s += ['poke %d %d' % (OBJ[0] + o + d, v) for o in (0x24, 0x30, 0x84) for d, v in ((0, comb[9]), (4, comb[10]), (8, comb[11] - 6000))]
-        s += ['poke %d %d' % (G + 0x30, 0x07060500 & ~255 | place), 'run 2 A'] * 8 + ['peek %d 1' % (INFO[0] + 0x68)]
+        s += ['poke %d %d' % (G + 0x30, 0x07060500 & ~255 | place), *lead, 'run 2 A'] * 8 + ['peek %d 1' % (INFO[0] + 0x68)]
         s += ['peek %d 1' % INFO[0]]
     r = emu(s)
     assert all(x[0] & 9 for x in r[1::2]), '%s: a honeycomb was missed' % (job,)       # the icon is spinning
@@ -104,8 +115,8 @@ def saucer(job):
 
 
 def test_items(ex):
-    for (kind, racers, place), want, got in ex.map(odds, [(k, n, p) for k, n in TABLES for p in range(n)]):
-        print('%s, %d racers, place %d: %s' % (kind, racers, place + 1, ', '.join(
+    for (kind, racers, place, behind), want, got in ex.map(odds, [(k, n, p, 0) for k, n in TABLES if k != 'linked' for p in range(n)] + [('linked', *x) for x in LINKED]):
+        print('%s, %d racers, place %d%s: %s' % (kind, racers, place + 1, ', %d nodes behind' % behind if behind else '', ', '.join(
             '%s %.0f%% (%d)' % (ITEMS.get(i, 'nothing'), got[i], want[i]) for i in range(9) if want[i] or got[i])))
     for who, slow in ex.map(lightning, (0, 6)):
         print("Mumbo's Head of racer %d: frames slowed down %s" % (who, slow or 'none'))

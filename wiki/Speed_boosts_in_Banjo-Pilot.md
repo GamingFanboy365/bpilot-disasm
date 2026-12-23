@@ -14,7 +14,7 @@ There are several kinds of '''speed boost''' in ''[[Banjo-Pilot]]''. All of them
 | Pink boosters of a purple [[Glowbo (Banjo-Pilot)|Glowbo]] || 0.5 to 3.7 seconds each || the same
 |}
 
-The last places are helped: '''the further back a racer is, the longer most boosts last'''. In Time Trial they always last as long as in first place.
+The last places are helped: '''the further back a racer is, the longer most boosts last'''. In Time Trial they always last as long as in first place. In races of linked players without computer racers the distance to the leader counts as well as the place; see [[Items in Banjo-Pilot#Odds|the item odds]].
 
 Any boost also shakes off a Fire Egg or Saucer of Peril.
 
