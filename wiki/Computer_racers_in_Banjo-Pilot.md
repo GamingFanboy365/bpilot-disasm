@@ -32,7 +32,7 @@ The game also has a share of 95 % that was evidently meant for the Grunty GP: Ti
 While the player is in the first four places, every computer racer behind the player gets faster the further back it is: about 6 percent for each marker on the course that the player is ahead. The extra speed builds up and fades gradually.
 
 What happens when the player is fifth or lower depends on the mode:
-* In the Bottles GP, the Grunty GP and Quickrace the extra speed fades away. If the player has been '''last for 20 seconds''', the computer racers even slow down towards '''half speed''' until the player has passed somebody.
+* In the Bottles GP, the Grunty GP and Quickrace the extra speed fades away. If the player has been '''last for 20 seconds''', the computer racers even slow down towards '''half speed''' until the player has passed somebody. This happens slowly, by about 3 percent each second.
 * In the Endurance GP and the Jinjo GP the computer racers keep the extra speed they have at that moment.
 
 In multiplayer races the human player who is furthest back counts, whatever the place, and there is no slowing down.

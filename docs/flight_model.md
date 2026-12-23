@@ -58,7 +58,9 @@ It lacks walls, stunts, slowing ground and the height zones. A boost has no hold
 * If the first player is fifth or lower and `raceKind` is 1 to 5 (in the release the Endurance and Jinjo GP), it stays as it is.
 * If the first player is fifth or lower in the other races, it goes to 0, or towards `-0x8000` (**half speed**) once the player has been **in the last place for 20 seconds** (`RacerInfo.lastTicks` over 1199, 2 per call). It ends when the player passes somebody. The time only counts in single-player races, and `gGameSetup.raceKind` must be 0: Bottles GP, Grunty GP and Quickrace.
 
-It changes gradually, by at most 128 a step.
+It changes gradually, by at most 128 a step. The way to half speed is slower still, 32 a step: 3 % a second, so it takes 17 seconds.
+
+These rules, the start boost, a zipper and the homing shots were also checked in the running USA game with `nonmatching/test/rules.py`.
 
 **Items** are used when the path marks a place for that kind, with a chance of 1000 in 65536 a call, or when an opponent is close behind.
 

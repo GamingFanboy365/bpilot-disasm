@@ -94,4 +94,6 @@ No drafts are left; `pal_rotate`, `player_boss_advance`, `counter_count` and `sc
 
 ## Voxel prototype
 
+`test/rules.py` checks rules of the game instead of code: it flies in the USA ROM and prints how the start boost, a zipper, the computer's catch-up and homing shots behave (`docs/flight_model.md`).
+
 No drafts are left. `text_create`, `text_create_per_char`, `glyph_blit`, `sprite_create_no_tiles_p` and `players_create` match by now and are in `src/voxel_*.c`. `test/voxel.py` still tests a function of that ROM against C.
