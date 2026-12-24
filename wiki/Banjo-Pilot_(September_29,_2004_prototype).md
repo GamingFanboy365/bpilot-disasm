@@ -43,6 +43,8 @@ The '''September 29, 2004 prototype''' is an unfinished build of ''[[Banjo-Pilot
 
 The character handling is the same as in the release.
 
+The invisible walls of 11 of the 16 courses were touched up after this build, by small amounts. On [[J. Roger's Lagoon (Banjo-Pilot)|J. Roger's Lagoon]] a few lap gates in the first bend were moved as well; here they are still where ''Diddy Kong Pilot'' (2003) has them.
+
 == Leftovers ==
 * A placeholder for the legal text: "This game blah blah blah / Copyright blah blah Rare, / THQ blah blah etc"
 * The names of 28 credits for THQ's staff. The credits that play only show the heading "THQ STAFF"
