@@ -29,6 +29,31 @@ All sixteen race courses are Diddy Kong Pilot courses, in the same level slots. 
 
 The eight champion stages (slots 18–25) and the unused slot 17 reuse the boss level data of Diddy Kong Pilot. The four battle maps (26–29) are mostly new work: Mumbo's Mountain and Arctic Blast still share 13% and 26% of their terrain polygon data with the older game's battle levels 21 and 23, the other two almost nothing.
 
+### The tracks got narrower
+
+The lap gates stayed, but the walls of all sixteen courses were redrawn, and every course is narrower. Width between the walls, measured across each lap gate of the USA build (median, forward direction) *(computed)*:
+
+| Course | DKP 2003 | September 2004 | USA | Narrower by | Gates that are narrower |
+|---|--:|--:|--:|--:|--:|
+| Spiral Mountain | 256 | 195 | 195 | 24% | 21 of 22 |
+| Jinxy's Dunes | 290 | 210 | 210 | 28% | 13 of 15 |
+| Freezeezy Peak | 230 | 171 | 171 | 25% | 23 of 24 |
+| Hailfire Peaks | 294 | 177 | 183 | 38% | 32 of 32 |
+| Treasure Trove Cove | 327 | 190 | 190 | 42% | 21 of 22 |
+| Clanker's River | 222 | 185 | 185 | 17% | 24 of 25 |
+| Grunty Industries | 337 | 197 | 197 | 41% | 28 of 28 |
+| Gobi's Valley | 271 | 211 | 211 | 22% | 24 of 28 |
+| Freezing Furnace | 255 | 212 | 212 | 17% | 15 of 16 |
+| Mayahem Temple | 261 | 206 | 206 | 21% | 22 of 22 |
+| Steamy Vents | 226 | 166 | 168 | 25% | 23 of 24 |
+| J. Roger's Lagoon | 312 | 215 | 224 | 28% | 42 of 47 |
+| Witchyworld | 268 | 151 | 151 | 44% | 15 of 15 |
+| Breegull Beach | 282 | 198 | 200 | 29% | 18 of 18 |
+| Terrydactyland | 298 | 207 | 207 | 31% | 32 of 32 |
+| Cauldron Keep | 263 | 151 | 155 | 41% | 46 of 46 |
+
+The European walls are those of the USA build. The two games treat a wall alike: a plane is turned away from it from the line on, within about 2 units (`player_track_edges`, compared in the code). A single gate can mislead where the track splits, so the median is given. Whether the painted track became narrower too was not measured.
+
 ## Characters
 
 Nine slots in both games, with almost the same handling values. Two fields of the 2003 record (+0x08, +0x0C) are reduced to one, so the later fields moved by a word or two.

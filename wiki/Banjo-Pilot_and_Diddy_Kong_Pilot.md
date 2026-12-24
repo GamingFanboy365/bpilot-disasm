@@ -3,6 +3,8 @@
 == Courses ==
 All 16 race courses are ''Diddy Kong Pilot'' courses with new scenery. Lap checkpoints (on all but one), intro flybys and camera paths are byte-identical, and between half and nearly all of the objects on each course are in exactly the same place. The full list is in [[Courses in Banjo-Pilot]]. The champion stages also reuse the older game's boss level data. Only the four [[Battle maps in Banjo-Pilot|battle maps]] are mostly new.
 
+The walls were redrawn, and every course is narrower than in ''Diddy Kong Pilot''. Measured across the lap gates, the tracks lost between 17% ([[Clanker's River (Banjo-Pilot)|Clanker's River]] and [[Freezing Furnace (Banjo-Pilot)|Freezing Furnace]]) and 44% ([[Witchyworld (Banjo-Pilot)|Witchyworld]]) of their width. Nearly all of this was already done in the September 2004 prototype.
+
 == Characters ==
 Each of the nine characters took over a slot, usually with the same handling:
 
