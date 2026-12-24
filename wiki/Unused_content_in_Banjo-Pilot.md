@@ -17,7 +17,7 @@ Three songs from ''Diddy Kong Pilot'' are still in the game but never play: its 
 
 == Graphics ==
 * In the [[Banjo-Pilot (September 29, 2004 prototype)|September 2004 prototype]] only: a hot-air balloon shaped like a crocodile with a crown. It comes from ''Diddy Kong Pilot'', where it is unused as well
-* An orange winged creature sitting in a nest, with 12 frames of animation
+* A pterodactyl sitting on a nest and looking around, with 12 frames of animation. It is not in the September 2004 prototype, so it was added late. It may be Terry, the boss with a nest on top of Terrydactyland in ''Banjo-Tooie''
 * A chequered ball, a chequered balloon, clouds and pieces of ice
 
 An ostrich that looks like Expresso from ''Donkey Kong Country'' is also left over from ''Diddy Kong Pilot'', but it is used: one stands on [[Jinxy's Dunes (Banjo-Pilot)|Jinxy's Dunes]].
