@@ -46,5 +46,6 @@ Articles about *Banjo-Pilot* in **MediaWiki wikitext** (the `.md` extension is o
 * [Steamy Vents (Banjo-Pilot)](<Steamy_Vents_(Banjo-Pilot).md>)
 * [Terrydactyland (Banjo-Pilot)](<Terrydactyland_(Banjo-Pilot).md>)
 * [Treasure Trove Cove (Banjo-Pilot)](<Treasure_Trove_Cove_(Banjo-Pilot).md>)
+* [Trophy room (Banjo-Pilot)](<Trophy_room_(Banjo-Pilot).md>)
 * [Unused content in Banjo-Pilot](<Unused_content_in_Banjo-Pilot.md>)
 * [Witchyworld (Banjo-Pilot)](<Witchyworld_(Banjo-Pilot).md>)

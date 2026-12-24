@@ -254,7 +254,7 @@ def main():
     t = "'''Cups''' are the stages of the Grand Prix modes of %s. A cup is four races with 10, 8, 6, 4, 3, 2, 1 and 0 points for first to eighth place; a placing in the top three earns a duel against the reigning champion (the [[Champion Challenge]]).\n\n" % GAME
     t += table(['Cup', 'Mode', 'Courses', 'Champion stage', 'Champion'], rows)
     t += ('\nThe Grunty GP uses the same courses in reverse. Two more Grand Prix have no fixed cups: the Endurance GP runs all sixteen courses, and the Jinjo GP picks six at random. '
-          "Winning is rewarded with a bronze, silver, gold or platinum trophy; platinum needs first place in every race.\n\n''Source: the game's own text and its course table at <code>0x08059A4C</code>.''\n")
+          "Winning is rewarded with a bronze, silver, gold or platinum trophy; platinum needs first place in every race. With platinum in all eight Bottles and Grunty cups, the gold Rare logo of the opening turns platinum as well. See [[Trophy room (Banjo-Pilot)]].\n\n''Source: the game's own text and its course table at <code>0x08059A4C</code>.''\n")
     write('Cups in Banjo-Pilot', t, ['Banjo-Pilot modes'])
 
     rows = [(i + 1, s, '[[%s (Banjo-Pilot)|%s]]' % (w, w), CUPS[i] + ' Cup', rec[32 + i][1]) for i, (s, w) in enumerate(BOSSES)]

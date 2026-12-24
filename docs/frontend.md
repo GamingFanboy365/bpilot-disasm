@@ -89,7 +89,7 @@ Default image from the emulator: checksum 0xEBE0 = recomputed value [emu].
 | 0x21 | "something new" bits per menu |
 | 0x22, 0x24 | u16 sound volume (0xC0), music volume (0x80) |
 | 0x26 | language |
-| 0x28 | 10 trophies: 0x13 gold, 0x14 silver, 0x15 bronze, 0x16 none |
+| 0x28 | 10 trophies: 0x13 platinum (first in every race), 0x14 gold, 0x15 silver, 0x16 bronze, which is also the value of a new save: a flag decides whether the trophy is shown. September prototype: 0x14-0x17 [emu] |
 | 0x32 | 10 bytes, two nibbles: shuffled places of trophies and rosettes on the trophy page |
 | 0x3C | 16 bytes, two nibbles: jiggies per course, Bottles / Grunty (6 = all) |
 | 0x4C | u16 Cheato pages |
@@ -119,7 +119,8 @@ Loading: status bits 0x5A (values 1, 3, 4, 6) -> save_defaults and a new save [c
 | 0x99, 0x9A | Grunty's Time Trial, Grunty's Jiggy Challenge |
 | 0x9B-0xA0 | green / purple Glowbo in GP, Time Trial, Jiggy Challenge |
 | 0xA1 | Rare Time Trial records |
-| 0xA2, 0xA3 | set when all Bottles and Grunty cups are at least silver / all gold |
+| 0xA2, 0xA3 | set when all Bottles and Grunty cups are at least gold / all platinum. With 0xA3 the introduction shows the Rare logo with palette 0x6B, platinum instead of gold [emu]; the September prototype does not have this [code] |
+| 0x7B, 0x7C | the picture of the gallery that belongs to the Jinjo GP, Endurance GP |
 | 0xA4 | Stop N Swap text |
 | 0xA5-0xA8 | battle maps |
 | 0xA9 | set with every new GP class |

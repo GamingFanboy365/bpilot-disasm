@@ -2,7 +2,7 @@
 #ifdef VERSION_VOXEL
 #include "voxel_frontend.h"
 
-#define TROPHY_GOLD 0x16
+#define TROPHY_PLATINUM 0x16
 
 extern u8 gPlayerCharacter[];
 extern s16 gSelectedLevel;
@@ -40,19 +40,19 @@ extern s32 div(s32 denom, s32 num);
 extern void fe_slide_setup(s32 time, s32 x, s32 y);
 extern void local_place_calc(void);
 
-/* The bonus for a gold trophy in every Bottles and Grunty cup */
+/* The bonus for a platinum trophy in every Bottles and Grunty cup */
 void gp_trophy_unlock_check(void)
 {
     s32 i;
-    s32 gold = 1;
+    s32 platinum = 1;
 
     for (i = 0; i < 4; i++) {
-        if (gSaveData.trophies[gCupTrophies[i][0]] != TROPHY_GOLD || gSaveData.trophies[gCupTrophies[i][1]] != TROPHY_GOLD) {
-            gold = 0;
+        if (gSaveData.trophies[gCupTrophies[i][0]] != TROPHY_PLATINUM || gSaveData.trophies[gCupTrophies[i][1]] != TROPHY_PLATINUM) {
+            platinum = 0;
             break;
         }
     }
-    if (gold && !unlock_flag_test(0xA1)) {
+    if (platinum && !unlock_flag_test(0xA1)) {
         gSaveData.noticeFlags |= 8;
         save_flag_set(0xA1);
     }

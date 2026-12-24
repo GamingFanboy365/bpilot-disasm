@@ -20,7 +20,7 @@
 | Broomstick Cup || Grunty GP || [[Witchyworld (Banjo-Pilot)|Witchyworld R]], [[Breegull Beach (Banjo-Pilot)|Breegull Beach R]], [[Terrydactyland (Banjo-Pilot)|Terrydactyland R]], [[Cauldron Keep (Banjo-Pilot)|Cauldron Keep R]] || Grunty Gallop || [[Gruntilda (Banjo-Pilot)|Gruntilda]]
 |}
 
-The Grunty GP uses the same courses in reverse. Two more Grand Prix have no fixed cups: the Endurance GP runs all sixteen courses, and the Jinjo GP picks six at random. Winning is rewarded with a bronze, silver, gold or platinum trophy; platinum needs first place in every race.
+The Grunty GP uses the same courses in reverse. Two more Grand Prix have no fixed cups: the Endurance GP runs all sixteen courses, and the Jinjo GP picks six at random. Winning is rewarded with a bronze, silver, gold or platinum trophy; platinum needs first place in every race. With platinum in all eight Bottles and Grunty cups, the gold Rare logo of the opening turns platinum as well. See [[Trophy room (Banjo-Pilot)]].
 
 ''Source: the game's own text and its course table at <code>0x08059A4C</code>.''
 

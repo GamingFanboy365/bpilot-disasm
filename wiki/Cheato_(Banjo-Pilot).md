@@ -30,7 +30,7 @@ Cheato pages are earned by finishing races. Each course has four musical notes, 
 |-
 | Rare T.T. || 800 || Rare's record times || Time Trial finished
 |-
-| Jinjo G.P. || 500 || six random tracks || all Bottles and Grunty cups at silver or better
+| Jinjo G.P. || 500 || six random tracks || all Bottles and Grunty cups at gold or better
 |-
 | Stop N Swap || 999 || a joke: "WHY DON'T YOU STOP ANNOYING ME AND SWAP THIS GAME FOR A NICE BOOK OR SOMETHING?" || Rare rosette
 |-
@@ -40,7 +40,7 @@ Cheato pages are earned by finishing races. Each course has four musical notes, 
 |-
 | Battle Track 4 || 100 || Rusty Bucket Bay || Grunty GP rosette
 |-
-| Photo Album || 999 || a book of pictures on the trophy page || all Bottles and Grunty cups at gold
+| Photo Album || 999 || a book of pictures on the trophy page || all Bottles and Grunty cups at platinum
 |}
 
 === Earning pages ===

@@ -17,27 +17,27 @@ extern const char gFmtDecimal[];
 extern s16 char_icon_sprite_get(s32 character);
 extern void spr_set_frame(s32 sprite, s32 frame);
 
-/* Opens the last items of the shop when every Bottles and Grunty cup has a trophy */
+/* Opens the last items of the shop when every Bottles and Grunty cup has a gold or a platinum trophy */
 void grand_prix_gold_check(void)
 {
+    s32 platinum = 1;
     s32 gold = 1;
-    s32 silver = 1;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (gSave.trophies[gGpCupPairs[i][0]] != TROPHY_GOLD || gSave.trophies[gGpCupPairs[i][1]] != TROPHY_GOLD)
+        if (gSave.trophies[gGpCupPairs[i][0]] != TROPHY_PLATINUM || gSave.trophies[gGpCupPairs[i][1]] != TROPHY_PLATINUM)
+            platinum = 0;
+        if ((gSave.trophies[gGpCupPairs[i][0]] != TROPHY_PLATINUM && gSave.trophies[gGpCupPairs[i][0]] != TROPHY_GOLD)
+            || (gSave.trophies[gGpCupPairs[i][1]] != TROPHY_PLATINUM && gSave.trophies[gGpCupPairs[i][1]] != TROPHY_GOLD))
             gold = 0;
-        if ((gSave.trophies[gGpCupPairs[i][0]] != TROPHY_GOLD && gSave.trophies[gGpCupPairs[i][0]] != TROPHY_SILVER)
-            || (gSave.trophies[gGpCupPairs[i][1]] != TROPHY_GOLD && gSave.trophies[gGpCupPairs[i][1]] != TROPHY_SILVER))
-            silver = 0;
     }
-    if (gold && !is_unlocked(UNLOCK_ID(0xA3))) {
+    if (platinum && !is_unlocked(UNLOCK_ID(0xA3))) {
 #ifndef VERSION_PROTO
         gSave.noticeFlags |= 0x10;
 #endif
         unlock_flag_set(UNLOCK_ID(0xA3));
     }
-    if (silver && !is_unlocked(UNLOCK_ID(0xA2))) {
+    if (gold && !is_unlocked(UNLOCK_ID(0xA2))) {
         gSave.noticeFlags |= 0x10;
         unlock_flag_set(UNLOCK_ID(0xA2));
     }
@@ -134,15 +134,15 @@ void trophy_store(s32 trophy)
             break;
         }
         if (gGameMode.points[gGameMode.myLinkId] >= full)
-            metal = TROPHY_GOLD;
+            metal = TROPHY_PLATINUM;
         else
-            metal = TROPHY_SILVER;
+            metal = TROPHY_GOLD;
         break;
     case 1:
-        metal = TROPHY_BRONZE;
+        metal = TROPHY_SILVER;
         break;
     default:
-        metal = TROPHY_NONE;
+        metal = TROPHY_BRONZE;
         break;
     }
     gGameMode.trophy = metal;

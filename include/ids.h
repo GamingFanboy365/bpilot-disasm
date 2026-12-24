@@ -10,18 +10,18 @@
 #define CUE_WIPE_OPEN 6         /* Fe.soundCue */
 #define CUE_WIPE_CLOSE 7
 #define ROSETTES 9
-#define TROPHY_GOLD 20          /* Save.trophies */
+#define TROPHY_PLATINUM 20          /* Save.trophies: also the palette of the sprite */
 #else
 #define UNLOCK_ID(n) (n)
 #define SPRITE_ID(n) (n)
 #define CUE_WIPE_OPEN 5
 #define CUE_WIPE_CLOSE 6
 #define ROSETTES 10
-#define TROPHY_GOLD 19
+#define TROPHY_PLATINUM 19
 #endif
 #define LAST_UNLOCK_FLAG UNLOCK_ID(0xAC)
-#define TROPHY_SILVER (TROPHY_GOLD + 1)
-#define TROPHY_BRONZE (TROPHY_GOLD + 2)
-#define TROPHY_NONE (TROPHY_GOLD + 3)
+#define TROPHY_GOLD (TROPHY_PLATINUM + 1)
+#define TROPHY_SILVER (TROPHY_PLATINUM + 2)
+#define TROPHY_BRONZE (TROPHY_PLATINUM + 3)
 
 #endif

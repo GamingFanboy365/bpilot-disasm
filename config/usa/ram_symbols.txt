@@ -262,7 +262,7 @@
 0x0203C7A8 gNoticeFlags                 # u8, screens with something new
 0x0203C7AA gSaveSfxVolume               # u16, default 0xC0
 0x0203C7AC gSaveMusicVolume             # u16, default 0x80
-0x0203C7B8 gTrophies                    # u8[10]: 0x13 gold, 0x14 silver, 0x15 bronze, 0x16 none; 0-3 Bottles cups, 4-7 Grunty cups, 8 Jinjo, 9 Endurance
+0x0203C7B8 gTrophies                    # u8[10]: 0x13 platinum, 0x14 gold, 0x15 silver, 0x16 bronze; 0-3 Bottles cups, 4-7 Grunty cups, 8 Jinjo, 9 Endurance
 0x0203C7C2 gTrophyPlaces                # u8[10], shuffled
 0x0203C7CC gRosettePlaces               # u8[10], shuffled (last one fixed)
 0x0203C7D6 gJiggies                     # u8[16][2], jiggies per course and class; 6 = complete

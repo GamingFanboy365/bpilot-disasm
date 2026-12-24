@@ -72,7 +72,7 @@ void save_defaults(void)
     }
     gSave.cheatoPages = 0;
     for (i = 0; i < 10; i++)
-        gSave.trophies[i] = TROPHY_NONE;
+        gSave.trophies[i] = TROPHY_BRONZE;    /* not shown until it is won */
     for (i = 0; i < 10; i++)
         gSave.trophyPlaces[i] = i;
     for (i = 0; i < 10; i++) {

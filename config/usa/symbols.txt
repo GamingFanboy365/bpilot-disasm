@@ -1176,7 +1176,7 @@ ovl_a:0x03004134       race_draw_view_a                 # renderer A: from the c
 0x08032B60             shop_scroll                      # (direction)
 0x08032BD4             shop_list_add                    # (item): number, price, sold flag
 0x08032C50             shop_list_build                  # 21 items of 0x08064B44, unsold first, then sold
-0x08032E18             grand_prix_gold_check            # all cups gold -> flag 0xA3, gold or silver -> 0xA2
+0x08032E18             grand_prix_gold_check            # all cups platinum -> flag 0xA3, platinum or gold -> 0xA2
 0x08032EC0             racer_slot_set                   # (slot, char)
 0x08032EE0             results_draw                     # the rows of the results table
 0x0803303C             results_order_sort               # places by points
@@ -1186,7 +1186,7 @@ ovl_a:0x03004134       race_draw_view_a                 # renderer A: from the c
 0x08033E08             gp_result_speech_get             # speech id by class: perfect score (gBossPoints) or by gLocalPlace
 0x08033E9C             name_entry_default               # if the three letters are all 0 or all -1, sets 1, 0, 13 = "BAN"
 0x08033F28             results_rows_create              # from its code and position in the caller
-0x080341C8             trophy_store                     # (trophy 0-9): 0x13 gold, 0x14 silver, 0x15 bronze, 0x16 none, keeps the best
+0x080341C8             trophy_store                     # (trophy 0-9): 0x13 platinum, 0x14 gold, 0x15 silver, 0x16 bronze, keeps the best
 0x0803422C             mode_menu_name_update            # main-menu entry name
 0x0803430C             any_battle_map_unlocked          # flags 0xA5-0xA8
 0x08034344             state_08_quickrace_results       # screen forced in the emulator

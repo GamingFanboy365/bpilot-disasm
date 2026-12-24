@@ -17,6 +17,9 @@ A race against Bottles' record times on any unlocked course. Cheato sells Grunty
 === Quickrace ===
 A single race on an unlocked course.
 
+=== Trophies ===
+See [[Trophy room (Banjo-Pilot)]].
+
 == Differences in single player ==
 The [[Computer racers in Banjo-Pilot|computer racers]] have a different top speed in each mode, from 73 percent of the normal one in the Jiggy Challenge to 107 percent in the Jinjo GP. [[Glowbo (Banjo-Pilot)|Glowbos]] are bought separately for the Grand Prix, Time Trial and Jiggy Challenge; those for the Grand Prix also appear in Quickrace.
 
