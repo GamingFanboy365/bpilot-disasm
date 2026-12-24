@@ -30,7 +30,9 @@ USA and Europe are the same program with small changes. The differences are near
 
 * **Boot**: goes straight to the main menu, without the legal, THQ, Rare and title screens.
 * **Courses**: every course has the same objects in the same places except for a handful (one booster moved on Cauldron Keep, Clanker's River and Hailfire Peaks; a few pieces of scenery moved on Terrydactyland, which also lost one, and one moved on Grunty Industries). The compressed scenery (ground and horizon maps) of all levels was rebuilt.
-* **Battle maps**: these changed most. Scenery and starting positions moved on all four, and terrain polygons, edges and flybys on Arctic Blast and Rusty Bucket Bay.
+* **Battle maps**: these changed most. Scenery and starting positions moved on all four. Arctic Blast and Rusty Bucket Bay were made smaller: their edges span 1860 × 1867 and 2871 × 2897 units in the prototype, 1518 × 1571 and 2382 × 2281 in the release (79 to 84%). Their small maps on the screen (sprites 36 and 37) were redrawn to match.
+* **Snow**: the palettes of Freezeezy Peak and Cauldron Keep (levels 7 and 1) are almost white, which hides the edge of the track. In the release they are light blue. The third ice course, Freezing Furnace, has the same colours in both.
+* **Backgrounds** (front end pages): the sky of the Jinjo's page (8) is that of the "Intro" page, gold; the release has a blue one. The ending of the Broomstick cup (20) has no ground, that of the Cauldron cup (18) was drawn anew, and the sky of the introduction (30) is paler. The legal page says 2004.
 * **Characters**: no difference in any of the nine records.
 * **Drawing**: the release leaves out a sprite whose parts no longer fit into sprite memory; the prototype writes past the end of the list (see `docs/objects.md`).
 * **Item odds**: one column of one table. In the 3-player dogfight table the third place added up to 90; the release raised the Golden Feather and Mumbo's Head from 20 to 25 each. (The 4-player table's last column adds up to 95 in every build.)

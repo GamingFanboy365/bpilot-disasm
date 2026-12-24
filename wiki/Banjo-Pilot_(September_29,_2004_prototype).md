@@ -2,7 +2,10 @@ The '''September 29, 2004 prototype''' is an unfinished build of ''[[Banjo-Pilot
 
 == Differences from the release ==
 * The game starts in the main menu, with no legal screen, logos or title screen.
-* All four [[Battle maps in Banjo-Pilot|battle maps]] have other scenery or starting positions.
+* All four [[Battle maps in Banjo-Pilot|battle maps]] have other scenery or starting positions. Arctic Blast and Rusty Bucket Bay are bigger: the release made them about a fifth smaller in each direction and redrew their small maps to match.
+* The snow on [[Freezeezy Peak (Banjo-Pilot)|Freezeezy Peak]] and [[Cauldron Keep (Banjo-Pilot)|Cauldron Keep]] is almost white, so the edge of the track is hard to see. The release made it light blue.
+* Some menu and ending backgrounds look different: the sky behind the Jinjo's throne room is gold instead of blue, the ground is missing from the ending of the Broomstick Cup, the volcanoes in the ending of the Cauldron Cup are drawn differently, and the sky of the introduction is paler.
+* The legal text, which the prototype never shows by itself, says 2004 instead of 2005.
 * One booster is in a different place on [[Cauldron Keep (Banjo-Pilot)|Cauldron Keep]], [[Clanker's River (Banjo-Pilot)|Clanker's River]] and [[Hailfire Peaks (Banjo-Pilot)|Hailfire Peaks]], and a little scenery on [[Terrydactyland (Banjo-Pilot)|Terrydactyland]] and [[Grunty Industries (Banjo-Pilot)|Grunty Industries]].
 * [[Cheato (Banjo-Pilot)|Cheato]] does not have the Photo Album.
 * Cheato's question whether to buy something starts on the answer to buy. Buying and leaving make no sounds.
