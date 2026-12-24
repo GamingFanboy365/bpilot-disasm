@@ -136,6 +136,21 @@ No code and no reachable table asks for these of the 262 entries. All callers of
 
 The greetings have speech numbers (60–62, 73, 74), but only 59 and 72, the first ones, are ever said.
 
+### Fonts, palettes and pages
+
+Every loader and table was followed for the menu pages, palettes, page graphics, collision meshes, object lists, waypoints and maps *(code; the palettes read in the menus and in all 40 levels were also logged, and none of the unused ones was among them)*.
+
+* **Two fonts**: page tiles 1 (narrow, 129 characters) and 2 (blackletter, 69 characters). Both are still in the release, see `unused_content.md`.
+* **28 of the 214 palettes** are named by nothing: 1, 5, 8, 9, 11, 16, 84–90, 97, 99, 100, 102, 105, 110, 111, 116, 133, 149, 169, 192 and 207–209. The recognisable ones:
+  * 84–90 colour the racing sprite of the Jinjo (7) blue, green, orange, light blue, pink, red and yellow. The game only uses 83, purple.
+  * 116 is a blue lamp for the start lights, next to the red (115) and green (117).
+  * 169 is a course palette of greys and browns. No map in the ROM looks finished with it.
+  * 192 is a sky from violet to pale orange, after the skies of the boss stages (186–191).
+  * 11, 16, 100, 110 and 209 are copies of palettes in use.
+* **Pages 0, 1, 2 and 4** (SPRITE GRID, TITLE PAGE, MAIN GAME TYPE, Intro) are only reached through the debug menu.
+* **Level 13**, Trev Test Zone, is only reached through the debug menu too, and is the only user of object list 2 and waypoints 0.
+* All waypoints, page blocks and page layouts are in use.
+
 ### Cheato's shop
 
 `gShopItems` (`0x08050DB0`) has 22 items. Six of them need unlock flag `0xAA`, which nothing sets, so they are never offered *(code)*. With their condition changed in a patched ROM they appear and can be bought *(tested for the saucer)*.

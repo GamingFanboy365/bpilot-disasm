@@ -9,7 +9,11 @@ The finished game still contains a free camera that can be flown around a course
 == Text ==
 * "YOU CAN NOW RACE AS A FLYING SAUCER!": a message in the style of [[Cheato (Banjo-Pilot)|Cheato's]] rewards for something he does not sell. In the [[Banjo-Pilot (voxel prototype)|voxel prototype]] it belongs to "SAUCER MODE", an item of his shop that is never offered
 * "MULTIPLAYER WEAPONS" and "REVERSE CONTROLS": two options that are on the options screen of the [[Banjo-Pilot (voxel prototype)|voxel prototype]] but not of the finished game
-* "BROOMSTICK CUP UNLOCKED!", "RECEIVED GRUNTY GP ROSETTE!" and "RECEIVED ENDURANCE GP ROSETTE!"
+* A "RECEIVED ... ROSETTE!" message for every rosette, such as "RECEIVED GRUNTY GP ROSETTE!"
+* Five greetings for the [[Jiggy Challenge (Banjo-Pilot)|Jiggy Challenge]]. Bottles: "ARE YOU READY FOR THE JIGGY CHALLENGE?", "YOU THINK YOU CAN OUTPERFORM ME, DO YOU?" and "I'M FEELING LUCKY TODAY, PUNK." Gruntilda: "TRYING TO BEAT ME? POINTLESS!" and "JIGGY CHALLENGE? WASTE OF TIME IF YOU ASK ME."
+* The Jinjo's words at the end of the Jinjo Grand Prix: "YOU HAVE COMPLETED THE JINJO GRAND PRIX. I NEVER DOUBTED YOU WOULD!"
+* "SELECT A PLANE", the title of a menu that the [[Banjo-Pilot (voxel prototype)|voxel prototype]] has
+* "SELECT A SLOT", "PLEASE WAIT", "WINNER!", "SECOND!", "THIRD!" and "FOURTH!"
 * "REVERSE", "CREDITS" and "NOT USED 1" to "NOT USED 4"
 
 == Music ==
@@ -22,6 +26,8 @@ Three songs from ''Diddy Kong Pilot'' are still in the game but never play: its 
 * In the [[Banjo-Pilot (September 29, 2004 prototype)|September 2004 prototype]] only: a hot-air balloon shaped like a crocodile with a crown. It comes from ''Diddy Kong Pilot'', where it is unused as well
 * In the September 2004 prototype only: the celebrating figures of Jolly Roger and Klungo for the winners' podium. The scene still shows their talking portraits, and the finished game uses the figures
 * A small red and white plane with an empty cockpit, made for the menus. It is in the September 2004 prototype too, unused there as well
+* Two complete fonts, a narrow one and one in Gothic script. The [[Banjo-Pilot (voxel prototype)|voxel prototype]] has them, also unused
+* A second, identical copy of a picture of Bottles
 * The old icon for Dogfight, with the heads of Banjo and Kazooie and music notes. The September 2004 prototype uses it; the finished game has a new icon but kept the old one
 * A pterodactyl sitting on a nest and looking around, with 12 frames of animation. It is not in the September 2004 prototype, so it was added late. It may be Terry, the boss with a nest on top of Terrydactyland in ''Banjo-Tooie''
 * A chequered ball, a chequered balloon, clouds and pieces of ice

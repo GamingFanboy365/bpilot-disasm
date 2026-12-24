@@ -19,7 +19,7 @@ The '''September 29, 2004 prototype''' is an unfinished build of ''[[Banjo-Pilot
 * On the winners' podium, Mumbo, Jolly Roger and Klungo are only their talking portraits, cut off at the waist. Mumbo's full figure was not in the game yet; those of Jolly Roger and Klungo already are, but unused.
 * The multiplayer icon for Dogfight is Banjo and Kazooie with music notes. The release has a new picture of the two.
 * The credits show a corrupted screen when started by hand.
-* The options menu has a language setting, which the American release leaves out.
+* The options menu has a language setting, which the American release leaves out. The other languages are broken: one speech is missing from them, so from there on every text is replaced by the next one. In French or Spanish, [[Cheato (Banjo-Pilot)|Cheato's]] shop offers scraps of sentences in place of names and prices.
 * Beating a champion awards no pages.
 * The player's plane does not smoke and fall when a champion has used up its energy, as it does in the release.
 * A racer that shakes off a Fire Egg with a Golden Feather stays marked as caught. Until a loop, a speed boost, a hit or a dropped Ice Egg clears the mark, Fire Eggs and the Saucer of Peril vanish when they reach that racer.
@@ -44,6 +44,8 @@ The '''September 29, 2004 prototype''' is an unfinished build of ''[[Banjo-Pilot
 The character handling is the same as in the release.
 
 == Leftovers ==
+* A placeholder for the legal text: "This game blah blah blah / Copyright blah blah Rare, / THQ blah blah etc"
+* The names of 28 credits for THQ's staff. The credits that play only show the heading "THQ STAFF"
 * A race mode in which any button ends the race, which looks like the exit of a self-playing demo
 * The signature linked games send each other is "RARE_DKP"; the release has "RAREDKP1" and "RAREDKP2"
 * 49 KB of debug text headed "SOUND MONITOR ACTIVE", with memory statistics and Time Trial ghosts written out as program code

@@ -77,19 +77,33 @@ The plane goes on flying and reacts to the same buttons.
 
 ## Text
 
-No table and no text call uses these (static scan):
+No table and no text call uses these *(code; every caller of the text functions was followed)*. The numbers are the same in the USA, European and September 2004 builds, and so is the list, apart from the last two rows.
 
 | Entry | Text |
 |--:|---|
+| 0 | SELECT A SLOT (named only for a case that cannot occur) |
+| 10 | SELECT A PLANE |
 | 30 | MULTIPLAYER WEAPONS |
 | 33 | REVERSE CONTROLS |
+| 36 | OFF / ON |
+| 59, 60 | BOTTLES, GRUNTY (the character names in use are 85 and 86) |
 | 87 | REVERSE |
-| 195 | BROOMSTICK CUP UNLOCKED! |
-| 199 | RECEIVED GRUNTY GP ROSETTE! |
-| 209 | RECEIVED ENDURANCE GP ROSETTE! |
+| 143 | OF 4 |
+| 172, 199, 209, 216 | RECEIVED BOTTLES / GRUNTY / ENDURANCE / JINJO GP ROSETTE! |
+| 220, 223, 226, 228 | RECEIVED TIME TRIAL / REVERSE TIME TRIAL / RARE TIME TRIAL ROSETTE! (the last one twice) |
+| 242, 255 | RECEIVED JIGGY CHALLENGE / REVERSE JIGGY CHALLENGE ROSETTE! |
+| 276 | a single space |
 | 277 | YOU CAN NOW RACE AS A FLYING SAUCER! |
+| 290 | PLEASE WAIT |
+| 295–298 | WINNER!, SECOND!, THIRD!, FOURTH! |
 | 306–309 | NOT USED 1 to NOT USED 4 |
-| 310 | CREDITS |
+| 312–315 | ARE YOU SURE YOU WANT TO QUIT?, … RESTART?, YES, NO |
+| 29 | the five language names: unused in the USA build only, which has no language option |
+| 328, 329 | link cable messages: used in Europe only, which has no use for 291 and 292 instead |
+
+Seven speeches are never requested: 215 (YOU HAVE COMPLETED THE JINJO GRAND PRIX), 230 to 232 and 244, 245 (greetings of Bottles and Gruntilda for the Jiggy Challenge, unused in the voxel prototype too) and 263 (TRADE PAGES? YES / NO).
+
+Two more groups are named, but never shown: 310 CREDITS is the name in the course record of the credits, which has no name display, and 13 to 15 (CONTINUE, RETRY, QUIT) belong to a pause menu that only the old race loop reaches.
 
 The options list (`0x08065160`) holds entries 28, 31, 32, 38 and 34, so it skips 30 and 33. Both are on the voxel prototype's options screen. The flying saucer is what Cheato says there about SAUCER MODE, a shop item that is never offered (see `voxel_prototype.md`, which also lists that build's unused text).
 
@@ -107,6 +121,16 @@ Every sprite the menus ask for was collected from the C code and its tables, and
 ## Front end backgrounds
 
 Five of the 31 backgrounds are never opened (static scan). Their internal names, which no code reads, are `SPRITE GRID` (0), `TITLE PAGE` (1), `MAIN GAME TYPE` (2), `Intro` (4) and `GP Win Endurnace` (28, sic). Opened in a patched ROM, SPRITE GRID is a white grid on black, a sprite test screen; TITLE PAGE is black; MAIN GAME TYPE is the pink jigsaw also used by the menus; Intro is one grey-blue colour; 28 has no layers.
+
+## Fonts and tile sets
+
+Resource bank 4 has the letters of the fonts and the tiles of the backgrounds. No font record, page or call uses these three; their numbers are the same in the USA and September 2004 builds, and the European build has the same data *(code)*:
+
+* **1**: a narrow font, 8 pixels wide, grey with a dark edge, 129 characters with accents.
+* **2**: a blackletter font, 16 pixels wide, 69 characters (A–Z, a–z, 0–9 and `! ? . , : ' %`).
+* **34**, with block sets 25 and 26 and maps 24 and 25: put together, a second copy of the Bottles picture of the pages `JC Win Bottles` and `TT Win Bottles`, equal in every pixel.
+
+Both fonts are in the voxel prototype too, unused as well. *Diddy Kong Pilot* (2003) does not have them in this form.
 
 ## Code
 
@@ -156,6 +180,8 @@ Linked games check that all players send the same text. The release still uses `
 * **Debug log** at `0xFD0000`, 49 KB of text between padding, titled `SOUND MONITOR ACTIVE`. It lists memory use, the layers of a front end background and the levels started (`game_init: enter level=7`, then 9, 11, 15, 16, 3 and 1), and dumps ghosts as C source (`const u8 ghost_key_data[]`).
 * **Input recorder**: `link_record_keys` and `link_record_skip` store each player's keys in run-length buffers. The release has empty functions in their place.
 * **Rivalry table** `gCharBiasTable` (`0x086F066C`), byte for byte that of *Diddy Kong Pilot*, with the functions that fill the characters' bias from it. None of those functions is called; `race_grid_setup`, which sorts the starting grid by bias, is.
+* **Placeholder legal text**, entry 10060: "This game blah blah blah / Copyright blah blah Rare, / THQ blah blah etc". Nothing uses it.
+* **28 credits of THQ**, entries 10029 to 10056, from product development and marketing to quality assurance. The credits that play (`gHudCreditsScript`) show the heading THQ STAFF and go straight on to THANK YOU FOR PLAYING; only the older script `gCreditsScript`, which unreachable code reads, has the names.
 
 ## Item odds that do not add up
 

@@ -189,11 +189,7 @@ All 31 load without a crash when the options screen is patched to open them [emu
 All 73 states can be entered by writing the state number [emu]. The full graph of who enters each state was not traced [?].
 
 ### Texts [static]
-No table entry and no text call uses: 87 REVERSE, 195 BROOMSTICK CUP UNLOCKED!, 199 RECEIVED GRUNTY GP ROSETTE!,
-209 RECEIVED ENDURANCE GP ROSETTE!, 277 YOU CAN NOW RACE AS A FLYING SAUCER!, 306-309 NOT USED 1-4, 310 CREDITS.
-30 MULTIPLAYER WEAPONS and 33 REVERSE CONTROLS: the options table 0x08065160 is 28, 31, 32, 38, 34 and skips both; no
-text call uses 30 or 33 directly either. Their numbers do occur as other constants.
-313-315 (WANT TO RESTART?, YES, NO), 290, 294, 295, 297, 299: no user found, but computed ids are possible [?].
+See "Text" in `unused_content.md`. The options table 0x08065160 is 28, 31, 32, 38, 34 and skips 30 and 33.
 Used by the race code: 316-318, 323-327.
 
 ### Code
