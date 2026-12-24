@@ -232,8 +232,8 @@ def main():
                   "Every building stands where it does in the finished course and the mountain is the same, but the buildings are drawn in fewer, rougher shades. "
                   "Its distant skyline fills the whole sky with one colour, where the finished course has a sunset gradient. "
                   "It still works when a changed copy of the ROM puts it into the race. "
-                  "Eight of its colour slots are the ones that the finished course animates, so with that animation running parts of the buildings flicker red. "
-                  "The colours made for the early version are not in the ROM. "
+                  "Eight of its colour slots are the ones that the finished course animates, so with that animation running parts of the buildings turn red. "
+                  "The skyline's own colours are still there, in an unused palette, and are the same as in the finished course; those of the early factories are lost. "
                   "The September 29, 2004 prototype already uses the finished backdrop and has the early one left over too. "
                   "''Diddy Kong Pilot'' (2003) has neither.\n")
         t += '\n== See also ==\n* [[Courses in Banjo-Pilot]]\n* [[Banjo-Pilot and Diddy Kong Pilot]]'
