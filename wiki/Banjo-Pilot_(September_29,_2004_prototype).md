@@ -16,7 +16,7 @@ The '''September 29, 2004 prototype''' is an unfinished build of ''[[Banjo-Pilot
 * Two ostriches stand on Terrydactyland.
 * The honeycombs with items are smaller. In the release they appear about 1.4 times as wide from the same distance.
 * The trophy room has no hand to point at trophies, and its goldfish is paler. The book that opens the photo album is not there either.
-* Mumbo has no celebration picture of his own for the winners' scene. His talking portrait is used instead.
+* On the winners' podium, Mumbo, Jolly Roger and Klungo are only their talking portraits, cut off at the waist. Mumbo's full figure was not in the game yet; those of Jolly Roger and Klungo already are, but unused.
 * The multiplayer icon for Dogfight is Banjo and Kazooie with music notes. The release has a new picture of the two.
 * The credits show a corrupted screen when started by hand.
 * The options menu has a language setting, which the American release leaves out.

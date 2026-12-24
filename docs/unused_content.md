@@ -31,6 +31,8 @@ No level, table or code was found to use these, and none was read while each of 
 
 **Only in the September prototype: a crocodile balloon.** Its sprite 125 is a hot-air balloon shaped like a crocodile with a crown, with a basket below. It is byte-identical to sprite 127 of *Diddy Kong Pilot* (2003), which does not use it either: in both ROMs no course places it, no code was found that asks for it, and it was not loaded while every course ran in an emulator. The released versions dropped it.
 
+**Only in the September prototype: two finished podium sprites.** The front end sprites 164 (Jolly Roger) and 165 (Klungo) are the celebrating figures of the release, but `gCharWinSprites` still names their portraits (67, 69) and nothing else asks for them (static scan). With the numbers put into the table they appear and move properly.
+
 **Leftover in use: the ostrich.** Sprite 93 is byte-identical to sprite 102 of *Diddy Kong Pilot* and looks like Expresso from *Donkey Kong Country*, though nothing in the ROM names it. One stands on Jinxy's Dunes in the release. The September prototype has two more on Terrydactyland.
 
 ## Objects
