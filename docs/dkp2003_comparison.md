@@ -29,9 +29,9 @@ All sixteen race courses are Diddy Kong Pilot courses, in the same level slots. 
 
 The eight champion stages (slots 18–25) and the unused slot 17 reuse the boss level data of Diddy Kong Pilot. The four battle maps (26–29) are mostly new work: Mumbo's Mountain and Arctic Blast still share 13% and 26% of their terrain polygon data with the older game's battle levels 21 and 23, the other two almost nothing.
 
-### The tracks got narrower
+### The walls moved in
 
-The lap gates stayed, but the walls of all sixteen courses were redrawn, and every course is narrower. Width between the walls, measured across each lap gate of the USA build (median, forward direction) *(computed)*:
+The lap gates stayed, but the walls of all sixteen courses were redrawn, and every course leaves less room to fly. The painted ground did not change: on fifteen courses the ground map has the same layout, tile for tile, and at least 99.8% of its pixels have the same colour number. *Diddy Kong Pilot*'s walls stand loosely around the track and let a plane cut across the ground beside it, while those of *Banjo-Pilot* follow the edge of the track closely, step by step on courses such as Witchyworld and Grunty Industries. Only Cauldron Keep was painted again, with a narrower track (7% of its ground differs) *(computed; the walls were drawn over the ground maps of both games)*. Width between the walls, measured across each lap gate of the USA build (median, forward direction) *(computed)*:
 
 | Course | DKP 2003 | September 2004 | USA | Narrower by | Gates that are narrower |
 |---|--:|--:|--:|--:|--:|
@@ -52,7 +52,7 @@ The lap gates stayed, but the walls of all sixteen courses were redrawn, and eve
 | Terrydactyland | 298 | 207 | 207 | 31% | 32 of 32 |
 | Cauldron Keep | 263 | 151 | 155 | 41% | 46 of 46 |
 
-The European walls are those of the USA build. The two games treat a wall alike: a plane is turned away from it from the line on, within about 2 units (`player_track_edges`, compared in the code). A single gate can mislead where the track splits, so the median is given. Whether the painted track became narrower too was not measured.
+The European walls are those of the USA build. The two games treat a wall alike: a plane is turned away from it from the line on, within about 2 units (`player_track_edges`, compared in the code). A single gate can mislead where the track splits, so the median is given.
 
 ## Characters
 
