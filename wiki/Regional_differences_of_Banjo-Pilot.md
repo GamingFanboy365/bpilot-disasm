@@ -9,10 +9,17 @@ The American and European versions of ''[[Banjo-Pilot]]'' are the same program w
 |-
 | "Restart?" and "Quit?" in the pause menu || always English || in the chosen language
 |-
+| Signature of the save data || GP04 || GP03
+|-
 | Player labels in multiplayer || P1 to P4 || P1 to P4 in English, J1 to J4 in French and Spanish, S1 to S4 in German, G1 to G4 in Italian
 |}
 
-All five languages are in the American ROM as well. Without the setting there is no normal way to choose them.
+The French, German, Spanish and Italian text is in the American ROM too, but only as leftovers. The American data were written over a copy of the European ROM, and these four languages lie in the part that was not covered. The American game has no list entry for them: with a save file changed by hand to another language, it breaks before or at the main menu.
+
+== Saves ==
+The two versions do not accept each other's save data. Each save starts with a signature, "GP04" in America and "GP03" in Europe. A game that finds the save of the other version replaces it with a new one without asking, so everything on it is lost.
+
+== Leftover pictures ==
 
 The translated record labels and the translated "Restart?" and "Quit?" pictures are also in the American ROM, where nothing uses them. The J, S and G player labels are only in the European one.
 

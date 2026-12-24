@@ -89,6 +89,14 @@ Five of the 31 backgrounds are never opened (static scan). Their internal names,
 * **Straight-edged window shapes, colour conversions and sprite helpers** without callers; `config/usa/symbols.txt` marks them "no caller".
 * **The voxel engine's view test** (`feobj_cull_list`, `0x08000C20`, all builds after the voxel prototype): sorts objects by whether they are inside the four edges of a view. It is nearly the same code as `obj_list_frustum_split` of the voxel prototype and uses the same fields of an object. `feobj_init` still copies it to RAM, but does not keep the address, so nothing can call it.
 
+## Four languages in the USA ROM
+
+The USA ROM still holds the French, German, Spanish and Italian text, but not as part of the game. Its text list (resource type 8) has two entries, English and the shared strings; the European one has six. The game's data end at `0xCFCCD8`, in the middle of the list of places for the French text. From there up to `0xFE00D0` the ROM is byte for byte the European one **at the same addresses**, while the resources before it lie `0x3C0` lower than in Europe. So the USA data were written over a European image, and this is what they did not cover.
+
+The first 104 bytes of the French list are overwritten; the text itself is complete in all four languages. `tools/assets.py extract usa` writes them to `previews/`.
+
+They cannot be reached with a save either. Each build signs its saves differently, and a save from the European game is replaced by a new one, volume settings and all. With a USA save changed by hand to French, German, Spanish or Italian, the game breaks up or goes black on the way to the main menu (tested in an emulator): the text list has no entry for them.
+
 ## Leftover course data
 
 * The complete course edges, checkpoints and camera paths of *Diddy Kong Pilot*'s boss course are stored again in front of eight boss levels. Nothing points at the copies.

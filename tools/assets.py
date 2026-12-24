@@ -2,7 +2,8 @@
 """
 Extract the assets of a build into files that can be edited, and put edited files back.
 
-  assets.py extract <version>            writes assets/<version>/ from baserom_<version>.gba
+  assets.py extract <version> [force]    writes assets/<version>/ from baserom_<version>.gba; stops if files
+                                         were edited there, unless told to force it
   assets.py build   <version> [out.gba]  baserom + the files that were changed -> bpilot_<version>-mod.gba
   assets.py check   <version>            converts every asset there and back and compares it with the ROM
 
@@ -21,7 +22,8 @@ voxel ROM) and what points at it is changed.  Lists of the data/ folder and .bin
 nothing is known to point at must keep their size.
 
 previews/ is only for looking and listening, build does not read it: the ground of every course, the
-pages of the front end, the music as MIDI with the game's instruments (music.sf2).
+pages of the front end, the music as MIDI with the game's instruments (music.sf2), and in the USA build
+four languages that the game cannot reach.
 
 assets/ and the ROM that build makes come from your own ROM and are not part of the repository.
 """
@@ -460,7 +462,7 @@ class Build:
                 out[base + w] = None
         for o, s, t, n in self.map:
             if t == 'text':                                                  # its table lies before it
-                for x in range((o - 14) & ~1, o - 0x800, -2):
+                for x in sorted(out):
                     if u32(d, x) == 1 and u32(d, x + 8) + x + 12 == o:
                         out[x] = n
                         break
@@ -477,8 +479,25 @@ class Build:
         b, e = unpack(self.d, o)
         return first, list(struct.unpack_from('<%dH' % (last - first + 1), self.d, x + 12)), o, b, e
 
+    def text_leftovers(self):
+        """texts that no table of the game leads to: offset -> name.  The USA ROM still has the end of the
+        European one behind its data, with four languages; the start of the French table is overwritten"""
+        used = {self.text_parts(x)[2] for x in self.text_tables()} if not self.voxel else {o for o, s, t, n in self.map if t == 'text'}
+        return {o: n for o, s, t, n in self.map if t == 'text' and o not in used}
+
+    def text_records(self, b):
+        """places of the texts of a block, by going through it: u32 flag, string, zeros up to the next word"""
+        p, out = 0, []
+        while p + 4 < len(b) and u32(b, p) in (0, 0x100):
+            out.append(p // 4)
+            p = (b.index(b'\0', p + 4) + 4) & ~3
+        return out
+
     def text_file(self, x, name):
         first, places, _, b, _ = self.text_parts(x)
+        return self.text_show(first, places, b, name)
+
+    def text_show(self, first, places, b, name):
         out = ['# %s: number, S for a speech shown in pages, text' % name,
                '# {0A} and the like: a byte. {PAGE}: new page. \\n: new line']
         for i, p in enumerate(places):
@@ -884,8 +903,30 @@ def preview(job):
         write('previews/music/music.sf2', music.soundfont(B.d, B.songs()))
 
 
-def extract(v):
+def edited():
+    """files that differ from what the last extract wrote"""
+    try:
+        sums = json.load(open(B.dir + '/.sums.json'))
+    except OSError:
+        return [], []
+    old, new = [], []
+    for name, h in sums.items():
+        try:
+            x = open('%s/%s' % (B.dir, name), 'rb').read()
+        except OSError:
+            continue
+        old.append(name)
+        if hashlib.sha1(x).hexdigest() != h:
+            new.append(name)
+    return old, new
+
+
+def extract(v, force=False):
     start(v)
+    old, new = edited()
+    if new and not force:
+        sys.exit('%d files in %s were edited (%s%s) and would be lost. Move them away, or run  assets.py extract %s force'
+                 % (len(new), os.path.relpath(B.dir), ', '.join(new[:5]), ', ...' if len(new) > 5 else '', v))
     ones, groups = grouped(B)
     jobs = [('page', k) for k in range(len(B.pages()))] + [('song', k) for k in range(len(B.songs()))] + [('soundfont', 0)]
     jobs += [('ground', k) for k in range(len(B.levels))]
@@ -897,6 +938,11 @@ def extract(v):
         sums.update([write('data/%s.txt' % t, group_text(B, items).encode())])
     for x, n in B.text_tables().items():
         sums.update([write(n + '.txt', B.text_file(x, n).encode('utf-8'))])
+    for o, n in B.text_leftovers().items():
+        b = unpack(B.d, o)[0]
+        write('previews/leftover_%s.txt' % n.replace('/', '_'), B.text_show(0, B.text_records(b), b, n + ', which the game cannot reach').encode('utf-8'))
+    for name in set(old) - set(sums):                                        # of an older version of this tool
+        os.remove('%s/%s' % (B.dir, name))
     write('.sums.json', json.dumps(sums, indent=0, sort_keys=True).encode())
     n = {}
     for o, s, t, _ in ones:
@@ -1066,7 +1112,7 @@ def main():
     if len(a) < 2 or a[0] not in ('extract', 'build', 'check') or a[1] not in ('usa', 'eur', 'proto', 'voxel'):
         sys.exit(__doc__)
     if a[0] == 'extract':
-        extract(a[1])
+        extract(a[1], a[2:] == ['force'])
     elif a[0] == 'build':
         build(a[1], a[2] if len(a) > 2 else '%s/bpilot_%s-mod.gba' % (TOP, a[1]))
     else:

@@ -82,7 +82,7 @@ Default image from the emulator: checksum 0xEBE0 = recomputed value [emu].
 
 | Offset | Content |
 |---|---|
-| 0x00 | "GP04", 0 |
+| 0x00 | "GP04", 0 (Europe "GP03", September prototype "GP10", voxel prototype "GP11"). With any other signature the game writes a new save |
 | 0x06 | u16 checksum: sum of the u16 values from 0x08 to 0x1D3 |
 | 0x08 | 22 bytes unlock flags (id = bit number) |
 | 0x1E | default name, 3 letter numbers (1, 0, 13 = BAN) |

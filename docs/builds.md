@@ -7,7 +7,8 @@
 | Size | 16 MB | 16 MB | 0x1FE0000 | 0xED3560 |
 | `AgbMain` | `0x08020D94` | – | `0x08020368` | `0x0800022C` |
 | Functions found | 1387 | 1386 | 1360 | 1180 |
-| Languages | 5 | 5 | 5 | English only |
+| Languages | English (4 more unreachable) | 5 | 5 | English only |
+| Save signature | GP04 | GP03 | GP10 | GP11 |
 | Text entries | 330 | 330 | 320 | 262 |
 | Engine | tile based | tile based | tile based | voxel |
 
@@ -23,7 +24,7 @@ Functions matched by `tools/match.py` (exact / by position between exact ones / 
 | USA – September prototype | 841 | 110 | 289 |
 | USA – voxel | 65 | 35 | 30 |
 
-USA and Europe are the same program with small changes. The differences are nearly all about language (`VERSION_EUR` and `VERSION_USA` in `src/`): the options page has no language row in the USA build, and the time record label (`init_hud_time_record`) and the pause menu's two questions are always English there. The player labels beside the life meters are P1 to P4 in the USA build in every language, while the European one also has J1 to J4 (French, Spanish), S1 to S4 (German) and G1 to G4 (Italian) (`init_life_meter`). All 330 text entries are identical in all five languages, and so are the nine character records. The September prototype is the same game a few months younger. The voxel prototype is a different program: what it shares with the others is mainly the audio library and support code.
+USA and Europe are the same program with small changes. The differences are nearly all about language (`VERSION_EUR` and `VERSION_USA` in `src/`): the options page has no language row in the USA build, and the time record label (`init_hud_time_record`) and the pause menu's two questions are always English there. The player labels beside the life meters are P1 to P4 in the USA build in every language, while the European one also has J1 to J4 (French, Spanish), S1 to S4 (German) and G1 to G4 (Italian) (`init_life_meter`). All 330 text entries are identical in all five languages, though four of them are only leftovers in the USA ROM (see [unused content](unused_content.md#four-languages-in-the-usa-rom)), and so are the nine character records. The September prototype is the same game a few months younger. The voxel prototype is a different program: what it shares with the others is mainly the audio library and support code.
 
 ## September 29, 2004 prototype and the release
 

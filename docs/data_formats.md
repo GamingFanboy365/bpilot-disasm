@@ -19,7 +19,7 @@ Text number, level slot, reverse flag, palette, sky, number of icons, icons. Rec
 
 ## Text
 
-One block per language with a GBA BIOS style header: type 0x00 is stored (English), 0x10 is LZ77 (the others). A block is a list of records: a 32-bit flag (0x100 = speech shown in pages), then a NUL-terminated string padded to four bytes. Control codes such as `{04}` and `{05}` draw button symbols. `tools/text.py <build>` decodes all five languages.
+One block per language with a GBA BIOS style header: type 0x00 is stored (English), 0x10 is LZ77 (the others). A block is a list of records: a 32-bit flag (0x100 = speech shown in pages), then a NUL-terminated string padded to four bytes. Control codes such as `{04}` and `{05}` draw button symbols. `tools/text.py <build>` decodes all five languages. In the USA ROM only English belongs to the game, see [unused content](unused_content.md#four-languages-in-the-usa-rom).
 
 | | English | French | German | Spanish | Italian |
 |---|---|---|---|---|---|
@@ -67,7 +67,7 @@ The column is `racer_item_level`: the place, and in mode 5 for everybody but the
 | 3 | 39 | small map pieces |
 | 4 | 45 | tilesets |
 | 6 | 2 | 8 and 6 bytes, not read through |
-| 8 | 2 | text, by language |
+| 8 | 2 | text, by language; the last is shared by all. Six entries in Europe and the prototype |
 | 10 | 1 | the group picture, 240 × 160 with 256 colours (mode 4, palette 157; 154 in the prototype) |
 
 A resource starts with a word: compression type in the low byte, unpacked size above it. `res_load_to` (`0x08021314`) picks the decompressor.
