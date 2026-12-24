@@ -46,7 +46,7 @@ The course is ''Temple Heat'' from the unreleased ''Diddy Kong Pilot'' (2003 bui
 The [[Banjo-Pilot (September 29, 2004 prototype)|September 29, 2004 prototype]] has 14 of the course's 23 data pieces in identical form.
 
 == Unused early backdrop ==
-The ROM still holds an earlier version of the factories and mountain on the horizon, which no course uses. Every building stands where it does in the finished course and the mountain is the same, but the buildings are drawn in fewer, rougher shades. The factory buildings are in the horizon layer with the mountain; the finished version moved them to the sky layer, behind it, which left more colours for them. The colours made for the early version are not in the ROM. The September 29, 2004 prototype already uses the finished backdrop and has the early one left over too. ''Diddy Kong Pilot'' (2003) has neither.
+The ROM still holds an earlier version of the factories and mountain on the horizon, which no course uses. Every building stands where it does in the finished course and the mountain is the same, but the buildings are drawn in fewer, rougher shades. Its distant skyline fills the whole sky with one colour, where the finished course has a sunset gradient. It still works when a changed copy of the ROM puts it into the race. Eight of its colour slots are the ones that the finished course animates, so with that animation running parts of the buildings flicker red. The colours made for the early version are not in the ROM. The September 29, 2004 prototype already uses the finished backdrop and has the early one left over too. ''Diddy Kong Pilot'' (2003) has neither.
 
 == See also ==
 * [[Courses in Banjo-Pilot]]
