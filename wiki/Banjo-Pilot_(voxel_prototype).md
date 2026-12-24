@@ -26,6 +26,7 @@ Planes handle differently from the released game:
 * The computer's planes follow the same rules as the player's, walls included.
 
 == Unused content ==
+* Six songs. Races are silent in this version, but three pieces of course music and their versions for the last lap are already in it, and are the same as in the finished game
 * An earlier map of Spiral Mountain, with unfinished rivers and stray squares of water and rock
 * A flying saucer weapon that hunts the leading plane. It is finished, but nothing in the game launches it
 * Two more racers, an orange figure with a brimmed hat and one with a blue cap. They have pictures from every side like the nine characters and work when put into a race, but cannot be chosen, and nothing in the game names them

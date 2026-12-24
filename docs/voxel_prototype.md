@@ -80,6 +80,10 @@ Level records (42 of `0x24` bytes at `0x08DA6B80`): +0 id, +4 name, +8 flags, +0
 
 Nine songs and 61 sound effects, in the release's format. Songs 0–6 have the same events as songs 0, 6, 14, 15, 17, 18 and 26 of the USA build, and song 7 is nearly its 28. Song 8 matches no song of the release.
 
+**The races have no music**, and songs 0 to 5 are never played. `race_main` (`src/voxel_race.c`) stops the music and starts none, except for song 7 in the fly-over behind the title. The menus play 6, 7 and 8. In a Grand Prix race, and in 12 courses started from the debug menu, no song was playing *(tested)*.
+
+The choice of songs is there, though: `page_music_play` gives song 0 to courses 14, 17, 29, 30, 33 and 45, song 2 to 15, 21, 24, 31, 37 and 40, and song 4 to 16, 20, 32 and 36. Only menu pages are ever passed to it. Songs 1, 3 and 5, which the release plays in the last lap of the same courses' music, are named nowhere. Put in the place of song 7, all six play *(tested)*.
+
 ## Details from the code
 
 * **REVERSE CONTROLS does nothing in single player.** `players_create` (`0x0803FF46`) reads the option and overwrites it with 1 in the next instruction, so the local player always has the same setting. Over the link cable each player's own option is used.
@@ -113,6 +117,7 @@ From the matched C in `src/voxel_plane_update.c` and `src/voxel_ai.c`. Nothing h
 * **Ghosts**: the size of a saved ghost is 0 and `ghost_save` has no caller.
 * 72 copies of the list of unlock flags for the link cable, 15.5 KB, of which one is read. It was probably defined in a header that every source file included.
 * Object classes `0x41` and `0x42` have no picture and are placed nowhere.
+* Songs 0 to 5, see "Music".
 
 ### Sprites
 

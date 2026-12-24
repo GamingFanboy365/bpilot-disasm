@@ -8,7 +8,7 @@ Addresses are for the USA release. *Static scan* means that nothing in the ROM r
 
 ## Music
 
-Songs 4, 5 and 19 are never requested in the USA and European builds (static scan). All three are unchanged from *Diddy Kong Pilot* (2003), where they play in the menus, on the title screen and on Cranky's screen. `tools/songs.py` lists every song.
+Songs 4, 5 and 19 are never requested in the USA, European and September 2004 builds (static scan). All three are unchanged from *Diddy Kong Pilot* (2003), where they play in the menus, on the title screen and on Cranky's screen. `tools/songs.py` lists every song.
 
 ## Sound effects
 
