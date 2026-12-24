@@ -54,6 +54,8 @@ The lap gates stayed, but the walls of all sixteen courses were redrawn, and eve
 
 The European walls are those of the USA build. The two games treat a wall alike: a plane is turned away from it from the line on, within about 2 units (`player_track_edges`, compared in the code). A single gate can mislead where the track splits, so the median is given.
 
+**The two directions.** Each course has one pair of walls for each direction. In *Diddy Kong Pilot* the two pairs were drawn separately and differ on every course: 46 to 91% of their length is more than 10 units from the other pair. In *Banjo-Pilot* they are nearly the same line, with 0 to 18%. One wall is missing in *Diddy Kong Pilot*: the inner wall of Tundra Tumble (the reversed Icy Passage, `0x87D2F50`) is a list of length 0, the only empty one of the race courses of the two games. *Banjo-Pilot* has a wall of 51 pieces there (Cauldron Keep, `0x86A4940`) *(computed; not flown in the emulator)*.
+
 ## Characters
 
 Nine slots in both games, with almost the same handling values. Two fields of the 2003 record (+0x08, +0x0C) are reduced to one, so the later fields moved by a word or two.
