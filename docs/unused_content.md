@@ -181,6 +181,8 @@ They cannot be reached with a save either. Each build signs its saves differentl
 | `0x6CB18` (2), `0x73518` (2) | Spiral Mountain | colour 0; the second also 224 |
 | `0x74518` (2) | Witchyworld | colour 0 |
 
+**No course map is missing.** Every map is made of blocks from two shared tables, so a removed map would leave blocks that nothing uses. All 39,352 ground blocks and 913 horizon blocks of the USA build are used by the maps of the levels, except 59 and 99, and exactly those belong to the spare backdrops above. The same holds for the September 2004 prototype (39,676 and 913). Every tile that the USA courses load is on their maps too, except the last two (256 and 257) of the ground of the ice courses at `0xDB0CA` *(computed)*. A course that was taken out before the tables were built would leave no trace, so this only covers what was in the data at that time.
+
 ## Small tables
 
 Nothing points at these *(static scan)*:
