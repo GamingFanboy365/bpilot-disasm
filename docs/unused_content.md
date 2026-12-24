@@ -122,6 +122,15 @@ Every sprite the menus ask for was collected from the C code and its tables, and
 
 Five of the 31 backgrounds are never opened (static scan). Their internal names, which no code reads, are `SPRITE GRID` (0), `TITLE PAGE` (1), `MAIN GAME TYPE` (2), `Intro` (4) and `GP Win Endurnace` (28, sic). Opened in a patched ROM, SPRITE GRID is a white grid on black, a sprite test screen; TITLE PAGE is black; MAIN GAME TYPE is the pink jigsaw also used by the menus; Intro is one grey-blue colour; 28 has no layers.
 
+## Palettes of the front end
+
+Resource bank 0 has 166 palettes in the USA build and 163 in the September 2004 prototype. Page records, sprite headers, font records, tables and calls name all but these *(code)*:
+
+* USA: 0, 3, 8, 9, 11, 12, 15, 19, 31, 90, 101, 102, 123, 124, 126, 129, 141, 142. Three of them have the same colours as one in use: 11 (as 10), 124 (as 39) and 142 (as 145).
+* Prototype: 0, 3, 8, 9, 11, 12, 15, 23, 89, 100, 101, 120, 121, 123, 126, 138, 139, 146.
+
+All the 16-colour ones are in the voxel prototype too. They are general-purpose colours; none of them belongs to a picture that is otherwise missing. The Jinjo colours that the voxel prototype leaves unused are used here, for the icons in the results of the Jinjo GP.
+
 ## Fonts and tile sets
 
 Resource bank 4 has the letters of the fonts and the tiles of the backgrounds. No font record, page or call uses these three; their numbers are the same in the USA and September 2004 builds, and the European build has the same data *(code)*:
@@ -157,7 +166,9 @@ They cannot be reached with a save either. Each build signs its saves differentl
 ## Leftover course data
 
 * The complete course edges, checkpoints and camera paths of *Diddy Kong Pilot*'s boss course are stored again in front of eight boss levels. Nothing points at the copies.
-* **Four backgrounds** (`0x93E2C`, `0xB5020`, `0xD0582`, `0xD3604`) with their maps, and **49 palettes** (31 of them in a row from `0x6B918`), have no pointer. The first two backgrounds and part of the palettes are byte for byte in *Diddy Kong Pilot*. `0x93E2C` is only a spare copy: the same tiles are used from `0xDF14C`. Some of the palettes, too, are spare copies of ones in use.
+* **An early backdrop of Grunty Industries**: tiles `0xD0582` (388, 16 colours, horizon layers) and `0xD3604` (176, 256 colours, sky layer), with the maps `0x1AA5BC` (mountain), `0x1AA620` (factories) and `0x1AA6E4` (distant skyline). Drawn with the course code's own layout of 100 reserved tiles before the horizon tiles, they give the picture of level 13 in rougher shades. The mountain is equal pixel for pixel, the skyline has the same outline, and the factories line up at the same place. The two layers are swapped, though: here the factories are a horizon layer and the skyline is the sky; the finished course has the factories in the sky and the skyline in the horizon *(computed)*. No palette in the ROM fits the early tiles, so their original colours are unknown. The prototype has the same leftover tiles and already uses the finished backdrop; DKP 2003 has neither.
+* **Two spare backgrounds from *Diddy Kong Pilot***, byte for byte: `0xB5020` with map `0x1AA0EC` is an earlier drawing of the sunset sky of Gobi's Valley and Steamy Vents (93% of the pixels are equal), and `0x93E2C` is only a second copy of the tiles used from `0xDF14C`, with the maps `0x1A993C` and `0x1A99A0`, copies of `0x27DAD8` and `0x27DB3C`.
+* **49 palettes** (31 of them in a row from `0x6B918`) have no pointer. Part of them are byte for byte in *Diddy Kong Pilot*, and some are spare copies of ones in use.
 
 ## Small tables
 

@@ -227,6 +227,13 @@ def main():
             ('Level header', '<code>0x%08X</code>' % (lv(L) + B))] +
             [(n, c[q]) for q, n in CLASSES if c[q]] + [('Lap checkpoints', cp), ("Computer racers' path (nodes)", np_)])
         t += '\nThe [[Banjo-Pilot (September 29, 2004 prototype)|September 29, 2004 prototype]] has %d of the course\'s %d data pieces in identical form.\n' % (len(psame), len(allp))
+        if name == 'Grunty Industries':
+            t += ("\n== Unused early backdrop ==\nThe ROM still holds an earlier version of the factories and mountain on the horizon, which no course uses. "
+                  "Every building stands where it does in the finished course and the mountain is the same, but the buildings are drawn in fewer, rougher shades. "
+                  "The factory buildings are in the horizon layer with the mountain; the finished version moved them to the sky layer, behind it, "
+                  "which left more colours for them. The colours made for the early version are not in the ROM. "
+                  "The September 29, 2004 prototype already uses the finished backdrop and has the early one left over too. "
+                  "''Diddy Kong Pilot'' (2003) has neither.\n")
         t += '\n== See also ==\n* [[Courses in Banjo-Pilot]]\n* [[Banjo-Pilot and Diddy Kong Pilot]]'
         write('%s (Banjo-Pilot)' % name, t, ['Banjo-Pilot courses'])
 

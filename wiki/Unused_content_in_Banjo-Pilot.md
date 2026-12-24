@@ -49,7 +49,7 @@ Speech boxes are prepared for five speakers. One of them is a second [[Gruntilda
 == Backgrounds ==
 Five menu backgrounds are never shown. One, named SPRITE GRID, is a white grid on black for testing sprites. The others are named TITLE PAGE, MAIN GAME TYPE, Intro and "GP Win Endurnace".
 
-Four course backgrounds and 49 palettes are never used either. Two of the backgrounds come from ''Diddy Kong Pilot'', and so does a course layout that is stored eight extra times beside the [[Champion Challenge]] levels.
+An early version of the backdrop of [[Grunty Industries (Banjo-Pilot)|Grunty Industries]] is still in the ROM. It has the same factories and mountain as the finished course, in rougher shades. Two more course backgrounds are spares from ''Diddy Kong Pilot'': an earlier drawing of the sunset sky seen in Gobi's Valley and Steamy Vents, and a second copy of a set of mountains that is in use. 49 course palettes are never used either, and neither is a course layout that is stored eight extra times beside the [[Champion Challenge]] levels.
 
 == Debug log ==
 The [[Banjo-Pilot (September 29, 2004 prototype)|September 2004 prototype]] contains 49 KB of debug text headed "SOUND MONITOR ACTIVE", with memory statistics, the numbers of the levels that were played and Time Trial ghosts written out as program code.
