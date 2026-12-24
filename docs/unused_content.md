@@ -91,7 +91,7 @@ No table and no text call uses these (static scan):
 | 306–309 | NOT USED 1 to NOT USED 4 |
 | 310 | CREDITS |
 
-The options list (`0x08065160`) holds entries 28, 31, 32, 38 and 34, so it skips 30 and 33. Both are on the voxel prototype's options screen. The flying saucer is mentioned in that prototype's text too.
+The options list (`0x08065160`) holds entries 28, 31, 32, 38 and 34, so it skips 30 and 33. Both are on the voxel prototype's options screen. The flying saucer is what Cheato says there about SAUCER MODE, a shop item that is never offered (see `voxel_prototype.md`, which also lists that build's unused text).
 
 ## Front end sprites
 

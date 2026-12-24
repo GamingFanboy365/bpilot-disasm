@@ -26,7 +26,11 @@ Planes handle differently from the released game:
 * The computer's planes follow the same rules as the player's, walls included.
 
 == Unused content ==
-* Six songs. Races are silent in this version, but three pieces of course music and their versions for the last lap are already in it, and are the same as in the finished game
+* Six songs. Races are silent in this version, but three pieces of course music and their versions for the last lap are already in it, and are the same as in the finished game. There they play on nine courses: [[Spiral Mountain (Banjo-Pilot)|Spiral Mountain]], [[Clanker's River (Banjo-Pilot)|Clanker's River]] and [[Mayahem Temple (Banjo-Pilot)|Mayahem Temple]]; [[Treasure Trove Cove (Banjo-Pilot)|Treasure Trove Cove]], [[J. Roger's Lagoon (Banjo-Pilot)|J. Roger's Lagoon]] and [[Breegull Beach (Banjo-Pilot)|Breegull Beach]]; [[Freezeezy Peak (Banjo-Pilot)|Freezeezy Peak]], [[Freezing Furnace (Banjo-Pilot)|Freezing Furnace]] and [[Cauldron Keep (Banjo-Pilot)|Cauldron Keep]]
+* Six secrets in [[Cheato (Banjo-Pilot)|Cheato's]] shop that he never offers: "SAUCER MODE", which he says lets you "race as a flying saucer", and "SECRET 1" to "SECRET 5". Buying them in a modified copy of the game does nothing
+* "SPECIAL WEAPONS", which Cheato does sell, for 10 pages. It has no effect either, and he says nothing after the sale
+* Five greetings for the [[Jiggy Challenge (Banjo-Pilot)|Jiggy Challenge]]: three from Bottles, such as "I'M FEELING LUCKY TODAY, PUNK", and two from Gruntilda, such as "WASTE OF TIME IF YOU ASK ME"
+* Messages such as "SELECT A SLOT", "WRONG WAY", "WINNER!" and "Match!"
 * An earlier map of Spiral Mountain, with unfinished rivers and stray squares of water and rock
 * A flying saucer weapon that hunts the leading plane. It is finished, but nothing in the game launches it
 * Two more racers, an orange figure with a brimmed hat and one with a blue cap. They have pictures from every side like the nine characters and work when put into a race, but cannot be chosen, and nothing in the game names them

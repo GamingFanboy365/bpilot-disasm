@@ -7,7 +7,7 @@ Level slot 17 is a ninth stage for the [[Champion Challenge]] that no course ent
 The finished game still contains a free camera that can be flown around a course during a race. '''L''' adds the current position to a path, and '''SELECT''' plays the recorded path as a loop. The directions fly and turn, and with '''A''' or '''B''' held they move or tilt the camera. Nothing in the game turns it on, but it works when the camera mode is changed to 3 in memory. The [[Banjo-Pilot (September 29, 2004 prototype)|September 2004 prototype]] and the European version have the same code.
 
 == Text ==
-* "YOU CAN NOW RACE AS A FLYING SAUCER!": a message in the style of [[Cheato (Banjo-Pilot)|Cheato's]] rewards for something he does not sell
+* "YOU CAN NOW RACE AS A FLYING SAUCER!": a message in the style of [[Cheato (Banjo-Pilot)|Cheato's]] rewards for something he does not sell. In the [[Banjo-Pilot (voxel prototype)|voxel prototype]] it belongs to "SAUCER MODE", an item of his shop that is never offered
 * "MULTIPLAYER WEAPONS" and "REVERSE CONTROLS": two options that are on the options screen of the [[Banjo-Pilot (voxel prototype)|voxel prototype]] but not of the finished game
 * "BROOMSTICK CUP UNLOCKED!", "RECEIVED GRUNTY GP ROSETTE!" and "RECEIVED ENDURANCE GP ROSETTE!"
 * "REVERSE", "CREDITS" and "NOT USED 1" to "NOT USED 4"

@@ -61,8 +61,6 @@ Both renderers are the same 2,864 bytes of ARM code (`0x08015E30`, `0x08016970`)
 * English only. LANGUAGE and five language names are in the text, but no menu shows them.
 * Multiplayer stops at an empty puzzle screen without a partner. A link cable was not tested.
 
-Text never seen on screen, though not proven unused: SELECT A SLOT, HEAD TO HEAD, BOSS CHALLENGE, `Match! / Win! / Lose!`, link cable errors, SECRET 1–5.
-
 ## Voxel maps
 
 `tools/find_voxel.py render <dir>` draws them all, and `tools/assets.py` extracts them as PNGs that can be edited and put back. Its output was compared with the running game for levels 14, 16, 28, 40 and 46: no cell differs.
@@ -82,7 +80,7 @@ Nine songs and 61 sound effects, in the release's format. Songs 0–6 have the s
 
 **The races have no music**, and songs 0 to 5 are never played. `race_main` (`src/voxel_race.c`) stops the music and starts none, except for song 7 in the fly-over behind the title. The menus play 6, 7 and 8. In a Grand Prix race, and in 12 courses started from the debug menu, no song was playing *(tested)*.
 
-The choice of songs is there, though: `page_music_play` gives song 0 to courses 14, 17, 29, 30, 33 and 45, song 2 to 15, 21, 24, 31, 37 and 40, and song 4 to 16, 20, 32 and 36. Only menu pages are ever passed to it. Songs 1, 3 and 5, which the release plays in the last lap of the same courses' music, are named nowhere. Put in the place of song 7, all six play *(tested)*.
+The choice of songs is there, though: `page_music_play` gives song 0 to courses 14, 17, 29, 30, 33 and 45, song 2 to 15, 21, 24, 31, 37 and 40, and song 4 to 16, 20, 32 and 36. These are the courses of the release's music too: it plays the first pair (0 and 6) on Spiral Mountain, Clanker's River and Mayahem Temple, the second (14 and 15) on Treasure Trove Cove, J. Roger's Lagoon and Breegull Beach, and the third (17 and 18) on Freezeezy Peak, Freezing Furnace and Cauldron Keep. The first six courses are the same in both lists; for song 4 this build names Chilly Chasm and Freezeezy Peak. Only menu pages are ever passed to `page_music_play`, though. Songs 1, 3 and 5, which the release plays in the last lap of the same courses' music, are named nowhere. Put in the place of song 7, all six play *(tested)*.
 
 ## Details from the code
 
@@ -118,6 +116,36 @@ From the matched C in `src/voxel_plane_update.c` and `src/voxel_ai.c`. Nothing h
 * 72 copies of the list of unlock flags for the link cable, 15.5 KB, of which one is read. It was probably defined in a header that every source file included.
 * Object classes `0x41` and `0x42` have no picture and are placed nowhere.
 * Songs 0 to 5, see "Music".
+
+### Text
+
+No code and no reachable table asks for these of the 262 entries. All callers of the text functions are in C, and every table they read was followed *(code)*.
+
+| Entry | Text |
+|--:|---|
+| 0 | SELECT A SLOT |
+| 16, 17 | LAP, WRONG WAY |
+| 48, 49 | BOTTLES, GRUNTY |
+| 112 | OF 4 |
+| 182–184 | three greetings of Bottles before a Jiggy Challenge: "ARE YOU READY FOR THE JIGGY CHALLENGE?", "YOU THINK YOU CAN OUTPERFORM ME, DO YOU?", "I'M FEELING LUCKY TODAY, PUNK." |
+| 195, 196 | two of Gruntilda: "TRYING TO BEAT ME? POINTLESS!", "JIGGY CHALLENGE? WASTE OF TIME IF YOU ASK ME." |
+| 213 | TRADE PAGES? YES / NO |
+| 234–238 | PLAYER 1 to PLAYER 4, PLEASE WAIT |
+| 243–246 | WINNER!, SECOND!, THIRD!, FOURTH! |
+| 259–261 | Match!, Win!, Lose! |
+
+The greetings have speech numbers (60–62, 73, 74), but only 59 and 72, the first ones, are ever said.
+
+### Cheato's shop
+
+`gShopItems` (`0x08050DB0`) has 22 items. Six of them need unlock flag `0xAA`, which nothing sets, so they are never offered *(code)*. With their condition changed in a patched ROM they appear and can be bought *(tested for the saucer)*.
+
+| Item | Name | Pages | Flag | What Cheato says |
+|--:|---|--:|--:|---|
+| 15 | SAUCER MODE | 10 | 0xA0 | YOU CAN NOW RACE AS A FLYING SAUCER! |
+| 16–20 | SECRET 1 to SECRET 5 | 10 | 0xA2–0xA6 | FOURTH! (entries 247–251, clearly a stand-in) |
+
+Nothing tests their flags, so buying them has no effect. The same goes for two items that are on sale: **SPECIAL WEAPONS** (item 12, 10 pages, flag `0x97`), after which Cheato's speech is empty, and **STOP N SWAP** (item 21, 999 pages, flag `0xA7`), whose only reward is the joke that the release has too *(both bought in a patched ROM)*.
 
 ### Sprites
 
