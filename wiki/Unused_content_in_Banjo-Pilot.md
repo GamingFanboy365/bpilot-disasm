@@ -18,6 +18,8 @@ Three songs from ''Diddy Kong Pilot'' are still in the game but never play: its 
 == Graphics ==
 * In the [[Banjo-Pilot (September 29, 2004 prototype)|September 2004 prototype]] only: a hot-air balloon shaped like a crocodile with a crown. It comes from ''Diddy Kong Pilot'', where it is unused as well
 * In the September 2004 prototype only: the celebrating figures of Jolly Roger and Klungo for the winners' podium. The scene still shows their talking portraits, and the finished game uses the figures
+* A small red and white plane with an empty cockpit, made for the menus. It is in the September 2004 prototype too, unused there as well
+* The old icon for Dogfight, with the heads of Banjo and Kazooie and music notes. The September 2004 prototype uses it; the finished game has a new icon but kept the old one
 * A pterodactyl sitting on a nest and looking around, with 12 frames of animation. It is not in the September 2004 prototype, so it was added late. It may be Terry, the boss with a nest on top of Terrydactyland in ''Banjo-Tooie''
 * A chequered ball, a chequered balloon, clouds and pieces of ice
 
