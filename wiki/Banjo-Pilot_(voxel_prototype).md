@@ -28,6 +28,9 @@ Planes handle differently from the released game:
 == Unused content ==
 * An earlier map of Spiral Mountain, with unfinished rivers and stray squares of water and rock
 * A flying saucer weapon that hunts the leading plane. It is finished, but nothing in the game launches it
+* Two more racers, an orange figure with a brimmed hat and one with a blue cap. They have pictures from every side like the nine characters and work when put into a race, but cannot be chosen, and nothing in the game names them
+* Two fir trees, a bush and three flowers that stand on no course
+* Icons: a film camera, a control pad, a tick, turn arrows, large numbers for the places 1st to 8th, a bar of six honeycombs, and the heads of Banjo and Kazooie with arrows or music notes
 * A lens flare effect
 * A test object made of two triangles
 

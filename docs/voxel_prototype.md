@@ -113,3 +113,25 @@ From the matched C in `src/voxel_plane_update.c` and `src/voxel_ai.c`. Nothing h
 * **Ghosts**: the size of a saved ghost is 0 and `ghost_save` has no caller.
 * 72 copies of the list of unlock flags for the link cable, 15.5 KB, of which one is read. It was probably defined in a header that every source file included.
 * Object classes `0x41` and `0x42` have no picture and are placed nowhere.
+
+### Sprites
+
+Every sprite number in the C code, its tables and the object classes was collected and compared with the 271 sprites, and the 43 object lists were read for the classes the courses place. Only the debug menu's sprite viewer, which goes through all numbers, shows these:
+
+| Sprite | |
+|--:|---|
+| 12, 13 | **two more racers**: an orange figure with a brimmed olive hat, and one with a blue cap. They follow the sprites of the nine characters (3-11), have palettes of their own (95, 96) and pictures from every side. Put in Banjo's place in `gCharRacerSprites` they race and roll as he does *(tested)*. Nothing in the ROM names them |
+| 14 | the places 1st to 8th, large |
+| 15 | a film camera |
+| 16 | a control pad, with none or one of the four directions lit |
+| 18 | a white star that flashes up, 5 pictures |
+| 39 | two arrows, right turn and U-turn |
+| 66, 67 | heads of Banjo and Kazooie with arrows, and with music notes. The September 2004 prototype has the one with the notes as its icon for Dogfight |
+| 141 | a tick |
+| 164 | a small burst of orange bits, 3 pictures |
+| 224 | a tiny corner, 8 pixels |
+| 225 | belongs to object class 0, a dummy that nothing creates |
+| 229, 232, 238, 239, 244, 245 | two fir trees, a light green bush and three flowers. Their object classes 25, 28, 34, 35, 40 and 41 work like the other plants, but no object list has them |
+| 257 | a bar of six honeycombs, from full to empty |
+| 264-268 | plain yellow and light blue rectangles |
+| 270 | small stars in blue, green and red, 16 pictures each |
