@@ -2,7 +2,7 @@
 
 *Banjo-Pilot* started as *Diddy Kong Pilot*. This compares the ROMs directly: `tools/compare_dkp.py <version>` for data, `tools/match_dkp.py` for code. The Diddy Kong Pilot ROM is the 2003 build, SHA-1 `0cb385781742c25bf9d4cbeae8e83f7750af48db`.
 
-The short version: under the new characters and scenery, the released game is the 2003 Diddy Kong Pilot. The voxel prototype is not; it is a separate engine.
+The short version: under the new characters and scenery, the released game is the 2003 Diddy Kong Pilot. The voxel prototype is not; it is a separate engine, though two of its courses have the layouts of Chilly Length and Icy Passage (see [voxel_prototype.md](voxel_prototype.md)).
 
 ## Courses
 

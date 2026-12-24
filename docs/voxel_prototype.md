@@ -39,7 +39,18 @@ All 55 entries load.
 | 46–53 | Boss Challenge1–8: one map in eight colour sets |
 | 54 | Credits |
 
-**Chilly Chasm** and **Lava Jetty** are not in the release, which has Grunty Industries and Freezing Furnace instead.
+**Chilly Chasm** and **Lava Jetty** are not in the release under these names; it has Grunty Industries and Freezing Furnace instead.
+
+### Layouts shared with the release
+
+The names do not go with the layouts. The line through the gates of each course was laid over the paths of the computer racers on the sixteen courses of the release *(computed)*:
+
+| Voxel course | Same layout as | In DKP 2003 | How close |
+|---|---|---|---|
+| Chilly Chasm | Freezeezy Peak | Chilly Length | bend for bend: the directions along the two lines correlate to 0.996, and the lines lie 13 cells apart on average on a lap of 2,700 |
+| Breegull Beach | Cauldron Keep | Icy Passage | the same long straight, the same two pairs of bends, drawn more freely: 0.924, 32 cells |
+
+Both are turned the same way as in the release (within 3 degrees), and at nearly the same scale, 0.31 and 0.30 cells to a unit of the release. The release's checkpoints on these two courses are byte for byte those of DKP 2003, so the layouts are shared with that game. Two different courses of the release reach up to 0.91, but only simple rings; for Breegull Beach it is the picture that decides, not the number. The other fourteen, Lava Jetty and the courses with names that both games use included, match no course of the release.
 
 ## Renderer
 
@@ -116,6 +127,7 @@ From the matched C in `src/voxel_plane_update.c` and `src/voxel_ai.c`. Nothing h
 * 72 copies of the list of unlock flags for the link cable, 15.5 KB, of which one is read. It was probably defined in a header that every source file included.
 * Object classes `0x41` and `0x42` have no picture and are placed nowhere.
 * Songs 0 to 5, see "Music".
+* **No removed course.** Each map brings its own tiles, and in all 35 maps every tile is used, so there are no scraps of other maps. Map 8 is the only map without a level. The 17 collision meshes of the levels have no unused corners or unreachable parts either, and the 16 of the race courses follow the land of their course *(computed)*.
 
 ### Text
 

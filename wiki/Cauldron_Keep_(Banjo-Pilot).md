@@ -43,6 +43,8 @@ The course is ''Icy Passage'' from the unreleased ''Diddy Kong Pilot'' (2003 bui
 
 The [[Banjo-Pilot (September 29, 2004 prototype)|September 29, 2004 prototype]] has 11 of the course's 22 data pieces in identical form.
 
+In the [[Banjo-Pilot (voxel prototype)|voxel prototype]], the course called ''Breegull Beach'' follows the same layout more loosely. The course that is called Cauldron Keep there is a different one.
+
 == See also ==
 * [[Courses in Banjo-Pilot]]
 * [[Banjo-Pilot and Diddy Kong Pilot]]

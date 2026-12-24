@@ -227,6 +227,9 @@ def main():
             ('Level header', '<code>0x%08X</code>' % (lv(L) + B))] +
             [(n, c[q]) for q, n in CLASSES if c[q]] + [('Lap checkpoints', cp), ("Computer racers' path (nodes)", np_)])
         t += '\nThe [[Banjo-Pilot (September 29, 2004 prototype)|September 29, 2004 prototype]] has %d of the course\'s %d data pieces in identical form.\n' % (len(psame), len(allp))
+        voxel = {'Freezeezy Peak': ('Chilly Chasm', 'has the same layout, bend for bend'), 'Cauldron Keep': ('Breegull Beach', 'follows the same layout more loosely')}.get(name)
+        if voxel:
+            t += "\nIn the [[Banjo-Pilot (voxel prototype)|voxel prototype]], the course called ''%s'' %s. The course that is called %s there is a different one.\n" % (voxel + (name,))
         if name == 'Grunty Industries':
             t += ("\n== Unused early backdrop ==\nThe ROM still holds an earlier version of the factories and mountain on the horizon, which no course uses. "
                   "Every building stands where it does in the finished course and the mountain is the same, but the buildings are drawn in fewer, rougher shades. "

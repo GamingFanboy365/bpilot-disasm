@@ -45,6 +45,8 @@ The course is ''Chilly Length'' from the unreleased ''Diddy Kong Pilot'' (2003 b
 
 The [[Banjo-Pilot (September 29, 2004 prototype)|September 29, 2004 prototype]] has 14 of the course's 23 data pieces in identical form.
 
+In the [[Banjo-Pilot (voxel prototype)|voxel prototype]], the course called ''Chilly Chasm'' has the same layout, bend for bend. The course that is called Freezeezy Peak there is a different one.
+
 == See also ==
 * [[Courses in Banjo-Pilot]]
 * [[Banjo-Pilot and Diddy Kong Pilot]]

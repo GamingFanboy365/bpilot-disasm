@@ -6,7 +6,9 @@ The menus, single-player modes and shop work. Grand Prix races have five laps, a
 === Courses ===
 Spiral Mountain, Treasure Trove Cove, Chilly Chasm, Clanker's River, Lava Jetty, Terrydactyland, Freezeezy Peak, Jolly Roger's Lagoon, Cauldron Keep, Gobi's Valley, Breegull Beach, Hailfire Peaks, Jinxy's Dunes, Witchyworld, Steamy Vents and Mayahem Temple.
 
-'''Chilly Chasm''' and '''Lava Jetty''' are only in this build; the release has [[Grunty Industries (Banjo-Pilot)|Grunty Industries]] and [[Freezing Furnace (Banjo-Pilot)|Freezing Furnace]].
+'''Chilly Chasm''' and '''Lava Jetty''' are names that only this build has; the release has [[Grunty Industries (Banjo-Pilot)|Grunty Industries]] and [[Freezing Furnace (Banjo-Pilot)|Freezing Furnace]].
+
+Most of the courses share only their names with those of the release. Two have the layout of a release course with another name: Chilly Chasm is laid out like [[Freezeezy Peak (Banjo-Pilot)|Freezeezy Peak]], bend for bend, and Breegull Beach follows [[Cauldron Keep (Banjo-Pilot)|Cauldron Keep]] more loosely. Both layouts are also in ''Diddy Kong Pilot'' (2003), as ''Chilly Length'' and ''Icy Passage''.
 
 == Debug features ==
 * '''Level select and sprite viewer''': press L in the menus. Hold R and press left or right to choose, A to start.
