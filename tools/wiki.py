@@ -230,6 +230,8 @@ def main():
         voxel = {'Freezeezy Peak': ('Chilly Chasm', 'has the same layout, bend for bend'), 'Cauldron Keep': ('Breegull Beach', 'follows the same layout more loosely')}.get(name)
         if voxel:
             t += "\nIn the [[Banjo-Pilot (voxel prototype)|voxel prototype]], the course called ''%s'' %s. The course that is called %s there is a different one.\n" % (voxel + (name,))
+        if name == 'Freezing Furnace':
+            t += "\nThe stages of the [[Champion Challenge]] contain this course's lap gates and a wider version of its walls. Nothing uses them (see [[Unused content in Banjo-Pilot]]).\n"
         if name == 'Grunty Industries':
             t += ("\n== Unused early backdrop ==\nThe ROM still holds an earlier version of the factories and mountain on the horizon, which no course uses. "
                   "Every building stands where it does in the finished course and the mountain is the same, but the buildings are drawn in fewer, rougher shades. "

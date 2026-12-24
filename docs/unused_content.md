@@ -6,6 +6,12 @@ Addresses are for the USA release. *Static scan* means that nothing in the ROM r
 
 **Slot 17** is a champion stage that no course record uses (all 45 records of `gCourses` were checked). It has the layout pieces of the *Diddy Kong Pilot* (2003) boss levels, and 17 of its 26 objects are where that game's level 17 has them. It is in the USA, European and September 2004 builds.
 
+**Course data in the champion stages.** Slots 17 to 25 also carry the data of a race course, which the fights do not use. The 16 lap gates in both directions (`0x6EDDD4`, `0x6EDED8`), the camera points (`0x6EF7B4`, `0x6EF83C`) and the intro flight of the reversed course (`0x6EF714`) are byte for byte those of Freezing Furnace, slot 9. The walls for the reversed course (`0x6EF12C`, `0x6EEC48`) are not: they make the same ring around the same gates, but with a wider track, on average 388 units on the two long sides against 222 in Freezing Furnace and 294 in the same course of *Diddy Kong Pilot* (2003), Frosty Feud. No race uses these walls; they look like an older or rougher version of that course's *(inferred)*.
+
+The addresses are those of the USA build. The same bytes are in the European and September 2004 builds, and in the boss levels of *Diddy Kong Pilot* (2003), so all of it was carried over from there. The two wall lists for the normal direction (`0x6EDFDC`, `0x6EE4F4`) match no course and are not identified.
+
+The route of a fight crosses the ring, but nothing happens there: in a champion fight that flew through it, `player_track_edges` never ran, and the memory was the same at all 22 checks as in copies of the ROM without the walls, the gates, the camera points or the intro flight. In a race, the same log shows the function running *(tested in the emulator, USA, course 32)*.
+
 ## Music
 
 Songs 4, 5 and 19 are never requested in the USA, European and September 2004 builds (static scan). All three are unchanged from *Diddy Kong Pilot* (2003), where they play in the menus, on the title screen and on Cranky's screen. `tools/songs.py` lists every song.
@@ -181,7 +187,7 @@ They cannot be reached with a save either. Each build signs its saves differentl
 | `0x6CB18` (2), `0x73518` (2) | Spiral Mountain | colour 0; the second also 224 |
 | `0x74518` (2) | Witchyworld | colour 0 |
 
-**No course map is missing.** Every map is made of blocks from two shared tables, so a removed map would leave blocks that nothing uses. All 39,352 ground blocks and 913 horizon blocks of the USA build are used by the maps of the levels, except 59 and 99, and exactly those belong to the spare backdrops above. The same holds for the September 2004 prototype (39,676 and 913). Every tile that the USA courses load is on their maps too, except the last two (256 and 257) of the ground of the ice courses at `0xDB0CA` *(computed)*. A course that was taken out before the tables were built would leave no trace, so this only covers what was in the data at that time.
+**No course map is missing.** Every map is made of blocks from two shared tables, so a removed map would leave blocks that nothing uses. All 39,352 ground blocks and 913 horizon blocks of the USA build are used by the maps of the levels, except 59 and 99, and exactly those belong to the spare backdrops above. The same holds for the European version (39,352 and 913) and the September 2004 prototype (39,676 and 913). Every tile that the USA courses load is on their maps too, except the last two (256 and 257) of the ground of the ice courses at `0xDB0CA` *(computed)*. A course that was taken out before the tables were built would leave no trace, so this only covers what was in the data at that time.
 
 ## Small tables
 

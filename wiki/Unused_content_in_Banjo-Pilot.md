@@ -3,6 +3,8 @@
 == Champion stage ==
 Level slot 17 is a ninth stage for the [[Champion Challenge]] that no course entry uses. It was carried over from ''Diddy Kong Pilot''.
 
+All the champion stages also contain course data that the fights never use: the lap gates of [[Freezing Furnace (Banjo-Pilot)|Freezing Furnace]], and walls that make the same ring with a wider track than the course has in either game. The walls do nothing in a fight, and the planes fly straight through them. The same data is in the boss stages of ''Diddy Kong Pilot'' (2003).
+
 == Debug camera ==
 The finished game still contains a free camera that can be flown around a course during a race. '''L''' adds the current position to a path, and '''SELECT''' plays the recorded path as a loop. The directions fly and turn, and with '''A''' or '''B''' held they move or tilt the camera. Nothing in the game turns it on, but it works when the camera mode is changed to 3 in memory. The [[Banjo-Pilot (September 29, 2004 prototype)|September 2004 prototype]] and the European version have the same code.
 

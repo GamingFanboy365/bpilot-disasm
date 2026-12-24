@@ -43,6 +43,8 @@ The course is ''Frosty Feud'' from the unreleased ''Diddy Kong Pilot'' (2003 bui
 
 The [[Banjo-Pilot (September 29, 2004 prototype)|September 29, 2004 prototype]] has 16 of the course's 22 data pieces in identical form.
 
+The stages of the [[Champion Challenge]] contain this course's lap gates and a wider version of its walls. Nothing uses them (see [[Unused content in Banjo-Pilot]]).
+
 == See also ==
 * [[Courses in Banjo-Pilot]]
 * [[Banjo-Pilot and Diddy Kong Pilot]]
