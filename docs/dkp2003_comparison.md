@@ -54,7 +54,9 @@ The lap gates stayed, but the walls of all sixteen courses were redrawn, and eve
 
 The European walls are those of the USA build. The two games treat a wall alike: a plane is turned away from it from the line on, within about 2 units (`player_track_edges`, compared in the code). A single gate can mislead where the track splits, so the median is given.
 
-**The two directions.** Each course has one pair of walls for each direction. In *Diddy Kong Pilot* the two pairs were drawn separately and differ on every course: 46 to 91% of their length is more than 10 units from the other pair. In *Banjo-Pilot* they are nearly the same line, with 0 to 18%. One wall is missing in *Diddy Kong Pilot*: the inner wall of Tundra Tumble (the reversed Icy Passage, `0x87D2F50`) is a list of length 0, the only empty one of the race courses of the two games. *Banjo-Pilot* has a wall of 51 pieces there (Cauldron Keep, `0x86A4940`) *(computed; not flown in the emulator)*.
+**The two directions.** Each course has one pair of walls for each direction. In *Diddy Kong Pilot* the two pairs were drawn separately and differ on every course: 46 to 91% of their length is more than 10 units from the other pair. In *Banjo-Pilot* they are nearly the same line, with 0 to 18%. One wall is missing in *Diddy Kong Pilot*: the inner wall of Tundra Tumble (the reversed Icy Passage, `0x87D2F50`) is a list of length 0, the only empty one of the race courses of the two games. *Banjo-Pilot* has a wall of 51 pieces there (Cauldron Keep, `0x86A4940`) *(computed)*.
+
+Without the wall a plane can fly straight across the middle of Tundra Tumble. In a copy of the ROM with an inner wall put in (that of Icy Passage, turned round), the same steering was held on the track. It is not much of a shortcut: a gate counts when the plane crosses its endless line, so laps through the middle do count, but every line still has to be crossed in order, and flying back over one takes it off again. With a simple autopilot and about 20 tries for each start, the best two laps took 4,821 frames without the wall and 4,959 with it, 3% less; a better line may gain more *(tested in the emulator)*.
 
 ## Characters
 
