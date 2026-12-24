@@ -16,7 +16,7 @@ No level, table or code was found to use these, and none was read while each of 
 
 | Sprite | |
 |---|---|
-| 94 | a pterodactyl on a nest, looking around, 12 frames. Not in the September prototype, so it was added late. It may be Terry, who has his nest on top of Terrydactyland in *Banjo-Tooie*: the prototype's two ostriches left this game's Terrydactyland in the same months. Nothing in the ROM names it. Put into a level by hand it is drawn and moves properly |
+| 94 | a pterodactyl on a nest, looking around, 12 frames. In the USA and European builds only, not in either prototype, so it was added late. It may be Terry, who has his nest on top of Terrydactyland in *Banjo-Tooie*: the prototype's two ostriches left this game's Terrydactyland in the same months. Nothing in the ROM names it. Put into a level by hand it is drawn and moves properly |
 | 42 | a chequered ball |
 | 62 | a red and yellow propeller or flower |
 | 113, 114 | pieces of ice |

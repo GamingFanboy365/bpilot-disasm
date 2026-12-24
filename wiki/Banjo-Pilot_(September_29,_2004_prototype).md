@@ -15,7 +15,9 @@ The '''September 29, 2004 prototype''' is an unfinished build of ''[[Banjo-Pilot
 * [[Witchyworld (Banjo-Pilot)|Witchyworld]] plays the music of Hailfire Peaks, and the battle maps use race music.
 * Two ostriches stand on Terrydactyland.
 * The honeycombs with items are smaller. In the release they appear about 1.4 times as wide from the same distance.
-* The trophy room has no hand to point at trophies, and its goldfish is paler.
+* The trophy room has no hand to point at trophies, and its goldfish is paler. The book that opens the photo album is not there either.
+* Mumbo has no celebration picture of his own for the winners' scene. His talking portrait is used instead.
+* The multiplayer icon for Dogfight is Banjo and Kazooie with music notes. The release has a new picture of the two.
 * The credits show a corrupted screen when started by hand.
 * The options menu has a language setting, which the American release leaves out.
 * Beating a champion awards no pages.
