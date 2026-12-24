@@ -15,6 +15,9 @@ The finished game still contains a free camera that can be flown around a course
 == Music ==
 Three songs from ''Diddy Kong Pilot'' are still in the game but never play: its menu, title screen and Cranky Kong themes.
 
+== Sound effects ==
+58 recordings in the finished game never play. 36 of them come from ''Diddy Kong Pilot'', and twelve from the [[Banjo-Pilot (voxel prototype)|voxel prototype]]. The voxel prototype has 13 unused ones itself, four of which are in no other version.
+
 == Graphics ==
 * In the [[Banjo-Pilot (September 29, 2004 prototype)|September 2004 prototype]] only: a hot-air balloon shaped like a crocodile with a crown. It comes from ''Diddy Kong Pilot'', where it is unused as well
 * In the September 2004 prototype only: the celebrating figures of Jolly Roger and Klungo for the winners' podium. The scene still shows their talking portraits, and the finished game uses the figures

@@ -10,6 +10,26 @@ Addresses are for the USA release. *Static scan* means that nothing in the ROM r
 
 Songs 4, 5 and 19 are never requested in the USA and European builds (static scan). All three are unchanged from *Diddy Kong Pilot* (2003), where they play in the menus, on the title screen and on Cranky's screen. `tools/songs.py` lists every song.
 
+## Sound effects
+
+Every sound number that reaches `snd_play` and the `gamesfx_play` functions was collected from the C code, with the tables of voices, boss shots and characters and the random ranges. The rest of `gSfxTable` is never asked for:
+
+| Build | Sounds | Not asked for | Recordings never heard | Of these in *Diddy Kong Pilot* (2003) |
+|---|--:|--:|--:|--:|
+| USA, Europe | 313 | 69 | 58 | 36 |
+| September 2004 prototype | 302 | 74 | 63 | 41 |
+| Voxel prototype | 61 | 13 | 13 | 1 |
+
+The others share their recording with another number that is played.
+
+* **USA, Europe:** 135, 138, 139, 143-145, 147-150, 155, 166-170, 173, 177, 178, 182, 184, 187, 189, 192, 199, 200, 211-213, 217-220, 225, 231, 234-236, 242-245, 252, 254-258, 262, 263, 278-281, 284-292, 296-299, 301, 311
+* **September 2004 prototype:** the same without 168, 220, 252, 290, 291, 296 and 311, which it plays or does not have, and with 171, 175, 188, 197, 198, 224, 237, 246, 250, 260, 282 and 283, which the release plays
+* **Voxel prototype:** 20, 29, 30, 39, 42, 47-50, 53, 58-60. 20, 29, 30 and 39 are in no other build
+
+311 is new in the release and unused all the same. 252, 284 to 289, 292 and 296 to 299 are sounds of the voxel prototype.
+
+As a check, the numbers looked up in `gSfxTable` were recorded in 8 runs through menus and races of each build with random keys: 66, 56 and 16 different sounds, all of them on the list of those asked for.
+
 ## Sprites
 
 No level, table or code was found to use these, and none was read while each of the 45 courses ran for about 30 seconds in an emulator. That is good evidence, not proof.
